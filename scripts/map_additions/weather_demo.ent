@@ -34,3 +34,42 @@
 "cloudscale" "1.6"
 "fadetime" "6"
 }
+// Soft clouds of particles instead of the flat sprites which carry the local rain and snow.
+{
+"classname" "env_particle"
+"origin" "-320 832 256"
+"parent" "rain_cloud"
+"message" "particles/cloud_rain.aur"
+"spawnflags" "1"
+}
+{
+"classname" "env_render"
+"targetname" "hide_sprite_clouds"
+"origin" "-448 320 100"
+"target" "rain_cloud"
+"rendermode" "2"
+"renderamt" "0"
+"spawnflags" "13"
+}
+{
+"classname" "env_particle"
+"origin" "-320 -320 256"
+"parent" "snow_cloud"
+"message" "particles/cloud_snow.aur"
+"spawnflags" "1"
+}
+{
+"classname" "env_render"
+"targetname" "hide_sprite_clouds"
+"origin" "-448 320 100"
+"target" "snow_cloud"
+"rendermode" "2"
+"renderamt" "0"
+"spawnflags" "13"
+}
+{
+"classname" "trigger_auto"
+"origin" "-448 336 100"
+"target" "hide_sprite_clouds"
+"spawnflags" "1"
+}
