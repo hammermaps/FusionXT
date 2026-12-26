@@ -451,7 +451,9 @@ static void AddBolt( const energywave_t &wave, const Vector &from, const Vector 
 		// the crest of the strip laid along the way
 		const float u = key * 0.013f + along;
 		const float uv[4] = { u - 1.0f / parts, 0.22f, u, 0.4f };
-		AddRibbon( last, next, width * ( 1.0f - 0.7f * along ), uv, PARTICLE_ENERGY, age, color, texture );
+		// thin also close to the view, or it would look like a beam of timber there
+		const float thin = Q_min( width * ( 1.0f - 0.7f * along ), (( last + next ) * 0.5f - GetVieworg( )).Length() * 0.005f );
+		AddRibbon( last, next, thin, uv, PARTICLE_ENERGY, age, color, texture );
 
 		if( branches && Random( wave, jag + 3 ) < 0.16f )
 		{
