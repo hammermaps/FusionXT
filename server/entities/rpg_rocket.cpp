@@ -16,6 +16,7 @@
 #include "rpg_rocket.h"
 #include "entity_sounds.h"
 #include "visuals.h"
+#include "entity_templates.h"
 
 static const visual_default_t VISUAL_TRAIL = visual_default_t( "RPG.Trail" ).Model( "sprites/smoke.spr" )
 	.Life( 4.0f ).Beam( 5, 0 ).Color( 224, 224, 255 ).Alpha( 255 );
@@ -38,6 +39,7 @@ END_DATADESC()
 CRpgRocket *CRpgRocket::CreateRpgRocket(Vector vecOrigin, Vector vecAngles, CBaseEntity *pOwner, CRpg *pLauncher)
 {
 	CRpgRocket *pRocket = GetClassPtr((CRpgRocket *)NULL);
+	EntityTemplates_Inherit( pRocket, pOwner );
 	pLauncher->AddActiveRocket(); // register this missile as active for the launcher
 
 	UTIL_SetOrigin(pRocket, vecOrigin);

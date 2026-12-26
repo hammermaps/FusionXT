@@ -78,6 +78,19 @@ This works for attacks of the monsters that use the usual test (not the kicks an
 | `max_jump_speed` | fastest jump, a smaller value makes it shorter |
 | `max_jump_height` | highest point of the arc above the monster |
 
+## Projectiles
+
+`projectile` sets the damage of what the entity launches: spikes, spores, guts, bolts, shock beams, rockets and grenades. Damage is written like that of a melee attack.
+
+```json
+"projectile": {
+	"direct_damage_info": { "damage": 15 },
+	"radius_damage_info": { "damage_info": { "damage": 60 }, "radius": 200 }
+}
+```
+
+`direct_damage_info` is the hit itself; hit groups don't change it. `radius_damage_info` is the explosion. For the weapons of the player, use the template `player`.
+
 ## Gibs
 
 `gib_disposition` lists the pieces a gibbed monster leaves behind, in place of the usual ones. A model of the map (key `gibmodel`) comes first.

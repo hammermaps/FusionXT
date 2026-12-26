@@ -150,7 +150,7 @@ void CCrossbowWeaponContext::FireSniperBolt()
 	else
 	{
 		// create a bolt
-		CCrossbowBolt *pBolt = CCrossbowBolt::BoltCreate();
+		CCrossbowBolt *pBolt = CCrossbowBolt::BoltCreate( CBaseEntity::Instance( player->pev ));
 		pBolt->SetAbsOrigin( tr.vecEndPos - vecDir * 10 );
 		pBolt->SetAbsAngles( UTIL_VecToAngles( vecDir ));
 		pBolt->pev->solid = SOLID_NOT;
@@ -218,7 +218,7 @@ void CCrossbowWeaponContext::FireBolt( void )
 	Vector vecDir	= gpGlobals->v_forward;
 
 	//CBaseEntity *pBolt = CBaseEntity::Create( "crossbow_bolt", vecSrc, anglesAim, m_pPlayer->edict() );
-	CCrossbowBolt *pBolt = CCrossbowBolt::BoltCreate();
+	CCrossbowBolt *pBolt = CCrossbowBolt::BoltCreate( CBaseEntity::Instance( player->pev ));
 	pBolt->SetAbsOrigin( vecSrc );
 	pBolt->SetAbsAngles( anglesAim );
 	pBolt->pev->owner = player->edict();

@@ -15,6 +15,7 @@
 
 #include "crossbow_bolt.h"
 #include "entity_sounds.h"
+#include "entity_templates.h"
 
 LINK_ENTITY_TO_CLASS( crossbow_bolt, CCrossbowBolt );
 
@@ -29,11 +30,12 @@ BEGIN_DATADESC( CCrossbowBolt )
 	DEFINE_FUNCTION( BoltTouch ),
 END_DATADESC()
 
-CCrossbowBolt *CCrossbowBolt::BoltCreate( void )
+CCrossbowBolt *CCrossbowBolt::BoltCreate( CBaseEntity *owner )
 {
 	// Create a new entity with CCrossbowBolt private data
 	CCrossbowBolt *pBolt = GetClassPtr( (CCrossbowBolt *)NULL );
 	pBolt->pev->classname = MAKE_STRING( "crossbow_bolt" );
+	EntityTemplates_Inherit( pBolt, owner );
 	pBolt->Spawn();
 
 	return pBolt;

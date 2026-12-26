@@ -79,6 +79,9 @@ int EntityTemplates_CheckMelee( const CBaseEntity *monster, int attack, float do
 // "leap_attack" of the monsters that jump at their enemy
 float EntityTemplates_LeapSpeed( const CBaseEntity *monster, float usual );
 float EntityTemplates_LeapHeight( const CBaseEntity *monster, float usual );
+// "projectile", before the damage rules of the victim
+void EntityTemplates_ProjectileDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage );
+void EntityTemplates_ProjectileRadius( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage, float &radius );
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual );
 void EntityTemplates_LeapPunch( const CBaseEntity *monster, CBaseEntity *hurt );	// after the usual punch
 // "gib_disposition": the pieces of the body, NULL without; the model of one of them, NULL: the usual one

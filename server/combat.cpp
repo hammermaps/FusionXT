@@ -41,6 +41,15 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 extern Vector VecBModelOrigin( entvars_t* pevBModel );
 extern entvars_t *g_pevLastInflictor;
 
+// how many explosions are being applied right now
+int g_radiusDamageDepth = 0;
+
+struct CRadiusDamageScope
+{
+	CRadiusDamageScope() { g_radiusDamageDepth++; }
+	~CRadiusDamageScope() { g_radiusDamageDepth--; }
+};
+
 #define GERMAN_GIB_COUNT		4
 #define HUMAN_GIB_COUNT		6
 #define ALIEN_GIB_COUNT		4
@@ -1056,6 +1065,10 @@ int CBaseMonster :: TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker,
 	if (!pev->takedamage)
 		return 0;
 
+	// the player has done this before his armor, explosions in RadiusDamage
+	if( !IsPlayer( ))
+		EntityTemplates_ProjectileDamage( pevInflictor, pevAttacker, flDamage );
+
 	if( !EntityTemplates_TakeDamage( this, pevInflictor, pevAttacker, flDamage, bitsDamageType ))
 		return 0;
 
@@ -1285,6 +1298,9 @@ void RadiusDamage( Vector vecSrc, entvars_t *pevInflictor, entvars_t *pevAttacke
 	TraceResult	tr;
 	float		flAdjustedDamage, falloff;
 	Vector		vecSpot;
+
+	EntityTemplates_ProjectileRadius( pevInflictor, pevAttacker, flDamage, flRadius );
+	const CRadiusDamageScope radiusDamage;	// no direct hits in here
 
 	if ( flRadius )
 		falloff = flDamage / flRadius;

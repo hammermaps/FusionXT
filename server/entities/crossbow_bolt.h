@@ -44,5 +44,5 @@ class CCrossbowBolt : public CBaseEntity
 
 	DECLARE_DATADESC();
 public:
-	static CCrossbowBolt *BoltCreate( void );
+	static CCrossbowBolt *BoltCreate( CBaseEntity *owner );
 };

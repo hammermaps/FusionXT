@@ -111,6 +111,8 @@ namespace
 		std::optional<template_skill_t>	leapDamage;
 		std::optional<float>	leapSpeed, leapHeight;
 		std::optional<Vector>	leapPunch;
+		// "projectile": damage of what the entity launches
+		std::optional<template_skill_t>	projectileDamage, projectileRadiusDamage, projectileRadius;
 	};
 
 	struct named_value_t
@@ -194,6 +196,7 @@ namespace
 				"check_melee_attack1": { "type": "object", "properties": { "distance": { "type": "number" }, "dot": { "type": "number" } }, "additionalProperties": false },
 				"check_melee_attack2": { "type": "object", "properties": { "distance": { "type": "number" }, "dot": { "type": "number" } }, "additionalProperties": false },
 				"leap_attack": { "type": "object" },
+				"projectile": { "type": "object" },
 				"gib_disposition": { "type": "array", "items": { "type": "object", "properties": {
 					"count": { "type": "integer", "minimum": 0, "maximum": 32 },
 					"body": { "type": "integer", "minimum": 0 }, "min_body": { "type": "integer", "minimum": 0 }, "max_body": { "type": "integer", "minimum": 0 },
@@ -231,7 +234,7 @@ namespace
 		"inherits", "own_visual", "gib_visual", "classify", "health", "size", "blood", "field_of_view", "visuals", "soundscripts",
 		"sound_replacement", "precached_sounds", "precached_soundscripts", "speech_prefix", "npc_behavior", "take_damage", "trace_attack", "pain", "passive_regeneration", "active_regeneration", "regeneration_resource", "power_shield", "cloaking", "loot_drop", "equipment_drop", "skill",
 		"children",
-		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
+		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "projectile", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
 	};
 
 	std::map<std::string, entity_template_t, config::NoCase> g_templates;
@@ -436,6 +439,8 @@ namespace
 			}
 			if( value.HasMember( "leap_attack" ))
 				ReadLeap( name, value["leap_attack"], result );
+			if( value.HasMember( "projectile" ))
+				ReadProjectile( name, value["projectile"], result );
 			if( value.HasMember( "gib_disposition" ))
 				ReadGibs( name, value["gib_disposition"], result );
 			if( value.HasMember( "soundmask" ))
@@ -661,6 +666,36 @@ namespace
 					result.leapHeight = member.value.GetFloat();
 				else if( !FStrEq( key, "damage_info" ) && !FStrEq( key, "punchangle" ))
 					m_unsupported.insert( std::string( "leap_attack/" ) + key );
+			}
+		}
+
+		void ReadProjectile( const std::string &name, const rapidjson::Value &value, entity_template_t &result )
+		{
+			const auto read = [&]( const rapidjson::Value &object, const char *key, std::optional<template_skill_t> &target )
+			{
+				if( !object.IsObject() || !object.HasMember( key ))
+					return;
+				template_skill_t skill;
+				const std::string message = ReadTemplateSkill( object[key], skill );
+				if( message.empty( ))
+					target = skill;
+				else
+					Report( name, "\"projectile\": " + message );
+			};
+
+			for( const auto &member : value.GetObject( ))
+			{
+				const char *key = member.name.GetString();
+				if( FStrEq( key, "direct_damage_info" ))
+					read( member.value, "damage", result.projectileDamage );
+				else if( FStrEq( key, "radius_damage_info" ) && member.value.IsObject( ))
+				{
+					read( member.value, "radius", result.projectileRadius );
+					if( member.value.HasMember( "damage_info" ))
+						read( member.value["damage_info"], "damage", result.projectileRadiusDamage );
+				}
+				else
+					m_unsupported.insert( std::string( "projectile/" ) + key );
 			}
 		}
 
@@ -1762,6 +1797,42 @@ float EntityTemplates_LeapHeight( const CBaseEntity *monster, float usual )
 {
 	const entity_template_t *source = TemplateOf( monster );
 	return source && source->leapHeight ? *source->leapHeight : usual;
+}
+
+// the template which says what a projectile does: its own one or that of the entity which has launched it
+static const entity_template_t *ProjectileSource( entvars_t *pevInflictor, entvars_t *pevAttacker,
+	std::optional<template_skill_t> entity_template_t::*value )
+{
+	// who does the damage himself, has no projectile
+	if( g_templates.empty() || !pevInflictor || !pevAttacker || pevInflictor == pevAttacker || FBitSet( pevInflictor->flags, FL_CLIENT ))
+		return nullptr;
+	const CBaseEntity *projectile = CBaseEntity::Instance( pevInflictor );
+	if( !projectile )
+		return nullptr;
+	for( const entity_template_t *source : { TemplateOf( projectile ), Find( projectile->m_iszOwnerTemplate ) } )
+	{
+		if( source && source->*value )
+			return source;
+	}
+	return nullptr;
+}
+
+extern int g_radiusDamageDepth;	// combat.cpp
+
+void EntityTemplates_ProjectileDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage )
+{
+	if( g_radiusDamageDepth > 0 )
+		return;
+	if( const entity_template_t *source = ProjectileSource( pevInflictor, pevAttacker, &entity_template_t::projectileDamage ))
+		damage = PickValue( *source->projectileDamage, damage );
+}
+
+void EntityTemplates_ProjectileRadius( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage, float &radius )
+{
+	if( const entity_template_t *source = ProjectileSource( pevInflictor, pevAttacker, &entity_template_t::projectileRadiusDamage ))
+		damage = PickValue( *source->projectileRadiusDamage, damage );
+	if( const entity_template_t *source = ProjectileSource( pevInflictor, pevAttacker, &entity_template_t::projectileRadius ))
+		radius = PickValue( *source->projectileRadius, radius );
 }
 
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual )

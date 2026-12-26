@@ -82,7 +82,7 @@ namespace
 	{
 		if ( launch.speed <= 0.0f && UTIL_PointContents( launch.origin ) == CONTENTS_WATER )
 			speed *= 0.5f;
-		CCrossbowBolt *bolt = CCrossbowBolt::BoltCreate();
+		CCrossbowBolt *bolt = CCrossbowBolt::BoltCreate( launch.owner );
 		UTIL_SetOrigin( bolt, launch.origin );
 		bolt->SetAbsAngles( launch.angles );
 		bolt->pev->owner = launch.owner->edict();

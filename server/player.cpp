@@ -24,6 +24,7 @@
 #include "util.h"
 
 #include "cbase.h"
+#include "entity_templates.h"
 #include "env_weather.h"
 #include "player.h"
 #include "monster_info.h"
@@ -377,6 +378,8 @@ int CBasePlayer :: TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, 
 
 	if( m_bCameraProtects && m_hCamera != NULL )
 		return 0;
+
+	EntityTemplates_ProjectileDamage( pevInflictor, pevAttacker, flDamage );
 
 	flBonus = 1.0f / ArmorStrength();	// points of armor that a point of health costs
 	flRatio = ARMOR_RATIO;

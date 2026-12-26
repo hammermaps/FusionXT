@@ -20,6 +20,7 @@
 
 #include "ggrenade.h"
 #include "soundent.h"
+#include "entity_templates.h"
 
 LINK_ENTITY_TO_CLASS( grenade, CGrenade );
 
@@ -373,6 +374,7 @@ void CGrenade:: Spawn( void )
 CGrenade *CGrenade::ShootContact( entvars_t *pevOwner, Vector vecStart, Vector vecVelocity )
 {
 	CGrenade *pGrenade = GetClassPtr( (CGrenade *)NULL );
+	EntityTemplates_Inherit( pGrenade, pevOwner ? CBaseEntity::Instance( pevOwner ) : nullptr );
 	pGrenade->Spawn();
 	// contact grenades arc lower
 	pGrenade->pev->gravity = 0.5;// lower gravity since grenade is aerodynamic and engine doesn't know it.
@@ -401,6 +403,7 @@ CGrenade *CGrenade::ShootContact( entvars_t *pevOwner, Vector vecStart, Vector v
 CGrenade * CGrenade:: ShootTimed( entvars_t *pevOwner, Vector vecStart, Vector vecVelocity, float time )
 {
 	CGrenade *pGrenade = GetClassPtr( (CGrenade *)NULL );
+	EntityTemplates_Inherit( pGrenade, pevOwner ? CBaseEntity::Instance( pevOwner ) : nullptr );
 	pGrenade->Spawn();
 
 	UTIL_SetOrigin( pGrenade, vecStart );
@@ -439,6 +442,7 @@ CGrenade * CGrenade:: ShootTimed( entvars_t *pevOwner, Vector vecStart, Vector v
 CGrenade * CGrenade :: ShootSatchelCharge( entvars_t *pevOwner, Vector vecStart, Vector vecVelocity )
 {
 	CGrenade *pGrenade = GetClassPtr( (CGrenade *)NULL );
+	EntityTemplates_Inherit( pGrenade, pevOwner ? CBaseEntity::Instance( pevOwner ) : nullptr );
 	pGrenade->pev->movetype = MOVETYPE_BOUNCE;
 	pGrenade->pev->classname = MAKE_STRING( "grenade" );
 	

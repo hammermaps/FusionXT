@@ -17,6 +17,7 @@
 #include "soundent.h"
 #include "entity_sounds.h"
 #include "visuals.h"
+#include "entity_templates.h"
 
 LINK_ENTITY_TO_CLASS( grenaderound, CGrenadeRound );
 
@@ -54,6 +55,7 @@ void CGrenadeRound::Spawn( void )
 CGrenadeRound *CGrenadeRound::Shoot( CBaseEntity *owner, const Vector &origin, const Vector &angles, const Vector &direction, float speed, float time )
 {
 	CGrenadeRound *round = GetClassPtr( (CGrenadeRound *)NULL );
+	EntityTemplates_Inherit( round, owner );
 	round->Spawn();
 	UTIL_SetOrigin( round, origin );
 	round->SetAbsAngles( angles );
