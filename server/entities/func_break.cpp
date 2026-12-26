@@ -742,6 +742,9 @@ static int ThrowBodyShards( const Vector &center, const Vector &size, const Vect
 		pGib->m_startFadeTime = gpGlobals->time + pGib->m_lifeTime + 5.0f;
 		pGib->SetTouch( NULL );
 		pGib->pev->scale = scale > 0.0f ? scale : 1.0f;
+		// small ones: a low sun would draw their shadows as long dark patches
+		if( pGib->pev->scale <= 0.5f )
+			SetBits( pGib->pev->effects, EF_NOSHADOW );
 		if( transparent )
 		{
 			pGib->pev->rendermode = kRenderTransTexture;
@@ -907,6 +910,8 @@ const char *CBreakable :: DamageDecal( int bitsDamageType )
 
 	return CBaseEntity::DamageDecal( bitsDamageType );
 }
+#define DEBRIS_STONES	"models/blast_stones.mdl"	// own model, scripts/make_stone_model.py
+
 // which pieces fit the material under an explosion
 static const struct
 {
@@ -920,9 +925,7 @@ static const struct
 	{ "computer", "models/computergibs.mdl" },
 	{ "wood", "models/woodgibs.mdl" },
 	{ "glass", "models/glassgibs.mdl" },
-	{ "tile", "models/ceilinggibs.mdl" },
-	{ "dirt", "models/rockgibs.mdl" },
-	{ "", "models/cindergibs.mdl" },	// concrete and everything else
+	{ "", DEBRIS_STONES },	// concrete, tile, dirt and everything else
 };
 
 static int g_debrisModels[sizeof( g_debris ) / sizeof( g_debris[0] )];
@@ -960,7 +963,9 @@ void UTIL_BlastDebris( const TraceResult &tr, float magnitude )
 
 		if( g_debrisModels[i] )
 		{
-			const int count = bound( 3, (int)( magnitude / 20.0f ), 10 );
+			// more of the small stones than of the bigger pieces
+			const bool stones = !g_debris[i].material[0];
+			const int count = bound( 3, (int)( magnitude / ( stones ? 9.0f : 20.0f )), stones ? 16 : 10 );
 			CBreakable::ThrowGibs( tr.vecEndPos + tr.vecPlaneNormal * 12.0f, Vector( 48.0f, 48.0f, 8.0f ), tr.vecPlaneNormal * 220.0f, g_debrisModels[i], count, 0, 0.5f );
 		}
 		return;
