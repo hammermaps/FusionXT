@@ -10,5 +10,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 void Blast_Clear( void );
 // scale: the one of the explosion sprite
 void Blast_Start( const Vector &origin, float scale );
+// what the player feels: shaken view and blurred sight
+void Blast_ApplyShake( Vector &origin, Vector &angles );
+float Blast_Blur( void );	// 0 - 1
+// plays sounds which come later, once per frame
+void Blast_Think( void );
 // adds the quads of all running explosions to the transparent list of the view
 void Blast_AddToDrawList( void );

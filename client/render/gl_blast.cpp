@@ -12,6 +12,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "gl_cvars.h"
 #include "gl_blast.h"
 #include "const.h"
+#include "pm_defs.h"
+#include "event_api.h"
 
 static constexpr int MAX_BLASTS = 8;
 static constexpr int PUFFS = 9;
@@ -31,10 +33,30 @@ struct blast_t
 
 static blast_t g_blasts[MAX_BLASTS];
 
+static constexpr float HEAR_RANGE = 450.0f;	// ringing and blurred sight, per size
+static constexpr float SHAKE_RANGE = 1300.0f;
+static constexpr float SOUND_SPEED = 13500.0f;	// units per second
+static constexpr float RUMBLE_RANGE = 5000.0f;
+
+// what the player feels of the last explosions
+struct blast_feel_t
+{
+	float	shake = 0.0f, shakeStart = 0.0f, shakeLength = 1.0f;
+	float	blur = 0.0f, blurStart = 0.0f, blurLength = 1.0f;
+	float	rumbleTime = -1.0f, rumbleVolume = 0.0f;
+	int		rumblePitch = 100;
+	struct { Vector origin; float time; } last[MAX_BLASTS];	// to see a sprite only once
+};
+
+static blast_feel_t g_feel;
+
 void Blast_Clear( void )
 {
 	for( blast_t &blast : g_blasts )
 		blast.start = -1.0f;
+	g_feel = blast_feel_t();
+	for( auto &last : g_feel.last )
+		last.time = -100.0f;
 }
 
 static bool Running( const blast_t &blast, float time )
@@ -42,32 +64,146 @@ static bool Running( const blast_t &blast, float time )
 	return blast.start >= 0.0f && time >= blast.start && time - blast.start < LIFETIME;
 }
 
+// value of an effect which dies away
+static float Remaining( float strength, float start, float length, float time )
+{
+	if( time < start || time >= start + length )
+		return 0.0f;
+	const float left = 1.0f - ( time - start ) / length;
+	return strength * left * left;
+}
+
+// a sound of its own which only the player hears; a static channel, so none replaces another
+static void PlayForPlayer( const char *name, float volume, int pitch )
+{
+	const cl_entity_t *player = gEngfuncs.GetLocalPlayer();
+	if( player )
+		gEngfuncs.pEventAPI->EV_PlaySound( player->index, (float *)&tr.cached_vieworigin, CHAN_STATIC, name, volume, ATTN_NONE, 0, pitch );
+}
+
+// the stronger the closer: shaken view, blurred sight, ringing in the ears, or a distant rumble
+static void Feel( const Vector &origin, float size, float time )
+{
+	if( !CVAR_TO_BOOL( r_blast_feel ))
+		return;
+
+	const Vector eye = tr.cached_vieworigin;
+	const float distance = ( origin - eye ).Length();
+
+	// a wall between them takes much of the pressure
+	pmtrace_t trace;
+	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
+	gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&eye, (float *)&origin, PM_WORLD_ONLY, -1, &trace );
+	const float cover = trace.fraction < 0.95f ? 0.4f : 1.0f;
+
+	const float close = bound( 0.0f, 1.0f - distance / ( HEAR_RANGE * size ), 1.0f ) * cover;
+	float quake = bound( 0.0f, 1.0f - distance / ( SHAKE_RANGE * size ), 1.0f );
+	quake = quake * quake * cover;
+
+	if( quake * size > Remaining( g_feel.shake, g_feel.shakeStart, g_feel.shakeLength, time ))
+	{
+		g_feel.shake = Q_min( quake * size, 1.5f );
+		g_feel.shakeStart = time;
+		g_feel.shakeLength = 0.6f + 1.2f * quake;
+	}
+
+	if( close > 0.1f )
+	{
+		if( close > Remaining( g_feel.blur, g_feel.blurStart, g_feel.blurLength, time ))
+		{
+			g_feel.blur = close;
+			g_feel.blurStart = time;
+			g_feel.blurLength = 0.8f + 3.0f * close;
+		}
+		PlayForPlayer( close > 0.45f ? "player/blast_ring_long.wav" : "player/blast_ring_short.wav", 0.25f + 0.55f * close, PITCH_NORM );
+	}
+
+	if( quake > 0.15f )
+		PlayForPlayer( "player/blast_thump.wav", Q_min( quake * 1.5f, 1.0f ), PITCH_NORM );
+	else if( distance < RUMBLE_RANGE )
+	{
+		// far away: later, deeper and weaker
+		const float far = distance / RUMBLE_RANGE;
+		g_feel.rumbleTime = time + distance / SOUND_SPEED;
+		g_feel.rumbleVolume = 0.8f * ( 1.0f - far ) * ( cover < 1.0f ? 0.7f : 1.0f );
+		g_feel.rumblePitch = int( 110.0f - 40.0f * far );
+	}
+}
+
+void Blast_Think( void )
+{
+	if( g_feel.rumbleTime >= 0.0f && GET_CLIENT_TIME() >= g_feel.rumbleTime )
+	{
+		g_feel.rumbleTime = -1.0f;
+		PlayForPlayer( "player/blast_rumble.wav", g_feel.rumbleVolume, g_feel.rumblePitch );
+	}
+}
+
+void Blast_ApplyShake( Vector &origin, Vector &angles )
+{
+	const float time = GET_CLIENT_TIME();
+	const float shake = Remaining( g_feel.shake, g_feel.shakeStart, g_feel.shakeLength, time );
+	if( shake <= 0.001f )
+		return;
+
+	const float t = time * 38.0f;
+	angles.x += shake * 4.0f * sinf( t * 1.31f );
+	angles.y += shake * 3.0f * sinf( t * 0.97f + 1.7f );
+	angles.z += shake * 5.0f * sinf( t * 0.73f + 4.1f );
+	origin.x += shake * 5.0f * sinf( t * 1.13f + 2.2f );
+	origin.y += shake * 5.0f * sinf( t * 0.89f + 5.3f );
+	origin.z += shake * 6.0f * sinf( t * 1.49f );
+}
+
+float Blast_Blur( void )
+{
+	// stays for a while and clears towards the end
+	const float age = GET_CLIENT_TIME() - g_feel.blurStart;
+	if( age < 0.0f || age >= g_feel.blurLength )
+		return 0.0f;
+	const float part = age / g_feel.blurLength;
+	return g_feel.blur * ( 1.0f - part * part );
+}
+
 void Blast_Start( const Vector &origin, float scale )
 {
+	const float time = GET_CLIENT_TIME();
+	const float size = bound( 0.5f, ( scale > 0.0f ? scale : 3.0f ) / 3.0f, 2.5f );
+
+	// the sprite is seen in every frame
+	int oldest = 0;
+	for( int i = 0; i < MAX_BLASTS; i++ )
+	{
+		auto &last = g_feel.last[i];
+		if( time >= last.time && time - last.time < 1.5f && ( last.origin - origin ).Length() < 64.0f )
+			return;
+		if( last.time < g_feel.last[oldest].time )
+			oldest = i;
+	}
+	g_feel.last[oldest].origin = origin;
+	g_feel.last[oldest].time = time;
+
+	if( POINT_CONTENTS( (Vector &)origin ) != CONTENTS_EMPTY )
+		return;
+
+	Feel( origin, size, time );
+
 	if( !CVAR_TO_BOOL( r_blast_effects ))
 		return;
 
-	const float time = GET_CLIENT_TIME();
 	blast_t *slot = &g_blasts[0];
-
 	for( blast_t &blast : g_blasts )
 	{
-		// the sprite is seen in every frame
-		if( Running( blast, time ) && time - blast.start < 1.5f && ( blast.origin - origin ).Length() < 64.0f )
-			return;
 		if( !Running( blast, time ))
 			slot = &blast;
 		else if( Running( *slot, time ) && blast.start < slot->start )
 			slot = &blast;
 	}
 
-	if( POINT_CONTENTS( (Vector &)origin ) != CONTENTS_EMPTY )
-		return;
-
 	slot->origin = origin;
 	slot->light = R_ParticleMapLight( origin );
 	slot->start = time;
-	slot->size = bound( 0.5f, ( scale > 0.0f ? scale : 3.0f ) / 3.0f, 2.5f );
+	slot->size = size;
 	slot->seed = RANDOM_LONG( 0, 0xFFFF );
 }
 

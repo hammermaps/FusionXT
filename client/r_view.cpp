@@ -929,6 +929,7 @@ void V_CalcFirstPersonRefdef( struct ref_params_s *pparams )
 
 	gEngfuncs.V_CalcShake();
 	gEngfuncs.V_ApplyShake( pparams->vieworg, pparams->viewangles, 1.0f );
+	RendererAPI().ApplyBlastShake( pparams->vieworg, pparams->viewangles );
 
 	V_CalcSendOrigin( pparams );
 

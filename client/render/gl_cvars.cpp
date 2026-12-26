@@ -41,6 +41,7 @@ cvar_t *r_light_batch;
 cvar_t *r_light_budget;
 cvar_t *r_effect_lights;
 cvar_t *r_blast_effects;
+cvar_t *r_blast_feel;
 cvar_t *r_lightmap_budget;
 cvar_t *r_texture_budget;
 cvar_t *r_geometry_budget;
@@ -240,6 +241,7 @@ void R_InitializeConVars()
 	r_light_budget = CVAR_REGISTER("r_light_budget", "16", FCVAR_ARCHIVE);
 	r_effect_lights = CVAR_REGISTER("r_effect_lights", "24", FCVAR_ARCHIVE);
 	r_blast_effects = CVAR_REGISTER("r_blast_effects", "1", FCVAR_ARCHIVE);
+	r_blast_feel = CVAR_REGISTER("r_blast_feel", "1", FCVAR_ARCHIVE);
 	r_lightmap_budget = CVAR_REGISTER("r_lightmap_budget", "0", FCVAR_ARCHIVE);
 	r_texture_budget = CVAR_REGISTER("r_texture_budget", "0", FCVAR_ARCHIVE);
 	r_geometry_budget = CVAR_REGISTER("r_geometry_budget", "0", FCVAR_ARCHIVE);

@@ -73,6 +73,7 @@ typedef struct client_renderer_api_s
 	void	(*CreateDecal)( const Vector &p, const Vector &n, float ang, const char *sz, int flags, int eIdx, int mIdx, bool source );
 	void	(*CreateAurora)( cl_entity_t *ent, const char *file, int attachment, float lifetime );
 	void	(*RemoveAurora)( cl_entity_t *ent );
+	void	(*ApplyBlastShake)( Vector &origin, Vector &angles );	// explosions near the view
 	void	(*GunSmoke)( const Vector &pos, int count );
 
 	// weather

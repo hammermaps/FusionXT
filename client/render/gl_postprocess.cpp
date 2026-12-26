@@ -9,6 +9,7 @@
 #include "gl_common.h"
 #include "const.h"
 #include "gl_local.h"
+#include "gl_blast.h"
 #include "gl_sky_clouds.h"
 #include "stringlib.h"
 #include "gl_world.h"
@@ -877,6 +878,21 @@ void RenderUnderwaterBlur( void )
 
 	GL_DEBUG_SCOPE();
 	RenderBlur( blurX, blurY );
+}
+
+// sight after an explosion close by
+void RenderBlastBlur( void )
+{
+	Blast_Think();
+
+	const float strength = Blast_Blur();
+	if( strength <= 0.02f || !RP_NORMALPASS( ))
+		return;
+
+	GL_DEBUG_SCOPE();
+	// the picture sways a little while the eyes find it again
+	const float sway = 0.04f * sinf( tr.time * 7.0f );
+	RenderBlur( strength * ( 0.3f + sway ), strength * ( 0.3f - sway ));
 }
 
 void RenderNerveGasBlur( void )

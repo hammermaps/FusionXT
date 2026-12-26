@@ -514,6 +514,7 @@ void GL_BackendEndFrame( ref_viewpass_t *rvp, RefParams params )
 	RenderDOF();				// 2D
 	RenderNerveGasBlur();		// 2D
 	RenderUnderwaterBlur();		// 2D
+	RenderBlastBlur();			// 2D
 	if (hdr_rendering)
 	{
 		const bool addBloom = RenderBloom();

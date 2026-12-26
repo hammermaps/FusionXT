@@ -1028,6 +1028,7 @@ void InitPostEffects();
 void InitPostprocessShaders();
 void RenderDOF();
 void RenderUnderwaterBlur();
+void RenderBlastBlur();
 void RenderNerveGasBlur();
 void RenderPostprocessing();
 void RenderSunShafts();
