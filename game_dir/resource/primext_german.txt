@@ -52,5 +52,6 @@
 "Always the same" "Immer gleich"
 "Explosion shake" "Explosionswackeln"
 "Ringing after explosions" "Pfeifen nach Explosionen"
+"Subtitles" "Untertitel"
 }
 }

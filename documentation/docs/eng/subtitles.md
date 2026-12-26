@@ -35,6 +35,6 @@ A translation goes to `sound/captions_<language>.txt`, for example `sound/captio
 
 ## Settings
 
-`cl_subtitles 0` turns the subtitles off. The size follows `con_fontscale` and `hud_scale`.
+`cl_subtitles 0` turns the subtitles off, as does "Subtitles" in the audio settings of the menu. The size follows `con_fontscale` and `hud_scale`.
 
 The console shows the line of every wrong entry when a map is loaded. The files are read again with each map.
