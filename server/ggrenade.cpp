@@ -21,6 +21,7 @@
 #include "ggrenade.h"
 #include "soundent.h"
 #include "entity_templates.h"
+#include "func_break.h"
 
 LINK_ENTITY_TO_CLASS( grenade, CGrenade );
 
@@ -115,6 +116,8 @@ void CGrenade::Explode( TraceResult *pTrace, int bitsDamageType )
 	}
 
 	EmitSoundScript( "BaseGrenade.Debris" );
+	if( iContents != CONTENTS_WATER )
+		UTIL_BlastDebris( *pTrace, pev->dmg );
 
 	pev->effects |= EF_NODRAW;
 	SetThink( &CGrenade::Smoke );

@@ -25,6 +25,8 @@
 #include "entity_sounds.h"
 #include "game.h"
 #include "monsters.h"
+#include "filesystem_utils.h"
+#include "material.h"
 
 extern DLL_GLOBAL Vector		g_vecAttackDir;
 
@@ -904,4 +906,63 @@ const char *CBreakable :: DamageDecal( int bitsDamageType )
 	}
 
 	return CBaseEntity::DamageDecal( bitsDamageType );
+}
+// which pieces fit the material under an explosion
+static const struct
+{
+	const char	*material;	// part of its name
+	const char	*model;
+} g_debris[] =
+{
+	{ "metal", "models/metalplategibs.mdl" },
+	{ "vent", "models/metalplategibs.mdl" },
+	{ "grate", "models/metalplategibs.mdl" },
+	{ "computer", "models/computergibs.mdl" },
+	{ "wood", "models/woodgibs.mdl" },
+	{ "glass", "models/glassgibs.mdl" },
+	{ "tile", "models/ceilinggibs.mdl" },
+	{ "dirt", "models/rockgibs.mdl" },
+	{ "", "models/cindergibs.mdl" },	// concrete and everything else
+};
+
+static int g_debrisModels[sizeof( g_debris ) / sizeof( g_debris[0] )];
+
+void UTIL_PrecacheBlastDebris( void )
+{
+	for( size_t i = 0; i < sizeof( g_debris ) / sizeof( g_debris[0] ); i++ )
+		g_debrisModels[i] = fs::FileExists( g_debris[i].model ) ? PRECACHE_MODEL( g_debris[i].model ) : 0;
+}
+
+void UTIL_BlastDebris( const TraceResult &tr, float magnitude )
+{
+	if( !CVAR_GET_FLOAT( "sv_blast_debris" ) || tr.flFraction >= 1.0f || !tr.pHit || UTIL_PointContents( tr.vecEndPos + tr.vecPlaneNormal * 8.0f ) != CONTENTS_EMPTY )
+		return;
+
+	CBaseEntity *hit = CBaseEntity::Instance( tr.pHit );
+	const matdef_t *material = NULL;
+
+	if( hit && hit->pev->solid == SOLID_CUSTOM && tr.materialHash )
+	{
+		material = COM_FindMaterial( tr.materialHash )->effects;
+	}
+	else if( hit && hit->pev->solid == SOLID_BSP )
+	{
+		msurface_t *surface = TRACE_SURFACE( hit->edict(), tr.vecEndPos + tr.vecPlaneNormal * 8.0f, tr.vecEndPos - tr.vecPlaneNormal * 8.0f );
+		if( surface )
+			material = COM_MatDefFromSurface( surface, tr.vecEndPos );
+	}
+
+	const char *name = material ? material->name : "";
+	for( size_t i = 0; i < sizeof( g_debris ) / sizeof( g_debris[0] ); i++ )
+	{
+		if( g_debris[i].material[0] && !Q_stristr( name, g_debris[i].material ))
+			continue;
+
+		if( g_debrisModels[i] )
+		{
+			const int count = bound( 3, (int)( magnitude / 20.0f ), 10 );
+			CBreakable::ThrowGibs( tr.vecEndPos + tr.vecPlaneNormal * 12.0f, Vector( 48.0f, 48.0f, 8.0f ), tr.vecPlaneNormal * 220.0f, g_debrisModels[i], count, 0, 0.5f );
+		}
+		return;
+	}
 }

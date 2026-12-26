@@ -42,6 +42,10 @@ typedef enum { matGlass = 0, matWood, matMetal, matFlesh, matCinderBlock, matCei
 #define	NUM_SHARDS 6 // this many shards spawned when breakable objects break;
 #define MAX_SPAWN_OBJECTS	39	// number of entries in pSpawnObjects[]
 
+// pieces of the ground which an explosion throws up, "sv_blast_debris"
+void UTIL_PrecacheBlastDebris( void );
+void UTIL_BlastDebris( const TraceResult &tr, float magnitude );
+
 class CBreakable : public CBaseDelay
 {
 	DECLARE_CLASS( CBreakable, CBaseDelay );

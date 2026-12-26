@@ -36,6 +36,7 @@
 #include "user_messages.h"
 #include "shell_casing.h"
 #include "filesystem_utils.h"
+#include "func_break.h"
 
 extern int gEvilImpulse101;
 
@@ -360,6 +361,7 @@ bool optional_weapon_t::IsAvailable() const
 void W_Precache(void)
 {
 	PrecacheShellCasings();
+	UTIL_PrecacheBlastDebris();
 
 	memset( CBaseWeaponContext::ItemInfoArray, 0, sizeof(CBaseWeaponContext::ItemInfoArray) );
 	memset( CBaseWeaponContext::AmmoInfoArray, 0, sizeof(CBaseWeaponContext::AmmoInfoArray) );

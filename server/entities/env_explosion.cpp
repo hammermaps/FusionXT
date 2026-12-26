@@ -20,6 +20,7 @@
 
 */
 #include "env_explosion.h"
+#include "func_break.h"
 
 BEGIN_DATADESC( CEnvExplosion )
 	DEFINE_FIELD( m_iMagnitude, FIELD_INTEGER ),
@@ -128,6 +129,9 @@ void CEnvExplosion::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 
 	SetThink( &CEnvExplosion::Smoke );
 	pev->nextthink = gpGlobals->time + 0.3;
+
+	if( !( pev->spawnflags & SF_ENVEXPLOSION_NOSPARKS ))
+		UTIL_BlastDebris( tr, m_iMagnitude );
 
 	// draw sparks
 	if ( !( pev->spawnflags & SF_ENVEXPLOSION_NOSPARKS ) )

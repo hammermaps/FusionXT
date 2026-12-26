@@ -57,5 +57,15 @@
 		"name": "tanks_demo",
 		"map": "tanks_demo",
 		"steps": ["-|god|sleep 15"]
+	},
+	{
+		"name": "blast_debris",
+		"map": "weather_demo",
+		"steps": [
+			"-|setpos -470 256 110|god|sleep 1",
+			"-|entity_create env_explosion origin \"-280 256 10\" iMagnitude 130 targetname ex spawnflags 2|sleep 1",
+			"-|entity_fire ex|sleep 2|developer 1|entity_list|sleep 1"
+		],
+		"expect": ["[0-9]+ gib\\b"]
 	}
 ]
