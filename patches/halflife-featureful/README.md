@@ -5,6 +5,8 @@ PrimeXT-GM. Only bugs that were reproduced with its unmodified code and are gone
 
 All patches change only the server library. None of them needs a change of the engine: they were tested with an unmodified Xash3D FWGS.
 
+Submitted on 27.12.2026: https://github.com/FreeSlave/halflife-featureful/pull/63
+
 Base: branch `featureful`, commit `e58793ee`. Apply with `git am 0*.patch` in this order.
 Each patch can also be used alone, only 0008 needs 0007.
 
@@ -40,6 +42,7 @@ Each patch can also be used alone, only 0008 needs 0007.
 - 0005 to 0016: no additional output. `trigger_changevalue` writes the results to the console with `-dev 2`, `trigger_motion` with its flag "Debug".
 - 0003: standalone program with the structure taken from the source file.
 - An osprey on a normal closed path flies exactly as before.
-- Not tested: Windows, the engine of Half-Life, saved games, single player.
+- 0018 was run in single player, with an unchanged server library.
+- Not tested: Windows, the engine of Half-Life, saved games.
 
 The maps are sources for `halflife.wad`. The sounds, models and `path_corner` settings are those of the game.
