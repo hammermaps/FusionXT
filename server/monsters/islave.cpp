@@ -562,6 +562,7 @@ BOOL CISlave :: CheckRangeAttack2 ( float flDot, float flDist )
 void CISlave :: StartTask ( Task_t *pTask )
 {
 	ClearBeams( );
+	m_iClawStrike = 0;	// glow and trail belong to the strikes of one attack
 
 	switch( pTask->iTask )
 	{
