@@ -24,6 +24,7 @@
 #include "util.h"
 #include "cbase.h"
 #include "items.h"
+#include "player_templates.h"
 #include "gamerules.h"
 #include "entity_templates.h"
 #include "player.h"
@@ -114,7 +115,7 @@ void CItem::ItemTouch( CBaseEntity *pOther )
 	CBasePlayer *pPlayer = (CBasePlayer *)pOther;
 
 	// ok, a player is touching this item, but can he have it?
-	if ( !g_pGameRules->CanHaveItem( pPlayer, this ) )
+	if ( !PlayerTemplates_AllowsItem( pPlayer, GetClassname( )) || !g_pGameRules->CanHaveItem( pPlayer, this ) )
 	{
 		// no? Ignore the touch.
 		return;
@@ -148,7 +149,7 @@ void CItem::ItemTouch( CBaseEntity *pOther )
 
 bool CItem::IsUsefulFor( CBasePlayer *pPlayer )
 {
-	return g_pGameRules->CanHaveItem( pPlayer, this ) != FALSE;
+	return PlayerTemplates_AllowsItem( pPlayer, GetClassname( )) && g_pGameRules->CanHaveItem( pPlayer, this ) != FALSE;
 }
 
 CBaseEntity* CItem::Respawn( void )

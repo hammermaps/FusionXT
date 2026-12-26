@@ -25,6 +25,7 @@
 
 #include "cbase.h"
 #include "entity_templates.h"
+#include "player_templates.h"
 #include "env_weather.h"
 #include "player.h"
 #include "monster_info.h"
@@ -143,6 +144,7 @@ BEGIN_DATADESC( CBasePlayer )
 	DEFINE_FIELD( m_iAdrenalineSaves, FIELD_INTEGER ),
 	DEFINE_FIELD( m_iSuppressed, FIELD_INTEGER ),
 	DEFINE_FIELD( m_flSpeedOverride, FIELD_FLOAT ),
+	DEFINE_FIELD( m_iszPlayerTemplate, FIELD_STRING ),
 	DEFINE_FIELD( m_bSpeedAbsolute, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flMaxArmor, FIELD_FLOAT ),
 	DEFINE_FIELD( m_flArmorStrength, FIELD_FLOAT ),
@@ -268,7 +270,11 @@ void CBasePlayer :: DeathSound( void )
 
 	// play one of the suit death alarms
 	//LRC- if no suit, then no flatline sound. (unless it's a deathmatch.)
-	if ( !HasWeapon( WEAPON_SUIT ) && !g_pGameRules->IsDeathmatch() )
+	const player_template_t *playerTemplate = PlayerTemplate( this );
+	const player_template_t::HevDead hevDead = playerTemplate ? playerTemplate->hevDead : player_template_t::HEV_DEAD_USUAL;
+	if( hevDead == player_template_t::HEV_DEAD_NEVER || ( hevDead == player_template_t::HEV_DEAD_SUIT && !HasWeapon( WEAPON_SUIT )))
+		return;
+	if ( hevDead != player_template_t::HEV_DEAD_ALWAYS && !HasWeapon( WEAPON_SUIT ) && !g_pGameRules->IsDeathmatch() )
 		return;
 
 	// play one of the suit death alarms
@@ -1900,6 +1906,13 @@ void CBasePlayer::PreThink(void)
 
 	if( m_flSpeedOverride > 0.0f )
 		pev->maxspeed = GetOverriddenSpeed();
+	else if( pev->maxspeed <= 0.0f )
+	{
+		// the usual speed of the template; a heavy weapon which slows the player counts before it
+		const player_template_t *playerTemplate = PlayerTemplate( this );
+		if( playerTemplate && playerTemplate->maxSpeed > 0.0f )
+			pev->maxspeed = playerTemplate->maxSpeed;
+	}
 	UpdateFlicker();
 
 	// So the correct flags get sent to client asap.
@@ -2541,7 +2554,8 @@ void CBasePlayer::SetSuitUpdate(char *name, int fgroup, int iNoRepeatTime)
 		return;
 
 	// clearing the queue (no name) is always possible
-	if ( name && !g_features.suit_sentences )
+	const player_template_t *playerTemplate = PlayerTemplate( this );
+	if( name && !( playerTemplate && playerTemplate->suitSentences ? *playerTemplate->suitSentences : g_features.suit_sentences ))
 		return;
 
 	if ( g_pGameRules->IsMultiplayer() )
@@ -3058,6 +3072,29 @@ ReturnSpot:
 	return pSpot->edict();
 }
 
+void CBasePlayer::ApplyPlayerTemplate( string_t name )
+{
+	// sounds and visuals of the previous template are given up as well
+	const player_template_t *previous = PlayerTemplate( this );
+	m_iszPlayerTemplate = name;
+	const player_template_t *next = PlayerTemplate( this );
+
+	if( next && !next->entTemplate.empty( ))
+		m_iszTemplate = ALLOC_STRING( next->entTemplate.c_str());
+	else if( previous && !previous->entTemplate.empty( ))
+		m_iszTemplate = iStringNull;
+
+	if( previous != next )
+		pev->maxspeed = 0.0f;	// set again in PreThink
+
+	if( next && next->suitSentences && !*next->suitSentences )
+	{
+		for( int i = 0; i < CSUITPLAYLIST; i++ )
+			m_rgSuitPlayList[i] = 0;
+		m_flSuitUpdate = 0.0f;
+	}
+}
+
 void CBasePlayer::Spawn( void )
 {
 	pev->classname		= MAKE_STRING("player");
@@ -3068,6 +3105,7 @@ void CBasePlayer::Spawn( void )
 	pev->movetype		= MOVETYPE_WALK;
 	pev->max_health		= pev->health;
 	g_engfuncs.pfnSetClientMaxspeed( edict(), 0.0f );	// a heavy weapon may have slowed the player
+	ApplyPlayerTemplate( m_iszPlayerTemplate );
 	pev->flags		   &= FL_PROXY;	// keep proxy flag sey by engine
 	pev->flags		   |= FL_CLIENT;
 	pev->air_finished	= gpGlobals->time + 12;

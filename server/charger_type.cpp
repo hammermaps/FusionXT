@@ -13,6 +13,7 @@
 *
 ****/
 #include "charger_type.h"
+#include "player_templates.h"
 #include "gamerules.h"
 #include "skill.h"
 #include "game_features.h"
@@ -27,7 +28,9 @@ const charger_type_t g_healthCharger =
 	"healthcharger_rate",
 	[]() { return (int)gSkillData.healthchargerCapacity; },
 	[]() { return g_pGameRules->FlHealthChargerRechargeTime(); },
-	[]( CBasePlayer *player ) { return player->HasWeapon( WEAPON_SUIT ) || g_features.nosuit_allow_healthcharger; },
+	[]( CBasePlayer *player ) { const player_template_t *source = PlayerTemplate( player );
+		const bool nosuit = source && source->nosuitHealthCharger ? *source->nosuitHealthCharger : g_features.nosuit_allow_healthcharger;
+		return player->HasWeapon( WEAPON_SUIT ) || nosuit; },
 	[]( CBasePlayer *player ) { return player->pev->max_health - player->pev->health; },
 	[]( CBasePlayer *player, float amount ) { player->TakeHealth( amount, DMG_GENERIC ); },
 };

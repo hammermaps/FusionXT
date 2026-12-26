@@ -5955,6 +5955,10 @@
 	ent_template(string) : "Template (templates/entities.json)"
 	model(studio) : "Alternative Model"
 ]
+@PointClass base(Targetname) size(-8 -8 -8, 8 8 8) = player_template : "Player template (templates/player.json)"
+[
+	netname(string) : "Template name (empty: default)"
+]
 @PointClass size(-16 -16 0, 16 16 36) base(Weapon, Parent, Targetx, Reflection) studio() = item_vial : "Small amount of health"
 [
 	master(target_destination) : "Master"

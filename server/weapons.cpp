@@ -20,6 +20,7 @@
 
 */
 
+#include "player_templates.h"
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
@@ -685,7 +686,7 @@ void CBasePlayerItem::DefaultTouch( CBaseEntity *pOther )
 	CBasePlayer *pPlayer = (CBasePlayer *)pOther;
 
 	// can I have this?
-	if ( !g_pGameRules->CanHavePlayerItem( pPlayer, this ) )
+	if ( !PlayerTemplates_AllowsItem( pPlayer, GetClassname( )) || !g_pGameRules->CanHavePlayerItem( pPlayer, this ) )
 	{
 		if ( gEvilImpulse101 )
 		{
@@ -952,7 +953,7 @@ void CBasePlayerAmmo::Spawn( void )
 
 bool CBasePlayerWeapon::IsUsefulFor( CBasePlayer *pPlayer )
 {
-	return g_pGameRules->CanHavePlayerItem( pPlayer, this ) != FALSE;
+	return PlayerTemplates_AllowsItem( pPlayer, GetClassname( )) && g_pGameRules->CanHavePlayerItem( pPlayer, this ) != FALSE;
 }
 
 CBaseEntity* CBasePlayerAmmo::Respawn( void )

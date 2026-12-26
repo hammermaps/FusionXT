@@ -30,6 +30,7 @@
 #include "warpball.h"
 #include "player_inventory.h"
 #include "object_hints.h"
+#include "player_templates.h"
 #include "nodes.h"
 #include "soundent.h"
 #include "client.h"
@@ -688,6 +689,7 @@ void CWorld :: Precache( void )
 	Warpballs_Load();
 	EntityTemplates_Load();
 	ObjectHints_Load();
+	PlayerTemplates_Load();
 	Inventory_Load();	// adds templates
 
 	if ( pev->gravity > 0.0f )

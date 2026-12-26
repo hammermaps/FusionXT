@@ -20,6 +20,7 @@ list(APPEND SVDLL_SOURCES
 	"game.cpp"
 	"globals.cpp"
 	"h_ai.cpp"
+	"player_templates.cpp"
 	"items.cpp"
 	"lights.cpp"
 	"mapents.cpp"
