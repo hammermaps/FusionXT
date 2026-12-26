@@ -39,6 +39,11 @@
 
 #define		ISLAVE_MAX_BEAMS	8
 
+// "weapons" of the entity: what the vortigaunt can call to its side, from featureful
+#define		ISLAVE_SNARKS		2
+#define		ISLAVE_HEADCRABS	4
+#define		ISLAVE_COIL_RADIUS	196.0f
+
 class CISlave : public CSquadMonster
 {
 	DECLARE_CLASS( CISlave, CSquadMonster );
@@ -88,6 +93,33 @@ public:
 	bool IsWounded( CBaseEntity *pEntity ) const;
 	Schedule_t *GetHealSchedule( void );
 	void Revive( CISlave *pDead );
+
+	// ring of lightning around the vortigaunt, from featureful ("islave_coil_attack")
+	bool WantsCoilAttack( void );
+	void CoilAttack( void );
+	// a snark or a headcrab at its side
+	const char *FamiliarName( void ) const;
+	bool CanSummon( void );
+	Vector FamiliarPosition( void ) const;
+	bool HasRoomAt( const Vector &position ) const;
+	void StartSummon( void );
+	void SummonFamiliar( void );
+	// a charge for the suit of a friendly player
+	bool WantsToCharge( CBasePlayer *pPlayer );
+	// glow of the hands, a boosted claw strike
+	void HandGlow( int side, int brightness );
+	bool CanBoostClaws( void ) const;
+	CBaseEntity *Claw( float damage, int damageType, int side );
+	void RunTask( Task_t *pTask );
+	int SequenceForActivity( Activity activity ) override;
+	void UpdateOnRemove( void ) override;
+
+	EHANDLE	m_hHandGlow[2];	// not saved, the sprites are temporary
+	EHANDLE	m_hFamiliar;
+	EHANDLE	m_hCharge;
+	float	m_flNextSummon;
+	bool	m_fLastAttackWasCoil;
+	int	m_iClawStrike;
 
 	int	m_iBravery;
 	CBeam	*m_pBeam[ISLAVE_MAX_BEAMS];

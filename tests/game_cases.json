@@ -120,5 +120,16 @@
 			"-|entity_list tumbleweed|sleep 1"
 		],
 		"expect": [" tumbleweed +name="]
+	},
+	{
+		"name": "vortigaunt_summon",
+		"map": "weather_demo",
+		"steps": [
+			"-|developer 1|setpos -520 256 90|god|sleep 1",
+			"-|entity_create monster_alien_slave targetname v weapons 4 origin \"-260 256 10\" angles \"0 180 0\"|sleep 2",
+			"-|entity_set v health 5|sleep 10",
+			"-|entity_list monster_headcrab|sleep 1"
+		],
+		"expect": [" monster_headcrab +name="]
 	}
 ]

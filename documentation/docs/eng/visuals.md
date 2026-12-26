@@ -57,7 +57,7 @@ The console command `dump_visuals [beginning of the name]` shows all visuals of 
 | `Kingpin.PlasmaBall`, `.Trail`, `.ShockInner`, `.ShockOuter`, `.EntLight` | `kingpin_plasma_ball` |
 | `Kingpin.PlasmaCluster.Sprite`, `.Leftover`, `.Beam`, `.BeamAlt`, `.Particle`, `.ParticleAlt`, `.EntLight` | `env_plasmacluster` |
 | `Kingpin.Glow`, `.Teleport`, `.TeleportTrailBeam`, `.Escape`, `.EscapeEnd`, `.EscapeWave`, `.DeathBeam`, `.DeathEndBeam`, `.EscapeBeam`, `.EscapeEndBeam`, `.PlasmaClusterBeam` | `monster_kingpin` |
-| `Vortigaunt.` `ZapBeam`, `PowerupBeam`, `RevivalBeam`, `PowerupLight`; colours for all of them: `ZapBeamColor`, `ArmBeamColor`, `BeamLightColor` | `monster_alien_slave` |
+| `Vortigaunt.` `ZapBeam`, `PowerupBeam`, `RevivalBeam`, `PowerupLight`, `CoilBeam`, `MeleeTrailBeam`, `SummonBeam`, `SummonSprite`, `SummonLight`, `HandGlow`, `ChargeToken`; colours for all of them: `ZapBeamColor`, `ArmBeamColor`, `BeamLightColor` | `monster_alien_slave` |
 | `Garg.` and `BabyGarg.` `Eye`, `FlameWide`, `FlameNarrow` | `monster_gargantua`, `monster_babygarg` |
 | `Houndeye.` `Wave1` (alone), `Wave2`, `Wave3`, `Wave4` (squads of two, three, four) | `monster_houndeye` |
 | `Controller.` `EnergyBall` (in the hands), `HeadOpenLight`, `HeadShootLight`, `EnergyBallLight`, `HeadBall`, `HeadBallBeam`, `HeadBallLight`, `ZapBall` | `monster_alien_controller` |

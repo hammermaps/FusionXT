@@ -6406,6 +6406,12 @@
 [
 	netname(string) : "Squad Name"
 	energy(integer) : "Energy for healing and reviving others (a squad leader has it anyway)" : 0
+	weapons(choices) : "Calls to its side" : 0 =
+	[
+		0 : "Nothing"
+		2 : "Snarks"
+		4 : "Headcrabs"
+	]
 	spawnflags(Flags) =
 	[
 		32 : "SquadLeader" : 0

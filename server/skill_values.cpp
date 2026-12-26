@@ -67,6 +67,11 @@ static const skill_default_t g_skillDefaults[] =
 	{ "barnacle_health", { 25, 25, 25 } },
 	{ "islave_zap_rate", { 1, 1, 1.5f } },		// speed of the zap animation
 	{ "islave_revival", { 0, 0, 1 } },		// whether Vortigaunts revive their dead
+	{ "islave_coil_attack", { 0, 0, 0 } },		// ring of lightning against enemies close by
+	{ "islave_dmg_coil", { 25, 25, 38 } },
+	{ "islave_arm_boost", { 0, 0, 0 } },		// charged claws of the leader and of those with energy
+	{ "islave_boosted_dmg_claw", { 12, 15, 15 } },
+	{ "vortigaunt_armor_charge", { 15, 15, 15 } },	// for the suit of a friendly player, 0: never
 	{ "zombie_barney_health", { 50, 50, 100 } },
 	{ "zombie_barney_dmg_one_slash", { 10, 20, 20 } },
 	{ "zombie_barney_dmg_both_slash", { 25, 40, 40 } },

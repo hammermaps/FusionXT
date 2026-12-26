@@ -21,6 +21,29 @@
 #include "entity_sounds.h"
 #include "visuals.h"
 #include "entity_templates.h"
+#include "player.h"
+#include "env_sprite.h"
+#include "shake.h"
+
+#define ISLAVE_SUMMON_DELAY	6.0f
+
+enum
+{
+	SCHED_ISLAVE_COVER_AND_SUMMON = LAST_COMMON_SCHEDULE + 1,
+	SCHED_ISLAVE_SUMMON,
+	SCHED_ISLAVE_GIVE_CHARGE,
+};
+
+enum
+{
+	TASK_ISLAVE_SUMMON = LAST_COMMON_TASK + 1,
+	TASK_ISLAVE_MAKE_CHARGE,
+	TASK_ISLAVE_SEND_CHARGE,
+};
+
+extern Schedule_t	slSlaveSummon[];
+extern Schedule_t	slSlaveCoverAndSummon[];
+extern Schedule_t	slSlaveGiveCharge[];
 
 extern Schedule_t	slSlaveHeal[];
 
@@ -38,6 +61,10 @@ BEGIN_DATADESC( CISlave )
 	DEFINE_FIELD( m_flNextHealCheck, FIELD_TIME ),
 	DEFINE_FIELD( m_fWasRevived, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flFullHealth, FIELD_FLOAT ),
+	DEFINE_FIELD( m_hFamiliar, FIELD_EHANDLE ),
+	DEFINE_FIELD( m_flNextSummon, FIELD_TIME ),
+	DEFINE_FIELD( m_fLastAttackWasCoil, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_iClawStrike, FIELD_INTEGER ),
 END_DATADESC()
 
 // colours of their own, a template can change all beams of one vortigaunt with them
@@ -48,6 +75,125 @@ static const visual_default_t VISUAL_ZAP_BEAM = visual_default_t( "Vortigaunt.Za
 static const visual_default_t VISUAL_POWERUP_BEAM = visual_default_t( "Vortigaunt.PowerupBeam" ).Model( "sprites/lgtning.spr" ).Alpha( 64 ).Beam( 30, 80 );
 static const visual_default_t VISUAL_REVIVAL_BEAM = visual_default_t( "Vortigaunt.RevivalBeam" ).Model( "sprites/lgtning.spr" ).Alpha( 255 ).Beam( 30, 80 );
 static const visual_default_t VISUAL_POWERUP_LIGHT = visual_default_t( "Vortigaunt.PowerupLight" ).Radius( 120.0f );
+
+static const visual_default_t VISUAL_SUMMON_BEAM = visual_default_t( "Vortigaunt.SummonBeam" ).Model( "sprites/lgtning.spr" ).Alpha( 192 ).Beam( 30, 80 );
+static const visual_default_t VISUAL_COIL_BEAM = visual_default_t( "Vortigaunt.CoilBeam" ).Model( "sprites/lgtning.spr" ).Alpha( 255 ).Beam( 128, 20 ).Framerate( 10.0f ).Life( 0.2f ).Wave( VISUAL_WAVE_CYLINDER );
+static const visual_default_t VISUAL_TRAIL_BEAM = visual_default_t( "Vortigaunt.MeleeTrailBeam" ).Model( "sprites/plasma.spr" ).Alpha( 128 ).Beam( 3, 0 ).Life( 0.5f );
+static const visual_default_t VISUAL_SUMMON_SPRITE = visual_default_t( "Vortigaunt.SummonSprite" ).Model( "sprites/bexplo.spr" )
+	.RenderMode( kRenderTransAdd ).Alpha( 255 ).RenderFx( kRenderFxNoDissipation ).Framerate( 20.0f );
+static const visual_default_t VISUAL_HAND_GLOW = visual_default_t( "Vortigaunt.HandGlow" ).Model( "sprites/glow02.spr" )
+	.RenderMode( kRenderTransAdd ).Alpha( 224 ).RenderFx( kRenderFxNoDissipation ).Scale( 0.25f );
+static const visual_default_t VISUAL_SUMMON_LIGHT = visual_default_t( "Vortigaunt.SummonLight" ).Radius( 100.0f ).Life( 1.5f );
+static const visual_default_t VISUAL_CHARGE_TOKEN = visual_default_t( "Vortigaunt.ChargeToken" ).Model( "sprites/xspark1.spr" )
+	.RenderMode( kRenderTransAdd ).Color( 255, 255, 255 ).Alpha( 225 ).Framerate( 10.0f );
+
+static const sound_script_default_t SOUND_ELECTRO = { "Vortigaunt.Electro", CHAN_STATIC,
+	{ "weapons/electro4.wav" }, { 140, 160 }, 0.5f };
+static const sound_script_default_t SOUND_GLOW_ARM = { "Vortigaunt.GlowArm", CHAN_BODY,
+	{ "debris/zap3.wav", "debris/zap8.wav" }, { 70, 90 }, 0.7f };
+static const sound_script_default_t SOUND_SUMMON_START = { "Vortigaunt.SummonStart", CHAN_BODY,
+	{ "debris/beamstart1.wav" } };
+static const sound_script_default_t SOUND_SUMMON_END = { "Vortigaunt.SummonEnd", CHAN_BODY,
+	{ "debris/beamstart7.wav" }, PITCH_NORM, 0.9f };
+static const sound_script_default_t SOUND_SUIT_ON = { "Vortigaunt.SuitOn", CHAN_ITEM,
+	{ "items/suitchargeok1.wav" }, 150 };
+
+// the colour of the shared visual if that of the effect names none
+static visual_t Tinted( CBaseEntity *entity, const visual_default_t &standard, const visual_default_t &colour )
+{
+	visual_t visual = *entity->GetVisual( standard );
+	if( !visual.Has( VISUAL_COLOR ))
+	{
+		memcpy( visual.color, entity->GetVisual( colour )->color, sizeof( visual.color ));
+		visual.defined |= VISUAL_COLOR;
+	}
+	return visual;
+}
+
+// A ball of energy which flies to the player and charges the suit
+class CChargeToken : public CBaseEntity
+{
+	DECLARE_CLASS( CChargeToken, CBaseEntity );
+public:
+	int ObjectCaps( void ) override { return ( CBaseEntity::ObjectCaps() & ~FCAP_ACROSS_TRANSITION ) | FCAP_DONT_SAVE; }
+
+	void Hold( CBaseEntity *pOwner, float charge )
+	{
+		const visual_t *visual = pOwner->GetVisual( VISUAL_CHARGE_TOKEN );
+		pev->classname = MAKE_STRING( "charge_token" );
+		SET_MODEL( edict(), visual->model.c_str( ));
+		ApplyVisual( this, visual, VISUAL_MODEL );
+		pev->solid = SOLID_NOT;
+		pev->health = charge;
+		pev->owner = pOwner->edict();
+		pev->movetype = MOVETYPE_FOLLOW;
+		pev->aiment = pOwner->edict();
+		pev->skin = pOwner->entindex();
+		pev->body = 1;	// attachment
+		Animate();
+		SetThink( &CChargeToken::HoldThink );
+		pev->nextthink = gpGlobals->time + 0.1f;
+	}
+
+	void Launch( CBaseEntity *pTarget, const Vector &origin )
+	{
+		pev->aiment = NULL;
+		pev->skin = pev->body = 0;
+		pev->movetype = MOVETYPE_FLY;
+		pev->solid = SOLID_TRIGGER;
+		UTIL_SetSize( pev, Vector( -8, -8, -8 ), Vector( 8, 8, 8 ));
+		UTIL_SetOrigin( this, origin );
+		m_hTarget = pTarget;
+		pev->dmgtime = gpGlobals->time + 8.0f;
+		m_flSpeed = 0.0f;
+		SetTouch( &CChargeToken::PlayerTouch );
+		SetThink( &CChargeToken::HuntThink );
+		pev->nextthink = gpGlobals->time + 0.1f;
+	}
+
+	void Animate( void )
+	{
+		const int frames = Q_max( 1, MODEL_FRAMES( pev->modelindex ));
+		pev->frame = (int)( pev->frame + 1 ) % frames;
+	}
+
+	void EXPORT HoldThink( void )
+	{
+		Animate();
+		pev->nextthink = gpGlobals->time + 0.1f;
+		if( !pev->owner || pev->owner->v.deadflag != DEAD_NO )
+			UTIL_Remove( this );
+	}
+
+	void EXPORT HuntThink( void )
+	{
+		Animate();
+		pev->nextthink = gpGlobals->time + 0.1f;
+		if( m_hTarget == NULL || gpGlobals->time > pev->dmgtime )
+		{
+			UTIL_Remove( this );
+			return;
+		}
+		m_flSpeed = Q_min( m_flSpeed + 40.0f, 320.0f );
+		SetAbsVelocity(( m_hTarget->Center() - GetAbsOrigin()).Normalize() * m_flSpeed );
+	}
+
+	void EXPORT PlayerTouch( CBaseEntity *pOther )
+	{
+		if( pOther != m_hTarget )
+			return;
+		pOther->TakeArmor( pev->health );
+		pOther->EmitSoundScript( "Vortigaunt.SuitOn" );
+		SetTouch( NULL );
+		UTIL_Remove( this );
+	}
+
+private:
+	EHANDLE	m_hTarget;
+	float	m_flSpeed;
+};
+
+LINK_ENTITY_TO_CLASS( charge_token, CChargeToken );
 
 static const sound_script_default_t SOUND_IDLE = { "Vortigaunt.Idle", CHAN_VOICE,
 	{ "SLV_IDLE" }, PITCH_NORM, 0.85f };
@@ -238,42 +384,17 @@ void CISlave :: HandleAnimEvent( MonsterEvent_t *pEvent )
 	{
 		case ISLAVE_AE_CLAW:
 		{
-			// SOUND HERE!
-			CBaseEntity *pHurt = CheckTraceHullAttack( 70, GetSkillValue( "islave_dmg_claw" ), DMG_SLASH );
-			if ( pHurt )
-			{
-				if ( pHurt->pev->flags & (FL_MONSTER|FL_CLIENT) )
-				{
-					pHurt->pev->punchangle.z = -18;
-					pHurt->pev->punchangle.x = 5;
-				}
-				// Play a random attack hit sound
-				EmitSoundScript( "Vortigaunt.AttackHit", GetVoice() );
-			}
+			m_iClawStrike++;
+			if( CanBoostClaws( ))
+				Claw( GetSkillValue( "islave_boosted_dmg_claw" ), DMG_SLASH | DMG_SHOCK, m_iClawStrike );
 			else
-			{
-				// Play a random attack miss sound
-				EmitSoundScript( "Vortigaunt.AttackMiss", GetVoice() );
-			}
+				Claw( GetSkillValue( "islave_dmg_claw" ), DMG_SLASH, 0 );
 		}
 		break;
 
 		case ISLAVE_AE_CLAWRAKE:
 		{
-			CBaseEntity *pHurt = CheckTraceHullAttack( 70, GetSkillValue( "islave_dmg_clawrake" ), DMG_SLASH );
-			if ( pHurt )
-			{
-				if ( pHurt->pev->flags & (FL_MONSTER|FL_CLIENT) )
-				{
-					pHurt->pev->punchangle.z = -18;
-					pHurt->pev->punchangle.x = 5;
-				}
-				EmitSoundScript( "Vortigaunt.AttackHit", GetVoice() );
-			}
-			else
-			{
-				EmitSoundScript( "Vortigaunt.AttackMiss", GetVoice() );
-			}
+			Claw( GetSkillValue( "islave_dmg_clawrake" ), DMG_SLASH, 0 );
 		}
 		break;
 
@@ -340,6 +461,12 @@ void CISlave :: HandleAnimEvent( MonsterEvent_t *pEvent )
 				EmitSoundScript( "Vortigaunt.ZapShoot" );
 				break;
 			}
+			if( WantsCoilAttack( ))
+			{
+				CoilAttack();
+				break;
+			}
+			m_fLastAttackWasCoil = false;
 			ClearMultiDamage();
 
 			UTIL_MakeAimVectors( GetAbsAngles() );
@@ -376,6 +503,9 @@ BOOL CISlave :: CheckRangeAttack1 ( float flDot, float flDist )
 	{
 		return FALSE;
 	}
+
+	if( flDist > 64.0f && flDist <= ISLAVE_COIL_RADIUS && GetSkillValue( "islave_coil_attack" ) > 0.0f && !m_fLastAttackWasCoil )
+		return TRUE;
 
 	return CSquadMonster::CheckRangeAttack1( flDot, flDist );
 }
@@ -433,7 +563,63 @@ void CISlave :: StartTask ( Task_t *pTask )
 {
 	ClearBeams( );
 
-	CSquadMonster :: StartTask ( pTask );
+	switch( pTask->iTask )
+	{
+	case TASK_ISLAVE_SUMMON:
+		StartSummon();
+		break;
+	case TASK_ISLAVE_MAKE_CHARGE:
+		{
+			const int sequence = LookupSequence( "updown" );
+			if( sequence >= 0 )
+			{
+				pev->sequence = sequence;
+				pev->frame = 0;
+				ResetSequenceInfo();
+				m_Activity = m_IdealActivity = ACT_ARM;
+			}
+			CChargeToken *pToken = GetClassPtr( (CChargeToken *)NULL );
+			pToken->Hold( this, GetSkillValue( "vortigaunt_armor_charge" ));
+			m_hCharge = pToken;
+			TaskComplete();
+		}
+		break;
+	case TASK_ISLAVE_SEND_CHARGE:
+		{
+			CBaseEntity *pPlayer = m_hTargetEnt;
+			if( m_hCharge == NULL || !pPlayer || !pPlayer->IsPlayer( ))
+			{
+				TaskFail();
+				break;
+			}
+			Vector origin, angles;
+			GetAttachment( 0, origin, angles );
+			SpendEnergy( m_hCharge->pev->health );
+			((CChargeToken *)(CBaseEntity *)m_hCharge )->Launch( pPlayer, origin );
+			m_hCharge = NULL;
+			TaskComplete();
+		}
+		break;
+	default:
+		CSquadMonster :: StartTask ( pTask );
+		break;
+	}
+}
+
+void CISlave :: RunTask( Task_t *pTask )
+{
+	if( pTask->iTask != TASK_ISLAVE_SUMMON )
+	{
+		CSquadMonster::RunTask( pTask );
+		return;
+	}
+
+	if( m_fSequenceFinished )
+	{
+		SummonFamiliar();
+		ClearBeams();
+		TaskComplete();
+	}
 }
 
 
@@ -475,6 +661,12 @@ void CISlave :: KeyValue( KeyValueData *pkvd )
 	if( FStrEq( pkvd->szKeyName, "energy" ))
 	{
 		m_flEnergy = Q_atof( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "weapons" ))
+	{
+		// not an inventory of weapons here: what it can call to its side
+		pev->weapons = Q_atoi( pkvd->szValue );
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );
@@ -576,6 +768,17 @@ void CISlave :: Precache()
 	PrecacheSoundScript( SOUND_ALERT );
 	PrecacheSoundScript( SOUND_ZAP_POWERUP );
 	PrecacheSoundScript( SOUND_ZAP_SHOOT );
+	for( const sound_script_default_t *sound : { &SOUND_ELECTRO, &SOUND_GLOW_ARM, &SOUND_SUMMON_START, &SOUND_SUMMON_END, &SOUND_SUIT_ON } )
+		PrecacheSoundScript( *sound );
+	for( const visual_default_t *visual : { &VISUAL_SUMMON_BEAM, &VISUAL_COIL_BEAM, &VISUAL_TRAIL_BEAM, &VISUAL_SUMMON_SPRITE, &VISUAL_HAND_GLOW,
+		&VISUAL_SUMMON_LIGHT, &VISUAL_CHARGE_TOKEN } )
+		PrecacheVisual( *visual );
+
+	if( FamiliarName( ))
+	{
+		UTIL_PrecacheOther( FamiliarName( ));
+		EntityTemplates_PrecacheChildren( this, FamiliarName( ));
+	}
 }	
 
 
@@ -664,8 +867,56 @@ Schedule_t	slSlaveHeal[] =
 	},
 };
 
+Task_t	tlSlaveSummon[] =
+{
+	{ TASK_STOP_MOVING,				0 },
+	{ TASK_FACE_ENEMY,				0 },
+	{ TASK_ISLAVE_SUMMON,			0 },
+};
+
+Schedule_t	slSlaveSummon[] =
+{
+	{ tlSlaveSummon, ARRAYSIZE( tlSlaveSummon ), bits_COND_NEW_ENEMY, 0, "Slave Summon" },
+};
+
+// hurt: out of sight first, then help is called
+Task_t	tlSlaveCoverAndSummon[] =
+{
+	{ TASK_SET_FAIL_SCHEDULE,		(float)SCHED_ISLAVE_SUMMON },
+	{ TASK_STOP_MOVING,				0 },
+	{ TASK_FIND_COVER_FROM_ENEMY,	0 },
+	{ TASK_RUN_PATH,				0 },
+	{ TASK_WAIT_FOR_MOVEMENT,		0 },
+	{ TASK_REMEMBER,				(float)bits_MEMORY_INCOVER },
+	{ TASK_FACE_ENEMY,				0 },
+	{ TASK_ISLAVE_SUMMON,			0 },
+};
+
+Schedule_t	slSlaveCoverAndSummon[] =
+{
+	{ tlSlaveCoverAndSummon, ARRAYSIZE( tlSlaveCoverAndSummon ), bits_COND_NEW_ENEMY, 0, "Slave Cover and Summon" },
+};
+
+Task_t	tlSlaveGiveCharge[] =
+{
+	{ TASK_STOP_MOVING,				0 },
+	{ TASK_FACE_TARGET,				0 },
+	{ TASK_ISLAVE_MAKE_CHARGE,		0 },
+	{ TASK_WAIT,					0.6f },
+	{ TASK_ISLAVE_SEND_CHARGE,		0 },
+	{ TASK_WAIT,					0.5f },
+};
+
+Schedule_t	slSlaveGiveCharge[] =
+{
+	{ tlSlaveGiveCharge, ARRAYSIZE( tlSlaveGiveCharge ), bits_COND_NEW_ENEMY | bits_COND_HEAVY_DAMAGE, 0, "Slave Give Charge" },
+};
+
 DEFINE_CUSTOM_SCHEDULES( CISlave )
 {
+	slSlaveSummon,
+	slSlaveCoverAndSummon,
+	slSlaveGiveCharge,
 	slSlaveAttack1,
 	slSlaveHeal,
 };
@@ -708,6 +959,17 @@ Schedule_t *CISlave :: GetSchedule( void )
 			return pHeal;
 	}
 
+	// idle next to a friend whose suit is nearly empty
+	if(( m_MonsterState == MONSTERSTATE_IDLE || m_MonsterState == MONSTERSTATE_ALERT ) && !HasConditions( bits_COND_SEE_ENEMY | bits_COND_NEW_ENEMY ))
+	{
+		CBasePlayer *pPlayer = (CBasePlayer *)UTIL_PlayerByIndex( 1 );
+		if( WantsToCharge( pPlayer ))
+		{
+			m_hTargetEnt = pPlayer;
+			return slSlaveGiveCharge;
+		}
+	}
+
 	switch (m_MonsterState)
 	{
 	case MONSTERSTATE_COMBAT:
@@ -722,6 +984,9 @@ Schedule_t *CISlave :: GetSchedule( void )
 		{
 			if (!HasConditions( bits_COND_CAN_MELEE_ATTACK1 ))
 			{
+				if( HasConditions( bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_SEE_ENEMY ) && CanSummon( ))
+					return slSlaveCoverAndSummon;
+
 				m_failSchedule = SCHED_CHASE_ENEMY;
 				if (HasConditions( bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE))
 				{
@@ -749,7 +1014,18 @@ Schedule_t *CISlave :: GetScheduleOfType ( int Type )
 		{
 			return CSquadMonster :: GetScheduleOfType( SCHED_MELEE_ATTACK1 ); ;
 		}
+		// fall through
+	case SCHED_CHASE_ENEMY_FAILED:
+		// an enemy out of reach: something small can get there
+		if( m_MonsterState == MONSTERSTATE_COMBAT && m_hEnemy != NULL && CanSummon( ))
+			return slSlaveSummon;
 		break;
+	case SCHED_ISLAVE_SUMMON:
+		return slSlaveSummon;
+	case SCHED_ISLAVE_COVER_AND_SUMMON:
+		return slSlaveCoverAndSummon;
+	case SCHED_ISLAVE_GIVE_CHARGE:
+		return slSlaveGiveCharge;
 	case SCHED_RANGE_ATTACK1:
 		return slSlaveAttack1;
 	case SCHED_RANGE_ATTACK2:
@@ -824,6 +1100,9 @@ void CISlave :: BeamGlow( )
 	int b = m_iBeams * 32;
 	if (b > 255)
 		b = 255;
+
+	HandGlow( -1, Q_max( b, 32 ));
+	HandGlow( 1, Q_max( b, 32 ));
 
 	for (int i = 0; i < m_iBeams; i++)
 	{
@@ -920,6 +1199,250 @@ void CISlave :: ClearBeams( )
 	m_iBeams = 0;
 	pev->skin = 0;
 
+	for( EHANDLE &glow : m_hHandGlow )
+	{
+		if( glow != NULL )
+			UTIL_Remove( glow );
+		glow = NULL;
+	}
+
 	StopSoundScript( "Vortigaunt.ZapPowerup" );
+}
+
+void CISlave :: UpdateOnRemove( void )
+{
+	ClearBeams();
+	if( m_hCharge != NULL )
+		UTIL_Remove( m_hCharge );
+	CSquadMonster::UpdateOnRemove();
+}
+
+void CISlave :: HandGlow( int side, int brightness )
+{
+	EHANDLE &glow = m_hHandGlow[side < 0 ? 0 : 1];
+	CSprite *pSprite = (CSprite *)(CBaseEntity *)glow;
+
+	if( !pSprite )
+	{
+		const visual_t visual = Tinted( this, VISUAL_HAND_GLOW, VISUAL_ZAP_COLOR );
+		pSprite = CreateSpriteFromVisual( &visual, GetAbsOrigin( ));
+		if( !pSprite )
+			return;
+		pSprite->SetAttachment( edict(), side < 0 ? 2 : 1 );
+		pSprite->pev->spawnflags |= SF_SPRITE_TEMPORARY;
+		glow = pSprite;
+	}
+	pSprite->SetBrightness( brightness );
+	pSprite->SetScale( brightness / 255.0f * 0.3f );
+}
+
+// the leader and anyone with energy to spare charge their claws
+bool CISlave :: CanBoostClaws( void ) const
+{
+	return GetSkillValue( "islave_arm_boost" ) > 0.0f && ( FBitSet( pev->spawnflags, SF_SQUADMONSTER_LEADER ) || m_flEnergy > 0.0f );
+}
+
+// "strike": number of the boosted strike, 0 without boost
+CBaseEntity *CISlave :: Claw( float damage, int damageType, int strike )
+{
+	if( strike == 1 || strike == 2 )
+	{
+		const int side = strike == 1 ? -1 : 1;
+		HandGlow( side, 224 );
+		const visual_t trail = Tinted( this, VISUAL_TRAIL_BEAM, VISUAL_ARM_COLOR );
+		SendVisualTrail( this, side < 0 ? 2 : 1, &trail );
+		EmitSoundScript( "Vortigaunt.GlowArm" );
+	}
+
+	CBaseEntity *pHurt = CheckTraceHullAttack( 70, damage, damageType );
+	if( pHurt )
+	{
+		if( pHurt->pev->flags & ( FL_MONSTER | FL_CLIENT ))
+		{
+			pHurt->pev->punchangle.z = -18;
+			pHurt->pev->punchangle.x = 5;
+		}
+		EmitSoundScript( "Vortigaunt.AttackHit", GetVoice() );
+	}
+	else EmitSoundScript( "Vortigaunt.AttackMiss", GetVoice() );
+
+	return pHurt;
+}
+
+// against an enemy close by, or to heal two friends at once
+bool CISlave :: WantsCoilAttack( void )
+{
+	if( GetSkillValue( "islave_coil_attack" ) <= 0.0f )
+		return false;
+
+	if( m_Activity == ACT_SPECIAL_ATTACK1 && m_pCine )
+		return true;
+
+	if( m_hEnemy != NULL && !m_fLastAttackWasCoil && ( m_hEnemy->GetAbsOrigin() - GetAbsOrigin()).Length() <= ISLAVE_COIL_RADIUS )
+		return true;
+
+	if( m_flEnergy <= 0.0f )
+		return false;
+
+	int wounded = 0;
+	CBaseEntity *pEntity = NULL;
+	while(( pEntity = UTIL_FindEntityInSphere( pEntity, GetAbsOrigin(), ISLAVE_COIL_RADIUS )) != NULL )
+	{
+		if( FClassnameIs( pEntity->pev, STRING( pev->classname )) && IsWounded( pEntity ))
+			wounded++;
+	}
+	return wounded >= 2;
+}
+
+void CISlave :: CoilAttack( void )
+{
+	const visual_t visual = Tinted( this, VISUAL_COIL_BEAM, VISUAL_ZAP_COLOR );
+	SendVisualWave( GetAbsOrigin() + Vector( 0, 0, 16 ), ISLAVE_COIL_RADIUS * 5.0f, &visual );
+	SendVisualWave( GetAbsOrigin() + Vector( 0, 0, 48 ), ISLAVE_COIL_RADIUS * 2.0f, &visual );
+	UTIL_ScreenShake( GetAbsOrigin(), 3.0f, 40.0f, 1.0f, ISLAVE_COIL_RADIUS );
+	EmitSoundScript( "Vortigaunt.Electro" );
+
+	const Vector center = Center();
+	const float damage = GetSkillValue( "islave_dmg_coil" );
+	CBaseEntity *pEntity = NULL;
+
+	while(( pEntity = UTIL_FindEntityInSphere( pEntity, GetAbsOrigin(), ISLAVE_COIL_RADIUS )) != NULL )
+	{
+		if( pEntity == this || pEntity->pev->takedamage == DAMAGE_NO )
+			continue;
+
+		if( pEntity->MyMonsterPointer() && IRelationship( pEntity ) == R_AL )
+		{
+			// its own kind gets energy instead of the shock
+			if( IsWounded( pEntity ) && m_flEnergy > 0.0f && FClassnameIs( pEntity->pev, STRING( pev->classname )))
+			{
+				const float amount = Q_min( GetSkillValue( "islave_dmg_zap" ), m_flEnergy );
+				pEntity->TakeHealth( amount, DMG_GENERIC );
+				SpendEnergy( amount );
+			}
+			continue;
+		}
+
+		TraceResult tr;
+		UTIL_TraceLine( center, pEntity->Center(), dont_ignore_monsters, edict(), &tr );
+		if( tr.flFraction < 1.0f && tr.pHit != pEntity->edict( ))
+			continue;
+
+		const float share = 1.0f - ( pEntity->Center() - center ).Length() / ( ISLAVE_COIL_RADIUS * 1.5f );
+		if( share > 0.0f )
+			pEntity->TakeDamage( pev, pev, damage * share, DMG_SHOCK );
+	}
+
+	m_fLastAttackWasCoil = true;
+	m_flNextAttack = gpGlobals->time + RANDOM_FLOAT( 0.9f, 4.0f );
+}
+
+int CISlave :: SequenceForActivity( Activity activity )
+{
+	// a scripted special attack is the ring
+	if( activity == ACT_SPECIAL_ATTACK1 && m_pCine )
+		return LookupSequence( "zapattack1" );
+	return CSquadMonster::SequenceForActivity( activity );
+}
+
+const char *CISlave :: FamiliarName( void ) const
+{
+	if( FBitSet( pev->weapons, ISLAVE_SNARKS ))
+		return "monster_snark";
+	if( FBitSet( pev->weapons, ISLAVE_HEADCRABS ))
+		return "monster_headcrab";
+	return NULL;
+}
+
+// one at a time
+bool CISlave :: CanSummon( void )
+{
+	return FamiliarName() && gpGlobals->time >= m_flNextSummon && ( m_hFamiliar == NULL || !m_hFamiliar->IsAlive( ));
+}
+
+Vector CISlave :: FamiliarPosition( void ) const
+{
+	UTIL_MakeVectors( GetAbsAngles( ));
+	return GetAbsOrigin() + gpGlobals->v_forward * 48.0f + Vector( 0, 0, 20 );
+}
+
+bool CISlave :: HasRoomAt( const Vector &position ) const
+{
+	TraceResult tr;
+	UTIL_TraceHull( position, position - Vector( 0, 0, 1 ), dont_ignore_monsters, head_hull, const_cast<edict_t *>( pev->pContainingEntity ), &tr );
+	return !tr.fStartSolid && !tr.fAllSolid;
+}
+
+void CISlave :: StartSummon( void )
+{
+	const Vector position = FamiliarPosition();
+	m_flNextSummon = gpGlobals->time + ISLAVE_SUMMON_DELAY;	// also after a failure, not to try all the time
+
+	if( !FamiliarName() || !HasRoomAt( position ))
+	{
+		TaskFail();
+		return;
+	}
+
+	m_IdealActivity = ACT_CROUCH;
+	EmitSoundScript( "Vortigaunt.SummonStart" );
+	const visual_t light = Tinted( this, VISUAL_SUMMON_LIGHT, VISUAL_LIGHT_COLOR );
+	SendVisualLight( position, &light );
+	HandGlow( -1, 224 );
+	HandGlow( 1, 224 );
+
+	const visual_t visual = Tinted( this, VISUAL_SUMMON_BEAM, VISUAL_ZAP_COLOR );
+	for( int attachment = 1; attachment <= 2 && m_iBeams < ISLAVE_MAX_BEAMS; attachment++ )
+	{
+		CBeam *pBeam = CreateBeamFromVisual( &visual );
+		if( !pBeam )
+			break;
+		pBeam->PointEntInit( position, entindex( ));
+		pBeam->SetEndAttachment( attachment );
+		pBeam->pev->spawnflags |= SF_BEAM_TEMPORARY;
+		m_pBeam[m_iBeams++] = pBeam;
+	}
+}
+
+void CISlave :: SummonFamiliar( void )
+{
+	const Vector position = FamiliarPosition();
+	if( !HasRoomAt( position ))
+		return;
+
+	CBaseEntity *pChild = EntityTemplates_CreateChild( this, FamiliarName( ));
+	if( !pChild )
+		return;
+	pChild->SetAbsOrigin( position );
+	pChild->SetAbsAngles( GetAbsAngles( ));
+	pChild->pev->owner = edict();
+	// on the side of its master
+	if( CBaseMonster *pMonster = pChild->MyMonsterPointer( ))
+		pMonster->m_iClass = Classify();
+	if( DispatchSpawn( pChild->edict( )) < 0 )
+	{
+		UTIL_Remove( pChild );
+		return;
+	}
+
+	const visual_t visual = Tinted( this, VISUAL_SUMMON_SPRITE, VISUAL_ARM_COLOR );
+	if( CSprite *pSprite = CreateSpriteFromVisual( &visual, position ))
+		pSprite->AnimateAndDie( visual.framerate.max );
+	EmitSoundScript( "Vortigaunt.SummonEnd" );
+
+	m_hFamiliar = pChild;
+	if( CBaseMonster *pMonster = pChild->MyMonsterPointer( ))
+	{
+		if( m_hEnemy != NULL )
+			pMonster->PushEnemy( m_hEnemy, m_vecEnemyLKP );
+	}
+}
+
+bool CISlave :: WantsToCharge( CBasePlayer *pPlayer )
+{
+	return pPlayer && m_flEnergy > 0.0f && m_hCharge == NULL && GetSkillValue( "vortigaunt_armor_charge" ) > 0.0f
+		&& pPlayer->IsAlive() && pPlayer->HasWeapon( WEAPON_SUIT ) && IRelationship( pPlayer ) == R_AL
+		&& pPlayer->pev->armorvalue < pPlayer->MaxArmor() * 0.25f
+		&& ( pPlayer->GetAbsOrigin() - GetAbsOrigin()).Length() < 128.0f && FVisible( pPlayer );
 }
 

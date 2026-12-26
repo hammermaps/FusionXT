@@ -43,7 +43,7 @@ Sounds in the column "Based on" pass on their changes: `NPC.AttackHit` changes t
 | Several | `NPC.AttackHit`, `NPC.AttackMiss`, `NPC.9MM`, `NPC.9MMSingle`, `NPC.Shotgun`, `NPC.Sniper`, `NPC.GrenadeLaunch`, `NPC.Reload`, `NPC.Crash` (helicopters), `NPC.SpitTouch`, `NPC.SpitHit` | |
 | monster_alien_grunt | `AlienGrunt.` `Idle`, `Alert`, `Attack`, `Pain`, `Die`, `LeftFoot`, `RightFoot` | |
 | | `AlienGrunt.AttackHit`, `AlienGrunt.AttackMiss` | `NPC.*` |
-| monster_alien_slave | `Vortigaunt.` `Idle`, `Alert`, `Pain`, `Die`, `ZapPowerup`, `ZapShoot` | |
+| monster_alien_slave | `Vortigaunt.` `Idle`, `Alert`, `Pain`, `Die`, `ZapPowerup`, `ZapShoot`, `Electro`, `GlowArm`, `SummonStart`, `SummonEnd`, `SuitOn` | |
 | | `Vortigaunt.AttackHit`, `Vortigaunt.AttackMiss` | `NPC.*` |
 | monster_alien_controller | `Controller.` `Idle`, `Alert`, `Attack`, `Pain`, `Die` | |
 | | `Controller.HeadElectro`, `Controller.ZapElectro` (hits of its balls) | |
