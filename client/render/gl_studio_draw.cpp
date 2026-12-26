@@ -3601,6 +3601,9 @@ void CStudioModelRenderer :: DrawSingleMesh( CSolidEntry *entry, bool force, boo
 		case UT_SMOOTHNESS:
 			u->SetValue( mat->smoothness );
 			break;
+		case UT_GLOSSCUT:
+			u->SetValue( 1.0f - bound( 0.0f, r_studio_gloss->value, 1.0f ));
+			break;
 		case UT_SHADOWMATRIX:
 			if( pl ) u->SetValue( &pl->gl_shadowMatrix[0][0], MAX_SHADOWMAPS );
 			break;

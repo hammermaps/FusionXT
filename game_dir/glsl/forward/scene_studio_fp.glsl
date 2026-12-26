@@ -42,6 +42,7 @@ uniform sampler2D	u_DepthMap;
 uniform vec4	u_RenderColor;
 uniform float	u_Smoothness;
 uniform float	u_ReflectScale;
+uniform float	u_GlossCut;	// r_studio_gloss: share of the specular light which is left out
 uniform vec4	u_FogParams;
 uniform vec3	u_ViewOrigin;
 
@@ -216,7 +217,7 @@ void main( void )
 #endif // HDR_VERTEX_LIGHTING
 
 	result.rgb = (result.rgb / M_PI) * lighting.diffuse;
-	result.rgb += lighting.specular; // apply specular lighting
+	result.rgb += lighting.specular * ( 1.0 - u_GlossCut ); // apply specular lighting
 #if defined( APPLY_WEATHER )
 	// the light of the surroundings in the film of water
 	result.rgb += lighting.diffuse / M_PI * weatherReflection * GetFresnel( V, N, WET_F0_VALUE, FRESNEL_FACTOR );
@@ -229,7 +230,7 @@ void main( void )
 #if defined( REFLECTION_CUBEMAP )
 	vec3 reflected = CubemapReflectionProbe( var_Position, u_ViewOrigin, worldNormal, mat.smoothness );
 	float fresnel = GetFresnel( V, N, WATER_F0_VALUE, FRESNEL_FACTOR );
-	result.rgb += reflected * mat.smoothness * u_ReflectScale;
+	result.rgb += reflected * mat.smoothness * u_ReflectScale * ( 1.0 - u_GlossCut );
 #endif // REFLECTION_CUBEMAP
 
 #if defined( LIGHTMAP_DEBUG ) || defined( LIGHTVEC_DEBUG )

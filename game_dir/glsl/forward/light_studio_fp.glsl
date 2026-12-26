@@ -53,6 +53,7 @@ uniform vec4		u_LightOrigin;
 uniform vec4		u_ShadowParams;
 #endif
 uniform float		u_Smoothness;
+uniform float		u_GlossCut;
 uniform float		u_RefractScale;
 uniform vec4		u_FogParams;
 uniform float		u_AmbientFactor;
@@ -202,7 +203,7 @@ void main( void )
 #endif
 	diffuse.rgb = (albedo / M_PI) * lighting.diffuse;
 
-	diffuse.rgb += lighting.specular;
+	diffuse.rgb += lighting.specular * ( 1.0 - u_GlossCut );
 	gl_FragColor = diffuse;
 
 #if defined( APPLY_FOG_EXP )

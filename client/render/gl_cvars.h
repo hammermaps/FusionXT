@@ -85,6 +85,7 @@ extern cvar_t *cv_brdf;
 extern cvar_t *cv_bump;
 extern cvar_t *cv_bumpvecs;
 extern cvar_t *cv_specular;
+extern cvar_t *r_studio_gloss;	// share of the specular light on models, 0 - 1
 extern cvar_t *cv_parallax;
 extern cvar_t *cv_decals;
 extern cvar_t *cv_realtime_puddles;
