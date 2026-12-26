@@ -91,6 +91,16 @@ This works for attacks of the monsters that use the usual test (not the kicks an
 
 `direct_damage_info` is the hit itself; hit groups don't change it. `radius_damage_info` is the explosion. For the weapons of the player, use the template `player`.
 
+## Items
+
+`supply` changes what an item gives: `health` of `item_healthkit`, `armor` of `item_battery` and `ammo` of the ammunition items, with the amount per kind.
+
+```json
+"big_box": { "supply": { "ammo": { "357": 30 } } }
+```
+
+The key `health` of a single entity in the map still counts before the template.
+
 ## Gibs
 
 `gib_disposition` lists the pieces a gibbed monster leaves behind, in place of the usual ones. A model of the map (key `gibmodel`) comes first.

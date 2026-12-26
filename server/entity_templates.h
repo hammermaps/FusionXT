@@ -82,6 +82,10 @@ float EntityTemplates_LeapHeight( const CBaseEntity *monster, float usual );
 // "projectile", before the damage rules of the victim
 void EntityTemplates_ProjectileDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage );
 void EntityTemplates_ProjectileRadius( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage, float &radius );
+// "supply" of an item
+float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual );
+float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual );
+int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual );
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual );
 void EntityTemplates_LeapPunch( const CBaseEntity *monster, CBaseEntity *hurt );	// after the usual punch
 // "gib_disposition": the pieces of the body, NULL without; the model of one of them, NULL: the usual one

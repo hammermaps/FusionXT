@@ -13,6 +13,7 @@
 *
 ****/
 #include "item_healthkit.h"
+#include "entity_templates.h"
 #include "entity_sounds.h"
 
 LINK_ENTITY_TO_CLASS(item_healthkit, CHealthKit);
@@ -38,7 +39,7 @@ void CHealthKit::Precache( void )
 
 float CHealthKit::Capacity( void ) const
 {
-	return gSkillData.healthkitCapacity;
+	return EntityTemplates_SupplyHealth( this, gSkillData.healthkitCapacity );
 }
 
 BOOL CHealthKit::MyTouch( CBasePlayer *pPlayer )

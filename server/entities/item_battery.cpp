@@ -13,6 +13,7 @@
 *
 ****/
 #include "item_battery.h"
+#include "entity_templates.h"
 #include "entity_sounds.h"
 
 LINK_ENTITY_TO_CLASS( item_battery, CItemBattery );
@@ -39,7 +40,7 @@ void CItemBattery::Precache( void )
 
 float CItemBattery::Capacity( void ) const
 {
-	return gSkillData.batteryCapacity;
+	return EntityTemplates_SupplyArmor( this, gSkillData.batteryCapacity );
 }
 
 BOOL CItemBattery::MyTouch( CBasePlayer *pPlayer )

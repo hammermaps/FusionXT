@@ -986,7 +986,12 @@ void CBasePlayerAmmo :: DefaultTouch( CBaseEntity *pOther )
 		return;
 	}
 
-	if (AddAmmo( pOther ))
+	// the item may give another amount than its class does
+	g_pAmmoSupplier = this;
+	const BOOL added = AddAmmo( pOther );
+	g_pAmmoSupplier = nullptr;
+
+	if( added )
 	{
 		if ( g_pGameRules->AmmoShouldRespawn( this ) == GR_AMMO_RESPAWN_YES )
 		{

@@ -4344,6 +4344,9 @@ void CBasePlayer::SendWeaponLimits( void )
 	}
 }
 
+// the item which is being picked up right now
+CBaseEntity *g_pAmmoSupplier = nullptr;
+
 int CBasePlayer :: GiveAmmo( int iCount, char *szName, int iMax )
 {
 	if ( !szName )
@@ -4351,6 +4354,9 @@ int CBasePlayer :: GiveAmmo( int iCount, char *szName, int iMax )
 		// no ammo.
 		return -1;
 	}
+
+	if( g_pAmmoSupplier )
+		iCount = EntityTemplates_SupplyAmmo( g_pAmmoSupplier, szName, iCount );
 
 	const int limited = GetAmmoIndex( szName );
 	if ( limited >= 0 && limited < MAX_AMMO_SLOTS && m_iMaxAmmo[limited] )

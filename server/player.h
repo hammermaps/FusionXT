@@ -134,6 +134,9 @@ enum
 #define MAX_MESSAGE_BOXES	8
 #define SPECIAL_ITEMS		3	// antidotes, syringes against radiation, adrenaline
 
+class CBaseEntity;
+extern CBaseEntity *g_pAmmoSupplier;	// player.cpp: ammunition item being picked up
+
 class CBasePlayer : public CBaseMonster
 {
 	DECLARE_CLASS( CBasePlayer, CBaseMonster );

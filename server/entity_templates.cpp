@@ -113,6 +113,9 @@ namespace
 		std::optional<Vector>	leapPunch;
 		// "projectile": damage of what the entity launches
 		std::optional<template_skill_t>	projectileDamage, projectileRadiusDamage, projectileRadius;
+		// "supply": what an item gives
+		std::optional<template_skill_t>	supplyHealth, supplyArmor;
+		std::map<std::string, int, config::NoCase>	supplyAmmo;
 	};
 
 	struct named_value_t
@@ -197,6 +200,7 @@ namespace
 				"check_melee_attack2": { "type": "object", "properties": { "distance": { "type": "number" }, "dot": { "type": "number" } }, "additionalProperties": false },
 				"leap_attack": { "type": "object" },
 				"projectile": { "type": "object" },
+				"supply": { "type": "object" },
 				"gib_disposition": { "type": "array", "items": { "type": "object", "properties": {
 					"count": { "type": "integer", "minimum": 0, "maximum": 32 },
 					"body": { "type": "integer", "minimum": 0 }, "min_body": { "type": "integer", "minimum": 0 }, "max_body": { "type": "integer", "minimum": 0 },
@@ -234,7 +238,7 @@ namespace
 		"inherits", "own_visual", "gib_visual", "classify", "health", "size", "blood", "field_of_view", "visuals", "soundscripts",
 		"sound_replacement", "precached_sounds", "precached_soundscripts", "speech_prefix", "npc_behavior", "take_damage", "trace_attack", "pain", "passive_regeneration", "active_regeneration", "regeneration_resource", "power_shield", "cloaking", "loot_drop", "equipment_drop", "skill",
 		"children",
-		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "projectile", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
+		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "projectile", "supply", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
 	};
 
 	std::map<std::string, entity_template_t, config::NoCase> g_templates;
@@ -441,6 +445,8 @@ namespace
 				ReadLeap( name, value["leap_attack"], result );
 			if( value.HasMember( "projectile" ))
 				ReadProjectile( name, value["projectile"], result );
+			if( value.HasMember( "supply" ))
+				ReadSupply( name, value["supply"], result );
 			if( value.HasMember( "gib_disposition" ))
 				ReadGibs( name, value["gib_disposition"], result );
 			if( value.HasMember( "soundmask" ))
@@ -696,6 +702,35 @@ namespace
 				}
 				else
 					m_unsupported.insert( std::string( "projectile/" ) + key );
+			}
+		}
+
+		void ReadSupply( const std::string &name, const rapidjson::Value &value, entity_template_t &result )
+		{
+			for( const auto &member : value.GetObject( ))
+			{
+				const char *key = member.name.GetString();
+				if( FStrEq( key, "health" ) || FStrEq( key, "armor" ))
+				{
+					template_skill_t skill;
+					const std::string message = ReadTemplateSkill( member.value, skill );
+					if( !message.empty( ))
+						Report( name, "\"supply\": " + message );
+					else
+						( FStrEq( key, "health" ) ? result.supplyHealth : result.supplyArmor ) = skill;
+				}
+				else if( FStrEq( key, "ammo" ) && member.value.IsObject( ))
+				{
+					for( const auto &ammo : member.value.GetObject( ))
+					{
+						if( ammo.value.IsInt() && ammo.value.GetInt() >= 0 )
+							result.supplyAmmo[ammo.name.GetString()] = ammo.value.GetInt();
+						else
+							Report( name, "\"supply\": an amount of ammunition is a number" );
+					}
+				}
+				else
+					m_unsupported.insert( std::string( "supply/" ) + key );
 			}
 		}
 
@@ -1833,6 +1868,27 @@ void EntityTemplates_ProjectileRadius( entvars_t *pevInflictor, entvars_t *pevAt
 		damage = PickValue( *source->projectileRadiusDamage, damage );
 	if( const entity_template_t *source = ProjectileSource( pevInflictor, pevAttacker, &entity_template_t::projectileRadius ))
 		radius = PickValue( *source->projectileRadius, radius );
+}
+
+float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return source && source->supplyHealth ? PickValue( *source->supplyHealth, usual ) : usual;
+}
+
+float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return source && source->supplyArmor ? PickValue( *source->supplyArmor, usual ) : usual;
+}
+
+int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual )
+{
+	const entity_template_t *source = TemplateOf( item );
+	if( !source )
+		return usual;
+	const auto it = source->supplyAmmo.find( std::string_view( name ));
+	return it != source->supplyAmmo.end() ? it->second : usual;
 }
 
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual )
