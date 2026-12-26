@@ -519,8 +519,11 @@ def people():
 		point("info_node", nx, ny, nz)
 
 
+DESERT = "desert_hd"	# "desert" is the low poly set with the same shapes
+
+
 def desert():
-	"""Red rock, dead wood and junk of models/desert: landmarks by hand, the rest scattered."""
+	"""Red rock, dead wood and junk of models/desert_hd: landmarks by hand, the rest scattered."""
 	rnd = random.Random(33)
 	road = [(-2400, -1950), (-1300, -1650), (-200, -1400), (800, -1080), (1500, PY), (2450, PY)]
 	walk = [(-260, -1360), (60, -1200), (1760, PY)]	# the workers go there
@@ -535,7 +538,7 @@ def desert():
 		return best
 
 	def put(name, x, y, yaw, scale=1.0, sink=2, solid=True):
-		point("env_static", x, y, ground(x, y) - sink * scale, model=f"models/desert/{name}.mdl",
+		point("env_static", x, y, ground(x, y) - sink * scale, model=f"models/{DESERT}/{name}.mdl",
 			angles=f"0 {yaw:.0f} 0", scale=f"{scale:.2f}", spawnflags=64 if solid else 0)
 
 	# what the player sees from the start and along the road

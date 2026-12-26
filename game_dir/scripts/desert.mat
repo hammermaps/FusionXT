@@ -249,3 +249,353 @@
 {
 	"gloss"	"0.0"
 }
+
+"grass_big/straw_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/straw_hd"
+	"normalmap"	"textures/desert/straw_hd_norm"
+}
+
+"grass_small/straw_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/straw_hd"
+	"normalmap"	"textures/desert/straw_hd_norm"
+}
+
+"scrub_low/olive_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/olive_hd"
+	"normalmap"	"textures/desert/olive_hd_norm"
+}
+
+"scrub_low/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"scrub_high/olive_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/olive_hd"
+	"normalmap"	"textures/desert/olive_hd_norm"
+}
+
+"scrub_high/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"thornbush/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"prickly_pear/bone_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/bone_hd"
+	"normalmap"	"textures/desert/bone_hd_norm"
+}
+
+"prickly_pear/cactus_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/cactus_hd"
+	"normalmap"	"textures/desert/cactus_hd_norm"
+}
+
+"prickly_pear/red_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/red_hd"
+	"normalmap"	"textures/desert/red_hd_norm"
+}
+
+"barrel_cactus/bone_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/bone_hd"
+	"normalmap"	"textures/desert/bone_hd_norm"
+}
+
+"barrel_cactus/cactus_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/cactus_hd"
+	"normalmap"	"textures/desert/cactus_hd_norm"
+}
+
+"saguaro/cactus_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/cactus_hd"
+	"normalmap"	"textures/desert/cactus_hd_norm"
+}
+
+"yucca/bone_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/bone_hd"
+	"normalmap"	"textures/desert/bone_hd_norm"
+}
+
+"yucca/olive_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/olive_hd"
+	"normalmap"	"textures/desert/olive_hd_norm"
+}
+
+"yucca/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"snag/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"twisted_tree/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"split_trunk/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"stump/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"fallen_log/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"branch_pile/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"pebbles/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"small_stones/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"shale/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"slabs/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"boulder/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"jagged_rock/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"rock_cluster/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"spire/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"mushroom_rock/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"mushroom_rock/sandstone_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/sandstone_hd"
+	"normalmap"	"textures/desert/sandstone_hd_norm"
+}
+
+"broken_ledge/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"broken_ledge/sandstone_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/sandstone_hd"
+	"normalmap"	"textures/desert/sandstone_hd_norm"
+}
+
+"big_block/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"weathered_rock/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"weathered_rock/sandstone_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/sandstone_hd"
+	"normalmap"	"textures/desert/sandstone_hd_norm"
+}
+
+"barbed_post/rust_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rust_hd"
+	"normalmap"	"textures/desert/rust_hd_norm"
+}
+
+"barbed_post/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"rusty_sign/rust_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rust_hd"
+	"normalmap"	"textures/desert/rust_hd_norm"
+}
+
+"rusty_sign/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"canister/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"canister/rust_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rust_hd"
+	"normalmap"	"textures/desert/rust_hd_norm"
+}
+
+"cow_skull/bone_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/bone_hd"
+	"normalmap"	"textures/desert/bone_hd_norm"
+}
+
+"cow_skull/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"cow_skull/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"broken_crate/wood_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/wood_hd"
+	"normalmap"	"textures/desert/wood_hd_norm"
+}
+
+"scrap_heap/bone_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/bone_hd"
+	"normalmap"	"textures/desert/bone_hd_norm"
+}
+
+"scrap_heap/rock_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rock_hd"
+	"normalmap"	"textures/desert/rock_hd_norm"
+}
+
+"scrap_heap/rust_hd"
+{
+	"gloss"	"0.0"
+	"diffusemap"	"textures/desert/rust_hd"
+	"normalmap"	"textures/desert/rust_hd_norm"
+}

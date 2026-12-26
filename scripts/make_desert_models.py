@@ -8,6 +8,10 @@ Needs pxstudiomdl of a built devkit:
 
   make_desert_models.py [path to pxstudiomdl]
 
+It writes two sets: models/desert (low poly, 128 pixel textures) and models/desert_hd
+(finer shapes, smooth edges, shared 512 pixel textures with normal maps in
+textures/desert). The collision shapes of both are coarse.
+
 Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 """
@@ -20,9 +24,14 @@ import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZE = 128
+HD_SIZE = 512	# the shared pictures, the models hold a copy of half that size
+# height of the bumps, how far the surface is pushed out of its place (units), per material
+RELIEF = {'rock': (3.0, 2.2), 'sandstone': (2.6, 2.4), 'wood': (3.0, 0.9), 'straw': (1.2, 0), 'olive': (1.5, 0),
+	'cactus': (3.5, 0.25), 'red': (1.0, 0.2), 'bone': (1.2, 0.3), 'rust': (1.6, 0.5)}
 
 # name: darkest and brightest color (red, green, blue), size of a painted patch in pixels, grain along v
 TEXTURES = {
@@ -60,6 +69,82 @@ def write_texture(path, name):
 		out.write(palette + data)
 
 
+def lattice(rng, nx, ny):
+	return [[rng.random() for _ in range(nx)] for _ in range(ny)]
+
+
+def noise(grid, u, v):
+	"""Tiling value noise, u and v are 0 - 1."""
+	ny, nx = len(grid), len(grid[0])
+	x, y = u * nx, v * ny
+	i, j, fx, fy = int(x), int(y), x % 1, y % 1
+	fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+	a, b = grid[j % ny], grid[(j + 1) % ny]
+	return (a[i % nx] + (a[(i + 1) % nx] - a[i % nx]) * fx) * (1 - fy) + (b[i % nx] + (b[(i + 1) % nx] - b[i % nx]) * fx) * fy
+
+
+def painted(name):
+	"""Shade 0 - 255 and height 0 - 1 of every pixel of an HD texture."""
+	_, _, patch, grain = TEXTURES[name]
+	rng = random.Random(name + ' hd')
+	stretch = 8 if grain else 1
+	across, along = SIZE // patch, max(1, SIZE // (patch * (6 if grain else 1)))
+	patches = lattice(rng, across, along)
+	octaves = [(lattice(rng, n, max(2, n // stretch)), weight) for n, weight in ((8, 0.34), (24, 0.27), (64, 0.22), (192, 0.17))]
+	warp = lattice(rng, 12, 12)
+	cracks = lattice(rng, 6, max(2, 6 // stretch) if grain else 6)
+	shades, heights = [], []
+	for y in range(HD_SIZE):
+		v = y / HD_SIZE
+		for x in range(HD_SIZE):
+			u = x / HD_SIZE
+			bend = noise(warp, u, v) - 0.5
+			rough = sum(noise(grid, u + bend * 0.05, v + bend * 0.03) * weight for grid, weight in octaves)
+			stroke = patches[int((v + bend * 0.04) * along) % along][int((u + bend * 0.06) * across + (int(v * along) % 2) * 0.5) % across]
+			crack = max(0.0, 1 - abs(noise(cracks, u + bend * 0.12, v - bend * 0.12) - 0.5) * 22)
+			if name == 'cactus':
+				rough = rough * 0.5 + 0.5 * abs(math.sin(u * math.pi * 14))	# ribs
+				crack = 0
+			elif name in ('straw', 'olive', 'red'):
+				crack = 0
+			height = max(0.0, min(1.0, 0.5 + (rough - 0.5) * 1.5 - crack * 0.45))
+			heights.append(height)
+			shades.append(max(0, min(255, int(128 + (stroke - 0.5) * 80 + (height - 0.5) * 190 + rng.uniform(-10, 10)))))
+	return shades, heights
+
+
+def write_png(path, rgb):
+	"""rgb: HD_SIZE * HD_SIZE * 3 bytes"""
+	def chunk(kind, data):
+		return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+	rows = b''.join(b'\x00' + rgb[y * HD_SIZE * 3:(y + 1) * HD_SIZE * 3] for y in range(HD_SIZE))
+	with open(path, 'wb') as out:
+		out.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', HD_SIZE, HD_SIZE, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b''))
+
+
+def write_hd_texture(folder, shared, name):
+	"""Picture and normal map for the game, a small copy for the model itself."""
+	dark, bright = TEXTURES[name][:2]
+	shades, heights = painted(name)
+	ramp = [bytes(int(dark[k] + (bright[k] - dark[k]) * i / 255) for k in range(3)) for i in range(256)]
+	write_png(os.path.join(shared, name + '_hd.png'), b''.join(ramp[s] for s in shades))
+	normals, strength = bytearray(), RELIEF[name][0]
+	for y in range(HD_SIZE):
+		for x in range(HD_SIZE):
+			dx = heights[y * HD_SIZE + (x + 1) % HD_SIZE] - heights[y * HD_SIZE + x - 1 + (HD_SIZE if x == 0 else 0)]
+			dy = heights[(y + 1) % HD_SIZE * HD_SIZE + x] - heights[(y - 1) % HD_SIZE * HD_SIZE + x]
+			n = unit((-dx * strength, dy * strength, 1.0))
+			normals += bytes(int(127.5 + 127.5 * c) for c in n)
+	write_png(os.path.join(shared, name + '_hd_norm.png'), bytes(normals))
+	half = HD_SIZE // 2
+	palette = b''.join(ramp[i][::-1] + b'\x00' for i in range(256))
+	data = b''.join(bytes(shades[y * 2 * HD_SIZE + x * 2] for x in range(half)) for y in reversed(range(half)))
+	with open(os.path.join(folder, name + '_hd.bmp'), 'wb') as out:
+		out.write(struct.pack('<2sIHHI', b'BM', 54 + len(palette) + len(data), 0, 0, 54 + len(palette)))
+		out.write(struct.pack('<IiiHHIIiiII', 40, half, half, 1, 8, 0, len(data), 2835, 2835, 256, 0))
+		out.write(palette + data)
+
+
 def add(a, b, s=1.0): return [a[k] + b[k] * s for k in range(3)]
 def sub(a, b): return [a[k] - b[k] for k in range(3)]
 def cross(a, b): return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
@@ -74,9 +159,11 @@ def unit(a):
 class Mesh:
 	"""Flat shaded triangles with their texture, and the triangles which stop the player."""
 
-	def __init__(self, seed):
+	def __init__(self, seed, hd=False):
 		self.rng = random.Random(seed)
+		self.hd = hd
 		self.shown, self.solid = [], []
+		self.leaves = []	# thin things which are never pushed out of place
 
 	def face(self, texture, points, mid=None, collide=False):
 		"""Triangle fan, wound so that it looks away from mid."""
@@ -127,6 +214,8 @@ class Mesh:
 
 	def tube(self, path, radii, texture='wood', sides=5, collide=False, jitter=0.1, cap=True):
 		"""Trunk, branch or cactus arm along the points."""
+		if self.hd and max(radii) >= 4:	# thin twigs would only cost triangles
+			sides *= 2
 		rings, ahead = [], None
 		for i, point in enumerate(path):
 			ahead = unit(sub(path[min(i + 1, len(path) - 1)], path[max(i - 1, 0)]))
@@ -161,9 +250,74 @@ class Mesh:
 	def blade(self, base, tip, width, texture='straw'):
 		"""Pointed leaf, seen from both sides."""
 		side = unit(cross(sub(tip, base), [0, 0, 1] if abs(unit(sub(tip, base))[2]) < 0.99 else [1, 0, 0]))
-		corners = (add(base, side, -width), add(base, side, width), tip)
-		self.face(texture, corners)
-		self.face(texture, corners[::-1])
+		if not self.hd:
+			corners = (add(base, side, -width), add(base, side, width), tip)
+			self.face(texture, corners)
+			self.face(texture, corners[::-1])
+			return
+		# three pieces which bend down towards the tip
+		sag = math.dist(base, tip) * 0.12
+		spine = [add(add(base, sub(tip, base), k / 3), [0, 0, 1], sag * math.sin(math.pi * k / 3)) for k in range(4)]
+		start = len(self.shown)
+		for k in range(3):
+			a, b, wa, wb = spine[k], spine[k + 1], width * (1 - k / 3), width * (1 - (k + 1) / 3)
+			for corners in ((add(a, side, -wa), add(a, side, wa), add(b, side, wb)), (add(a, side, -wa), add(b, side, wb), add(b, side, -wb))):
+				self.face(texture, corners)
+				self.face(texture, corners[::-1])
+		self.leaves += self.shown[start:]
+		del self.shown[start:]
+
+	def refine(self):
+		"""Splits long edges, pushes the surface by a noise of the place and smooths the soft edges."""
+		low = [min(p[0][k] for _, tri in self.shown for p in tri) for k in range(3)] if self.shown else [0, 0, 0]
+		high = [max(p[0][k] for _, tri in self.shown for p in tri) for k in range(3)] if self.shown else [1, 1, 1]
+		longest = max(8.0, math.dist(low, high) / 11)
+		grids = [[lattice(self.rng, 11, 13) for _ in range(3)] for _ in range(3)]
+
+		def push(point, amount):
+			# the same place always moves the same way, so no cracks open between the faces
+			scale = longest * 2.2
+			return [point[k] + amount * sum(noise(grids[k][axis], (point[(axis + 1) % 3] + point[axis] * 0.37) / scale / 11, (point[(axis + 2) % 3] - point[axis] * 0.61) / scale / 13) - 0.5 for axis in range(3)) for k in range(3)]
+
+		done = []
+
+		def split(texture, tri, depth=0):
+			# wires, twigs and spikes stay as they are
+			thin = depth == 0 and min(math.dist(tri[i][0], tri[(i + 1) % 3][0]) for i in range(3)) < 2.5
+			long = [not thin and depth < 4 and math.dist(tri[i][0], tri[(i + 1) % 3][0]) > longest for i in range(3)]
+			if not any(long):
+				done.append((texture, tri))
+				return
+			middle = [([(a + b) / 2 for a, b in zip(tri[i][0], tri[(i + 1) % 3][0])], tri[i][1], tuple((a + b) / 2 for a, b in zip(tri[i][2], tri[(i + 1) % 3][2]))) if long[i] else None for i in range(3)]
+			if all(long):
+				parts = [(tri[0], middle[0], middle[2]), (middle[0], tri[1], middle[1]), (middle[2], middle[1], tri[2]), (middle[0], middle[1], middle[2])]
+			else:
+				i = next(i for i in range(3) if long[i] and not long[(i + 2) % 3])	# rotate: the first edge is split, the last is not
+				a, b, c = tri[i], tri[(i + 1) % 3], tri[(i + 2) % 3]
+				ab, bc = middle[i], middle[(i + 1) % 3]
+				parts = [(a, ab, c), (ab, b, c)] if bc is None else [(ab, b, bc), (a, ab, bc), (a, bc, c)]
+			for part in parts:
+				split(texture, list(part), depth + 1)
+
+		for texture, tri in self.shown:
+			split(texture, tri)
+		moved, around = [], {}
+		for texture, tri in done:
+			points = [push(p[0], RELIEF[texture][1]) for p in tri]
+			normal = unit(cross(sub(points[1], points[0]), sub(points[2], points[0])))
+			keys = [tuple(round(v, 2) for v in p) for p in points]
+			for key in keys:
+				around.setdefault(key, []).append(normal)
+			moved.append((texture, tri, points, normal, keys))
+		self.shown = []
+		for texture, tri, points, normal, keys in moved:
+			corners = []
+			for i in range(3):
+				# edges sharper than about 50 degrees stay sharp
+				near = [n for n in around[keys[i]] if dot(n, normal) > 0.64]
+				corners.append((points[i], unit([sum(n[k] for n in near) for k in range(3)]), tri[i][2]))
+			self.shown.append((texture, corners))
+		self.shown += self.leaves
 
 	def pebbles(self, spread, count, size=(3, 7)):
 		for _ in range(count):
@@ -447,36 +601,51 @@ MODELS = {
 }
 
 
-def write_smd(path, triangles):
+def write_smd(path, triangles, suffix):
 	with open(path, 'w') as out:
 		out.write('version 1\nnodes\n0 "root" -1\nend\nskeleton\ntime 0\n0 0 0 0 0 0 0\nend\ntriangles\n')
 		for texture, triangle in triangles:
-			out.write(texture + '.bmp\n')
+			out.write(texture + suffix + '.bmp\n')
 			for point, normal, uv in triangle:
 				out.write('0 %f %f %f %f %f %f %f %f\n' % (*point, *normal, *uv))
 		out.write('end\n')
 
 
-def main():
-	compiler = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'build', 'RelWithDebInfo', 'primext', 'devkit', 'pxstudiomdl')
-	if not os.path.exists(compiler):
-		sys.exit('no pxstudiomdl at %s, build the devkit first' % compiler)
-	target = os.path.join(ROOT, 'game_dir', 'models', 'desert')
+def build_set(compiler, hd, materials):
+	folder_name = 'desert_hd' if hd else 'desert'
+	target = os.path.join(ROOT, 'game_dir', 'models', folder_name)
 	os.makedirs(target, exist_ok=True)
+	suffix = '_hd' if hd else ''
 
 	with tempfile.TemporaryDirectory() as folder:
-		for name in TEXTURES:
-			write_texture(os.path.join(folder, name + '.bmp'), name)
+		if hd:
+			shared = os.path.join(ROOT, 'game_dir', 'textures', 'desert')
+			os.makedirs(shared, exist_ok=True)
+			for name in TEXTURES:
+				write_hd_texture(folder, shared, name)
+		else:
+			for name in TEXTURES:
+				write_texture(os.path.join(folder, name + '.bmp'), name)
 		with open(os.path.join(folder, 'idle.smd'), 'w') as out:
 			out.write('version 1\nnodes\n0 "root" -1\nend\nskeleton\ntime 0\n0 0 0 0 0 0 0\nend\n')
-		materials = []
 		for number, (name, build) in enumerate(MODELS.items()):
-			mesh = Mesh(100 + number)
+			mesh = Mesh(100 + number, hd)
 			build(mesh)
-			write_smd(os.path.join(folder, name + '.smd'), mesh.shown)
-			qc = '$modelname "%s.mdl"\n$cd "."\n$cdtexture "."\n$scale 1.0\n$origin 0 0 0 -90\n$freecoords\n$body "body" "%s"\n' % (name, name)
+			if hd:
+				# the coarse shape stops the player, only the shown one gets finer
+				mesh.refine()
+			write_smd(os.path.join(folder, name + '.smd'), mesh.shown, suffix)
+			qc = '$modelname "%s.mdl"\n$cd "."\n$cdtexture "."\n$scale 1.0\n$origin 0 0 0 -90\n$freecoords\n' % name
+			if hd:
+				# far away the low poly shape does, the game changes by the size on the screen
+				far = Mesh(100 + number)
+				build(far)
+				write_smd(os.path.join(folder, name + '_far.smd'), far.shown, suffix)
+				qc += '$bodygroup "studioLOD"\n{\nstudio "%s"\nstudio "%s"\nstudio "%s_far"\n}\n' % (name, name, name)
+			else:
+				qc += '$body "body" "%s"\n' % name
 			if mesh.solid:
-				write_smd(os.path.join(folder, name + '_shape.smd'), mesh.solid)
+				write_smd(os.path.join(folder, name + '_shape.smd'), mesh.solid, suffix)
 				qc += '$bodygroup "collision"\n{\nblank\nstudio "%s_shape"\n}\n' % name
 			with open(os.path.join(folder, name + '.qc'), 'w') as out:
 				out.write(qc + '$sequence "idle" "idle" fps 1\n')
@@ -487,10 +656,22 @@ def main():
 			shutil.copy(built, target)
 			# the game finds the material of a model texture as model/texture
 			for texture in sorted(set(texture for texture, _ in mesh.shown)):
-				materials.append('"%s/%s"\n{\n\t"gloss"\t"0.0"\n}\n' % (name, texture))
-			print('%-16s %5d triangles%s' % (name, len(mesh.shown), ', solid' if mesh.solid else ''))
-		with open(os.path.join(ROOT, 'game_dir', 'scripts', 'desert.mat'), 'w') as out:
-			out.write('// written by scripts/make_desert_models.py\n\n' + '\n'.join(materials))
+				entry = '\t"gloss"\t"0.0"\n'
+				if hd:
+					entry += '\t"diffusemap"\t"textures/desert/%s_hd"\n\t"normalmap"\t"textures/desert/%s_hd_norm"\n' % (texture, texture)
+				materials.append('"%s/%s%s"\n{\n%s}\n' % (name, texture, suffix, entry))
+			print('%s %-16s %5d triangles%s' % (folder_name, name, len(mesh.shown), ', solid' if mesh.solid else ''))
+
+
+def main():
+	compiler = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'build', 'RelWithDebInfo', 'primext', 'devkit', 'pxstudiomdl')
+	if not os.path.exists(compiler):
+		sys.exit('no pxstudiomdl at %s, build the devkit first' % compiler)
+	materials = []
+	build_set(compiler, False, materials)
+	build_set(compiler, True, materials)
+	with open(os.path.join(ROOT, 'game_dir', 'scripts', 'desert.mat'), 'w') as out:
+		out.write('// written by scripts/make_desert_models.py\n\n' + '\n'.join(materials))
 
 
 if __name__ == '__main__':
