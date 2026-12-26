@@ -519,6 +519,57 @@ def people():
 		point("info_node", nx, ny, nz)
 
 
+def desert():
+	"""Red rock, dead wood and junk of models/desert: landmarks by hand, the rest scattered."""
+	rnd = random.Random(33)
+	road = [(-2400, -1950), (-1300, -1650), (-200, -1400), (800, -1080), (1500, PY), (2450, PY)]
+	walk = [(-260, -1360), (60, -1200), (1760, PY)]	# the workers go there
+	taken = [(560, -1560, 420), (-620, 420, 420), (1900, 2060, 430), (2208, -430, 230), (-700, 1500, 330), (-360, 2200, 260),
+		(-2250, -700, 260), (800, 800, 1350), (2000, PY, 620), (-420, -900, 160), (-2300, -1930, 120)]
+
+	def off_way(x, y, way):
+		best = 1e9
+		for (ax, ay), (bx, by) in zip(way, way[1:]):
+			t = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+			best = min(best, math.hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t))
+		return best
+
+	def put(name, x, y, yaw, scale=1.0, sink=2, solid=True):
+		point("env_static", x, y, ground(x, y) - sink * scale, model=f"models/desert/{name}.mdl",
+			angles=f"0 {yaw:.0f} 0", scale=f"{scale:.2f}", spawnflags=64 if solid else 0)
+
+	# what the player sees from the start and along the road
+	for name, x, y, yaw, scale in (
+		("saguaro", -1980, -1700, 20, 1.0), ("saguaro", -1880, -1640, 140, 0.75), ("mushroom_rock", -1700, -2120, 0, 1.2),
+		("twisted_tree", -2050, -2150, 40, 1.1), ("barbed_post", -2140, -1810, 18, 1.0), ("barbed_post", -2075, -1790, 18, 1.0),
+		("barbed_post", -2012, -1771, 18, 1.0), ("rusty_sign", -1760, -1660, 205, 1.0), 
+		("cow_skull", -1900, -1960, 70, 1.1),
+		("fallen_log", -1400, -1900, 25, 1.0), ("broken_ledge", -1100, -2100, 100, 1.3), ("canister", -700, -1330, 200, 1.0),
+		("broken_crate", 330, -1400, 15, 0.9), ("scrap_heap", 940, -1500, 60, 1.0), ("spire", -1500, -1300, 30, 1.5),
+		("spire", -1420, -1240, 210, 1.0), ("jagged_rock", -900, -1900, 75, 1.4), ("split_trunk", -400, -2000, 0, 1.0),
+		("big_block", 1350, -1900, 10, 1.3), ("weathered_rock", -2500, -1500, 130, 1.5), ("stump", -1250, -1400, 0, 0.9),
+		("rock_cluster", 200, -2150, 250, 1.4), ("slabs", -650, -1750, 40, 1.0), ("boulder", -2350, -2150, 0, 1.6)):
+		put(name, x, y, yaw, scale, solid=name != "cow_skull")
+
+	# loose groups over the plain: a big piece and what has broken off it
+	big = ("boulder", "rock_cluster", "slabs", "jagged_rock", "weathered_rock", "big_block", "spire", "mushroom_rock", "broken_ledge",
+		"snag", "twisted_tree", "split_trunk", "saguaro")
+	small = ("small_stones", "shale", "stump", "branch_pile", "barrel_cactus", "boulder")
+	placed = []
+	for attempt in range(600):
+		x, y = rnd.uniform(-2850, 2850), rnd.uniform(-2850, 2850)
+		if (off_way(x, y, road) < 230 or off_way(x, y, walk) < 200 or any(math.hypot(x - a, y - b) < r for a, b, r in taken)
+				or any(math.hypot(x - a, y - b) < 330 for a, b in placed)):
+			continue
+		placed.append((x, y))
+		put(rnd.choice(big), x, y, rnd.uniform(0, 360), rnd.uniform(0.7, 1.4), 4)
+		for _ in range(rnd.randint(1, 3)):
+			turn, far = rnd.uniform(0, math.tau), rnd.uniform(90, 150)
+			put(rnd.choice(small), x + math.cos(turn) * far, y + math.sin(turn) * far, rnd.uniform(0, 360), rnd.uniform(0.6, 1.1), 3)
+		if len(placed) == 55:
+			break
+
+
 def crater_rim():
 	"""The little green which is left: tufts and bushes in the shelter of the crater rim."""
 	rnd = random.Random(21)
@@ -562,6 +613,7 @@ def main():
 	people()
 	cascade()
 	crater_rim()
+	desert()
 	point("env_airdust", 0, 0, 600, density=0.6, windspeed=0, angles="0 35 0",
 		motesize=1.2, rendercolor="215 125 75")
 	# tumbleweeds cross the road at the start and roll over the plain

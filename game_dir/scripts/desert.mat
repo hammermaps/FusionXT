@@ -1,0 +1,251 @@
+// written by scripts/make_desert_models.py
+
+"grass_big/straw"
+{
+	"gloss"	"0.0"
+}
+
+"grass_small/straw"
+{
+	"gloss"	"0.0"
+}
+
+"scrub_low/olive"
+{
+	"gloss"	"0.0"
+}
+
+"scrub_low/wood"
+{
+	"gloss"	"0.0"
+}
+
+"scrub_high/olive"
+{
+	"gloss"	"0.0"
+}
+
+"scrub_high/wood"
+{
+	"gloss"	"0.0"
+}
+
+"thornbush/wood"
+{
+	"gloss"	"0.0"
+}
+
+"prickly_pear/bone"
+{
+	"gloss"	"0.0"
+}
+
+"prickly_pear/cactus"
+{
+	"gloss"	"0.0"
+}
+
+"prickly_pear/red"
+{
+	"gloss"	"0.0"
+}
+
+"barrel_cactus/bone"
+{
+	"gloss"	"0.0"
+}
+
+"barrel_cactus/cactus"
+{
+	"gloss"	"0.0"
+}
+
+"saguaro/cactus"
+{
+	"gloss"	"0.0"
+}
+
+"yucca/bone"
+{
+	"gloss"	"0.0"
+}
+
+"yucca/olive"
+{
+	"gloss"	"0.0"
+}
+
+"yucca/wood"
+{
+	"gloss"	"0.0"
+}
+
+"snag/wood"
+{
+	"gloss"	"0.0"
+}
+
+"twisted_tree/wood"
+{
+	"gloss"	"0.0"
+}
+
+"split_trunk/wood"
+{
+	"gloss"	"0.0"
+}
+
+"stump/wood"
+{
+	"gloss"	"0.0"
+}
+
+"fallen_log/wood"
+{
+	"gloss"	"0.0"
+}
+
+"branch_pile/wood"
+{
+	"gloss"	"0.0"
+}
+
+"pebbles/rock"
+{
+	"gloss"	"0.0"
+}
+
+"small_stones/rock"
+{
+	"gloss"	"0.0"
+}
+
+"shale/rock"
+{
+	"gloss"	"0.0"
+}
+
+"slabs/rock"
+{
+	"gloss"	"0.0"
+}
+
+"boulder/rock"
+{
+	"gloss"	"0.0"
+}
+
+"jagged_rock/rock"
+{
+	"gloss"	"0.0"
+}
+
+"rock_cluster/rock"
+{
+	"gloss"	"0.0"
+}
+
+"spire/rock"
+{
+	"gloss"	"0.0"
+}
+
+"mushroom_rock/rock"
+{
+	"gloss"	"0.0"
+}
+
+"mushroom_rock/sandstone"
+{
+	"gloss"	"0.0"
+}
+
+"broken_ledge/rock"
+{
+	"gloss"	"0.0"
+}
+
+"broken_ledge/sandstone"
+{
+	"gloss"	"0.0"
+}
+
+"big_block/rock"
+{
+	"gloss"	"0.0"
+}
+
+"weathered_rock/rock"
+{
+	"gloss"	"0.0"
+}
+
+"weathered_rock/sandstone"
+{
+	"gloss"	"0.0"
+}
+
+"barbed_post/rust"
+{
+	"gloss"	"0.0"
+}
+
+"barbed_post/wood"
+{
+	"gloss"	"0.0"
+}
+
+"rusty_sign/rust"
+{
+	"gloss"	"0.0"
+}
+
+"rusty_sign/wood"
+{
+	"gloss"	"0.0"
+}
+
+"canister/rock"
+{
+	"gloss"	"0.0"
+}
+
+"canister/rust"
+{
+	"gloss"	"0.0"
+}
+
+"cow_skull/bone"
+{
+	"gloss"	"0.0"
+}
+
+"cow_skull/rock"
+{
+	"gloss"	"0.0"
+}
+
+"cow_skull/wood"
+{
+	"gloss"	"0.0"
+}
+
+"broken_crate/wood"
+{
+	"gloss"	"0.0"
+}
+
+"scrap_heap/bone"
+{
+	"gloss"	"0.0"
+}
+
+"scrap_heap/rock"
+{
+	"gloss"	"0.0"
+}
+
+"scrap_heap/rust"
+{
+	"gloss"	"0.0"
+}
