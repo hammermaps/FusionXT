@@ -63,6 +63,10 @@ void WeaponTemplates_LoadForMap( void )
 
 CBaseEntity *CreateTemplateWeapon( const char *className, entvars_t *pev )
 {
+	// until there is an akimbo Uzi, as in the reference
+	if( !Q_stricmp( className, "weapon_uziakimbo" ))
+		className = "weapon_uzi";
+
 	const weapon_template_ptr source = WeaponTemplates_FindBehavior( className );
 	if( !source )
 		return nullptr;
