@@ -196,3 +196,15 @@ Other names in the file have no effect. Some entities change the pitch on their 
 
 - The console command `dump_soundscripts` prints all sounds of the current map with their values, `dump_soundscripts zombie` only those that begin with `zombie`. Values from the file are marked with `(file)`.
 - If the file has an error, the host of the game sees a notice in the center of the screen, and the console shows the name and the reason. A wrong volume, range or pitch is left out. If the file is not valid JSON or has unknown keys, it is not used at all.
+
+## Weapons of the player
+
+`Crowbar.Hit`, `Crowbar.HitBody`, `Crossbow.HitBody`, `Crossbow.HitWorld`, `Crossbow.Reload`, `Shotgun.Reload`, `Shotgun.Pump`,
+`Gauss.Overcharge`, `Gauss.Discharge`, `Gauss.Aftershock`, `Snark.Hunt`. The sounds of the shots are played by the client;
+change them with a [weapon template](weapon_templates.md).
+
+## Steps in bad weather
+
+Under the open sky a player also splashes while the weather of the map is rain (`player/pl_slosh1-4.wav`) and crunches in
+snow (`player/pl_snow1-4.wav`, from the data of Opposing Force; without them the steps stay as usual). `sv_weather_footsteps 0`
+turns this off. Weather which covers only a part of the map (rain volumes) doesn't count.

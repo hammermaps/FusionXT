@@ -222,15 +222,7 @@ bool CCrowbarWeaponContext::Swing(bool fFirst)
 			if ( pEntity->Classify() != CLASS_NONE && pEntity->Classify() != CLASS_MACHINE )
 			{
 				// play thwack or smack sound
-				switch( RANDOM_LONG(0,2) )
-				{
-				case 0:
-					EMIT_SOUND(ENT(player->pev), CHAN_ITEM, "weapons/cbar_hitbod1.wav", 1, ATTN_NORM); break;
-				case 1:
-					EMIT_SOUND(ENT(player->pev), CHAN_ITEM, "weapons/cbar_hitbod2.wav", 1, ATTN_NORM); break;
-				case 2:
-					EMIT_SOUND(ENT(player->pev), CHAN_ITEM, "weapons/cbar_hitbod3.wav", 1, ATTN_NORM); break;
-				}
+				player->EmitSoundScript( "Crowbar.HitBody" );
 				player->m_iWeaponVolume = CROWBAR_BODYHIT_VOLUME;
 
 				if ( !pEntity->IsAlive() )
@@ -258,15 +250,9 @@ bool CCrowbarWeaponContext::Swing(bool fFirst)
 			}
 
 			// also play crowbar strike
-			switch( RANDOM_LONG(0,1) )
-			{
-			case 0:
-				EMIT_SOUND_DYN(ENT(player->pev), CHAN_ITEM, "weapons/cbar_hit1.wav", fvolbar, ATTN_NORM, 0, 98 + RANDOM_LONG(0,3)); 
-				break;
-			case 1:
-				EMIT_SOUND_DYN(ENT(player->pev), CHAN_ITEM, "weapons/cbar_hit2.wav", fvolbar, ATTN_NORM, 0, 98 + RANDOM_LONG(0,3)); 
-				break;
-			}
+			sound_modifier_t louder;
+			louder.volumeScale = fvolbar;
+			player->EmitSoundScript( "Crowbar.Hit", louder );
 		}
 
 		player->m_iWeaponVolume = flVol * CROWBAR_WALLHIT_VOLUME;

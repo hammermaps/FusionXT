@@ -135,13 +135,7 @@ void CCrossbowWeaponContext::FireSniperBolt()
 
 	if ( tr.pHit->v.takedamage )
 	{
-		switch( RANDOM_LONG(0,1) )
-		{
-		case 0:
-			EMIT_SOUND( tr.pHit, CHAN_BODY, "weapons/xbow_hitbod1.wav", 1, ATTN_NORM); break;
-		case 1:
-			EMIT_SOUND( tr.pHit, CHAN_BODY, "weapons/xbow_hitbod2.wav", 1, ATTN_NORM); break;
-		}
+		CBaseEntity::Instance(tr.pHit)->EmitSoundScript( "Crossbow.HitBody" );
 
 		ClearMultiDamage( );
 		CBaseEntity::Instance(tr.pHit)->TraceAttack(player->pev, 120, vecDir, &tr, DMG_BULLET | DMG_NEVERGIB ); 
@@ -157,7 +151,7 @@ void CCrossbowWeaponContext::FireSniperBolt()
 		pBolt->SetTouch( NULL );
 		pBolt->SetThink( &CBaseEntity::SUB_Remove );
 
-		EMIT_SOUND( pBolt->edict(), CHAN_WEAPON, "weapons/xbow_hit1.wav", RANDOM_FLOAT(0.95, 1.0), ATTN_NORM );
+		pBolt->EmitSoundScript( "Crossbow.HitWorld" );
 
 		if( UTIL_PointContents( tr.vecEndPos ) != CONTENTS_WATER )
 		{
@@ -286,7 +280,7 @@ void CCrossbowWeaponContext::Reload( void )
 	{
 #ifndef CLIENT_DLL
 		CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
-		EMIT_SOUND_DYN(ENT(player->pev), CHAN_ITEM, "weapons/xbow_reload1.wav", RANDOM_FLOAT(0.95, 1.0), ATTN_NORM, 0, 93 + RANDOM_LONG(0,0xF));
+		player->EmitSoundScript( "Crossbow.Reload" );
 #endif
 	}
 }

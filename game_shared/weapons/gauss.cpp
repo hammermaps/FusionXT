@@ -131,7 +131,7 @@ void CGaussWeaponContext::SecondaryAttack()
 		if ( m_fInAttack != 0 )
 		{
 #ifndef CLIENT_DLL
-			EMIT_SOUND_DYN(ENT(pWeapon->m_pPlayer->pev), CHAN_WEAPON, "weapons/electro4.wav", 1.0, ATTN_NORM, 0, 80 + RANDOM_LONG(0,0x3f));
+			pWeapon->m_pPlayer->EmitSoundScript( "Gauss.Overcharge" );
 #endif
 			SendWeaponAnim( GAUSS_IDLE );
 			m_fInAttack = 0;
@@ -263,8 +263,8 @@ void CGaussWeaponContext::SecondaryAttack()
 		{
 #ifndef CLIENT_DLL
 			// Player charged up too long. Zap him.
-			EMIT_SOUND_DYN(ENT(pWeapon->m_pPlayer->pev), CHAN_WEAPON, "weapons/electro4.wav", 1.0, ATTN_NORM, 0, 80 + RANDOM_LONG(0, 0x3f));
-			EMIT_SOUND_DYN(ENT(pWeapon->m_pPlayer->pev), CHAN_ITEM, "weapons/electro6.wav", 1.0, ATTN_NORM, 0, 75 + RANDOM_LONG(0, 0x3f));
+			pWeapon->m_pPlayer->EmitSoundScript( "Gauss.Overcharge" );
+			pWeapon->m_pPlayer->EmitSoundScript( "Gauss.Discharge" );
 #endif		
 			m_fInAttack = 0;
 			m_flTimeWeaponIdle = m_pLayer->GetWeaponTimeBase(UsePredicting()) + 1.0f;
@@ -554,13 +554,9 @@ void CGaussWeaponContext::WeaponIdle()
 	{
 #ifndef CLIENT_DLL
 		CGauss *pWeapon = static_cast<CGauss*>(m_pLayer->GetWeaponEntity());
-		switch (RANDOM_LONG(0, 3))
-		{
-		case 0:	EMIT_SOUND(ENT(pWeapon->m_pPlayer->pev), CHAN_WEAPON, "weapons/electro4.wav", RANDOM_FLOAT(0.7, 0.8), ATTN_NORM); break;
-		case 1:	EMIT_SOUND(ENT(pWeapon->m_pPlayer->pev), CHAN_WEAPON, "weapons/electro5.wav", RANDOM_FLOAT(0.7, 0.8), ATTN_NORM); break;
-		case 2:	EMIT_SOUND(ENT(pWeapon->m_pPlayer->pev), CHAN_WEAPON, "weapons/electro6.wav", RANDOM_FLOAT(0.7, 0.8), ATTN_NORM); break;
-		case 3:	break; // no sound
-		}
+		// one time in four there is none
+		if( RANDOM_LONG( 0, 3 ) != 3 )
+			pWeapon->m_pPlayer->EmitSoundScript( "Gauss.Aftershock" );
 #endif
 		m_flPlayAftershock = 0.0f;
 	}

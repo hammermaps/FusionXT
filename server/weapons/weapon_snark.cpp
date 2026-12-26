@@ -18,6 +18,9 @@
 #include "weapons/snark.h"
 #include "server_weapon_layer_impl.h"
 #include "monster_snark.h"
+#include "entity_sounds.h"
+
+static const sound_script_default_t SOUND_HUNT = { "Snark.Hunt", CHAN_VOICE, { "squeek/sqk_hunt2.wav", "squeek/sqk_hunt3.wav" } };
 
 LINK_ENTITY_TO_CLASS( weapon_snark, CSqueak );
 
@@ -48,6 +51,7 @@ void CSqueak::Spawn()
 
 void CSqueak::Precache()
 {
+	PrecacheSoundScript( SOUND_HUNT );
 	PRECACHE_MODEL(m_params.worldModel);
 	PRECACHE_MODEL(m_params.viewModel);
 	PRECACHE_MODEL(m_params.playerModel);

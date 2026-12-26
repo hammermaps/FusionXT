@@ -18,6 +18,10 @@
 #include "weapons/crowbar.h"
 #include "server_weapon_layer_impl.h"
 #include <utility>
+#include "entity_sounds.h"
+
+static const sound_script_default_t SOUND_HITBODY = { "Crowbar.HitBody", CHAN_ITEM, { "weapons/cbar_hitbod1.wav", "weapons/cbar_hitbod2.wav", "weapons/cbar_hitbod3.wav" } };
+static const sound_script_default_t SOUND_HIT = { "Crowbar.Hit", CHAN_ITEM, { "weapons/cbar_hit1.wav", "weapons/cbar_hit2.wav" }, { 98.0f, 101.0f } };
 
 #define CROWBAR_BODYHIT_VOLUME	128
 #define CROWBAR_WALLHIT_VOLUME	512
@@ -46,6 +50,8 @@ void CCrowbar::Spawn()
 
 void CCrowbar::Precache()
 {
+	PrecacheSoundScript( SOUND_HITBODY );
+	PrecacheSoundScript( SOUND_HIT );
 	PRECACHE_MODEL("models/v_crowbar.mdl");
 	PRECACHE_MODEL("models/w_crowbar.mdl");
 	PRECACHE_MODEL("models/p_crowbar.mdl");

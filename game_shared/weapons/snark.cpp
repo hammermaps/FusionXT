@@ -56,13 +56,8 @@ bool CSqueakWeaponContext::Deploy()
 {
 #ifndef CLIENT_DLL
 	// play hunt sound
-	float flRndSound = RANDOM_FLOAT ( 0 , 1 );
 	CSqueak *pWeapon = static_cast<CSqueak*>(m_pLayer->GetWeaponEntity());
-
-	if ( flRndSound <= 0.5 )
-		EMIT_SOUND_DYN(ENT(pWeapon->pev), CHAN_VOICE, "squeek/sqk_hunt2.wav", 1, ATTN_NORM, 0, 100);
-	else 
-		EMIT_SOUND_DYN(ENT(pWeapon->pev), CHAN_VOICE, "squeek/sqk_hunt3.wav", 1, ATTN_NORM, 0, 100);
+	pWeapon->EmitSoundScript( "Snark.Hunt" );
 
 	pWeapon->m_pPlayer->m_iWeaponVolume = QUIET_GUN_VOLUME;
 #endif
@@ -120,12 +115,9 @@ void CSqueakWeaponContext::PrimaryAttack()
 			pSqueak->SetAbsVelocity( gpGlobals->v_forward * 200 + pWeapon->m_pPlayer->GetAbsVelocity( ) + vecGround );
 
 			// play hunt sound
-			float flRndSound = RANDOM_FLOAT ( 0 , 1 );
-
-			if ( flRndSound <= 0.5 )
-				EMIT_SOUND_DYN(ENT(pWeapon->pev), CHAN_VOICE, "squeek/sqk_hunt2.wav", 1, ATTN_NORM, 0, 105);
-			else 
-				EMIT_SOUND_DYN(ENT(pWeapon->pev), CHAN_VOICE, "squeek/sqk_hunt3.wav", 1, ATTN_NORM, 0, 105);
+			sound_modifier_t angrier;
+			angrier.pitchShift = 5.0f;
+			pWeapon->EmitSoundScript( "Snark.Hunt", angrier );
 
 			pWeapon->m_pPlayer->m_iWeaponVolume = QUIET_GUN_VOLUME;
 			m_pLayer->SetPlayerAmmo(m_iPrimaryAmmoType, m_pLayer->GetPlayerAmmo(m_iPrimaryAmmoType) - 1);

@@ -233,10 +233,7 @@ void CShotgunWeaponContext::Reload()
 
 #ifndef CLIENT_DLL
 		CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
-		if (RANDOM_LONG(0, 1))
-			EMIT_SOUND_DYN(ENT(player->pev), CHAN_ITEM, "weapons/reload1.wav", 1, ATTN_NORM, 0, 85 + RANDOM_LONG(0, 0x1f));
-		else
-			EMIT_SOUND_DYN(ENT(player->pev), CHAN_ITEM, "weapons/reload3.wav", 1, ATTN_NORM, 0, 85 + RANDOM_LONG(0, 0x1f));
+		player->EmitSoundScript( "Shotgun.Reload" );
 #endif
 
 		SendWeaponAnim(SHOTGUN_RELOAD);
@@ -276,7 +273,7 @@ void CShotgunWeaponContext::WeaponIdle()
 #ifndef CLIENT_DLL
 				// play cocking sound
 				CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
-				EMIT_SOUND_DYN(ENT(player->pev), CHAN_ITEM, "weapons/scock1.wav", 1, ATTN_NORM, 0, 95 + RANDOM_LONG(0,0x1f));
+				player->EmitSoundScript( "Shotgun.Pump" );
 #endif
 				m_fInSpecialReload = 0;
 				m_flTimeWeaponIdle = m_pLayer->GetWeaponTimeBase(UsePredicting()) + 1.5;

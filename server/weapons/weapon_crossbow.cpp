@@ -17,6 +17,11 @@
 #include "weapon_layer.h"
 #include "weapons/crossbow.h"
 #include "server_weapon_layer_impl.h"
+#include "entity_sounds.h"
+
+static const sound_script_default_t SOUND_HITBODY = { "Crossbow.HitBody", CHAN_BODY, { "weapons/xbow_hitbod1.wav", "weapons/xbow_hitbod2.wav" } };
+static const sound_script_default_t SOUND_HITWORLD = { "Crossbow.HitWorld", CHAN_WEAPON, { "weapons/xbow_hit1.wav" }, 100.0f, { 0.95f, 1.0f } };
+static const sound_script_default_t SOUND_RELOAD = { "Crossbow.Reload", CHAN_ITEM, { "weapons/xbow_reload1.wav" }, { 93.0f, 108.0f }, { 0.95f, 1.0f } };
 
 LINK_ENTITY_TO_CLASS( weapon_crossbow, CCrossbow );
 
@@ -52,6 +57,9 @@ int CCrossbow::AddToPlayer( CBasePlayer *pPlayer )
 
 void CCrossbow::Precache( void )
 {
+	PrecacheSoundScript( SOUND_HITBODY );
+	PrecacheSoundScript( SOUND_HITWORLD );
+	PrecacheSoundScript( SOUND_RELOAD );
 	PRECACHE_MODEL("models/w_crossbow.mdl");
 	PRECACHE_MODEL("models/v_crossbow.mdl");
 	PRECACHE_MODEL("models/p_crossbow.mdl");

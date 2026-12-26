@@ -18,6 +18,10 @@
 #include "weapons/shotgun.h"
 #include "server_weapon_layer_impl.h"
 #include "user_messages.h"
+#include "entity_sounds.h"
+
+static const sound_script_default_t SOUND_SHELL = { "Shotgun.Reload", CHAN_ITEM, { "weapons/reload1.wav", "weapons/reload3.wav" }, { 85.0f, 116.0f } };
+static const sound_script_default_t SOUND_PUMP = { "Shotgun.Pump", CHAN_ITEM, { "weapons/scock1.wav" }, { 95.0f, 126.0f } };
 
 LINK_ENTITY_TO_CLASS( weapon_shotgun, CShotgun );
 
@@ -38,6 +42,8 @@ void CShotgun::Spawn()
 
 void CShotgun::Precache()
 {
+	PrecacheSoundScript( SOUND_SHELL );
+	PrecacheSoundScript( SOUND_PUMP );
 	PRECACHE_MODEL("models/v_shotgun.mdl");
 	PRECACHE_MODEL("models/w_shotgun.mdl");
 	PRECACHE_MODEL("models/p_shotgun.mdl");

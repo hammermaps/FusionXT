@@ -18,6 +18,11 @@
 #include "weapons/gauss.h"
 #include "server_weapon_layer_impl.h"
 #include "user_messages.h"
+#include "entity_sounds.h"
+
+static const sound_script_default_t SOUND_OVERCHARGE = { "Gauss.Overcharge", CHAN_WEAPON, { "weapons/electro4.wav" }, { 80.0f, 143.0f } };
+static const sound_script_default_t SOUND_DISCHARGE = { "Gauss.Discharge", CHAN_ITEM, { "weapons/electro6.wav" }, { 75.0f, 138.0f } };
+static const sound_script_default_t SOUND_AFTERSHOCK = { "Gauss.Aftershock", CHAN_WEAPON, { "weapons/electro4.wav", "weapons/electro5.wav", "weapons/electro6.wav" }, 100.0f, { 0.7f, 0.8f } };
 
 #define DEFINE_GAUSSWEAPON_FIELD( x, ft ) \
 	DEFINE_CUSTOM_FIELD( x, ft, [](CBaseEntity *pEntity, void *pData, size_t dataSize) { \
@@ -54,6 +59,9 @@ void CGauss::Spawn()
 
 void CGauss::Precache()
 {
+	PrecacheSoundScript( SOUND_OVERCHARGE );
+	PrecacheSoundScript( SOUND_DISCHARGE );
+	PrecacheSoundScript( SOUND_AFTERSHOCK );
 	PRECACHE_MODEL("models/w_gauss.mdl");
 	PRECACHE_MODEL("models/v_gauss.mdl");
 	PRECACHE_MODEL("models/p_gauss.mdl");
