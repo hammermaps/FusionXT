@@ -2923,6 +2923,9 @@ void R_RenderSolidBrushList( void )
 
 	GL_CleanupDrawState();
 
+	// decals with alpha keep their colour in that light
+	R_ShadeDecalsInLight();
+
 	// render all decals with gray base
 	R_RenderDecalsSolidList( DRAWLIST_TRANS );
 }

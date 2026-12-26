@@ -2394,6 +2394,148 @@ void R_RenderDecalsSolidList( drawlist_t drawlist_type )
 	GL_Cull( GL_FRONT );
 }
 
+// how much of the light at a decal comes from dynamic lights, 0 - 1
+static float R_DynamicLightAt( const Vector &point )
+{
+	float amount = 0.0f;
+
+	for( int i = 0; i < MAX_DLIGHTS && amount < 1.0f; i++ )
+	{
+		CDynLight *pl = &tr.dlights[i];
+		if( pl->Expired( ))
+			continue;
+
+		const Vector color = pl->RenderColor();
+		const float bright = Q_min( 1.0f, Q_max( color.x, Q_max( color.y, color.z )) * 2.0f );
+
+		if( pl->type == LIGHT_DIRECTIONAL )
+		{
+			amount += 0.8f * bright;
+			continue;
+		}
+
+		if( !pl->Active( ))
+			continue;
+		const float dist = ( point - pl->origin ).Length();
+		if( dist >= pl->radius || pl->frustum.CullSphere( point, 8.0f ))
+			continue;
+		amount += bright * Q_min( 1.0f, 1.5f * ( 1.0f - dist / pl->radius ));
+	}
+
+	return Q_min( amount, 1.0f );
+}
+
+static word R_DecalShadeShader( void )
+{
+	static word shader = 0;
+	static int sequence = -1;
+
+	if( sequence != tr.glsl_valid_sequence || !shader )
+	{
+		sequence = tr.glsl_valid_sequence;
+		shader = GL_FindShader( "forward/decal_shade", "forward/decal_shade", "forward/decal_shade", "" );
+	}
+	return shader;
+}
+
+static void R_ShadeDecals( brushdecal_t *list, const GLfloat *modelMatrix )
+{
+	for( brushdecal_t *p = list; p; p = p->pnext )
+	{
+		// puddles are water, decals without alpha are drawn after the lights anyway
+		if( !p->texinfo || !p->texinfo->has_alpha || FBitSet( p->flags, FDECAL_PUDDLE ))
+			continue;
+
+		const float strength = R_DynamicLightAt( p->position );
+		if( strength <= 0.01f )
+			continue;
+
+		const float shade[4] = { strength, 0.0f, 0.0f, 0.0f };
+		glsl_program_t *shader = RI->currentshader;
+		for( int i = 0; i < shader->numUniforms; i++ )
+		{
+			uniform_t *u = &shader->uniforms[i];
+			if( u->type == UT_DECALMAP )
+				u->SetValue( p->texinfo->gl_diffuse_id.ToInt( ));
+			else if( u->type == UT_MODELMATRIX )
+				u->SetValue( modelMatrix );
+		}
+
+		for( int k = 0; k < p->numElems; k += 3 )
+		{
+			pglBegin( GL_TRIANGLES );
+			for( int n = 0; n < 3; n++ )
+			{
+				dvert_t *vert = &p->verts[p->elems[k+n]];
+				pglVertexAttrib4fvARB( ATTR_INDEX_TEXCOORD0, vert->stcoord0 );
+				pglVertexAttrib4fvARB( ATTR_INDEX_TEXCOORD1, shade );
+				pglVertexAttrib3fvARB( ATTR_INDEX_POSITION, vert->vertex );
+			}
+			pglEnd();
+		}
+		r_stats.c_total_tris += p->numElems / 3;
+	}
+}
+
+void R_ShadeDecalsInLight( void )
+{
+	if( FBitSet( RI->params, ( RP_ENVVIEW|RP_SKYVIEW )) || R_FullBright( ))
+		return;
+
+	if( !gDecalCount || !CVAR_TO_BOOL( cv_decals ) || !RI->frame.solid_faces.Count( ))
+		return;
+
+	bool lit = false;
+	for( int i = 0; i < MAX_DLIGHTS && !lit; i++ )
+		lit = !tr.dlights[i].Expired();
+	if( !lit )
+		return;
+
+	const word shader = R_DecalShadeShader();
+	if( !shader )
+		return;
+
+	GL_DEBUG_SCOPE();
+	GL_BindShader( &glsl_programs[shader] );
+	GL_Blend( GL_TRUE );
+	GL_AlphaTest( GL_FALSE );
+	GL_DepthMask( GL_FALSE );
+	pglBlendFunc( GL_ZERO, GL_SRC_COLOR );
+
+	if( CVAR_TO_BOOL( r_polyoffset ))
+	{
+		pglEnable( GL_POLYGON_OFFSET_FILL );
+		pglPolygonOffset( -1.0f, -r_polyoffset->value );
+	}
+
+	for( int i = 0; i < RI->frame.solid_faces.Count(); i++ )
+	{
+		CSolidEntry *entry = &RI->frame.solid_faces[i];
+
+		if( entry->m_bDrawType == DRAWTYPE_WORLD_SURFACE )
+		{
+			world_scene_surface_t *surface = entry->m_pWorldSurf;
+			if( surface && surface->decals && surface->decals->world_surface )
+			{
+				const GLfloat *matrix = surface->decals->world_surface->model_matrix;
+				R_ShadeDecals( surface->decals, matrix ? matrix : glState.identityMatrix );
+			}
+			continue;
+		}
+
+		if( entry->m_bDrawType != DRAWTYPE_SURFACE || !FBitSet( entry->m_pSurf->flags, SURF_HAS_DECALS ))
+			continue;
+
+		mextrasurf_t *es = entry->m_pSurf->info;
+		R_ShadeDecals( es->pdecals, GL_GetCache( es->parent->hCachedMatrix )->modelMatrix );
+	}
+
+	if( CVAR_TO_BOOL( r_polyoffset ))
+		pglDisable( GL_POLYGON_OFFSET_FILL );
+	GL_CleanupAllTextureUnits();
+	GL_BindShader( NULL );
+}
+
 void R_RenderDecalsTransList( drawlist_t drawlist_type )
 {
 	if( FBitSet( RI->params, ( RP_ENVVIEW|RP_SKYVIEW )))

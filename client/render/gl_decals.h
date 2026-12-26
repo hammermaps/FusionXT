@@ -104,6 +104,7 @@ void ClearDecals( void );
 void DecalsShutdown( void );
 void R_RenderDecalsSolidList( drawlist_t drawlist_type );
 void R_RenderDecalsTransList( drawlist_t drawlist_type );
+void R_ShadeDecalsInLight( void );	// after the dynamic lights
 void R_RenderDecalsTransEntry( CTransEntry *entry, drawlist_t drawlist_type );
 void R_RenderPxwmSurfaceDecals( world_scene_surface_t *surface, drawlist_t drawlist_type );
 int SaveDecalList( decallist_t *pBaseList, int count );
