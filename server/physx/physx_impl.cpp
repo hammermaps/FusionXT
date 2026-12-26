@@ -1319,6 +1319,44 @@ void *CPhysicPhysX :: CreateBodyFromEntity( CBaseEntity *pObject )
 	return pActor;
 }
 
+void *CPhysicPhysX :: CreateSphereBody( CBaseEntity *pObject, float radius, float restitution )
+{
+	if( !m_pScene || radius <= 0.0f )
+		return NULL;
+
+	// the shape keeps its own reference to the material
+	PxMaterial *pMaterial = m_pPhysics->createMaterial( 0.8f, 0.7f, restitution );
+	PxRigidDynamic *pActor = m_pPhysics->createRigidDynamic( PxTransform( PxVec3( pObject->GetAbsOrigin( ))));
+	PxShape *pShape = pActor ? PxRigidActorExt::createExclusiveShape( *pActor, PxSphereGeometry( radius ), *pMaterial ) : nullptr;
+	pMaterial->release();
+
+	if( !pShape )
+	{
+		ALERT( at_error, "failed to create a ball for entity %s\n", pObject->GetClassname( ));
+		if( pActor ) pActor->release();
+		return NULL;
+	}
+
+	CollisionFilterData filterData;
+	filterData.SetDebrisFlag( true );
+	pShape->setSimulationFilterData( filterData.ToNativeType( ));
+
+	PxRigidBodyExt::updateMassAndInertia( *pActor, k_DefaultDensity );
+	pActor->setName( pObject->GetClassname( ));
+	pActor->setLinearVelocity( pObject->GetLocalVelocity( ));
+	pActor->setMaxLinearVelocity( CVAR_GET_FLOAT( "sv_maxvelocity" ));
+	pActor->setMaxDepenetrationVelocity( 100.0f );
+	pActor->setMaxAngularVelocity( 40.0f );
+	pActor->setAngularDamping( 0.2f );
+	pActor->setRigidBodyFlag( PxRigidBodyFlag::eENABLE_CCD, true );
+	pActor->userData = pObject->edict();
+
+	m_pScene->addActor( *pActor );
+	pObject->m_iActorType = ACTOR_DYNAMIC;
+	pObject->m_pUserData = pActor;
+	return pActor;
+}
+
 // Turns a body into debris that disturbs nobody and settles soon
 void CPhysicPhysX :: MakeDebris( CBaseEntity *pEntity )
 {

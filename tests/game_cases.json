@@ -108,5 +108,17 @@
 			"-|entity_fire ex|sleep 4|soundlist"
 		],
 		"expect": ["energy_burst", "voltigore_die1"]
+	},
+	{
+		"name": "tumbleweed",
+		"map": "cold_start",
+		"steps": [
+			"-|sleep 3",
+			"-|entity_list tumbleweed|sleep 1",
+			"-|save tw|sleep 2",
+			"-|load tw|sleep 8",
+			"-|entity_list tumbleweed|sleep 1"
+		],
+		"expect": [" tumbleweed +name="]
 	}
 ]

@@ -9581,6 +9581,26 @@
 "rendercolor" "215 125 75"
 }
 {
+"classname" "env_tumbleweed"
+"origin" "-1150 -1900 140"
+"angles" "0 112 0"
+"count" "5"
+"radius" "300"
+"range" "1900"
+"windspeed" "150"
+"gust" "0.6"
+}
+{
+"classname" "env_tumbleweed"
+"origin" "250 -720 124"
+"angles" "0 165 0"
+"count" "4"
+"radius" "300"
+"range" "1900"
+"windspeed" "150"
+"gust" "0.6"
+}
+{
 "classname" "light_environment"
 "origin" "0 0 900"
 "angles" "0 238 0"

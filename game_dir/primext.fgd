@@ -5955,6 +5955,24 @@
 	ent_template(string) : "Template (templates/entities.json)"
 	model(studio) : "Alternative Model"
 ]
+@PointClass base(Targetname) size(-16 -16 -16, 16 16 16) color(190 150 90) studio("models/tumbleweed.mdl") = env_tumbleweed : "Tumbleweeds rolled by the wind (PhysX)"
+[
+	angles(string) : "Direction of the wind (pitch yaw roll)" : "0 0 0"
+	count(integer) : "Number on the way (up to 16)" : 6
+	radius(integer) : "Half width of the line on which they appear" : 400
+	range(integer) : "Distance until they vanish" : 2400
+	windspeed(integer) : "Speed of the wind (units per second)" : 160
+	gust(string) : "Gusts (0 = steady, 1 = strong)" : "0.5"
+	lifetime(integer) : "Seconds until one vanishes" : 30
+	scalemin(string) : "Smallest size" : "0.6"
+	scalemax(string) : "Largest size" : "1.2"
+	model(studio) : "Alternative Model"
+	renderamt(integer) : "Opacity (1 - 255)" : 200
+	spawnflags(flags) =
+	[
+		1: "Start off" : 0
+	]
+]
 @PointClass base(Targetname) size(-8 -8 -8, 8 8 8) = player_template : "Player template (templates/player.json)"
 [
 	netname(string) : "Template name (empty: default)"
