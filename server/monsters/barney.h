@@ -51,7 +51,7 @@ public:
 	void Precache( void );
 	void SetYawSpeed( void );
 	int  ISoundMask( void );
-	void BarneyFirePistol( void );
+	void BarneyFirePistol( const char *shotSound = "Barney.FirePistol" );
 	void AlertSound( void );
 	int  Classify ( void );
 	void HandleAnimEvent( MonsterEvent_t *pEvent );

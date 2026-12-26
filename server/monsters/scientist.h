@@ -100,7 +100,7 @@ public:
 	void DeathSound( void );
 	void PainSound( void );
 	
-	void TalkInit( void );
+	virtual void TalkInit( void );
 
 	void Killed( entvars_t *pevAttacker, int iGib );
 	

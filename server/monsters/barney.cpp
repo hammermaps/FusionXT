@@ -288,7 +288,7 @@ BOOL CBarney :: CheckRangeAttack1 ( float flDot, float flDist )
 // BarneyFirePistol - shoots one round from the pistol at
 // the enemy barney is facing.
 //=========================================================
-void CBarney :: BarneyFirePistol ( void )
+void CBarney :: BarneyFirePistol ( const char *shotSound )
 {
 	Vector vecShootOrigin;
 
@@ -319,7 +319,7 @@ void CBarney :: BarneyFirePistol ( void )
 			pitchShift -= 5;
 
 		shot.pitchShift = pitchShift;
-		EmitSoundScript( "Barney.FirePistol", shot );
+		EmitSoundScript( shotSound, shot );
 	}
 
 	CSoundEnt::InsertSound ( bits_SOUND_COMBAT, GetAbsOrigin(), 384, 0.3 );

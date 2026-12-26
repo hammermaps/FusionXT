@@ -53,6 +53,10 @@ Sounds in the column "Based on" pass on their changes: `NPC.AttackHit` changes t
 | monster_barnacle | `Barnacle.` `Alert`, `Bite`, `Chew`, `Die` | |
 | monster_barney | `Barney.` `Pain`, `Die`, `FirePistol`, `FirePython` | |
 | monster_otis | `Otis.` `Pain`, `Die`, `FireDesertEagle` | |
+| monster_barniel | `Barniel.` `Pain`, `Die`, `FirePistol` | |
+| monster_kate | `Kate.` `Pain`, `Die`, `FirePistol`, `Kick`, `Punch` | |
+| monster_rosenberg | `Rosenberg.` `Pain`, `Die` | |
+| monster_wheelchair | `Keller.` `Pain`, `Die` | |
 | monster_recruit, monster_drillsergeant | `Recruit.` and `DrillSergeant.` `Pain`, `Die` | |
 | monster_cleansuit_scientist | `CleansuitScientist.Pain` | |
 | | `CleansuitScientist.Die` | `CleansuitScientist.Pain` |
