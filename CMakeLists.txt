@@ -129,7 +129,7 @@ add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/MP>)
 # these should be BEFORE any add_library/add_executable calls
 if(NOT MSVC)
 	#add_compile_options(-Wempty-body) # GCC/Clang flag
-	add_compile_options(-Wreturn-type) # GCC/Clang flag
+	add_compile_options(-Werror=return-type) # GCC/Clang: a missing return corrupts the stack
 	add_compile_options(-Wno-invalid-offsetof)
 	add_compile_options(-Wno-conversion-null)
 	# CBaseEntity::operator new and the allocator of the tools zero the memory before
