@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Tests in the running game, driven over XRCON.
+
+The staged game in mod/ is started in a window, console commands are sent, and after every
+step a picture can be taken. config.cfg and opengl.cfg are put back afterwards.
+
+  game_test.py run <map> 'step|command|command|sleep 2' ...   a test by hand
+  game_test.py check [case ...]                                the cases of tests/game_cases.json
+
+A step is "name|command|...": commands go to the console, "sleep <seconds>" waits,
+"!<keys>" presses keys (only if the game has the focus). Names starting with "-" take no
+picture. Pictures and logs go to build/game_test/.
+
+Copyright (C) 2026 PrimeXT contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAME = os.path.join(ROOT, 'mod')
+CONFIGS = ('config.cfg', 'opengl.cfg')
+
+
+class TestError(Exception):
+	pass
+
+
+def free_port():
+	with socket.socket() as sock:
+		sock.bind(('127.0.0.1', 0))
+		return sock.getsockname()[1]
+
+
+class Game:
+	def __init__(self, map_name, log_path, args):
+		self.env = dict(os.environ, LD_LIBRARY_PATH='.')
+		self.env.setdefault('DISPLAY', ':0')
+		gdm = '/run/user/%d/gdm/Xauthority' % os.getuid()
+		if os.path.exists(gdm):
+			self.env.setdefault('XAUTHORITY', gdm)
+		if args.audio:
+			# the sound goes to a file instead of the speakers
+			self.env.update(SDL_AUDIODRIVER='disk', SDL_AUDIO_DRIVER='disk', SDL_AUDIO_DISK_OUTPUT_FILE=os.path.abspath(args.audio))
+		else:
+			self.env.setdefault('SDL_AUDIODRIVER', 'dummy')
+
+		self.port = str(free_port())
+		self.log_path = log_path
+		command = ['./primext_run', '-game', 'primext', '-log', '-dev', '2', '-windowed', '-width', '1280', '-height', '720',
+			'+xrcon_enable', '1', '+xrcon_address', '127.0.0.1:' + self.port, '+sv_cheats', '1', '+snd_mute_losefocus', '0',
+			*args.game_args.split(), '+map', map_name]
+		self.log = open(log_path, 'w')
+		self.process = subprocess.Popen(command, cwd=GAME, env=self.env, stdout=self.log, stderr=self.log, start_new_session=True)
+		self.window = None
+
+	def text(self):
+		with open(self.log_path, errors='ignore') as log:
+			return re.sub(r'\x1b\[[0-9;]*m', '', log.read())
+
+	def alive(self):
+		text = self.text()
+		crash = text.find('Crash: signal')
+		if crash >= 0:
+			raise TestError('the game crashed:\n' + text[crash:crash + 1500])
+		if self.process.poll() is not None:
+			raise TestError('the game ended with code %s' % self.process.returncode)
+
+	def send(self, *commands, read=0.15):
+		# a leading "-" would be taken as an option
+		commands = [';' + c if c.startswith('-') else c for c in commands]
+		subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'xrcon_cmd.py'), '--port', self.port, '--read', str(read), *commands],
+			capture_output=True, text=True, timeout=60)
+
+	def wait(self, seconds):
+		end = time.time() + seconds
+		while time.time() < end:
+			self.alive()
+			time.sleep(min(0.5, max(end - time.time(), 0)))
+
+	def load(self, timeout, settle):
+		end = time.time() + timeout
+		while 'level loaded' not in self.text().lower():
+			self.alive()
+			if time.time() > end:
+				errors = [line for line in self.text().splitlines() if 'Error' in line and len(line) < 400]
+				raise TestError('the level did not load: %s' % errors[:5])
+			time.sleep(1)
+		time.sleep(settle)
+		self.send('noclip', 'hud_draw 0', 'r_drawviewmodel 0', 'developer 0', 'cl_showpos 0')
+
+	def output(self, *command):
+		return subprocess.run(command, env=self.env, capture_output=True, text=True).stdout
+
+	def own(self, window):
+		return str(self.process.pid) in self.output('xprop', '-id', window, '_NET_WM_PID').split()
+
+	def screenshot(self, path):
+		if not self.window:
+			for line in self.output('xwininfo', '-root', '-tree').splitlines():
+				if re.search(r'"(primext|Half-Life)', line, re.I) and 'mutter' not in line and self.own(line.split()[0]):
+					self.window = line.split()[0]
+			if not self.window:
+				raise TestError('the window of the game was not found')
+		time.sleep(0.7)
+		subprocess.run(['import', '-window', self.window, path], env=self.env, check=True)
+
+	def keys(self, keys):
+		active = self.output('xprop', '-root', '_NET_ACTIVE_WINDOW').split()[-1]
+		if not self.own(active):
+			raise TestError('the game has no focus, keys are not sent')
+		subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'xinput_xtest.py'), 'key', *keys.split()], env=self.env, check=True)
+		time.sleep(0.3)
+
+	def run_step(self, step, prefix, pictures):
+		name, *commands = step.split('|')
+		for command in commands:
+			self.alive()
+			if command.startswith('sleep '):
+				self.wait(float(command[6:]))
+			elif command.startswith('!'):
+				self.keys(command[1:])
+			else:
+				self.send(command)
+		if pictures and not name.startswith('-'):
+			self.screenshot('%s_%s.png' % (prefix, name))
+
+	def close(self):
+		if self.process.poll() is None:
+			self.send('exit')
+			try:
+				self.process.wait(40)
+			except subprocess.TimeoutExpired:
+				# only our own process group
+				os.killpg(self.process.pid, signal.SIGKILL)
+				self.process.wait()
+		self.log.close()
+
+
+def run(name, map_name, steps, args, pictures=True):
+	"""Runs the steps and returns the console log."""
+	if not os.path.exists(os.path.join(GAME, 'primext_run')):
+		raise TestError('no staged game in mod/, run scripts/stage_mod.sh')
+	os.makedirs(args.out, exist_ok=True)
+	prefix = os.path.join(os.path.abspath(args.out), name)
+
+	saved = []
+	for config in CONFIGS:
+		path = os.path.join(GAME, 'primext', config)
+		if os.path.exists(path):
+			shutil.copy2(path, path + '.game_test')
+			saved.append(path)
+
+	game = Game(map_name, prefix + '.log', args)
+	try:
+		game.load(args.load_timeout, args.settle)
+		for step in steps:
+			game.run_step(step, prefix, pictures)
+	finally:
+		game.close()
+		for path in saved:
+			os.replace(path + '.game_test', path)
+	return game.text()
+
+
+def check(args):
+	with open(os.path.join(ROOT, 'tests', 'game_cases.json')) as source:
+		cases = json.load(source)
+	unknown = set(args.cases) - {case['name'] for case in cases}
+	if unknown:
+		raise TestError('unknown case: ' + ', '.join(sorted(unknown)))
+
+	failed = []
+	for case in cases:
+		if args.cases and case['name'] not in args.cases:
+			continue
+		try:
+			text = run(case['name'], case['map'], case['steps'], args, pictures=args.pictures)
+			missing = [pattern for pattern in case.get('expect', []) if not re.search(pattern, text)]
+			found = [pattern for pattern in case.get('forbid', []) if re.search(pattern, text)]
+			if missing or found:
+				raise TestError('missing %s, unwanted %s' % (missing, found))
+			print('ok      %s' % case['name'])
+		except TestError as error:
+			print('FAILED  %s: %s' % (case['name'], error))
+			failed.append(case['name'])
+	print('%d failed' % len(failed))
+	return 1 if failed else 0
+
+
+def main():
+	parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	parser.add_argument('--out', default=os.path.join(ROOT, 'build', 'game_test'), help='folder for logs and pictures')
+	parser.add_argument('--audio', help='record the sound of the game into this raw file (16 bit, 44.1 kHz, stereo)')
+	parser.add_argument('--game-args', default='', help='more arguments for the game')
+	parser.add_argument('--load-timeout', type=float, default=90)
+	parser.add_argument('--settle', type=float, default=2, help='seconds to wait after loading')
+	commands = parser.add_subparsers(dest='command', required=True)
+	by_hand = commands.add_parser('run')
+	by_hand.add_argument('map')
+	by_hand.add_argument('steps', nargs='*')
+	cases = commands.add_parser('check')
+	cases.add_argument('cases', nargs='*')
+	cases.add_argument('--pictures', action='store_true', help='take the pictures of the steps, too')
+	args = parser.parse_args()
+
+	try:
+		if args.command == 'check':
+			return check(args)
+		run(args.map, args.map, args.steps, args)
+		print('pictures and log in', args.out)
+		return 0
+	except TestError as error:
+		print(error)
+		return 1
+
+
+if __name__ == '__main__':
+	sys.exit(main())
