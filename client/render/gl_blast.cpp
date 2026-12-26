@@ -1,5 +1,5 @@
 /*
-gl_blast.cpp - flash, shock wave and smoke of explosions
+gl_blast.cpp - flash, fireball, shock wave, dust and debris of explosions
 
 The client starts them when an explosion sprite appears (effect_lights.json, "blast"), so the
 server sends nothing. The puffs have no state: everything follows from the time and a seed.
@@ -16,8 +16,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "event_api.h"
 
 static constexpr int MAX_BLASTS = 8;
-static constexpr int PUFFS = 9;
+
+// r_blast_variant
+enum { BLAST_MIXED, BLAST_FIERY, BLAST_EARTHY, BLAST_COLUMN, BLAST_UNIFORM };
+static constexpr int FIRE_PUFFS = 14;
+static constexpr int DUST_PUFFS = 18;
+static constexpr int RING_PUFFS = 14;
 static constexpr int EMBERS = 18;
+static constexpr int CHUNKS = 90;
+static constexpr float CHUNK_GRAVITY = 700.0f;
+static constexpr float FIRE_TIME = 0.9f;
 static constexpr float LIFETIME = 4.5f;
 static constexpr float FLASH_TIME = 0.14f;
 static constexpr float WAVE_TIME = 0.4f;
@@ -28,7 +36,10 @@ struct blast_t
 	Vector	light;	// of the map, taken once
 	float	start = -1.0f;	// no explosion
 	float	size = 1.0f;
+	float	fit = 1.0f;	// smaller in narrow rooms
 	int		seed = 0;
+	float	floor = 0.0f;	// height of the ground below
+	bool	grounded = false;	// the ground is close: dust runs along it
 };
 
 static blast_t g_blasts[MAX_BLASTS];
@@ -47,7 +58,7 @@ struct blast_feel_t
 	float	sentMuffle = 0.0f;
 	float	rumbleTime = -1.0f, rumbleVolume = 0.0f;
 	int		rumblePitch = 100;
-	struct { Vector origin; float time; } last[MAX_BLASTS];	// to see a sprite only once
+	struct { Vector origin; float time; bool drawn; } last[MAX_BLASTS];	// to see a sprite only once
 };
 
 static blast_feel_t g_feel;
@@ -196,7 +207,28 @@ float Blast_Blur( void )
 	return g_feel.blur * ( 1.0f - part * part );
 }
 
-void Blast_Start( const Vector &origin, float scale )
+// 1 in the open, smaller where walls and a ceiling are close
+static float RoomFit( const Vector &origin )
+{
+	static const Vector directions[] = { Vector( 0, 0, 1 ), Vector( 1, 0, 0 ), Vector( -1, 0, 0 ), Vector( 0, 1, 0 ), Vector( 0, -1, 0 ) };
+	float ceiling = 512.0f, around = 0.0f;
+
+	for( int i = 0; i < 5; i++ )
+	{
+		const Vector end = origin + directions[i] * 512.0f;
+		pmtrace_t trace;
+		gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
+		gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&origin, (float *)&end, PM_WORLD_ONLY, -1, &trace );
+		if( i == 0 )
+			ceiling = 512.0f * trace.fraction;
+		else
+			around += 128.0f * trace.fraction;	// average of the four
+	}
+
+	return bound( 0.35f, Q_min( ceiling * 1.5f, around ) / 300.0f, 1.0f );
+}
+
+bool Blast_Start( const Vector &origin, float scale )
 {
 	const float time = GET_CLIENT_TIME();
 	const float size = bound( 0.5f, ( scale > 0.0f ? scale : 3.0f ) / 3.0f, 2.5f );
@@ -207,20 +239,22 @@ void Blast_Start( const Vector &origin, float scale )
 	{
 		auto &last = g_feel.last[i];
 		if( time >= last.time && time - last.time < 1.5f && ( last.origin - origin ).Length() < 64.0f )
-			return;
+			return last.drawn;
 		if( last.time < g_feel.last[oldest].time )
 			oldest = i;
 	}
 	g_feel.last[oldest].origin = origin;
 	g_feel.last[oldest].time = time;
+	g_feel.last[oldest].drawn = false;
 
 	if( POINT_CONTENTS( (Vector &)origin ) != CONTENTS_EMPTY )
-		return;
+		return false;
 
 	Feel( origin, size, time, true );
 
 	if( !CVAR_TO_BOOL( r_blast_effects ))
-		return;
+		return false;
+	g_feel.last[oldest].drawn = true;
 
 	blast_t *slot = &g_blasts[0];
 	for( blast_t &blast : g_blasts )
@@ -233,9 +267,19 @@ void Blast_Start( const Vector &origin, float scale )
 
 	slot->origin = origin;
 	slot->light = R_ParticleMapLight( origin );
+	slot->fit = RoomFit( origin );
+
+	pmtrace_t ground;
+	const Vector below = origin - Vector( 0.0f, 0.0f, 512.0f );
+	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
+	gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&origin, (float *)&below, PM_WORLD_ONLY, -1, &ground );
+	slot->floor = ground.endpos[2];
+	slot->grounded = ground.fraction < 1.0f && origin.z - slot->floor < 96.0f * size;
 	slot->start = time;
 	slot->size = size;
 	slot->seed = RANDOM_LONG( 0, 0xFFFF );
+	// without the fireball the sprite of the game shows the fire
+	return CVAR_TO_BOOL( r_blast_fire );
 }
 
 // 0 - 1, always the same for one blast and number
@@ -292,6 +336,23 @@ static void AddStreak( const Vector &head, const Vector &tail, float width, cons
 	AddPoints( points, PARTICLE_FLASH, 0.0f, 0.0f, 4.0f, color, kRenderTransAdd );
 }
 
+bool Blast_HidesSmoke( const cl_entity_t *entity )
+{
+	if( entity->index > 0 || !entity->model || !CVAR_TO_BOOL( r_blast_effects ) || !CVAR_TO_BOOL( r_blast_dust )
+		|| Q_stricmp( entity->model->name, "sprites/steam1.spr" ))
+		return false;
+
+	const float time = GET_CLIENT_TIME();
+	for( const blast_t &blast : g_blasts )
+	{
+		const Vector offset = entity->origin - blast.origin;
+		// it rises while it plays
+		if( Running( blast, time ) && offset.Length2D() < 96.0f && offset.z > -64.0f && offset.z < 256.0f )
+			return true;
+	}
+	return false;
+}
+
 void Blast_AddToDrawList( void )
 {
 	if( !CVAR_TO_BOOL( r_blast_effects ))
@@ -305,16 +366,36 @@ void Blast_AddToDrawList( void )
 			continue;
 
 		const float age = time - blast.start;
-		const float size = blast.size;
+		// big ones grow slower than their sprite
+		const int variant = (int)r_blast_variant->value;
+		const bool uniform = variant == BLAST_UNIFORM;
+		const float wanted = bound( 0.2f, r_blast_scale->value, 2.0f ) * blast.fit;
+		const float size = 0.7f * sqrtf( blast.size ) * ( uniform ? 1.0f : 0.85f + 0.3f * Random( blast, 900 )) * wanted;
 
-		if( age < FLASH_TIME )
+		// no two look alike: more fire or more earth, a column or a flat burst
+		const float fiery = variant == BLAST_FIERY ? 1.0f : variant == BLAST_EARTHY ? 0.0f : uniform ? 0.5f : Random( blast, 901 );
+		const float earthy = 1.0f - 0.6f * fiery;
+		const float column = variant == BLAST_COLUMN ? 1.9f : uniform ? 1.0f : 0.6f + 1.2f * Random( blast, 902 );
+		const float dark = uniform ? 0.75f : 0.4f + 0.7f * Random( blast, 903 );
+		// it leans to one side, and some go off a second time beside the first
+		const float leanYaw = Random( blast, 905 ) * M_PI * 2.0f;
+		const Vector lean = Vector( cosf( leanYaw ), sinf( leanYaw ), 0.0f ) * ( uniform ? 0.0f : 70.0f * Random( blast, 906 ) * size );
+		const bool second = !uniform && Random( blast, 907 ) > 0.55f;
+		const float secondDelay = 0.12f + 0.2f * Random( blast, 908 );
+		const int firePuffs = !CVAR_TO_BOOL( r_blast_fire ) ? 0 : 5 + int( fiery * ( FIRE_PUFFS - 5 ));
+		const int dustPuffs = !CVAR_TO_BOOL( r_blast_dust ) ? 0 : 9 + int( earthy * ( DUST_PUFFS - 9 ));
+		const int ringPuffs = CVAR_TO_BOOL( r_blast_ring ) && blast.grounded ? RING_PUFFS : 0;
+		const int embers = CVAR_TO_BOOL( r_blast_sparks ) ? EMBERS : 0;
+		const int chunks = !CVAR_TO_BOOL( r_blast_chunks ) ? 0 : CHUNKS / 3 + int(( uniform ? 0.5f : Random( blast, 904 )) * CHUNKS * 2 / 3 );
+
+		if( age < FLASH_TIME && CVAR_TO_BOOL( r_blast_flash ))
 		{
 			const float part = age / FLASH_TIME;
 			AddQuad( blast.origin, ( 90.0f + 120.0f * part ) * size, 0.0f, PARTICLE_FLASH, part, 0.0f, 48.0f,
 				Vector4D( 1.0f, 0.82f, 0.55f, 1.0f - part ), kRenderTransAdd );
 		}
 
-		if( age < WAVE_TIME )
+		if( age < WAVE_TIME && CVAR_TO_BOOL( r_blast_wave ))
 		{
 			const float part = age / WAVE_TIME;
 			AddQuad( blast.origin, ( 30.0f + 330.0f * sqrtf( part )) * size, 0.0f, PARTICLE_SHOCKWAVE, part, 0.0f, 24.0f,
@@ -322,7 +403,7 @@ void Blast_AddToDrawList( void )
 		}
 
 		// splinters which fly in arcs and cool down, the floor hides what falls through it
-		for( int i = 0; i < EMBERS; i++ )
+		for( int i = 0; i < embers; i++ )
 		{
 			const int number = 100 + i * 5;
 			const float life = 0.5f + 0.8f * Random( blast, number );
@@ -341,29 +422,126 @@ void Blast_AddToDrawList( void )
 				Vector4D( 1.0f, 0.3f + 0.5f * left, 0.08f + 0.25f * left * left, left ));
 		}
 
-		for( int i = 0; i < PUFFS; i++ )
+		// the ground it stands on, or the place itself in the air
+		const Vector base( blast.origin.x, blast.origin.y, blast.grounded ? blast.floor : blast.origin.z - 16.0f );
+		const Vector dynamic = R_ParticleDynamicLight( blast.origin );
+		// the light of the explosion itself would bleach the dust
+		const Vector light( Q_min( blast.light.x + dynamic.x, 0.8f ), Q_min( blast.light.y + dynamic.y, 0.7f ), Q_min( blast.light.z + dynamic.z, 0.6f ));
+		// the fire lights the dust around it for a moment
+		const float glow = Q_max( 1.0f - age / FIRE_TIME, 0.0f );
+
+		// fireball: ragged clouds of flame which swell and turn from white yellow to dark red
+		for( int i = 0; i < firePuffs && age < FIRE_TIME; i++ )
 		{
-			const float birth = 0.04f + 0.2f * Random( blast, i * 7 );
-			const float life = 2.4f + 1.8f * Random( blast, i * 7 + 1 );
+			const int number = 300 + i * 7;
+			const bool late = second && i % 3 == 0;
+			const float t = late ? age - secondDelay : age;
+			const float life = FIRE_TIME * ( 0.55f + 0.45f * Random( blast, number ));
+			if( t < 0.0f || t >= life )
+				continue;
+
+			const float part = t / life;
+			const float yaw = Random( blast, number + 1 ) * M_PI * 2.0f;
+			const float height = Random( blast, number + 2 );
+			const float flat = sqrtf( 1.0f - height * height );
+			const Vector direction( cosf( yaw ) * flat, sinf( yaw ) * flat, height );
+			const float spread = ( 20.0f + 55.0f * Random( blast, number + 3 )) * size * ( 1.0f - expf( -9.0f * t ));
+			Vector origin = base + direction * spread + Vector( 0.0f, 0.0f, ( 30.0f * size + 40.0f * t ) * column ) + lean * part;
+			if( late )
+				origin -= lean * 1.5f;
+
+			AddQuad( origin, ( 22.0f + 44.0f * sqrtf( part )) * size, yaw + t * ( i & 1 ? 1.4f : -1.4f ), PARTICLE_SMOKE, part,
+				Random( blast, number + 4 ), 32.0f, Vector4D( 1.0f, 0.62f - 0.48f * part, 0.2f - 0.18f * part, 0.6f * ( 1.0f - part * part )), kRenderTransAdd );
+		}
+
+		// dark earth and smoke which boil up and stay for a while
+		for( int i = 0; i < dustPuffs; i++ )
+		{
+			const int number = i * 7;
+			const float birth = 0.03f + 0.25f * Random( blast, number );
+			const float life = 2.6f + 1.8f * Random( blast, number + 1 );
 			const float t = age - birth;
 			if( t <= 0.0f || t >= life )
 				continue;
 
-			const float yaw = Random( blast, i * 7 + 2 ) * M_PI * 2.0f;
-			const float height = Random( blast, i * 7 + 3 );
-			const float flat = sqrtf( 1.0f - height * height );
-			const Vector direction( cosf( yaw ) * flat, sinf( yaw ) * flat, height );
-			const float spread = ( 30.0f + 45.0f * Random( blast, i * 7 + 4 )) * size * ( 1.0f - expf( -4.0f * t ));
-			const Vector origin = blast.origin + direction * spread + Vector( 0.0f, 0.0f, 10.0f + 16.0f * t );
+			const float yaw = Random( blast, number + 2 ) * M_PI * 2.0f;
+			const float height = Random( blast, number + 3 );
+			const float flat = sqrtf( 1.0f - height * height * 0.8f );
+			const Vector direction( cosf( yaw ) * flat / column, sinf( yaw ) * flat / column, height * 1.5f * column );
+			const float spread = ( 30.0f + 70.0f * Random( blast, number + 4 )) * size * ( 1.0f - expf( -5.0f * t ));
+			const Vector origin = base + direction * spread + Vector( 0.0f, 0.0f, 14.0f * size + 18.0f * t ) + lean * Q_min( t, 2.0f ) * ( 0.4f + height );
 			const float part = t / life;
 
-			Vector light = blast.light + R_ParticleDynamicLight( origin );
-			const float shade = 0.32f + 0.2f * Random( blast, i * 7 + 5 );
-			light *= shade;
-			const float alpha = 0.7f * Q_min( t * 6.0f, 1.0f ) * ( 1.0f - part );
+			// earth below, lighter smoke above
+			const float high = Q_min( height + 0.3f * part, 1.0f );
+			const Vector tint = Vector( 0.30f, 0.21f, 0.13f ) * ( 1.0f - high ) + Vector( 0.50f, 0.43f, 0.34f ) * high;
+			const float fire = glow * glow * ( 1.0f - 0.6f * height ) * ( 0.4f + 0.6f * fiery );
+			const Vector color( dark * tint.x * ( 0.25f + light.x ) + 0.6f * fire, dark * tint.y * ( 0.25f + light.y ) + 0.28f * fire, dark * tint.z * ( 0.25f + light.z ) + 0.05f * fire );
+			const float alpha = 0.85f * Q_min( t * 7.0f, 1.0f ) * ( 1.0f - part );
 
-			AddQuad( origin, ( 24.0f + 52.0f * sqrtf( part )) * size, yaw + t * ( i & 1 ? 0.35f : -0.35f ), PARTICLE_SMOKE, part,
-				Random( blast, i * 7 + 6 ), 40.0f, Vector4D( light.x, light.y, light.z, alpha ), kRenderTransTexture );
+			AddQuad( origin, ( 26.0f + 58.0f * sqrtf( part )) * size, yaw + t * ( i & 1 ? 0.35f : -0.35f ), PARTICLE_SMOKE, part,
+				Random( blast, number + 5 ), 40.0f, Vector4D( color.x, color.y, color.z, alpha ), kRenderTransTexture );
+		}
+
+		// a low wave of dust which runs outwards over the ground
+		for( int i = 0; i < ringPuffs; i++ )
+		{
+			const int number = 500 + i * 3;
+			const float life = 1.4f + 1.2f * Random( blast, number );
+			if( age >= life )
+				continue;
+
+			const float part = age / life;
+			const float yaw = ( i + Random( blast, number + 1 )) * M_PI * 2.0f / RING_PUFFS;
+			const float reach = ( 150.0f + 110.0f * Random( blast, number + 2 )) * size * ( 1.0f - expf( -3.0f * age ));
+			const float radius = ( 18.0f + 40.0f * sqrtf( part )) * size;
+			const Vector origin = base + Vector( cosf( yaw ) * reach, sinf( yaw ) * reach, radius * 0.4f );
+
+			AddQuad( origin, radius, yaw, PARTICLE_SMOKE, part, Random( blast, number + 3 ), 36.0f,
+				Vector4D( 0.46f * ( 0.25f + light.x ), 0.36f * ( 0.25f + light.y ), 0.25f * ( 0.25f + light.z ), 0.6f * earthy * ( 1.0f - part )), kRenderTransTexture );
+		}
+
+		// stones and clods which fly far, tumble and come to lie
+		for( int i = 0; i < chunks; i++ )
+		{
+			const int number = 700 + i * 9;
+			const float life = 1.2f + 2.0f * Random( blast, number );
+			if( age >= life )
+				continue;
+
+			const float yaw = Random( blast, number + 1 ) * M_PI * 2.0f;
+			const float height = 0.15f + 0.85f * Random( blast, number + 2 );
+			const float flat = sqrtf( 1.0f - height * height );
+			const float speed = ( 150.0f + 430.0f * Random( blast, number + 3 )) * sqrtf( size );
+			const Vector velocity = Vector( cosf( yaw ) * flat, sinf( yaw ) * flat, height ) * speed + lean * 2.0f;
+			const Vector start = base + Vector( 0.0f, 0.0f, 8.0f );
+
+			// the moment it reaches the ground again
+			float fly = age;
+			if( blast.grounded )
+			{
+				const float land = ( velocity.z + sqrtf( velocity.z * velocity.z + 2.0f * CHUNK_GRAVITY * 7.0f )) / CHUNK_GRAVITY;
+				fly = Q_min( age, land );
+			}
+			const Vector origin = start + velocity * fly + Vector( 0.0f, 0.0f, -0.5f * CHUNK_GRAVITY * fly * fly );
+
+			// mostly small ones, a few big
+			const float big = Random( blast, number + 4 );
+			const float radius = ( 1.1f + 3.4f * big * big * big ) * bound( 0.6f, wanted, 1.3f );
+			const float spin = fly * ( 4.0f + 10.0f * Random( blast, number + 5 )) + yaw;
+			const Vector left = GetVLeft(), up = GetVUp();
+			Vector points[4];
+			for( int k = 0; k < 4; k++ )
+			{
+				// uneven corners
+				const float angle = spin + k * M_PI * 0.5f;
+				const float out = radius * ( 0.45f + 0.9f * Random( blast, number + 6 + k % 3 ));
+				points[k] = origin + left * ( cosf( angle ) * out ) + up * ( sinf( angle ) * out );
+			}
+
+			const float shade = 0.5f + 0.5f * Random( blast, number + 8 );
+			const Vector color = Vector( 0.20f * ( 0.2f + light.x ), 0.14f * ( 0.2f + light.y ), 0.09f * ( 0.2f + light.z )) * shade;
+			AddPoints( points, PARTICLE_TEXTURE, 0.0f, 0.0f, 2.0f, Vector4D( color.x, color.y, color.z, Q_min(( life - age ) * 4.0f, 1.0f )), kRenderTransTexture );
 		}
 	}
 }

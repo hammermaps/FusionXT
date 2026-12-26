@@ -139,13 +139,13 @@ static void AddSource( int key, const light_source_t &source, const Vector &orig
 	AddLight( key, origin, light.radius * sqrtf( bound( 0.1f, scale, 9.0f )), color, light.shadows, importance / Q_max( flicker, 0.01f ));
 }
 
-void EffectLights_AddEntity( const cl_entity_t *entity )
+bool EffectLights_AddEntity( const cl_entity_t *entity )
 {
 	if( !EffectLights_Enabled() || !entity->model || ( entity->model->type != mod_sprite && entity->model->type != mod_studio ))
-		return;
+		return false;
 	const light_source_t *source = FindSource( entity->model, false );
 	if( !source )
-		return;
+		return false;
 
 	const entity_state_t &state = entity->curstate;
 	const color24 white = { 255, 255, 255 };
@@ -172,9 +172,9 @@ void EffectLights_AddEntity( const cl_entity_t *entity )
 	// temporary entities have no number, their place in the pool is as good
 	const int key = entity->index > 0 ? entity->index : 0x40000000 | (int)(( (uintptr_t)entity >> 4 ) & 0x3FFFFFFF );
 	// an explosion: a sprite of a temporary entity
-	if( source->light->blast && entity->index <= 0 )
-		Blast_Start( origin, scale );
+	const bool replaced = source->light->blast && entity->index <= 0 && Blast_Start( origin, scale );
 	AddSource( key, *source, origin, state.rendermode == kRenderNormal ? white : state.rendercolor, amount, scale );
+	return replaced;
 }
 
 static void AddBeam( int key, const light_source_t &source, const Vector &start, const Vector &end, const color24 &color, float amount )

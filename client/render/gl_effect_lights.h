@@ -14,6 +14,6 @@ static constexpr float ENGINE_LIGHT_SCALE = 2.0f / 255.0f;
 bool EffectLights_Enabled( void );
 void EffectLights_Init( void );		// registers the commands
 void EffectLights_NewMap( void );
-void EffectLights_AddEntity( const cl_entity_s *entity );
+bool EffectLights_AddEntity( const cl_entity_s *entity );	// true: its sprite is replaced by an explosion effect
 void EffectLights_AddBeamEntity( const cl_entity_s *beam );
 void EffectLights_Update( void );	// puts the most important ones into tr.dlights
