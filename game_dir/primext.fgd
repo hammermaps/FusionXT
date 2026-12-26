@@ -2132,25 +2132,43 @@
 	]
 ]
 
-@PointClass base(Targetname, Target) color(64 255 96) = env_energywave : "Wall of energy which runs outwards"
+@PointClass base(Targetname, Target, Angles) color(64 255 96) = env_energywave : "Wall of energy which runs outwards"
 [
+	style(choices) : "Colour variant" : 0 =
+	[
+		0 : "Emerald green"
+		1 : "Ice blue"
+		2 : "Violet"
+		3 : "Amber"
+	]
+	shape(choices) : "Shape" : 0 =
+	[
+		0 : "Dome, all directions"
+		1 : "Ring wall"
+		2 : "Directed (along the angles)"
+	]
+	rendercolor(color255) : "Own colour (instead of the variant)" : "0 0 0"
 	radius(integer) : "Radius it reaches" : 1000
 	speed(integer) : "Units a second" : 700
-	height(integer) : "Height of a wall on the origin, 0 = a sphere" : 0
-	rendercolor(color255) : "Color" : "64 255 96"
-	damage(string) : "Damage on contact" : "0"
-	blind(string) : "Seconds the player is blinded" : "1.5"
-	blindalpha(integer) : "Strength of the blinding (0-255)" : 160
+	height(integer) : "Ring wall: height" : 192
+	spread(integer) : "Directed: half angle in degrees" : 35
 	opacity(string) : "Opacity (0-1)" : "1"
 	column(integer) : "Height of a pillar of light over the centre, 0 = none" : 0
 	core(integer) : "Radius of a glowing core on the ground, 0 = none" : 0
 	dust(string) : "Wall of dust on the ground (0 = none, up to 2)" : "1"
 	light(string) : "Dynamic lights (0 = none, up to 5)" : "1"
 	shake(string) : "Shaking of the screen (0-16)" : "0"
+	damage(string) : "Damage on contact" : "0"
+	blind(string) : "Seconds the player is blinded" : "1.5"
+	blindalpha(integer) : "Strength of the blinding (0-255)" : 160
 	pressure(string) : "Wave the player feels (1 = grenade)" : "1"
 	spawnflags(flags) =
 	[
 		1 : "Only once" : 0
+		2 : "No lightning" : 0
+		4 : "No sparks" : 0
+		8 : "No following waves" : 0
+		16 : "No ring on the floor" : 0
 	]
 ]
 

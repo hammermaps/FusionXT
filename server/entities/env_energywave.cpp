@@ -14,8 +14,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "user_messages.h"
 #include "entity_sounds.h"
 #include "shake.h"
+#include "energywave_params.h"
 
-#define SF_ENERGYWAVE_ONCE	1
+#define SF_ENERGYWAVE_ONCE		1
+#define SF_ENERGYWAVE_NO_LIGHTNING	2
+#define SF_ENERGYWAVE_NO_SPARKS		4
+#define SF_ENERGYWAVE_NO_ECHOES		8
+#define SF_ENERGYWAVE_NO_RING		16
+
+// colour of the styles, for their light, the sparks and the blinding
+static const Vector g_styleColors[ENERGYWAVE_STYLES] = { Vector( 64, 255, 96 ), Vector( 70, 180, 255 ), Vector( 200, 80, 255 ), Vector( 255, 150, 40 ) };
 
 static const sound_script_default_t ENERGYWAVE_START = { "EnergyWave.Start", CHAN_STATIC, { "player/energywave_start.wav" }, 100.0f, 1.0f, ATTN_NORM };
 static const sound_script_default_t ENERGYWAVE_HIT = { "EnergyWave.Hit", CHAN_STATIC, { "player/energywave_hit.wav" }, 100.0f, 1.0f, ATTN_NORM };
@@ -37,7 +45,11 @@ public:
 private:
 	float	Radius( void ) { return m_flRadius > 0.0f ? m_flRadius : 1000.0f; }
 	float	Speed( void ) { return m_flSpeed > 0.0f ? m_flSpeed : 700.0f; }
-	Vector	Color( void ) { return pev->rendercolor == g_vecZero ? Vector( 64, 255, 96 ) : pev->rendercolor; }
+	int	Style( void ) { return bound( 0, m_iStyle, ENERGYWAVE_STYLES - 1 ); }
+	int	Shape( void ) { return m_iShape == ENERGYWAVE_DOME && m_flHeight > 0.0f ? ENERGYWAVE_WALL : bound( 0, m_iShape, ENERGYWAVE_SHAPES - 1 ); }
+	float	Height( void ) { return m_flHeight > 0.0f ? m_flHeight : 192.0f; }
+	float	Spread( void ) { return m_flSpread > 0.0f ? bound( 5.0f, m_flSpread, 80.0f ) : 35.0f; }
+	Vector	Color( void ) { return pev->rendercolor == g_vecZero ? g_styleColors[Style()] : pev->rendercolor; }
 	bool	Reached( CBaseEntity *pOther, float from, float to );
 	void	Hit( CBaseEntity *pOther );
 
@@ -54,6 +66,9 @@ private:
 	float	m_flDust = 1.0f;
 	float	m_flLight = 1.0f;
 	float	m_flShake;
+	float	m_flSpread;
+	int	m_iStyle;
+	int	m_iShape;
 	float	m_flStart;
 	float	m_flReached;
 	EHANDLE	m_hUser;
@@ -75,6 +90,9 @@ BEGIN_DATADESC( CEnvEnergyWave )
 	DEFINE_KEYFIELD( m_flDust, FIELD_FLOAT, "dust" ),
 	DEFINE_KEYFIELD( m_flLight, FIELD_FLOAT, "light" ),
 	DEFINE_KEYFIELD( m_flShake, FIELD_FLOAT, "shake" ),
+	DEFINE_KEYFIELD( m_flSpread, FIELD_FLOAT, "spread" ),
+	DEFINE_KEYFIELD( m_iStyle, FIELD_INTEGER, "style" ),
+	DEFINE_KEYFIELD( m_iShape, FIELD_INTEGER, "shape" ),
 	DEFINE_FIELD( m_flStart, FIELD_TIME ),
 	DEFINE_FIELD( m_flReached, FIELD_FLOAT ),
 	DEFINE_FIELD( m_hUser, FIELD_EHANDLE ),
@@ -83,11 +101,19 @@ END_DATADESC()
 
 void CEnvEnergyWave::KeyValue( KeyValueData *pkvd )
 {
+	// "style" is also the light style of CBaseEntity, which this entity has no use for
+	if( FStrEq( pkvd->szKeyName, "style" ) || FStrEq( pkvd->szKeyName, "shape" ))
+	{
+		( pkvd->szKeyName[1] == 't' ? m_iStyle : m_iShape ) = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+		return;
+	}
+
 	const struct { const char *name; float &value; } keys[] =
 	{
 		{ "radius", m_flRadius }, { "speed", m_flSpeed }, { "height", m_flHeight }, { "damage", m_flDamage },
 		{ "blind", m_flBlind }, { "blindalpha", m_flBlindAlpha }, { "pressure", m_flPressure },
-		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake },
+		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake }, { "spread", m_flSpread },
 	};
 
 	for( const auto &key : keys )
@@ -133,7 +159,7 @@ void CEnvEnergyWave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		WRITE_COORD( origin.z );
 		WRITE_SHORT( (int)bound( 16.0f, Radius(), 32000.0f ));
 		WRITE_SHORT( (int)bound( 16.0f, Speed(), 32000.0f ));
-		WRITE_SHORT( (int)bound( 0.0f, m_flHeight, 32000.0f ));
+		WRITE_SHORT( (int)bound( 16.0f, Height(), 32000.0f ));
 		WRITE_BYTE( (int)color.x );
 		WRITE_BYTE( (int)color.y );
 		WRITE_BYTE( (int)color.z );
@@ -142,6 +168,13 @@ void CEnvEnergyWave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		WRITE_SHORT( (int)bound( 0.0f, m_flCore, 32000.0f ));
 		WRITE_BYTE( (int)( bound( 0.0f, m_flDust, 2.0f ) * 100.0f ));
 		WRITE_BYTE( (int)( bound( 0.0f, m_flLight, 5.0f ) * 50.0f ));
+		WRITE_BYTE( Style( ));
+		WRITE_BYTE( pev->rendercolor != g_vecZero );
+		WRITE_BYTE( Shape( ));
+		WRITE_BYTE( pev->spawnflags >> 1 );	// the SF_ENERGYWAVE_NO_* in the order of ENERGYWAVE_NO_*
+		WRITE_BYTE( (int)Spread( ));
+		WRITE_SHORT( (int)GetAbsAngles().x );
+		WRITE_SHORT( (int)GetAbsAngles().y );
 	MESSAGE_END();
 
 	// a huge wave shakes the ground for as long as it runs
@@ -159,9 +192,9 @@ bool CEnvEnergyWave::Reached( CBaseEntity *pOther, float from, float to )
 	const Vector center = pOther->Center();
 	Vector offset = center - origin;
 
-	if( m_flHeight > 0.0f )
+	if( Shape() == ENERGYWAVE_WALL )
 	{
-		if( pOther->pev->absmax.z < origin.z - 16.0f || pOther->pev->absmin.z > origin.z + m_flHeight )
+		if( pOther->pev->absmax.z < origin.z - 16.0f || pOther->pev->absmin.z > origin.z + Height() )
 			return false;
 		offset.z = 0.0f;
 	}
@@ -169,6 +202,14 @@ bool CEnvEnergyWave::Reached( CBaseEntity *pOther, float from, float to )
 	const float distance = offset.Length();
 	if( distance < from || distance >= to )
 		return false;
+
+	// a directed one only hits what is inside its way
+	if( Shape() == ENERGYWAVE_DIRECTED )
+	{
+		UTIL_MakeVectors( GetAbsAngles( ));
+		if( DotProduct(( center - origin ).Normalize(), gpGlobals->v_forward ) < cos( DEG2RAD( Spread( ))))
+			return false;
+	}
 
 	TraceResult trace;
 	UTIL_TraceLine( origin, center, ignore_monsters, const_cast<edict_t *>( edict( )), &trace );

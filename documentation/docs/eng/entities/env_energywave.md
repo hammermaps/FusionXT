@@ -10,10 +10,13 @@ shaken view). Walls stop it: what is behind them is not touched.
 
 | Key | Meaning | Default |
 |---|---|---|
+| `style` | colour variant: 0 emerald green, 1 ice blue, 2 violet, 3 amber | 0 |
+| `shape` | 0 dome to all sides, 1 ring shaped wall, 2 directed along `angles` | 0 |
+| `spread` | directed: half angle of the wave in degrees, 5 - 80 | 35 |
 | `radius` | radius it reaches, in units | 1000 |
 | `speed` | units a second | 700 |
-| `height` | height of a ring shaped wall standing on the origin, 0 = a sphere | 0 |
-| `rendercolor` | colour of the wave, its light and the blinding | 64 255 96 |
+| `height` | height of the ring wall; a value above 0 alone also makes a dome into a wall | 192 |
+| `rendercolor` | an own colour instead of the variant | none |
 | `damage` | damage to everything it reaches which can take it | 0 |
 | `blind` | seconds the player is blinded, 0 = not | 1.5 |
 | `blindalpha` | strength of the blinding, 0 - 255 | 160 |
@@ -26,7 +29,10 @@ shaken view). Walls stop it: what is behind them is not touched.
 | `shake` | screen shake while the wave runs, 0 - 16 | 0 |
 | `target` | fired when the wave is gone | |
 
-Spawnflag 1: the entity removes itself after one wave.
+Spawnflags: 1 the entity removes itself after one wave, 2 no lightning, 4 no sparks, 8 no following
+waves, 16 no ring on the floor. Pillar, core, dust and light are switched off with their keys.
+
+A directed wave (a thrust or an approaching front) only hits what is inside its angle.
 
 Every trigger starts one wave; while it runs, further triggers are ignored.
 
@@ -43,6 +49,8 @@ Run the flight itself with `trigger_camera` and `path_corner`, and start both wi
 The example map [cold_start](../example_maps.md) has such a scene.
 
 The sounds are `EnergyWave.Start` and `EnergyWave.Hit` (see [sound scripts](../sound_scripts.md)).
-The pictures are `gfx/effects/energywave_wall.png` (a strip which closes around, crest near the top) and
-`gfx/effects/energywave_ring.png` (the ring on the floor): green is the body of the wave and takes the
-colour, red is its glow.
+The pictures are in `gfx/effects/`: `energywave_wall.png` (a strip which closes around, crest near the
+top), `energywave_ring.png` (the ring on the floor) and `energywave_side.png` (the side view of a
+directed wave, front to the right). Those of the variants carry `blue_`, `violet_` or `amber_` in
+their names and show their own colours. The green ones are used for an own colour: there green is the
+body of the wave and takes the colour, red is its glow.

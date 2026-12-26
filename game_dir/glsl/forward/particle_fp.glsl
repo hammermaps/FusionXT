@@ -95,8 +95,16 @@ void main( void )
 		// a second layer running the other way makes it boil
 		vec4 other = texture2D( u_ColorMap, vec2( place.x * 0.5 - age * 0.35, place.y ));
 		tex.rg = tex.rg * ( 0.65 + 0.9 * other.g );
-		color.rgb = color.rgb * tex.g + vec3( tex.r * tex.r * 0.35 );
-		color.a *= tex.a;
+		if( var_TexCoord.w > 0.5 )
+		{
+			// a texture with its own colours, black adds nothing
+			color.rgb *= texture2D( u_ColorMap, place ).rgb * ( 0.75 + 0.7 * max( other.r, other.b ));
+		}
+		else
+		{
+			color.rgb = color.rgb * tex.g + vec3( tex.r * tex.r * 0.35 );
+			color.a *= tex.a;
+		}
 	}
 	else
 	{

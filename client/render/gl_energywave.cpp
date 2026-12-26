@@ -35,26 +35,60 @@ static constexpr int FRONT_LIGHTS = 8;	// which run with the front
 static constexpr int LIGHT_KEYS = 16;	// numbers one wave uses
 static constexpr float BOLT_LIFE = 0.09f;	// then lightning takes another way
 
-struct energywave_t
+struct energywave_t : energywave_params_t
 {
-	Vector	origin;
-	Vector	color;
-	float	radius = 0.0f;
-	float	speed = 1.0f;
-	float	height = 0.0f;
-	float	opacity = 1.0f;
-	float	column = 0.0f;	// height of the pillar, 0: none
-	float	core = 0.0f;	// radius of the glow in the centre, 0: none
-	float	dust = 1.0f;	// strength of the wall of dust, 0: none
-	float	light = 1.0f;	// strength of the dynamic lights, 0: none
-	int	seed = 0;
-	float	ground[GROUND_AROUND][GROUND_OUT];	// height in rings around the centre
 	float	start = -1.0f;	// no wave
 	float	floor = 0.0f;
 	bool	grounded = false;
+	bool	own = false;	// the textures bring their colours
+	Vector	forward, right, up;	// of a directed wave
+	int	seed = 0;
+	float	ground[GROUND_AROUND][GROUND_OUT];	// height in rings around the centre
 };
 
 static energywave_t g_waves[MAX_WAVES];
+static float g_ownColors;	// of the wave which is drawn now, the shader reads it
+
+// textures of the styles
+static struct
+{
+	const char	*wall, *ring, *side;
+	TextureHandle	wallTexture, ringTexture, sideTexture;
+} g_styles[ENERGYWAVE_STYLES] =
+{
+	{ "gfx/effects/energywave_wall.png", "gfx/effects/energywave_ring.png", "gfx/effects/energywave_side.png" },
+	{ "gfx/effects/energywave_blue_wall.png", "gfx/effects/energywave_blue_ring.png", "gfx/effects/energywave_blue_side.png" },
+	{ "gfx/effects/energywave_violet_wall.png", "gfx/effects/energywave_violet_ring.png", "gfx/effects/energywave_violet_side.png" },
+	{ "gfx/effects/energywave_amber_wall.png", "gfx/effects/energywave_amber_ring.png", "gfx/effects/energywave_amber_side.png" },
+};
+
+// what the textured parts are multiplied with
+static Vector Tint( const energywave_t &wave )
+{
+	return wave.own ? Vector( 1.0f, 1.0f, 1.0f ) : wave.color;
+}
+
+// a way out of the centre, r1 and r2 0 - 1; up: how far a dome reaches up
+static Vector Way( const energywave_t &wave, float r1, float r2, float up )
+{
+	const float around = r2 * M_PI * 2.0f;
+	if( wave.shape == ENERGYWAVE_DIRECTED )
+	{
+		const float off = DEG2RAD( wave.spread ) * sqrtf( r1 );
+		return wave.forward * cosf( off ) + ( wave.right * cosf( around ) + wave.up * sinf( around )) * sinf( off );
+	}
+
+	const float pitch = ( wave.shape == ENERGYWAVE_WALL ? 0.08f : up ) * r1 * M_PI;
+	return Vector( cosf( around ) * cosf( pitch ), sinf( around ) * cosf( pitch ), sinf( pitch ));
+}
+
+// an angle on the floor, r 0 - 1: anywhere, or inside the way of a directed wave
+static float Bearing( const energywave_t &wave, float r )
+{
+	if( wave.shape != ENERGYWAVE_DIRECTED )
+		return r * M_PI * 2.0f;
+	return DEG2RAD( wave.yaw + ( r * 2.0f - 1.0f ) * wave.spread );
+}
 
 void EnergyWave_Clear( void )
 {
@@ -117,7 +151,7 @@ static float GroundAt( const energywave_t &wave, float yaw, float distance )
 	return a + ( b - a ) * fa;
 }
 
-void EnergyWave_Start( const Vector &origin, float radius, float speed, float height, const Vector &color, float opacity, float column, float core, float dust, float light )
+void EnergyWave_Start( const energywave_params_t &params )
 {
 	const float time = GET_CLIENT_TIME();
 	energywave_t *slot = &g_waves[0];
@@ -129,19 +163,20 @@ void EnergyWave_Start( const Vector &origin, float radius, float speed, float he
 			slot = &wave;
 	}
 
-	slot->origin = origin;
-	slot->color = color / 255.0f;
-	slot->radius = Q_max( radius, 16.0f );
-	slot->speed = Q_max( speed, 16.0f );
-	slot->height = height;
-	slot->opacity = bound( 0.0f, opacity, 1.0f );
-	slot->column = column;
-	slot->core = core;
-	slot->dust = dust;
-	slot->light = light;
+	*static_cast<energywave_params_t *>( slot ) = params;
+	slot->radius = Q_max( params.radius, 16.0f );
+	slot->speed = Q_max( params.speed, 16.0f );
+	slot->opacity = bound( 0.0f, params.opacity, 1.0f );
+	slot->spread = bound( 5.0f, params.spread, 80.0f );
+	slot->style = bound( 0, params.style, ENERGYWAVE_STYLES - 1 );
+	slot->own = !params.tinted && slot->style != ENERGYWAVE_GREEN;
+	if( params.tinted )
+		slot->style = ENERGYWAVE_GREEN;
+	gEngfuncs.pfnAngleVectors( Vector( params.pitch, params.yaw, 0.0f ), slot->forward, slot->right, slot->up );
 	slot->seed = RANDOM_LONG( 0, 9999 );
 	slot->start = time;
 
+	const Vector origin = slot->origin;
 	pmtrace_t ground;
 	const Vector below = origin - Vector( 0.0f, 0.0f, 256.0f );
 	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
@@ -189,7 +224,8 @@ void EnergyWave_AddLights( void )
 		const float out = Q_min( front, wave.radius ) * 0.96f;
 		for( int j = 0; j < FRONT_LIGHTS; j++ )
 		{
-			const float yaw = j * M_PI * 2.0f / FRONT_LIGHTS + age * 0.25f;
+			const float yaw = wave.shape == ENERGYWAVE_DIRECTED ? Bearing( wave, ( j + 0.5f ) / FRONT_LIGHTS )
+				: j * M_PI * 2.0f / FRONT_LIGHTS + age * 0.25f;
 			Vector place( wave.origin.x + cosf( yaw ) * out, wave.origin.y + sinf( yaw ) * out, 0.0f );
 			place.z = ( wave.grounded ? GroundAt( wave, yaw, out ) : wave.origin.z ) + reach * 0.2f;
 			const float wave_beat = 0.8f + 0.2f * sinf( time * 11.0f + j * 2.3f );
@@ -198,15 +234,13 @@ void EnergyWave_AddLights( void )
 
 		// lightning: short white flashes at the ends of two bolts, where AddBolts draws them
 		const int beat = (int)( age / BOLT_LIFE );
-		for( int bolt = 0; bolt < 2; bolt++ )
+		for( int bolt = 0; bolt < 2 && !( wave.parts & ENERGYWAVE_NO_LIGHTNING ); bolt++ )
 		{
 			const int number = beat * 97 + bolt * 13;
 			if( Random( wave, number ) < 0.3f )
 				continue;
 
-			const float yaw = Random( wave, number + 1 ) * M_PI * 2.0f;
-			const float pitch = ( wave.height > 0.0f ? 0.08f : 0.45f ) * Random( wave, number + 2 ) * M_PI;
-			const Vector end = wave.origin + Vector( cosf( yaw ) * cosf( pitch ), sinf( yaw ) * cosf( pitch ), sinf( pitch )) * ( front * 0.8f );
+			const Vector end = wave.origin + Way( wave, Random( wave, number + 2 ), Random( wave, number + 1 ), 0.45f ) * ( front * 0.8f );
 			const Vector white = Vector( 0.5f, 0.5f, 0.5f ) + wave.color * 0.5f;
 			EffectLights_AddLight( key + 1 + FRONT_LIGHTS + bolt, end, bound( 200.0f, front * 0.8f, 1600.0f ), white * ( 4.0f * strength ), false );
 		}
@@ -227,7 +261,7 @@ static void AddPoints( const Vector (&points)[4], const float (&uv)[4], int shap
 	memcpy( quad.uv, uv, sizeof( quad.uv ));
 	quad.shape = shape;
 	quad.age = age;
-	quad.seed = seed;
+	quad.seed = shape == PARTICLE_ENERGY ? g_ownColors : seed;
 	quad.soft = soft;
 
 	CTransEntry entry;
@@ -335,6 +369,59 @@ static void AddShell( const shell_t &shell, TextureHandle texture )
 	}
 }
 
+// the leading face of a directed wave: a part of a ball around its way
+static void AddCap( const energywave_t &wave, const shell_t &shell, TextureHandle texture )
+{
+	static constexpr int ROWS = 5, TURNS = 24;
+	const float spread = DEG2RAD( wave.spread );
+	const auto point = [&]( float around, float out ) -> Vector
+	{
+		const float off = spread * out;
+		const float swell = 1.0f + shell.ripple * sinf( around * 5.0f - shell.age * 7.0f + out * 4.0f );
+		const Vector way = wave.forward * cosf( off ) + ( wave.right * cosf( around ) + wave.up * sinf( around )) * sinf( off );
+		return shell.center + way * ( shell.radius * swell );
+	};
+
+	for( int row = 0; row < ROWS; row++ )
+	{
+		const float out0 = (float)row / ROWS, out1 = (float)( row + 1 ) / ROWS;
+		// bright at the rim, the streaks towards the middle
+		const float v0 = 0.85f - 0.55f * out0, v1 = row + 1 == ROWS ? 0.05f : 0.85f - 0.55f * out1;
+		const Vector4D color( shell.color.x, shell.color.y, shell.color.z, shell.color.w * ( 0.3f + 0.7f * out1 ));
+
+		for( int i = 0; i < TURNS; i++ )
+		{
+			const float a0 = i * M_PI * 2.0f / TURNS, a1 = ( i + 1 ) * M_PI * 2.0f / TURNS;
+			const Vector points[4] = { point( a0, out0 ), point( a0, out1 ), point( a1, out1 ), point( a1, out0 ) };
+			const float u = shell.scroll + ( i % ( TURNS / 2 )) / (float)( TURNS / 2 );
+			const float uv[4] = { u, v0, u + 2.0f / TURNS, v1 };
+			AddPoints( points, uv, PARTICLE_ENERGY, shell.age, 0.0f, 48.0f, color, texture, kRenderTransAdd );
+		}
+	}
+}
+
+// the side view of the wave on planes along its way, the leading edge on the front
+static void AddSides( const energywave_t &wave, float front, float age, float strength, TextureHandle texture )
+{
+	const float half = Q_max( front * sinf( DEG2RAD( wave.spread )), 8.0f );
+	const float length = Q_min( half * 4.0f, front );	// the picture is twice as wide as high
+	const Vector tint = Tint( wave );
+	const Vector4D color( tint.x, tint.y, tint.z, strength * 0.55f );
+	// the whole picture: its borders are soft, a cut one would end in a straight line
+	const float uv[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
+
+	for( int i = 0; i < 3; i++ )
+	{
+		const float roll = i * M_PI / 3.0f;
+		const Vector side = ( wave.up * cosf( roll ) + wave.right * sinf( roll )) * half;
+		// the crest of the picture bends back from its front edge
+		const Vector head = wave.origin + wave.forward * ( front * 1.02f );
+		const Vector tail = head - wave.forward * length;
+		const Vector points[4] = { tail + side, tail - side, head - side, head + side };
+		AddPoints( points, uv, PARTICLE_ENERGY, age, 0.0f, 32.0f, color, texture, kRenderTransAdd );
+	}
+}
+
 static void AddGroundRing( const energywave_t &wave, float front, float turn, float lift, const Vector4D &color, float age, TextureHandle texture )
 {
 	// the outer edge of the picture sits on the front
@@ -381,7 +468,8 @@ static void AddBolts( const energywave_t &wave, float front, float age, float st
 {
 	const int beat = (int)( age / BOLT_LIFE );
 	const float width = bound( 3.0f, front * 0.007f, 50.0f );
-	const Vector4D color( wave.color.x, wave.color.y, wave.color.z, strength );
+	const Vector tint = Tint( wave );
+	const Vector4D color( tint.x, tint.y, tint.z, strength );
 
 	for( int bolt = 0; bolt < BOLTS; bolt++ )
 	{
@@ -389,9 +477,7 @@ static void AddBolts( const energywave_t &wave, float front, float age, float st
 		if( Random( wave, key ) < 0.3f )
 			continue;
 
-		const float yaw = Random( wave, key + 1 ) * M_PI * 2.0f;
-		const float pitch = ( wave.height > 0.0f ? 0.08f : 0.45f ) * Random( wave, key + 2 ) * M_PI;
-		const Vector end = wave.origin + Vector( cosf( yaw ) * cosf( pitch ), sinf( yaw ) * cosf( pitch ), sinf( pitch )) * front;
+		const Vector end = wave.origin + Way( wave, Random( wave, key + 2 ), Random( wave, key + 1 ), 0.45f ) * front;
 		AddBolt( wave, wave.origin, end, width, key, age, color, texture, BOLT_PARTS, true );
 	}
 }
@@ -406,9 +492,7 @@ static void AddSparks( const energywave_t &wave, float front, float age, float s
 	{
 		const float cycle = age * ( 1.2f + Random( wave, i ) ) + Random( wave, i + 500 );
 		const float life = cycle - floorf( cycle );
-		const float yaw = Random( wave, i + 1000 ) * M_PI * 2.0f + floorf( cycle ) * 2.4f;
-		const float pitch = Random( wave, i + 1500 ) * M_PI * ( wave.height > 0.0f ? 0.1f : 0.4f );
-		const Vector out( cosf( yaw ) * cosf( pitch ), sinf( yaw ) * cosf( pitch ), sinf( pitch ));
+		const Vector out = Way( wave, Random( wave, i + 1500 ), Random( wave, i + 1000 ) + floorf( cycle ) * 0.38f - floorf( Random( wave, i + 1000 ) + floorf( cycle ) * 0.38f ), 0.4f );
 		const Vector head = wave.origin + out * ( front * ( 0.95f + 0.2f * life )) + Vector( 0.0f, 0.0f, 90.0f * scale * life );
 		const Vector tail = head - out * ( 40.0f * scale * ( 1.0f - life ));
 		const float uv[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
@@ -425,14 +509,20 @@ static void AddDust( const energywave_t &wave, float front, float age )
 	if( strength <= 0.0f )
 		return;
 
-	const float size = bound( 24.0f, front * 0.12f, wave.radius * 0.095f );
+	float size = bound( 24.0f, front * 0.12f, wave.radius * 0.095f );
+	// a low wall must not vanish in it
+	if( wave.shape == ENERGYWAVE_WALL )
+		size = Q_min( size, Q_max( wave.height * 0.4f, 24.0f ));
 	const float rise = 1.0f + 0.6f * ( 1.0f - settle );	// it drifts up while it settles
 
 	for( int i = 0; i < DUST; i++ )
 	{
 		// two of three form the wall at the front, the third one stays behind
 		const bool trail = i % 3 == 2;
-		const float yaw = ( i + Random( wave, i + 2000 ) * 3.0f ) * M_PI * 2.0f / DUST;
+		const float place01 = ( i + Random( wave, i + 2000 ) * 3.0f ) / DUST;
+		const float yaw = Bearing( wave, place01 - floorf( place01 ));
+		if( wave.shape == ENERGYWAVE_DIRECTED && i % 2 )
+			continue;	// a narrow front needs less
 		const float back = trail ? 0.55f + 0.3f * Random( wave, i + 2100 ) : 0.93f + 0.14f * Random( wave, i + 2100 );
 		const float distance = Q_min( front, wave.radius ) * back;
 		// it rolls: up at the back, over and down at the front
@@ -468,7 +558,8 @@ static void AddCore( const energywave_t &wave, float age, float strength, Textur
 		ball.scroll = age * ( layer ? -0.7f : 1.1f );
 		ball.ripple = 0.09f;
 		ball.age = age * 1.7f + layer;
-		ball.color = Vector4D( wave.color.x, wave.color.y, wave.color.z, strength * ( layer ? 0.55f : 0.9f ));
+		const Vector tint = Tint( wave );
+		ball.color = Vector4D( tint.x, tint.y, tint.z, strength * ( layer ? 0.55f : 0.9f ));
 		AddShell( ball, wall );
 	}
 	AddSpot( center + Vector( 0.0f, 0.0f, size * 0.3f ), size * 0.9f, age * 2.0f, PARTICLE_FLASH, 0.0f, 0.0f, size * 0.5f,
@@ -480,7 +571,7 @@ static void AddCore( const energywave_t &wave, float age, float strength, Textur
 	for( int layer = 0; layer < 2; layer++ )
 	{
 		AddGroundRing( wave, size * ( layer ? 2.2f : 1.5f ), age * ( layer ? -2.0f : 3.0f ), 5.0f + layer,
-			Vector4D( wave.color.x, wave.color.y, wave.color.z, strength * 0.7f ), age, ring );
+			Vector4D( Tint( wave ).x, Tint( wave ).y, Tint( wave ).z, strength * 0.7f ), age, ring );
 	}
 }
 
@@ -499,7 +590,8 @@ static void AddColumn( const energywave_t &wave, float age, float strength, Text
 		pillar.scroll = age * ( layer ? -0.9f : 1.6f );
 		pillar.ripple = 0.18f;
 		pillar.age = age * 2.0f;
-		pillar.color = Vector4D( wave.color.x, wave.color.y, wave.color.z, strength * ( layer ? 0.25f : 0.7f ));
+		const Vector tint = Tint( wave );
+		pillar.color = Vector4D( tint.x, tint.y, tint.z, strength * ( layer ? 0.25f : 0.7f ));
 		AddShell( pillar, texture );
 	}
 	AddSpot( wave.origin, wave.column * 0.18f * ( 1.0f + 0.2f * sinf( age * 23.0f )), age, PARTICLE_FLASH, 0.0f, 0.0f, 64.0f,
@@ -508,7 +600,6 @@ static void AddColumn( const energywave_t &wave, float age, float strength, Text
 
 void EnergyWave_AddToDrawList( void )
 {
-	static TextureHandle wallTexture, ringTexture;
 	const float time = GET_CLIENT_TIME();
 
 	for( const energywave_t &wave : g_waves )
@@ -516,13 +607,16 @@ void EnergyWave_AddToDrawList( void )
 		if( !Running( wave, time ))
 			continue;
 
-		if( !wallTexture.Initialized( ))
+		auto &style = g_styles[wave.style];
+		if( !style.wallTexture.Initialized( ))
 		{
-			wallTexture = LOAD_TEXTURE( "gfx/effects/energywave_wall.png", NULL, 0, 0 );
-			ringTexture = LOAD_TEXTURE( "gfx/effects/energywave_ring.png", NULL, 0, TF_CLAMP );
-			if( !wallTexture.Initialized() || !ringTexture.Initialized( ))
-				return;
+			style.wallTexture = LOAD_TEXTURE( style.wall, NULL, 0, 0 );
+			style.ringTexture = LOAD_TEXTURE( style.ring, NULL, 0, TF_CLAMP );
+			style.sideTexture = LOAD_TEXTURE( style.side, NULL, 0, 0 );
+			if( !style.wallTexture.Initialized() || !style.ringTexture.Initialized() || !style.sideTexture.Initialized( ))
+				continue;
 		}
+		g_ownColors = wave.own ? 1.0f : 0.0f;
 
 		float strength;
 		const float front = Front( wave, time, strength );
@@ -537,8 +631,12 @@ void EnergyWave_AddToDrawList( void )
 			continue;
 		strength *= wave.opacity;
 
+		const Vector tint = Tint( wave );
+		const bool directed = wave.shape == ENERGYWAVE_DIRECTED;
+		const int echoes = ( wave.parts & ENERGYWAVE_NO_ECHOES ) ? 0 : ECHOES;
+
 		// the front and weaker waves which follow it
-		for( int echo = 0; echo <= ECHOES; echo++ )
+		for( int echo = 0; echo <= echoes; echo++ )
 		{
 			const float radius = front - wave.speed * ECHO_DELAY * echo;
 			if( radius <= 1.0f )
@@ -547,18 +645,23 @@ void EnergyWave_AddToDrawList( void )
 			shell_t shell;
 			shell.center = wave.origin;
 			shell.radius = radius;
-			shell.height = wave.height * ( 1.0f - 0.18f * echo );
+			shell.height = wave.shape == ENERGYWAVE_WALL ? wave.height * ( 1.0f - 0.18f * echo ) : 0.0f;
 			shell.scroll = age * ( echo & 1 ? -0.45f : 0.3f ) + echo * 0.37f;
 			shell.ripple = 0.012f + 0.012f * echo;
 			shell.age = age + echo * 1.3f;
 			const float pulse = 0.85f + 0.15f * sinf( age * 17.0f - echo * 2.0f );
-			shell.color = Vector4D( wave.color.x, wave.color.y, wave.color.z, strength * pulse * ( echo ? 0.2f / echo : 0.42f ));
-			AddShell( shell, wallTexture );
+			shell.color = Vector4D( tint.x, tint.y, tint.z, strength * pulse * ( echo ? 0.2f / echo : 0.42f ));
 
-			if( wave.grounded && echo < 2 )
+			if( directed )
+				AddCap( wave, shell, style.wallTexture );
+			else AddShell( shell, style.wallTexture );
+
+			if( !directed && wave.grounded && echo < 2 && !( wave.parts & ENERGYWAVE_NO_RING ))
 				AddGroundRing( wave, radius, age * ( echo ? -0.8f : 0.5f ), 3.0f + echo,
-					Vector4D( wave.color.x, wave.color.y, wave.color.z, strength * ( echo ? 0.3f : 0.65f )), age, ringTexture );
+					Vector4D( tint.x, tint.y, tint.z, strength * ( echo ? 0.3f : 0.65f )), age, style.ringTexture );
 		}
+		if( directed )
+			AddSides( wave, front, age, strength, style.sideTexture );
 
 		// the flash it starts with
 		const float flash = 1.0f - age * 2.5f;
@@ -567,11 +670,13 @@ void EnergyWave_AddToDrawList( void )
 			AddSpot( wave.origin, wave.radius * ( 0.1f + 0.4f * ( 1.0f - flash )), 0.0f, PARTICLE_FLASH, 0.0f, 0.0f, 128.0f,
 				Vector4D( 0.5f + wave.color.x * 0.5f, 0.5f + wave.color.y * 0.5f, 0.5f + wave.color.z * 0.5f, flash ), kRenderTransAdd );
 		}
-		AddBolts( wave, front, age, strength, wallTexture );
-		AddSparks( wave, front, age, strength );
+		if( !( wave.parts & ENERGYWAVE_NO_LIGHTNING ))
+			AddBolts( wave, front, age, strength, style.wallTexture );
+		if( !( wave.parts & ENERGYWAVE_NO_SPARKS ))
+			AddSparks( wave, front, age, strength );
 		if( wave.core > 0.0f )
-			AddCore( wave, age, strength, wallTexture, ringTexture );
+			AddCore( wave, age, strength, style.wallTexture, style.ringTexture );
 		if( wave.column > 0.0f )
-			AddColumn( wave, age, strength, wallTexture );
+			AddColumn( wave, age, strength, style.wallTexture );
 	}
 }

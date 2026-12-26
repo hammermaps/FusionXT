@@ -6,6 +6,7 @@ Half Life 1 SDK Copyright(c) Valve Corp. Free distribution only.
 SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 */
 
+#include "energywave_params.h"
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
@@ -505,25 +506,33 @@ static int __MsgFunc_SkyClouds( const char *pszName, int iSize, void *pbuf )
 // sprites with the look of a visual, see server/visuals.cpp
 static int __MsgFunc_EnergyWave( const char *pszName, int iSize, void *pbuf )
 {
+	energywave_params_t wave;
+
 	BEGIN_READ( pszName, pbuf, iSize );
 
-	const Vector origin = ReadCoords();
-	const float radius = READ_SHORT();
-	const float speed = READ_SHORT();
-	const float height = READ_SHORT();
-	Vector color;
-	color.x = READ_BYTE();
-	color.y = READ_BYTE();
-	color.z = READ_BYTE();
-	const float opacity = READ_BYTE() / 255.0f;
-	const float column = READ_SHORT();
-	const float core = READ_SHORT();
-	const float dust = READ_BYTE() / 100.0f;
-	const float light = READ_BYTE() / 50.0f;
+	wave.origin = ReadCoords();
+	wave.radius = READ_SHORT();
+	wave.speed = READ_SHORT();
+	wave.height = READ_SHORT();
+	wave.color.x = READ_BYTE() / 255.0f;
+	wave.color.y = READ_BYTE() / 255.0f;
+	wave.color.z = READ_BYTE() / 255.0f;
+	wave.opacity = READ_BYTE() / 255.0f;
+	wave.column = READ_SHORT();
+	wave.core = READ_SHORT();
+	wave.dust = READ_BYTE() / 100.0f;
+	wave.light = READ_BYTE() / 50.0f;
+	wave.style = READ_BYTE();
+	wave.tinted = READ_BYTE() != 0;
+	wave.shape = READ_BYTE();
+	wave.parts = READ_BYTE();
+	wave.spread = READ_BYTE();
+	wave.pitch = READ_SHORT();
+	wave.yaw = READ_SHORT();
 
 	END_READ();
 
-	RendererAPI().EnergyWave( origin, radius, speed, height, color, opacity, column, core, dust, light );
+	RendererAPI().EnergyWave( wave );
 	return 1;
 }
 

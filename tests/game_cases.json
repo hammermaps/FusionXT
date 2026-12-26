@@ -77,5 +77,25 @@
 			"-|entity_fire wv|sleep 0.6|snd_muffle|sleep 2"
 		],
 		"expect": ["\"snd_muffle\" is \"0\\.[0-9]*[1-9]"]
+	},
+	{
+		"name": "energy_wave_towards",
+		"map": "weather_demo",
+		"steps": [
+			"-|setpos -520 256 90|god|sleep 1",
+			"-|entity_create env_energywave origin \"-300 256 60\" targetname wv shape 2 style 1 angles \"0 180 0\" radius 600 speed 600|sleep 1",
+			"-|entity_fire wv|sleep 0.6|snd_muffle|sleep 2"
+		],
+		"expect": ["\"snd_muffle\" is \"0\\.[0-9]*[1-9]"]
+	},
+	{
+		"name": "energy_wave_away",
+		"map": "weather_demo",
+		"steps": [
+			"-|setpos -520 256 90|god|sleep 1",
+			"-|entity_create env_energywave origin \"-300 256 60\" targetname wv shape 2 style 1 angles \"0 0 0\" radius 600 speed 600|sleep 1",
+			"-|entity_fire wv|sleep 0.6|snd_muffle|sleep 2"
+		],
+		"expect": ["\"snd_muffle\" is \"0\""]
 	}
 ]
