@@ -211,7 +211,10 @@ void CDisplacerBall::ExplodeThink( void )
 
 	entvars_t *attacker = FNullEnt( pev->owner ) ? pev : VARS( pev->owner );
 	pev->owner = NULL;	// the explosion hurts the one who fired it too
-	::RadiusDamage( GetAbsOrigin(), pev, attacker, SkillValue( "plr_displacer_other" ), SkillValue( "plr_displacer_radius" ), CLASS_NONE, DMG_BLAST | DMG_ALWAYSGIB );
+	float damage = SkillValue( "plr_displacer_other" );
+	float radius = SkillValue( "plr_displacer_radius" );
+	EntityTemplates_ProjectileAura( this, damage, radius );
+	::RadiusDamage( GetAbsOrigin(), pev, attacker, damage, radius, CLASS_NONE, DMG_BLAST | DMG_ALWAYSGIB );
 
 	SetThink( &CBaseEntity::SUB_Remove );
 	pev->nextthink = gpGlobals->time + 0.1f;

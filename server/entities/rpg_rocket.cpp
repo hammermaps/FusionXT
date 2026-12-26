@@ -102,7 +102,7 @@ void CRpgRocket::IgniteThink(void)
 	// pev->movetype = MOVETYPE_TOSS;
 
 	pev->movetype = MOVETYPE_FLY;
-	pev->effects |= EF_LIGHT;
+	pev->effects |= EntityTemplates_ProjectileEffects( this, EF_LIGHT );
 
 	// make rocket sound
 	EmitSoundScript( "RPG.RocketIgnite" );
@@ -208,7 +208,7 @@ void CRpgRocket::FollowThink(void)
 	}
 	else
 	{
-		if (pev->effects & EF_LIGHT)
+		if (pev->effects & ( EF_LIGHT|EF_BRIGHTLIGHT ))
 		{
 			pev->effects = 0;
 			StopSoundScript( "RPG.RocketIgnite" );

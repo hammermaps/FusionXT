@@ -770,6 +770,7 @@ void StartFrame( void )
 	gpGlobals->teamplay = teamplay.value;
 	g_ulFrameCount++;
 	EntityDebug_Frame();
+	EntityTemplates_Frame();
 }
 
 void EndFrame( void )

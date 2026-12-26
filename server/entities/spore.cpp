@@ -161,13 +161,14 @@ void CSpore::RocketTouch( CBaseEntity *pOther )
 
 void CSpore::SporeTouch( CBaseEntity *pOther )
 {
-	if( pOther->pev->takedamage != DAMAGE_NO )
+	const bool damageable = pOther->pev->takedamage != DAMAGE_NO;
+	if( !damageable && pOther->edict() == pev->owner )
+		return;
+	if( EntityTemplates_DetonateOnTouch( this, pOther, damageable ))
 	{
 		RocketTouch( pOther );
 		return;
 	}
-	if( pOther->edict() == pev->owner )
-		return;
 
 	if( gpGlobals->time > m_soundTime )
 	{

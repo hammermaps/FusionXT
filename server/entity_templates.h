@@ -84,6 +84,13 @@ void EntityTemplates_ProjectileDamage( entvars_t *pevInflictor, entvars_t *pevAt
 void EntityTemplates_ProjectileRadius( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage, float &radius );
 // "pressure_wave" of a monster: factor on the size of its wave
 float EntityTemplates_PressureWave( const CBaseEntity *entity, float usual );
+// "projectile": the flare of a rocket, "effect_flags" take its place
+int EntityTemplates_ProjectileEffects( const CBaseEntity *projectile, int usual );
+// "detonate_on_touch" of grenades and spores, "usual" without it
+bool EntityTemplates_DetonateOnTouch( const CBaseEntity *projectile, const CBaseEntity *other, bool usual );
+// "aura_radius_damage_info" of the displacer ball
+void EntityTemplates_ProjectileAura( const CBaseEntity *projectile, float &damage, float &radius );
+void EntityTemplates_Frame( void );	// tracers and effects of what has just been launched
 // "supply" of an item
 float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual );
 float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual );

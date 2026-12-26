@@ -72,6 +72,12 @@ namespace
 		visual_range_t	values[3] = { 0.0f, 0.0f, 0.0f };	// for easy, medium and hard
 	};
 
+// "detonate_on_touch" of a projectile
+enum { DETONATE_DAMAGEABLE = 1, DETONATE_AIMABLE, DETONATE_ANYTHING };
+
+// what has been launched and waits for its velocity
+static std::vector<EHANDLE> g_launched;
+
 	struct entity_template_t
 	{
 		std::string	ownVisual, gibVisual;	// names in g_visuals
@@ -113,6 +119,9 @@ namespace
 		std::optional<Vector>	leapPunch;
 		// "projectile": damage of what the entity launches
 		std::optional<template_skill_t>	projectileDamage, projectileRadiusDamage, projectileRadius;
+		std::optional<template_skill_t>	auraDamage, auraRadius;
+		std::optional<int>		projectileEffects, tracerColor, detonateOnTouch;
+		float				tracerScale = 1.0f;
 		std::optional<float>		pressureWave;	// factor on the wave of an attack
 		// "supply": what an item gives
 		std::optional<template_skill_t>	supplyHealth, supplyArmor, supplyAirTime;
@@ -705,6 +714,57 @@ namespace
 					if( member.value.HasMember( "damage_info" ))
 						read( member.value["damage_info"], "damage", result.projectileRadiusDamage );
 				}
+				else if( FStrEq( key, "aura_radius_damage_info" ) && member.value.IsObject( ))
+				{
+					read( member.value, "radius", result.auraRadius );
+					if( member.value.HasMember( "damage_info" ))
+						read( member.value["damage_info"], "damage", result.auraDamage );
+				}
+				else if( FStrEq( key, "effect_flags" ) && member.value.IsArray( ))
+				{
+					int flags = 0;
+					for( const auto &item : member.value.GetArray( ))
+					{
+						if( item.IsString() && FStrEq( item.GetString(), "rocketflare" ))
+							flags |= EF_LIGHT;
+						else if( item.IsString() && FStrEq( item.GetString(), "brightlight" ))
+							flags |= EF_BRIGHTLIGHT;
+						else Report( name, "\"projectile\": \"effect_flags\" are \"rocketflare\" and \"brightlight\"" );
+					}
+					result.projectileEffects = flags;
+				}
+				else if( FStrEq( key, "detonate_on_touch" ))
+				{
+					const char *mode = member.value.IsString() ? member.value.GetString() : "";
+					if(( member.value.IsBool() && member.value.GetBool( )) || FStrEq( mode, "any" ))
+						result.detonateOnTouch = DETONATE_ANYTHING;
+					else if( FStrEq( mode, "damageable" ))
+						result.detonateOnTouch = DETONATE_DAMAGEABLE;
+					else if( FStrEq( mode, "aimable" ))
+						result.detonateOnTouch = DETONATE_AIMABLE;
+					else Report( name, "\"projectile\": \"detonate_on_touch\" is \"damageable\", \"aimable\", \"any\" or true" );
+				}
+				else if( FStrEq( key, "tracer" ) && member.value.IsObject( ))
+				{
+					// the colours of R_UserTracerParticle
+					static const char *const colors[] = { "white", "red", "green", "blue", "default", "golden", "orange", "purple" };
+					const auto &tracer = member.value;
+					if( tracer.HasMember( "color" ) && tracer["color"].IsString( ))
+					{
+						const char *color = tracer["color"].GetString();
+						if( !Q_stricmp( color, "yellow" ))
+							result.tracerColor = 5;
+						for( int i = 0; i < (int)( sizeof( colors ) / sizeof( colors[0] )); i++ )
+						{
+							if( !Q_stricmp( color, colors[i] ))
+								result.tracerColor = i;
+						}
+						if( !Q_stricmp( color, "none" ))
+							result.tracerColor = -1;
+					}
+					if( tracer.HasMember( "scale" ) && tracer["scale"].IsNumber( ))
+						result.tracerScale = tracer["scale"].GetFloat();
+				}
 				else
 					m_unsupported.insert( std::string( "projectile/" ) + key );
 			}
@@ -926,6 +986,7 @@ void EntityTemplates_Load( void )
 void EntityTemplates_Unload( void )
 {
 	g_templates.clear();
+	g_launched.clear();
 }
 
 void EntityTemplates_Read( std::string_view text, const char *fileName )
@@ -1061,6 +1122,12 @@ void EntityTemplates_Inherit( CBaseEntity *child, const CBaseEntity *owner )
 {
 	if( g_projectileTemplate && child && FStringNull( child->m_iszTemplate ))
 		child->m_iszTemplate = ALLOC_STRING( g_projectileTemplate->c_str( ));
+	if( child && !g_templates.empty() && std::none_of( g_launched.begin(), g_launched.end(),
+		[child]( EHANDLE &handle ) { return handle.Get() == child->edict(); } ))
+	{
+		g_launched.emplace_back();
+		g_launched.back() = child;
+	}
 	if( !child || !owner || child == owner || g_templates.empty( ))
 		return;
 	if( owner->TemplateIsForChildren( ))
@@ -1869,6 +1936,91 @@ static const entity_template_t *ProjectileSource( entvars_t *pevInflictor, entva
 }
 
 extern int g_radiusDamageDepth;	// combat.cpp
+
+template<typename T>
+static const entity_template_t *VisualSource( const CBaseEntity *projectile, std::optional<T> entity_template_t::*value )
+{
+	if( g_templates.empty() || !projectile )
+		return nullptr;
+	for( const entity_template_t *source : { TemplateOf( projectile ), Find( projectile->m_iszOwnerTemplate ) } )
+	{
+		if( source && source->*value )
+			return source;
+	}
+	return nullptr;
+}
+
+int EntityTemplates_ProjectileEffects( const CBaseEntity *projectile, int usual )
+{
+	const entity_template_t *source = VisualSource( projectile, &entity_template_t::projectileEffects );
+	return source ? *source->projectileEffects : usual;
+}
+
+bool EntityTemplates_DetonateOnTouch( const CBaseEntity *projectile, const CBaseEntity *other, bool usual )
+{
+	const entity_template_t *source = VisualSource( projectile, &entity_template_t::detonateOnTouch );
+	if( !source )
+		return usual;
+	switch( *source->detonateOnTouch )
+	{
+	case DETONATE_DAMAGEABLE:
+		return other->pev->takedamage != DAMAGE_NO;
+	case DETONATE_AIMABLE:
+		return other->pev->takedamage == DAMAGE_AIM;
+	default:
+		return true;
+	}
+}
+
+void EntityTemplates_ProjectileAura( const CBaseEntity *projectile, float &damage, float &radius )
+{
+	if( const entity_template_t *source = VisualSource( projectile, &entity_template_t::auraDamage ))
+		damage = PickValue( *source->auraDamage, damage );
+	if( const entity_template_t *source = VisualSource( projectile, &entity_template_t::auraRadius ))
+		radius = PickValue( *source->auraRadius, radius );
+}
+
+void EntityTemplates_Frame( void )
+{
+	for( EHANDLE &handle : g_launched )
+	{
+		CBaseEntity *entity = handle;
+		if( !entity || FBitSet( entity->pev->flags, FL_MONSTER|FL_CLIENT|FL_KILLME ))
+			continue;
+
+		// only what flies is a projectile
+		const Vector velocity = entity->GetAbsVelocity();
+		const float speed = velocity.Length();
+		if( speed < 1.0f )
+			continue;
+
+		if( const entity_template_t *source = VisualSource( entity, &entity_template_t::projectileEffects ))
+			entity->pev->effects |= *source->projectileEffects;
+
+		const entity_template_t *source = VisualSource( entity, &entity_template_t::tracerColor );
+		if( !source || *source->tracerColor < 0 )
+			continue;
+
+		const Vector start = entity->GetAbsOrigin();
+		TraceResult trace;
+		UTIL_TraceLine( start, start + velocity * ( 4096.0f / speed ), ignore_monsters, entity->edict(), &trace );
+		const float life = ( trace.vecEndPos - start ).Length() / speed;
+
+		MESSAGE_BEGIN( MSG_ALL, SVC_TEMPENTITY );
+			WRITE_BYTE( TE_USERTRACER );
+			WRITE_COORD( start.x );
+			WRITE_COORD( start.y );
+			WRITE_COORD( start.z );
+			WRITE_COORD( velocity.x );
+			WRITE_COORD( velocity.y );
+			WRITE_COORD( velocity.z );
+			WRITE_BYTE( (int)bound( 1.0f, life * 10.0f, 255.0f ));
+			WRITE_BYTE( *source->tracerColor );
+			WRITE_BYTE( (int)bound( 1.0f, source->tracerScale * 10.0f, 255.0f ));
+		MESSAGE_END();
+	}
+	g_launched.clear();
+}
 
 void EntityTemplates_ProjectileDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage )
 {

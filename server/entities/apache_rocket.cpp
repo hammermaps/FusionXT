@@ -16,6 +16,7 @@
 #include "apache_rocket.h"
 #include "entity_sounds.h"
 #include "visuals.h"
+#include "entity_templates.h"
 
 static const visual_default_t VISUAL_TRAIL = visual_default_t( "Apache.RocketTrail" ).Model( "sprites/smoke.spr" )
 	.Color( 224, 224, 255 ).Alpha( 255 ).Beam( 5, 0 ).Life( 1.5f );
@@ -69,7 +70,7 @@ void CApacheHVR :: IgniteThink( void  )
 	// pev->movetype = MOVETYPE_TOSS;
 
 	// pev->movetype = MOVETYPE_FLY;
-	pev->effects |= EF_LIGHT;
+	pev->effects |= EntityTemplates_ProjectileEffects( this, EF_LIGHT );
 
 	// make rocket sound
 	EmitSoundScript( "Apache.RPG" );

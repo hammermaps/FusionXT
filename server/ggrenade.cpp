@@ -234,6 +234,13 @@ void CGrenade::BounceTouch( CBaseEntity *pOther )
 	if ( pOther->edict() == pev->owner )
 		return;
 
+	if( EntityTemplates_DetonateOnTouch( this, pOther, false ))
+	{
+		SetTouch( NULL );
+		ExplodeTouch( pOther );
+		return;
+	}
+
 	// only do damage if we're moving fairly fast
 	if( m_flNextAttack < gpGlobals->time && GetAbsVelocity().Length() > 100 )
 	{

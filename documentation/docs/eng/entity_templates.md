@@ -82,6 +82,15 @@ This works for attacks of the monsters that use the usual test (not the kicks an
 
 `projectile` sets the damage of what the entity launches: spikes, spores, guts, bolts, shock beams, rockets and grenades. Damage is written like that of a melee attack.
 
+It also changes how the projectile looks and when it goes off:
+
+| Key | Meaning |
+|-----|---------|
+| `tracer` | a streak along the flight: `color` (`white`, `red`, `green`, `blue`, `default`, `golden`/`yellow`, `orange`, `purple`, `none`) and `scale` |
+| `effect_flags` | `rocketflare` and `brightlight` light it; for rockets the list takes the place of their flare, `[]` gives none |
+| `detonate_on_touch` | grenades and spores go off at `damageable`, `aimable` or `any` thing they touch |
+| `aura_radius_damage_info` | damage and radius of the blast of the displacer ball |
+
 ```json
 "projectile": {
 	"direct_damage_info": { "damage": 15 },

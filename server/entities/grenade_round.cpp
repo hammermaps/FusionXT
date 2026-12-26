@@ -74,7 +74,7 @@ CGrenadeRound *CGrenadeRound::Shoot( CBaseEntity *owner, const Vector &origin, c
 
 void CGrenadeRound::GrenadeTouch( CBaseEntity *pOther )
 {
-	if ( pOther->pev->takedamage == DAMAGE_AIM )
+	if ( EntityTemplates_DetonateOnTouch( this, pOther, pOther->pev->takedamage == DAMAGE_AIM ))
 	{
 		SetTouch( NULL );
 		SetThink( NULL );
