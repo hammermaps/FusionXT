@@ -27,15 +27,18 @@ shaken view). Walls stop it: what is behind them is not touched.
 | `dust` | wall of dust the front pushes over the ground, 0 = none, up to 2 | 1 |
 | `light` | strength of the dynamic lights, 0 = none, up to 5. A light over the centre with shadows, eight which run with the front and short flashes of the lightning; they need `r_effect_lights` | 1 |
 | `spin` | how fast the pillar and the strands around it turn, turns a second; negative turns the other way, 0 stands | 0.5 |
+| `fog` | fog on the ground inside the wave in its colour, for a radius of 1000 and more; 0 = none, up to 2 | 1 |
 | `shake` | screen shake while the wave runs, 0 - 16 | 0 |
 | `target` | fired when the wave is gone | |
 
 Spawnflags: 1 the entity removes itself after one wave, 2 no lightning, 4 no sparks, 8 no following
-waves, 16 no ring on the floor. Pillar, core, dust and light are switched off with their keys.
+waves, 16 no ring on the floor, 32 no fog inside. Pillar, core, dust and light are switched off with their keys.
 
 A directed wave (a thrust or an approaching front) only hits what is inside its angle.
 
 Every trigger starts one wave; while it runs, further triggers are ignored.
+
+The voltigore shows a small violet ring wall when it bursts.
 
 ## As a scene of a flight
 

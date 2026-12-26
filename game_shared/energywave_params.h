@@ -14,6 +14,7 @@ enum { ENERGYWAVE_DOME, ENERGYWAVE_WALL, ENERGYWAVE_DIRECTED, ENERGYWAVE_SHAPES 
 #define ENERGYWAVE_NO_SPARKS	2
 #define ENERGYWAVE_NO_ECHOES	4
 #define ENERGYWAVE_NO_RING	8	// on the floor
+#define ENERGYWAVE_NO_FOG	16	// inside a large one
 
 struct energywave_params_t
 {
@@ -27,6 +28,7 @@ struct energywave_params_t
 	float	spin = 0.5f;		// of the pillar, turns a second, negative: the other way
 	float	core = 0.0f;		// radius of the glow in the centre, 0: none
 	float	dust = 1.0f;
+	float	fog = 1.0f;		// on the ground inside a large one, in its colour
 	float	light = 1.0f;
 	float	spread = 35.0f;		// half angle of a directed wave, degrees
 	float	pitch = 0.0f;		// its direction, degrees

@@ -67,6 +67,7 @@ extern int gmsgNightVision;
 extern int gmsgVisualFx;
 extern int gmsgPressure;
 extern int gmsgEnergyWave;
+void UTIL_EnergyWave( const struct energywave_params_t &wave );	// shows one, without any effect on the game
 
 // ringing ears, blurred sight and shaken view around the place; size 1 is a grenade
 void UTIL_PressureWave( const Vector &origin, float size );

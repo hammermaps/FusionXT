@@ -28,6 +28,8 @@ static constexpr int BOLTS = 11;
 static constexpr int BOLT_PARTS = 16;
 static constexpr int SPARKS = 90;
 static constexpr int DUST = 270;	// puffs of the wall of dust
+static constexpr int FOG = 220;		// patches of fog inside
+static constexpr float FOG_RADIUS = 1000.0f;	// smaller waves have none
 static constexpr float DUST_TIME = 3.0f;	// it settles after the wave is gone
 static constexpr int GROUND_AROUND = 32;	// the ground is measured once, when the wave starts
 static constexpr int GROUND_OUT = 12;
@@ -214,10 +216,14 @@ void EnergyWave_AddLights( void )
 		const float flicker = 1.0f + 0.25f * sinf( time * 37.0f ) * sinf( time * 13.0f );
 		const float flash = 1.0f + 3.0f * bound( 0.0f, 1.0f - age * 2.0f, 1.0f );
 
+		const bool small = wave.radius < 500.0f;
+
 		// over the centre, high enough to reach over walls and into the distance, it throws shadows
 		const float lift = bound( 96.0f, Q_max( wave.column * 0.25f, wave.core ), 700.0f );
-		EffectLights_AddLight( key, wave.origin + Vector( 0.0f, 0.0f, lift ), bound( 400.0f, front * 1.3f + 500.0f, 5000.0f ),
-			wave.color * ( 4.0f * strength * flicker * flash ), true );
+		EffectLights_AddLight( key, wave.origin + Vector( 0.0f, 0.0f, lift ), bound( 150.0f, front * 1.3f + Q_min( wave.radius, 500.0f ), 5000.0f ),
+			wave.color * ( 4.0f * strength * flicker * flash ), !small );
+		if( small )
+			continue;
 
 		// they run with the front and light the ground it passes
 		const float reach = bound( 200.0f, front * 0.7f, 1100.0f );
@@ -541,6 +547,44 @@ static void AddDust( const energywave_t &wave, float front, float age )
 	}
 }
 
+// fog in the colour of the wave which stays on the ground where it has been
+static void AddFog( const energywave_t &wave, float front, float age )
+{
+	const float settle = bound( 0.0f, 1.0f - ( age - wave.radius / wave.speed ) / DUST_TIME, 1.0f );
+	const float strength = settle * wave.fog * wave.opacity;
+	if( strength <= 0.0f )
+		return;
+
+	const float size = bound( 120.0f, wave.radius * 0.17f, 1100.0f );
+	const Vector tint = wave.color * 0.9f + Vector( 0.05f, 0.05f, 0.05f );
+
+	for( int i = 0; i < FOG; i++ )
+	{
+		// spread evenly over the disc (golden angle), each drifting a little
+		const float distance = wave.radius * sqrtf(( i + 0.5f ) / FOG ) * 0.93f;
+		const float behind = ( front - distance ) / size;
+		if( behind <= 0.0f )
+			continue;
+		const float turn = i * 2.39996f + age * 0.05f * ( i & 1 ? 1.0f : -1.0f );
+		const float yaw = turn / ( M_PI * 2.0f ) - floorf( turn / ( M_PI * 2.0f ));
+		if( wave.shape == ENERGYWAVE_DIRECTED )
+			break;
+
+		const float wide = size * ( 0.7f + 0.6f * Random( wave, i + 3000 ));
+		Vector place( wave.origin.x + cosf( yaw * M_PI * 2.0f ) * distance, wave.origin.y + sinf( yaw * M_PI * 2.0f ) * distance, 0.0f );
+		place.z = GroundAt( wave, yaw * M_PI * 2.0f, distance ) + wide * ( 0.1f + 0.04f * sinf( age * 1.3f + i ));
+
+		// wider than high, it lies on the ground
+		const Vector left = GetVLeft() * wide, up = Vector( 0.0f, 0.0f, wide * 0.3f );
+		// the order matters: the back of a quad is not drawn
+		const Vector points[4] = { place - up - left, place + up - left, place + up + left, place - up + left };
+		const float uv[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
+		const float alpha = Q_min( 0.36f * strength * Q_min( behind, 1.0f ), 1.0f );
+		AddPoints( points, uv, PARTICLE_SMOKE, 0.35f, Random( wave, i + 3100 ), wide * 0.5f,
+			Vector4D( tint.x, tint.y, tint.z, alpha ), tr.whiteTexture, kRenderTransTexture );
+	}
+}
+
 // the glowing heart of it on the ground
 static void AddCore( const energywave_t &wave, float age, float strength, TextureHandle wall, TextureHandle ring )
 {
@@ -656,6 +700,8 @@ void EnergyWave_AddToDrawList( void )
 		// the dust stays a while after the light is gone
 		if( wave.grounded && wave.dust > 0.0f )
 			AddDust( wave, front, age );
+		if( wave.grounded && wave.fog > 0.0f && wave.radius >= FOG_RADIUS && !( wave.parts & ENERGYWAVE_NO_FOG ))
+			AddFog( wave, Q_min( front, wave.radius ), age );
 		if( strength <= 0.0f )
 			continue;
 		strength *= wave.opacity;

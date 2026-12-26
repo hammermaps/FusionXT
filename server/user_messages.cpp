@@ -2,6 +2,7 @@
 #include "util.h"
 #include "cbase.h"
 #include "shake.h"
+#include "energywave_params.h"
 #include "user_messages.h"
 
 int giPrecacheGrunt = 0;
@@ -156,6 +157,35 @@ void LinkUserMessages()
 	gmsgPressure = REG_USER_MSG("Pressure", -1);
 	gmsgEnergyWave = REG_USER_MSG("EnergyWave", -1);
 }
+void UTIL_EnergyWave( const energywave_params_t &wave )
+{
+	MESSAGE_BEGIN( MSG_ALL, gmsgEnergyWave );
+		WRITE_COORD( wave.origin.x );
+		WRITE_COORD( wave.origin.y );
+		WRITE_COORD( wave.origin.z );
+		WRITE_SHORT( (int)bound( 16.0f, wave.radius, 32000.0f ));
+		WRITE_SHORT( (int)bound( 16.0f, wave.speed, 32000.0f ));
+		WRITE_SHORT( (int)bound( 16.0f, wave.height, 32000.0f ));
+		WRITE_BYTE( (int)( bound( 0.0f, wave.color.x, 1.0f ) * 255.0f ));
+		WRITE_BYTE( (int)( bound( 0.0f, wave.color.y, 1.0f ) * 255.0f ));
+		WRITE_BYTE( (int)( bound( 0.0f, wave.color.z, 1.0f ) * 255.0f ));
+		WRITE_BYTE( (int)( bound( 0.0f, wave.opacity, 1.0f ) * 255.0f ));
+		WRITE_SHORT( (int)bound( 0.0f, wave.column, 32000.0f ));
+		WRITE_SHORT( (int)bound( 0.0f, wave.core, 32000.0f ));
+		WRITE_BYTE( (int)( bound( 0.0f, wave.dust, 2.0f ) * 100.0f ));
+		WRITE_BYTE( (int)( bound( 0.0f, wave.light, 5.0f ) * 50.0f ));
+		WRITE_BYTE( wave.style );
+		WRITE_BYTE( wave.tinted );
+		WRITE_BYTE( wave.shape );
+		WRITE_BYTE( wave.parts );
+		WRITE_BYTE( (int)wave.spread );
+		WRITE_SHORT( (int)wave.pitch );
+		WRITE_SHORT( (int)wave.yaw );
+		WRITE_SHORT( (int)( bound( -20.0f, wave.spin, 20.0f ) * 100.0f ));
+		WRITE_BYTE( (int)( bound( 0.0f, wave.fog, 2.0f ) * 100.0f ));
+	MESSAGE_END();
+}
+
 void UTIL_PressureWave( const Vector &origin, float size )
 {
 	if( size <= 0.0f )

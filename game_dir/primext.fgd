@@ -2158,6 +2158,7 @@
 	core(integer) : "Radius of a glowing core on the ground, 0 = none" : 0
 	dust(string) : "Wall of dust on the ground (0 = none, up to 2)" : "1"
 	light(string) : "Dynamic lights (0 = none, up to 5)" : "1"
+	fog(string) : "Fog on the ground inside, radius from 1000 (0 = none, up to 2)" : "1"
 	shake(string) : "Shaking of the screen (0-16)" : "0"
 	damage(string) : "Damage on contact" : "0"
 	blind(string) : "Seconds the player is blinded" : "1.5"
@@ -2170,6 +2171,7 @@
 		4 : "No sparks" : 0
 		8 : "No following waves" : 0
 		16 : "No ring on the floor" : 0
+		32 : "No fog inside" : 0
 	]
 ]
 

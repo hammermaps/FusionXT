@@ -21,6 +21,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define SF_ENERGYWAVE_NO_SPARKS		4
 #define SF_ENERGYWAVE_NO_ECHOES		8
 #define SF_ENERGYWAVE_NO_RING		16
+#define SF_ENERGYWAVE_NO_FOG		32
 
 // colour of the styles, for their light, the sparks and the blinding
 static const Vector g_styleColors[ENERGYWAVE_STYLES] = { Vector( 64, 255, 96 ), Vector( 70, 180, 255 ), Vector( 200, 80, 255 ), Vector( 255, 150, 40 ) };
@@ -68,6 +69,7 @@ private:
 	float	m_flShake;
 	float	m_flSpread;
 	float	m_flSpin = 0.5f;
+	float	m_flFog = 1.0f;
 	int	m_iStyle;
 	int	m_iShape;
 	float	m_flStart;
@@ -93,6 +95,7 @@ BEGIN_DATADESC( CEnvEnergyWave )
 	DEFINE_KEYFIELD( m_flShake, FIELD_FLOAT, "shake" ),
 	DEFINE_KEYFIELD( m_flSpread, FIELD_FLOAT, "spread" ),
 	DEFINE_KEYFIELD( m_flSpin, FIELD_FLOAT, "spin" ),
+	DEFINE_KEYFIELD( m_flFog, FIELD_FLOAT, "fog" ),
 	DEFINE_KEYFIELD( m_iStyle, FIELD_INTEGER, "style" ),
 	DEFINE_KEYFIELD( m_iShape, FIELD_INTEGER, "shape" ),
 	DEFINE_FIELD( m_flStart, FIELD_TIME ),
@@ -115,7 +118,7 @@ void CEnvEnergyWave::KeyValue( KeyValueData *pkvd )
 	{
 		{ "radius", m_flRadius }, { "speed", m_flSpeed }, { "height", m_flHeight }, { "damage", m_flDamage },
 		{ "blind", m_flBlind }, { "blindalpha", m_flBlindAlpha }, { "pressure", m_flPressure },
-		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake }, { "spread", m_flSpread }, { "spin", m_flSpin },
+		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake }, { "spread", m_flSpread }, { "spin", m_flSpin }, { "fog", m_flFog },
 	};
 
 	for( const auto &key : keys )
@@ -154,31 +157,27 @@ void CEnvEnergyWave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 	EmitSoundScript( Radius() > 3000.0f ? ENERGYWAVE_HUGE.name : ENERGYWAVE_START.name );
 
 	const Vector origin = GetAbsOrigin();
-	const Vector color = Color();
-	MESSAGE_BEGIN( MSG_ALL, gmsgEnergyWave );
-		WRITE_COORD( origin.x );
-		WRITE_COORD( origin.y );
-		WRITE_COORD( origin.z );
-		WRITE_SHORT( (int)bound( 16.0f, Radius(), 32000.0f ));
-		WRITE_SHORT( (int)bound( 16.0f, Speed(), 32000.0f ));
-		WRITE_SHORT( (int)bound( 16.0f, Height(), 32000.0f ));
-		WRITE_BYTE( (int)color.x );
-		WRITE_BYTE( (int)color.y );
-		WRITE_BYTE( (int)color.z );
-		WRITE_BYTE( (int)( bound( 0.0f, m_flOpacity, 1.0f ) * 255.0f ));
-		WRITE_SHORT( (int)bound( 0.0f, m_flColumn, 32000.0f ));
-		WRITE_SHORT( (int)bound( 0.0f, m_flCore, 32000.0f ));
-		WRITE_BYTE( (int)( bound( 0.0f, m_flDust, 2.0f ) * 100.0f ));
-		WRITE_BYTE( (int)( bound( 0.0f, m_flLight, 5.0f ) * 50.0f ));
-		WRITE_BYTE( Style( ));
-		WRITE_BYTE( pev->rendercolor != g_vecZero );
-		WRITE_BYTE( Shape( ));
-		WRITE_BYTE( pev->spawnflags >> 1 );	// the SF_ENERGYWAVE_NO_* in the order of ENERGYWAVE_NO_*
-		WRITE_BYTE( (int)Spread( ));
-		WRITE_SHORT( (int)GetAbsAngles().x );
-		WRITE_SHORT( (int)GetAbsAngles().y );
-		WRITE_SHORT( (int)( bound( -20.0f, m_flSpin, 20.0f ) * 100.0f ));
-	MESSAGE_END();
+	energywave_params_t wave;
+	wave.origin = origin;
+	wave.color = Color() / 255.0f;
+	wave.radius = Radius();
+	wave.speed = Speed();
+	wave.height = Height();
+	wave.opacity = m_flOpacity;
+	wave.column = m_flColumn;
+	wave.core = m_flCore;
+	wave.dust = m_flDust;
+	wave.light = m_flLight;
+	wave.style = Style();
+	wave.tinted = pev->rendercolor != g_vecZero;
+	wave.shape = Shape();
+	wave.parts = pev->spawnflags >> 1;	// the SF_ENERGYWAVE_NO_* in the order of ENERGYWAVE_NO_*
+	wave.spread = Spread();
+	wave.pitch = GetAbsAngles().x;
+	wave.yaw = GetAbsAngles().y;
+	wave.spin = m_flSpin;
+	wave.fog = m_flFog;
+	UTIL_EnergyWave( wave );
 
 	// a huge wave shakes the ground for as long as it runs
 	if( m_flShake > 0.0f )

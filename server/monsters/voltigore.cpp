@@ -13,6 +13,8 @@
 *
 ****/
 // Voltigore of Opposing Force and its young
+#include "energywave_params.h"
+#include "user_messages.h"
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
@@ -469,6 +471,19 @@ void CVoltigore::GibMonster( void )
 		BaseClass::GibMonster();
 		return;
 	}
+
+	// a small violet ring runs over the floor, only to be seen
+	energywave_params_t wave;
+	wave.origin = GetAbsOrigin() + Vector( 0.0f, 0.0f, 8.0f );
+	wave.color = Vector( 0.78f, 0.31f, 1.0f );
+	wave.style = ENERGYWAVE_VIOLET;
+	wave.shape = ENERGYWAVE_WALL;
+	wave.radius = 180.0f;
+	wave.speed = 260.0f;
+	wave.height = 20.0f;
+	wave.dust = 0.0f;
+	wave.parts = ENERGYWAVE_NO_SPARKS;
+	UTIL_EnergyWave( wave );
 
 	// bursts
 	pev->renderfx = kRenderFxExplode;
