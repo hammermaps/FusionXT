@@ -49,7 +49,19 @@ BOOL CHealthKit::MyTouch( CBasePlayer *pPlayer )
 		return FALSE;
 	}
 
-	if ( pPlayer->TakeHealth( pev->health > 0.0f ? pev->health : Capacity(), DMG_GENERIC ) )
+	const float amount = pev->health > 0.0f ? pev->health : Capacity();
+	bool healed;
+	if( EntityTemplates_SupplyOverheal( this ))
+	{
+		// TakeHealth also ends the lasting damage, but stops at the full health
+		const float health = pPlayer->pev->health;
+		pPlayer->TakeHealth( amount, DMG_GENERIC );
+		pPlayer->pev->health = health + amount;
+		healed = true;
+	}
+	else healed = pPlayer->TakeHealth( amount, DMG_GENERIC ) != 0;
+
+	if( healed )
 	{
 		pPlayer->NotifyPickup( GetClassname( ));
 

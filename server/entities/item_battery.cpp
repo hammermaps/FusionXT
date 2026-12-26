@@ -45,11 +45,15 @@ float CItemBattery::Capacity( void ) const
 
 BOOL CItemBattery::MyTouch( CBasePlayer *pPlayer )
 {
-	if( pPlayer->pev->deadflag != DEAD_NO || !pPlayer->HasWeapon( WEAPON_SUIT ) || pPlayer->pev->armorvalue >= pPlayer->MaxArmor( ))
+	const bool overcharge = EntityTemplates_SupplyOvercharge( this );
+	if( pPlayer->pev->deadflag != DEAD_NO || !pPlayer->HasWeapon( WEAPON_SUIT ) || ( !overcharge && pPlayer->pev->armorvalue >= pPlayer->MaxArmor( )))
 		return FALSE;
 
 	// the key "health" is the amount
-	pPlayer->TakeArmor( pev->health > 0.0f ? pev->health : Capacity( ));
+	const float amount = pev->health > 0.0f ? pev->health : Capacity( );
+	if( overcharge )
+		pPlayer->pev->armorvalue += amount;
+	else pPlayer->TakeArmor( amount );
 
 	if (pev->noise) EMIT_SOUND( pPlayer->edict(), CHAN_ITEM, STRING(pev->noise), 1, ATTN_NORM ); //LRC
 	else PlayPickupSound( pPlayer, "Battery.Pickup" );

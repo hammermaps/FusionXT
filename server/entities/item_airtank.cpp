@@ -14,6 +14,7 @@
 ****/
 #include "item_airtank.h"
 #include "entity_sounds.h"
+#include "entity_templates.h"
 
 // silent unless sound/soundscripts.json gives them files
 static const sound_script_default_t SOUND_HOOK_AIRTANK_REFILL = { "AirTank.Refill", CHAN_ITEM, {} };
@@ -96,7 +97,7 @@ void CAirtank::TankTouch( CBaseEntity *pOther )
 	}
 		
 	// give player 12 more seconds of air
-	pOther->pev->air_finished = gpGlobals->time + 12;
+	pOther->pev->air_finished = gpGlobals->time + EntityTemplates_SupplyAirTime( this, 12.0f );
 
 	// suit recharge sound
 	EmitSoundScript( "AirTank.Supply" );

@@ -87,6 +87,9 @@ float EntityTemplates_PressureWave( const CBaseEntity *entity, float usual );
 // "supply" of an item
 float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual );
 float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual );
+float EntityTemplates_SupplyAirTime( const CBaseEntity *item, float usual );	// "air_time" of item_airtank
+bool EntityTemplates_SupplyOverheal( const CBaseEntity *item );	// "allow_overheal": past the full health
+bool EntityTemplates_SupplyOvercharge( const CBaseEntity *item );	// "allow_armor_overcharge"
 int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual );
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual );
 void EntityTemplates_LeapPunch( const CBaseEntity *monster, CBaseEntity *hurt );	// after the usual punch

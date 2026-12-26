@@ -115,7 +115,8 @@ namespace
 		std::optional<template_skill_t>	projectileDamage, projectileRadiusDamage, projectileRadius;
 		std::optional<float>		pressureWave;	// factor on the wave of an attack
 		// "supply": what an item gives
-		std::optional<template_skill_t>	supplyHealth, supplyArmor;
+		std::optional<template_skill_t>	supplyHealth, supplyArmor, supplyAirTime;
+		std::optional<bool>		supplyOverheal, supplyOvercharge;
 		std::map<std::string, int, config::NoCase>	supplyAmmo;
 	};
 
@@ -723,6 +724,17 @@ namespace
 					else
 						( FStrEq( key, "health" ) ? result.supplyHealth : result.supplyArmor ) = skill;
 				}
+				else if( FStrEq( key, "air_time" ))
+				{
+					template_skill_t skill;
+					const std::string message = ReadTemplateSkill( member.value, skill );
+					if( !message.empty( ))
+						Report( name, "\"supply\": " + message );
+					else
+						result.supplyAirTime = skill;
+				}
+				else if(( FStrEq( key, "allow_overheal" ) || FStrEq( key, "allow_armor_overcharge" )) && member.value.IsBool( ))
+					( FStrEq( key, "allow_overheal" ) ? result.supplyOverheal : result.supplyOvercharge ) = member.value.GetBool();
 				else if( FStrEq( key, "ammo" ) && member.value.IsObject( ))
 				{
 					for( const auto &ammo : member.value.GetObject( ))
@@ -1890,6 +1902,24 @@ float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual )
 {
 	const entity_template_t *source = TemplateOf( item );
 	return source && source->supplyArmor ? PickValue( *source->supplyArmor, usual ) : usual;
+}
+
+float EntityTemplates_SupplyAirTime( const CBaseEntity *item, float usual )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return source && source->supplyAirTime ? PickValue( *source->supplyAirTime, usual ) : usual;
+}
+
+bool EntityTemplates_SupplyOverheal( const CBaseEntity *item )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return source && source->supplyOverheal.value_or( false );
+}
+
+bool EntityTemplates_SupplyOvercharge( const CBaseEntity *item )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return source && source->supplyOvercharge.value_or( false );
 }
 
 int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual )

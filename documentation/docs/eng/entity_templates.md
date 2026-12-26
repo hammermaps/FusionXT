@@ -99,6 +99,13 @@ This works for attacks of the monsters that use the usual test (not the kicks an
 
 `supply` changes what an item gives: `health` of `item_healthkit`, `armor` of `item_battery` and `ammo` of the ammunition items, with the amount per kind.
 
+`air_time` is the number of seconds of air from `item_airtank` (usually 12). With `allow_overheal` a health kit also heals
+past the full health, with `allow_armor_overcharge` a battery charges past the full armor.
+
+```json
+"strong_kit": { "supply": { "health": 50, "allow_overheal": true } }
+```
+
 ```json
 "big_box": { "supply": { "ammo": { "357": 30 } } }
 ```
