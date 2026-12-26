@@ -27,7 +27,10 @@ static constexpr float ECHO_DELAY = 0.22f;
 static constexpr int BOLTS = 11;
 static constexpr int BOLT_PARTS = 16;
 static constexpr int SPARKS = 90;
-static constexpr int DUST = 56;
+static constexpr int DUST = 270;	// puffs of the wall of dust
+static constexpr float DUST_TIME = 3.0f;	// it settles after the wave is gone
+static constexpr int GROUND_AROUND = 32;	// the ground is measured once, when the wave starts
+static constexpr int GROUND_OUT = 12;
 static constexpr float BOLT_LIFE = 0.09f;	// then lightning takes another way
 
 struct energywave_t
@@ -39,7 +42,10 @@ struct energywave_t
 	float	height = 0.0f;
 	float	opacity = 1.0f;
 	float	column = 0.0f;	// height of the pillar, 0: none
+	float	core = 0.0f;	// radius of the glow in the centre, 0: none
+	float	dust = 1.0f;	// strength of the wall of dust, 0: none
 	int	seed = 0;
+	float	ground[GROUND_AROUND][GROUND_OUT];	// height in rings around the centre
 	float	start = -1.0f;	// no wave
 	float	floor = 0.0f;
 	bool	grounded = false;
@@ -55,7 +61,7 @@ void EnergyWave_Clear( void )
 
 static bool Running( const energywave_t &wave, float time )
 {
-	return wave.start >= 0.0f && time >= wave.start && time - wave.start < wave.radius / wave.speed + FADE_TIME;
+	return wave.start >= 0.0f && time >= wave.start && time - wave.start < wave.radius / wave.speed + Q_max( FADE_TIME, DUST_TIME );
 }
 
 // front of the wave and its strength
@@ -68,7 +74,47 @@ static float Front( const energywave_t &wave, float time, float &strength )
 	return Q_min( reach, wave.radius + over * wave.speed * 0.15f );
 }
 
-void EnergyWave_Start( const Vector &origin, float radius, float speed, float height, const Vector &color, float opacity, float column )
+static float TraceGround( const Vector &from, float depth, float fallback )
+{
+	pmtrace_t trace;
+	const Vector below = from - Vector( 0.0f, 0.0f, depth );
+	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
+	gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&from, (float *)&below, PM_WORLD_ONLY, -1, &trace );
+	return ( trace.startsolid || trace.fraction >= 1.0f ) ? fallback : trace.endpos[2];
+}
+
+// the ground the wave runs over, so the dust follows hills and craters
+static void MeasureGround( energywave_t &wave )
+{
+	for( int i = 0; i < GROUND_AROUND; i++ )
+	{
+		const float yaw = i * M_PI * 2.0f / GROUND_AROUND;
+		float last = wave.floor;
+		for( int j = 0; j < GROUND_OUT; j++ )
+		{
+			const float distance = wave.radius * ( j + 1 ) / GROUND_OUT;
+			const Vector from( wave.origin.x + cosf( yaw ) * distance, wave.origin.y + sinf( yaw ) * distance, wave.origin.z + 1000.0f );
+			last = TraceGround( from, 2000.0f, last );
+			wave.ground[i][j] = last;
+		}
+	}
+}
+
+static float GroundAt( const energywave_t &wave, float yaw, float distance )
+{
+	const float around = ( yaw / ( M_PI * 2.0f ) - floorf( yaw / ( M_PI * 2.0f ))) * GROUND_AROUND;
+	const float out = bound( 0.0f, distance / wave.radius * GROUND_OUT, (float)GROUND_OUT );
+	const int i0 = (int)around % GROUND_AROUND, i1 = ( i0 + 1 ) % GROUND_AROUND;
+	const int j1 = Q_min( (int)out, GROUND_OUT - 1 ), j0 = (int)out - 1;
+	const float fa = around - (int)around, fo = bound( 0.0f, out - (int)out, 1.0f );
+	const float near0 = j0 < 0 ? wave.floor : wave.ground[i0][Q_min( j0, GROUND_OUT - 1 )];
+	const float near1 = j0 < 0 ? wave.floor : wave.ground[i1][Q_min( j0, GROUND_OUT - 1 )];
+	const float a = near0 + ( wave.ground[i0][j1] - near0 ) * fo;
+	const float b = near1 + ( wave.ground[i1][j1] - near1 ) * fo;
+	return a + ( b - a ) * fa;
+}
+
+void EnergyWave_Start( const Vector &origin, float radius, float speed, float height, const Vector &color, float opacity, float column, float core, float dust )
 {
 	const float time = GET_CLIENT_TIME();
 	energywave_t *slot = &g_waves[0];
@@ -87,6 +133,8 @@ void EnergyWave_Start( const Vector &origin, float radius, float speed, float he
 	slot->height = height;
 	slot->opacity = bound( 0.0f, opacity, 1.0f );
 	slot->column = column;
+	slot->core = core;
+	slot->dust = dust;
 	slot->seed = RANDOM_LONG( 0, 9999 );
 	slot->start = time;
 
@@ -95,7 +143,8 @@ void EnergyWave_Start( const Vector &origin, float radius, float speed, float he
 	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
 	gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&origin, (float *)&below, PM_WORLD_ONLY, -1, &ground );
 	slot->grounded = ground.fraction < 1.0f;
-	slot->floor = ground.endpos[2];
+	slot->floor = slot->grounded ? ground.endpos[2] : origin.z;
+	MeasureGround( *slot );
 }
 
 void EnergyWave_AddLights( void )
@@ -327,22 +376,71 @@ static void AddSparks( const energywave_t &wave, float front, float age, float s
 	}
 }
 
-// the ground it runs over is thrown up
-static void AddDust( const energywave_t &wave, float front, float age, float strength )
+// a rolling wall of dust which the front pushes before it, and what stays behind it
+static void AddDust( const energywave_t &wave, float front, float age )
 {
-	const float size = bound( 24.0f, front * 0.13f, wave.radius * 0.11f );
+	const float reach = wave.radius / wave.speed;
+	const float settle = bound( 0.0f, 1.0f - ( age - reach ) / DUST_TIME, 1.0f );
+	const float strength = bound( 0.0f, age * 4.0f, 1.0f ) * settle * wave.dust * wave.opacity;
+	if( strength <= 0.0f )
+		return;
+
+	const float size = bound( 24.0f, front * 0.12f, wave.radius * 0.095f );
+	const float rise = 1.0f + 0.6f * ( 1.0f - settle );	// it drifts up while it settles
 
 	for( int i = 0; i < DUST; i++ )
 	{
-		const float yaw = ( i + Random( wave, i + 2000 )) * M_PI * 2.0f / DUST;
-		const float back = 0.86f + 0.12f * Random( wave, i + 2100 );
-		const float boil = 0.5f + 0.5f * sinf( age * 3.0f + i * 1.7f );
-		Vector place = wave.origin + Vector( cosf( yaw ), sinf( yaw ), 0.0f ) * ( front * back );
-		place.z = wave.floor + size * ( 0.35f + 0.35f * boil );
-		// the light of the wave shines on it
-		const Vector lit = Vector( 0.34f, 0.29f, 0.23f ) + wave.color * ( 0.3f * boil );
-		AddSpot( place, size * ( 0.8f + 0.5f * boil ), age * 0.6f + i, PARTICLE_SMOKE, 0.3f, Random( wave, i + 2200 ), size,
-			Vector4D( lit.x, lit.y, lit.z, 0.8f * Q_min( strength * 2.0f, 1.0f )), kRenderTransTexture );
+		// two of three form the wall at the front, the third one stays behind
+		const bool trail = i % 3 == 2;
+		const float yaw = ( i + Random( wave, i + 2000 ) * 3.0f ) * M_PI * 2.0f / DUST;
+		const float back = trail ? 0.55f + 0.3f * Random( wave, i + 2100 ) : 0.93f + 0.14f * Random( wave, i + 2100 );
+		const float distance = Q_min( front, wave.radius ) * back;
+		// it rolls: up at the back, over and down at the front
+		const float roll = age * 3.5f + i * 1.9f;
+		const float tall = trail ? 0.3f : 0.35f + 0.9f * Random( wave, i + 2300 );
+		const float wide = size * ( 0.65f + 0.7f * Random( wave, i + 2400 ));
+		Vector place( wave.origin.x + cosf( yaw ) * distance, wave.origin.y + sinf( yaw ) * distance, 0.0f );
+		place.z = GroundAt( wave, yaw, distance ) + wide * ( 0.25f + tall * ( 0.6f + 0.4f * sinf( roll ))) * rise;
+		// dry earth, with the light of the wave on the side it comes from
+		const float shade = 0.75f + 0.5f * Random( wave, i + 2500 );
+		const Vector lit = Vector( 0.45f, 0.36f, 0.25f ) * shade + wave.color * ( trail ? 0.06f : 0.16f + 0.1f * sinf( roll ));
+		AddSpot( place, wide, age * ( i & 1 ? 0.7f : -0.7f ) + i, PARTICLE_SMOKE, trail ? 0.55f : 0.25f, Random( wave, i + 2200 ), wide * 0.8f,
+			Vector4D( lit.x, lit.y, lit.z, Q_min(( trail ? 0.4f : 0.75f ) * strength, 1.0f )), kRenderTransTexture );
+	}
+}
+
+// the glowing heart of it on the ground
+static void AddCore( const energywave_t &wave, float age, float strength, TextureHandle wall, TextureHandle ring )
+{
+	const float grow = bound( 0.0f, age * 4.0f, 1.0f );
+	const float beat = 1.0f + 0.12f * sinf( age * 19.0f ) + 0.06f * sinf( age * 47.0f );
+	const float size = wave.core * grow * beat;
+	const Vector center( wave.origin.x, wave.origin.y, wave.floor + 4.0f );
+	const Vector white( 0.6f + wave.color.x * 0.4f, 0.6f + wave.color.y * 0.4f, 0.6f + wave.color.z * 0.4f );
+
+	// a churning half ball with a white hot middle
+	for( int layer = 0; layer < 2; layer++ )
+	{
+		shell_t ball;
+		ball.center = center;
+		ball.radius = size * ( layer ? 1.0f : 0.6f );
+		ball.height = 0.0f;
+		ball.scroll = age * ( layer ? -0.7f : 1.1f );
+		ball.ripple = 0.09f;
+		ball.age = age * 1.7f + layer;
+		ball.color = Vector4D( wave.color.x, wave.color.y, wave.color.z, strength * ( layer ? 0.55f : 0.9f ));
+		AddShell( ball, wall );
+	}
+	AddSpot( center + Vector( 0.0f, 0.0f, size * 0.3f ), size * 0.9f, age * 2.0f, PARTICLE_FLASH, 0.0f, 0.0f, size * 0.5f,
+		Vector4D( white.x, white.y, white.z, strength ), kRenderTransAdd );
+	AddSpot( center + Vector( 0.0f, 0.0f, size * 0.3f ), size * 2.6f, -age, PARTICLE_FLASH, 0.0f, 0.0f, size,
+		Vector4D( wave.color.x, wave.color.y, wave.color.z, strength * 0.5f ), kRenderTransAdd );
+
+	// rings turning under it
+	for( int layer = 0; layer < 2; layer++ )
+	{
+		AddGroundRing( wave, size * ( layer ? 2.2f : 1.5f ), age * ( layer ? -2.0f : 3.0f ), 5.0f + layer,
+			Vector4D( wave.color.x, wave.color.y, wave.color.z, strength * 0.7f ), age, ring );
 	}
 }
 
@@ -389,7 +487,13 @@ void EnergyWave_AddToDrawList( void )
 		float strength;
 		const float front = Front( wave, time, strength );
 		const float age = time - wave.start;
-		if( strength <= 0.0f || front <= 1.0f )
+		if( front <= 1.0f )
+			continue;
+
+		// the dust stays a while after the light is gone
+		if( wave.grounded && wave.dust > 0.0f )
+			AddDust( wave, front, age );
+		if( strength <= 0.0f )
 			continue;
 		strength *= wave.opacity;
 
@@ -425,8 +529,8 @@ void EnergyWave_AddToDrawList( void )
 		}
 		AddBolts( wave, front, age, strength, wallTexture );
 		AddSparks( wave, front, age, strength );
-		if( wave.grounded )
-			AddDust( wave, front, age, strength );
+		if( wave.core > 0.0f )
+			AddCore( wave, age, strength, wallTexture, ringTexture );
 		if( wave.column > 0.0f )
 			AddColumn( wave, age, strength, wallTexture );
 	}

@@ -517,10 +517,12 @@ static int __MsgFunc_EnergyWave( const char *pszName, int iSize, void *pbuf )
 	color.z = READ_BYTE();
 	const float opacity = READ_BYTE() / 255.0f;
 	const float column = READ_SHORT();
+	const float core = READ_SHORT();
+	const float dust = READ_BYTE() / 100.0f;
 
 	END_READ();
 
-	RendererAPI().EnergyWave( origin, radius, speed, height, color, opacity, column );
+	RendererAPI().EnergyWave( origin, radius, speed, height, color, opacity, column, core, dust );
 	return 1;
 }
 

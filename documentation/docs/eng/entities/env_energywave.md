@@ -2,7 +2,7 @@
 
 A wall of energy which starts at the entity and runs outwards in all directions, like a wave of water.
 It ripples and flows, weaker waves follow it, lightning jumps from the centre to the front, sparks fly
-ahead and it throws up dust where it runs over the ground.
+ahead. A rolling wall of dust follows the ground below the front and settles after the wave is gone.
 When it reaches its radius it is gone and fires its target.
 
 A player it touches is blinded in its colour, hears a hit and feels the pressure (blurred sight,
@@ -20,6 +20,8 @@ shaken view). Walls stop it: what is behind them is not touched.
 | `pressure` | wave the player feels, 1 = like a grenade, 0 = none | 1 |
 | `opacity` | 0 to 1, how much of the picture behind it the wave covers | 1 |
 | `column` | height of a pillar of light rising from the centre, 0 = none | 0 |
+| `core` | radius of a glowing core on the ground at the centre, 0 = none | 0 |
+| `dust` | wall of dust the front pushes over the ground, 0 = none, up to 2 | 1 |
 | `shake` | screen shake while the wave runs, 0 - 16 | 0 |
 | `target` | fired when the wave is gone | |
 
@@ -32,7 +34,7 @@ Every trigger starts one wave; while it runs, further triggers are ignored.
 For a picture only, seen from far away, switch off what the wave does to the player and make it large:
 
 ```
-env_energywave: radius 12000, speed 1800, column 4000, shake 6, blind 0, pressure 0
+env_energywave: radius 12000, speed 1800, column 4000, core 500, shake 6, blind 0, pressure 0
 ```
 
 Above a radius of 3000 the start sound is `EnergyWave.StartHuge`, which is deep and heard everywhere.

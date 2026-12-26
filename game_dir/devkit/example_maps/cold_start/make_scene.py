@@ -526,6 +526,7 @@ def cascade():
 	"""
 	x, y = 800, 800
 	point("env_energywave", x, y, ground(x, y) + 40, targetname="cascade_wave", radius=4200, speed=620, column=2200,
+		core=420, dust=1,
 		shake=5, blind=0, pressure=0)
 	point("info_target", x, y, ground(x, y) + 420, targetname="cascade_view")
 	# hidden HUD, player frozen and safe, flies to the first corner too, looks at the target from the start

@@ -8932,6 +8932,8 @@
 "radius" "4200"
 "speed" "620"
 "column" "2200"
+"core" "420"
+"dust" "1"
 "shake" "5"
 "blind" "0"
 "pressure" "0"

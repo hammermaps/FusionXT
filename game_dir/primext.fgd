@@ -2143,6 +2143,8 @@
 	blindalpha(integer) : "Strength of the blinding (0-255)" : 160
 	opacity(string) : "Opacity (0-1)" : "1"
 	column(integer) : "Height of a pillar of light over the centre, 0 = none" : 0
+	core(integer) : "Radius of a glowing core on the ground, 0 = none" : 0
+	dust(string) : "Wall of dust on the ground (0 = none, up to 2)" : "1"
 	shake(string) : "Shaking of the screen (0-16)" : "0"
 	pressure(string) : "Wave the player feels (1 = grenade)" : "1"
 	spawnflags(flags) =
