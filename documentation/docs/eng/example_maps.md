@@ -8,11 +8,14 @@ The sources of the example maps are in `sdk/example_maps/` next to the game dire
 A large outdoor area made with [pxterrain](./tools/pxterrain.md): a crater, two broken radar dishes, a watch tower, a camp, the portal of a bunker and rooms below the ground. It shows terrain, a painted sky, fog and `sky_sun`. Its textures, sky and `coldstart.wad` come with the game; people and some sprites are those of Half-Life.
 
 ```sh
-cp sdk/example_maps/cold_start.map primext/maps/
+cp sdk/example_maps/cold_start.map sdk/example_maps/cold_start_foliage.txt primext/maps/
 cd primext/maps
 pxcsg cold_start && pxbsp cold_start && pxvis cold_start
 pxrad -fastsky -bounce 4 "$PWD/cold_start"
 ```
+
+Dry grass, scrub and dead trees are scattered over the ground by [vegetation profiles](./vegetation.md)
+(`cold_start_foliage.txt`); single plants at the crater rim are `env_foliage` entities.
 
 Call the compilers with their path in `sdk/`. The map sets `_format pxwm` itself. Start it with `+map cold_start`.
 

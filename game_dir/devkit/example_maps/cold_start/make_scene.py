@@ -519,6 +519,21 @@ def people():
 		point("info_node", nx, ny, nz)
 
 
+def crater_rim():
+	"""The little green which is left: tufts and bushes in the shelter of the crater rim."""
+	rnd = random.Random(21)
+	for patch in range(16):
+		turn = rnd.uniform(0, math.tau)
+		radius = rnd.uniform(1000, 1180)
+		x, y = 800 + math.cos(turn) * radius, 800 + math.sin(turn) * radius
+		for plant in range(rnd.randint(3, 7)):
+			px, py = x + rnd.uniform(-70, 70), y + rnd.uniform(-70, 70)
+			model = rnd.choice(("grass_tall", "grass_tall", "grass_tall", "fern", "bush"))
+			scale = rnd.uniform(0.25, 0.45) if model == "bush" else rnd.uniform(0.5, 0.9)
+			point("env_foliage", px, py, ground(px, py) - 3, model=f"models/foliage/{model}.mdl",
+				scale=f"{scale:.2f}", angles=f"0 {rnd.uniform(0, 360):.0f} 0")
+
+
 def cascade():
 	"""A scripted flight while the experiment below ground goes wrong: the wave breaks out of the crater.
 
@@ -546,6 +561,7 @@ def main():
 	surface()
 	people()
 	cascade()
+	crater_rim()
 	point("light_environment", 0, 0, 900, angles="0 238 0", pitch=-9, _light="255 122 62 260", _diffuse_light="134 112 146 480")
 	keys = dict(wad="coldstart.wad;zhlt.wad", skyname="cs_dusk", message="Cold Start", maxrange=16384, fog="86 44 50 5", fog_start=1100, fog_height=260, sky_sun=0, mapversion=220, _format="pxwm")
 	with open(sys.argv[2], "w", newline="\n") as f:

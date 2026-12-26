@@ -8991,6 +8991,587 @@
 "cascade_wave" "2.5"
 }
 {
+"classname" "env_foliage"
+"origin" "1370 1728 -97"
+"model" "models/foliage/fern.mdl"
+"scale" "0.82"
+"angles" "0 184 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1373 1730 -98"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.51"
+"angles" "0 336 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1362 1718 -102"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.87"
+"angles" "0 250 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1364 1837 -17"
+"model" "models/foliage/fern.mdl"
+"scale" "0.75"
+"angles" "0 12 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1349 1767 -55"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.76"
+"angles" "0 338 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1869 1025 -135"
+"model" "models/foliage/fern.mdl"
+"scale" "0.56"
+"angles" "0 262 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1908 916 -84"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.69"
+"angles" "0 295 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1862 922 -98"
+"model" "models/foliage/bush.mdl"
+"scale" "0.45"
+"angles" "0 26 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-265 453 32"
+"model" "models/foliage/bush.mdl"
+"scale" "0.33"
+"angles" "0 131 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-230 378 28"
+"model" "models/foliage/fern.mdl"
+"scale" "0.65"
+"angles" "0 10 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-280 425 49"
+"model" "models/foliage/fern.mdl"
+"scale" "0.50"
+"angles" "0 25 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-209 397 11"
+"model" "models/foliage/bush.mdl"
+"scale" "0.37"
+"angles" "0 200 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-206 349 16"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.75"
+"angles" "0 300 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-246 431 13"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.60"
+"angles" "0 61 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1696 347 -63"
+"model" "models/foliage/bush.mdl"
+"scale" "0.43"
+"angles" "0 345 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1700 389 -46"
+"model" "models/foliage/bush.mdl"
+"scale" "0.25"
+"angles" "0 125 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1714 344 -58"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.56"
+"angles" "0 25 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1756 359 -30"
+"model" "models/foliage/fern.mdl"
+"scale" "0.52"
+"angles" "0 104 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1763 343 -41"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.67"
+"angles" "0 61 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1653 298 -118"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.89"
+"angles" "0 269 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-179 935 -22"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.86"
+"angles" "0 132 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-285 919 40"
+"model" "models/foliage/fern.mdl"
+"scale" "0.69"
+"angles" "0 325 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-240 887 14"
+"model" "models/foliage/bush.mdl"
+"scale" "0.31"
+"angles" "0 277 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-305 964 35"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.61"
+"angles" "0 117 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-271 1002 31"
+"model" "models/foliage/fern.mdl"
+"scale" "0.60"
+"angles" "0 146 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-172 994 -5"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.56"
+"angles" "0 143 0"
+}
+{
+"classname" "env_foliage"
+"origin" "-280 958 40"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.53"
+"angles" "0 43 0"
+}
+{
+"classname" "env_foliage"
+"origin" "579 1889 -22"
+"model" "models/foliage/bush.mdl"
+"scale" "0.28"
+"angles" "0 66 0"
+}
+{
+"classname" "env_foliage"
+"origin" "577 1864 -15"
+"model" "models/foliage/bush.mdl"
+"scale" "0.40"
+"angles" "0 217 0"
+}
+{
+"classname" "env_foliage"
+"origin" "594 1869 -12"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.82"
+"angles" "0 3 0"
+}
+{
+"classname" "env_foliage"
+"origin" "589 1773 -9"
+"model" "models/foliage/bush.mdl"
+"scale" "0.29"
+"angles" "0 256 0"
+}
+{
+"classname" "env_foliage"
+"origin" "559 1862 -24"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.80"
+"angles" "0 88 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1473 1782 -85"
+"model" "models/foliage/fern.mdl"
+"scale" "0.88"
+"angles" "0 35 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1443 1741 -131"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.89"
+"angles" "0 112 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1457 1743 -120"
+"model" "models/foliage/bush.mdl"
+"scale" "0.29"
+"angles" "0 222 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1404 1698 -147"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.63"
+"angles" "0 358 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1374 1681 -145"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.75"
+"angles" "0 291 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1905 675 21"
+"model" "models/foliage/fern.mdl"
+"scale" "0.71"
+"angles" "0 140 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1866 608 32"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.76"
+"angles" "0 15 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1849 659 6"
+"model" "models/foliage/fern.mdl"
+"scale" "0.79"
+"angles" "0 164 0"
+}
+{
+"classname" "env_foliage"
+"origin" "853 1924 23"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.51"
+"angles" "0 62 0"
+}
+{
+"classname" "env_foliage"
+"origin" "873 1880 30"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.81"
+"angles" "0 226 0"
+}
+{
+"classname" "env_foliage"
+"origin" "927 1889 29"
+"model" "models/foliage/bush.mdl"
+"scale" "0.39"
+"angles" "0 246 0"
+}
+{
+"classname" "env_foliage"
+"origin" "855 1924 23"
+"model" "models/foliage/fern.mdl"
+"scale" "0.62"
+"angles" "0 137 0"
+}
+{
+"classname" "env_foliage"
+"origin" "894 1895 28"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.56"
+"angles" "0 73 0"
+}
+{
+"classname" "env_foliage"
+"origin" "944 1896 26"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.72"
+"angles" "0 29 0"
+}
+{
+"classname" "env_foliage"
+"origin" "488 1975 -56"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.78"
+"angles" "0 74 0"
+}
+{
+"classname" "env_foliage"
+"origin" "397 1926 -72"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.60"
+"angles" "0 342 0"
+}
+{
+"classname" "env_foliage"
+"origin" "395 1872 -89"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.86"
+"angles" "0 183 0"
+}
+{
+"classname" "env_foliage"
+"origin" "384 1933 -69"
+"model" "models/foliage/fern.mdl"
+"scale" "0.56"
+"angles" "0 141 0"
+}
+{
+"classname" "env_foliage"
+"origin" "407 1901 -79"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.77"
+"angles" "0 240 0"
+}
+{
+"classname" "env_foliage"
+"origin" "437 1850 -81"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.51"
+"angles" "0 292 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1774 362 -20"
+"model" "models/foliage/fern.mdl"
+"scale" "0.74"
+"angles" "0 252 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1797 282 -76"
+"model" "models/foliage/bush.mdl"
+"scale" "0.28"
+"angles" "0 350 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1790 333 -39"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.65"
+"angles" "0 49 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1145 -336 36"
+"model" "models/foliage/fern.mdl"
+"scale" "0.66"
+"angles" "0 199 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1059 -266 38"
+"model" "models/foliage/bush.mdl"
+"scale" "0.44"
+"angles" "0 318 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1030 -297 33"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.67"
+"angles" "0 300 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1166 -287 39"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.52"
+"angles" "0 293 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1112 -292 37"
+"model" "models/foliage/fern.mdl"
+"scale" "0.77"
+"angles" "0 243 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1049 -357 29"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.62"
+"angles" "0 226 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1152 -369 34"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.57"
+"angles" "0 35 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1241 -203 51"
+"model" "models/foliage/fern.mdl"
+"scale" "0.61"
+"angles" "0 284 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1289 -204 44"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.87"
+"angles" "0 194 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1290 -112 3"
+"model" "models/foliage/bush.mdl"
+"scale" "0.33"
+"angles" "0 117 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1264 -138 22"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.74"
+"angles" "0 228 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1323 -206 38"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.70"
+"angles" "0 58 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1504 -162 39"
+"model" "models/foliage/bush.mdl"
+"scale" "0.36"
+"angles" "0 327 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1545 -138 34"
+"model" "models/foliage/fern.mdl"
+"scale" "0.87"
+"angles" "0 286 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1410 -143 29"
+"model" "models/foliage/bush.mdl"
+"scale" "0.30"
+"angles" "0 9 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1461 -88 12"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.87"
+"angles" "0 193 0"
+}
+{
+"classname" "env_foliage"
+"origin" "1532 -163 43"
+"model" "models/foliage/bush.mdl"
+"scale" "0.36"
+"angles" "0 279 0"
+}
+{
+"classname" "env_foliage"
+"origin" "784 -393 18"
+"model" "models/foliage/bush.mdl"
+"scale" "0.29"
+"angles" "0 194 0"
+}
+{
+"classname" "env_foliage"
+"origin" "771 -376 19"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.90"
+"angles" "0 328 0"
+}
+{
+"classname" "env_foliage"
+"origin" "791 -321 26"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.80"
+"angles" "0 77 0"
+}
+{
+"classname" "env_foliage"
+"origin" "732 -375 20"
+"model" "models/foliage/bush.mdl"
+"scale" "0.31"
+"angles" "0 58 0"
+}
+{
+"classname" "env_foliage"
+"origin" "750 -341 25"
+"model" "models/foliage/fern.mdl"
+"scale" "0.81"
+"angles" "0 270 0"
+}
+{
+"classname" "env_foliage"
+"origin" "235 -88 -63"
+"model" "models/foliage/fern.mdl"
+"scale" "0.61"
+"angles" "0 194 0"
+}
+{
+"classname" "env_foliage"
+"origin" "184 -114 -33"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.73"
+"angles" "0 289 0"
+}
+{
+"classname" "env_foliage"
+"origin" "223 -17 -137"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.65"
+"angles" "0 142 0"
+}
+{
+"classname" "env_foliage"
+"origin" "120 -26 -25"
+"model" "models/foliage/bush.mdl"
+"scale" "0.31"
+"angles" "0 300 0"
+}
+{
+"classname" "env_foliage"
+"origin" "184 -51 -77"
+"model" "models/foliage/bush.mdl"
+"scale" "0.41"
+"angles" "0 174 0"
+}
+{
+"classname" "env_foliage"
+"origin" "127 -67 -28"
+"model" "models/foliage/grass_tall.mdl"
+"scale" "0.70"
+"angles" "0 166 0"
+}
+{
 "classname" "light_environment"
 "origin" "0 0 900"
 "angles" "0 238 0"

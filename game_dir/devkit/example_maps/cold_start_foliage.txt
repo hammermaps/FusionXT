@@ -1,0 +1,12 @@
+// Plants of cold_start: bare ground with dry grass, scrub and a few dead trees.
+// Copy next to the compiled map (maps/cold_start_foliage.txt).
+
+profile wasteland
+{
+	models/foliage/grass_dry.mdl	80	0.6 1.2	21 420
+	models/foliage/bush.mdl		3	0.3 0.65	22 900
+	models/foliage/deadtree.mdl	0.6	0.6 1.0	23
+}
+
+texture CS_ROCK wasteland
+texture CS_RUBBLE wasteland 0.15
