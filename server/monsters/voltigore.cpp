@@ -13,6 +13,8 @@
 *
 ****/
 // Voltigore of Opposing Force and its young
+#include <algorithm>
+#include <vector>
 #include "energywave_params.h"
 #include "user_messages.h"
 #include "extdll.h"
@@ -127,6 +129,7 @@ static const sound_script_default_t SOUND_PAIN = { "Voltigore.Pain", CHAN_VOICE,
 	{ "voltigore/voltigore_pain1.wav", "voltigore/voltigore_pain2.wav", "voltigore/voltigore_pain3.wav", "voltigore/voltigore_pain4.wav" } };
 static const sound_script_default_t SOUND_DIE = { "Voltigore.Die", CHAN_VOICE,
 	{ "voltigore/voltigore_die1.wav", "voltigore/voltigore_die2.wav", "voltigore/voltigore_die3.wav" } };
+static const sound_script_default_t SOUND_BURST = { "Voltigore.DeathBurst", CHAN_STATIC, { "player/energy_burst.wav" } };
 static const sound_script_default_t SOUND_CHARGE = { "Voltigore.BeamAttack", CHAN_STATIC, { "debris/beamstart2.wav" }, { 140, 160 }, 0.5f };
 static const sound_script_default_t SOUND_BABY_STEP = { "BabyVoltigore.Footstep", CHAN_BODY,
 	{ "voltigore/voltigore_footstep1.wav", "voltigore/voltigore_footstep2.wav", "voltigore/voltigore_footstep3.wav" }, 130 };
@@ -135,6 +138,9 @@ static const sound_script_default_t SOUND_BABY_ATTACK = { "BabyVoltigore.Attack"
 
 static const visual_default_t VISUAL_CHARGE_BEAM = visual_default_t( "Voltigore.ChargeBeam" ).Model( "sprites/lgtning.spr" )
 	.Color( 180, 16, 255 ).Alpha( 255 ).Beam( 50, 20, 0 );
+static const visual_default_t VISUAL_GIB_BEAM = visual_default_t( "Voltigore.GibBeam" ).Model( "sprites/lgtning.spr" )
+	.Color( 190, 40, 255 ).Alpha( 255 ).Beam( 55, 45, 40 );
+
 static const visual_default_t VISUAL_DEATH_BEAM = visual_default_t( "Voltigore.DeathBeam" ).Model( "sprites/lgtning.spr" )
 	.Color( 180, 16, 255 ).Alpha( 255 ).Beam( 30, 128, 0 );
 
@@ -231,6 +237,8 @@ void CVoltigore::Precache( void )
 		PRECACHE_MODEL( "models/vgibs.mdl" );
 		PrecacheVisual( VISUAL_CHARGE_BEAM );
 		PrecacheVisual( VISUAL_DEATH_BEAM );
+		PrecacheVisual( VISUAL_GIB_BEAM );
+		PrecacheSoundScript( SOUND_BURST );
 		UTIL_PrecacheOther( "charged_bolt" );
 	}
 }
@@ -483,13 +491,45 @@ void CVoltigore::GibMonster( void )
 	wave.height = 20.0f;
 	wave.dust = 0.0f;
 	wave.parts = ENERGYWAVE_NO_SPARKS;
+	wave.orb = 30.0f;
 	UTIL_EnergyWave( wave );
+	// at the point: the monster is gone in a moment
+	EmitAmbientSoundScript( GetAbsOrigin(), SOUND_BURST.name );
+	const Vector heart = wave.origin + Vector( 0.0f, 0.0f, wave.orb * 1.5f );
+
+	// the burnt spot it leaves
+	TraceResult ground;
+	UTIL_TraceLine( heart, GetAbsOrigin() - Vector( 0.0f, 0.0f, 64.0f ), ignore_monsters, edict(), &ground );
+	if( ground.flFraction < 1.0f )
+		UTIL_TraceCustomDecal( &ground, "burnhole", RANDOM_FLOAT( 0.0f, 360.0f ));
 
 	// bursts
 	pev->renderfx = kRenderFxExplode;
 	pev->rendercolor = Vector( 255.0f, 0.0f, 0.0f );
 	pev->framerate = 0;
+	// the parts which lay around before get no beam
+	std::vector<int> before;
+	CBaseEntity *pGib = NULL;
+	while(( pGib = UTIL_FindEntityByClassname( pGib, "gib" )) != NULL )
+		before.push_back( pGib->entindex( ));
+
 	BaseClass::GibMonster();
+
+	// the centre holds on to the parts for a moment
+	while(( pGib = UTIL_FindEntityByClassname( pGib, "gib" )) != NULL )
+	{
+		if( std::find( before.begin(), before.end(), pGib->entindex( )) != before.end( ))
+			continue;
+
+		CBeam *beam = CreateBeamFromVisual( GetVisual( VISUAL_GIB_BEAM ));
+		if( !beam )
+			break;
+		beam->PointEntInit( heart, pGib->entindex( ));
+		SetBits( beam->pev->spawnflags, SF_BEAM_TEMPORARY );
+		beam->SetThink( &CBaseEntity::SUB_Remove );
+		beam->pev->nextthink = gpGlobals->time + RANDOM_FLOAT( 1.6f, 2.2f );
+	}
+
 	pev->nextthink = gpGlobals->time + 0.15f;
 }
 

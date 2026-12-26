@@ -26,6 +26,7 @@ struct energywave_params_t
 	float	opacity = 1.0f;
 	float	column = 0.0f;		// height of the pillar, 0: none
 	float	spin = 0.5f;		// of the pillar, turns a second, negative: the other way
+	float	orb = 0.0f;		// radius of a ball of energy over the centre, 0: none
 	float	core = 0.0f;		// radius of the glow in the centre, 0: none
 	float	dust = 1.0f;
 	float	fog = 1.0f;		// on the ground inside a large one, in its colour

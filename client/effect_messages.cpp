@@ -531,6 +531,7 @@ static int __MsgFunc_EnergyWave( const char *pszName, int iSize, void *pbuf )
 	wave.yaw = READ_SHORT();
 	wave.spin = READ_SHORT() / 100.0f;
 	wave.fog = READ_BYTE() / 100.0f;
+	wave.orb = READ_SHORT();
 
 	END_READ();
 

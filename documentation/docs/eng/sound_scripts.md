@@ -108,7 +108,7 @@ Sounds in the column "Based on" pass on their changes: `NPC.AttackHit` changes t
 | monster_stukabat | `Stukabat.` `Attack`, `AttackHit`, `AttackMiss`, `Flap`, `BombHit`; `Idle`, `Alert`, `Pain`, `Die` are silent unless defined | |
 | monster_babygarg | `BabyGarg.` `Idle`, `Alert`, `Attack`, `AttackHit`, `AttackMiss`, `Pain`, `Die`, `Footstep`, `Breath`, `StompSound`, `BeamAttackOn`, `BeamAttackRun`, `BeamAttackOff` | |
 | monster_hwgrunt | `HWGrunt.` `Pain`, `Die`, `Shoot`, `Spinup`, `Spindown` | |
-| monster_alien_voltigore | `Voltigore.` `Idle`, `Alert`, `Pain`, `Die`, `BeamAttack` | |
+| monster_alien_voltigore | `Voltigore.` `Idle`, `Alert`, `Pain`, `Die`, `BeamAttack`, `DeathBurst` | |
 | | `Voltigore.AttackHit`, `Voltigore.AttackMiss` | `NPC.*` |
 | monster_alien_babyvoltigore | `BabyVoltigore.` `Attack`, `Footstep` | |
 | | `BabyVoltigore.` `Idle`, `Alert`, `Pain`, `Die` | `Voltigore.*` |

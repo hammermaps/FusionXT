@@ -97,5 +97,16 @@
 			"-|entity_fire wv|sleep 0.6|snd_muffle|sleep 2"
 		],
 		"expect": ["\"snd_muffle\" is \"0\""]
+	},
+	{
+		"name": "voltigore_burst",
+		"map": "weather_demo",
+		"steps": [
+			"-|setpos -520 256 90|god|sleep 1",
+			"-|entity_create monster_alien_voltigore targetname v origin \"-290 256 10\"|sleep 3",
+			"-|entity_set v health 1|entity_create env_explosion origin \"-290 256 30\" iMagnitude 12 targetname ex spawnflags 62|sleep 0.5",
+			"-|entity_fire ex|sleep 4|soundlist"
+		],
+		"expect": ["energy_burst", "voltigore_die1"]
 	}
 ]

@@ -30,6 +30,7 @@ static constexpr int SPARKS = 90;
 static constexpr int DUST = 270;	// puffs of the wall of dust
 static constexpr int FOG = 220;		// patches of fog inside
 static constexpr float FOG_RADIUS = 1000.0f;	// smaller waves have none
+static constexpr float ORB_TIME = 1.5f;	// a ball of energy lives this long
 static constexpr float DUST_TIME = 3.0f;	// it settles after the wave is gone
 static constexpr int GROUND_AROUND = 32;	// the ground is measured once, when the wave starts
 static constexpr int GROUND_OUT = 12;
@@ -195,6 +196,19 @@ static float Random( const energywave_t &wave, int number )
 	return value - floorf( value );
 }
 
+// how large the ball is now, 0 - 1
+static float OrbSize( float age )
+{
+	// it swells at once, breathes and falls in
+	return bound( 0.0f, age * 8.0f, 1.0f ) * bound( 0.0f, ( ORB_TIME - age ) / 0.3f, 1.0f )
+		* ( 1.0f + 0.15f * sinf( age * 23.0f ) + 0.08f * sinf( age * 57.0f ));
+}
+
+static Vector OrbCenter( const energywave_t &wave )
+{
+	return wave.origin + Vector( 0.0f, 0.0f, wave.orb * 1.5f );
+}
+
 void EnergyWave_AddLights( void )
 {
 	const float time = GET_CLIENT_TIME();
@@ -208,6 +222,11 @@ void EnergyWave_AddLights( void )
 		float strength;
 		const float front = Front( wave, time, strength );
 		strength *= wave.light;
+		if( wave.orb > 0.0f && OrbSize( time - wave.start ) > 0.0f )
+		{
+			EffectLights_AddLight( 0x20000000 + i * LIGHT_KEYS + LIGHT_KEYS - 1, OrbCenter( wave ), wave.orb * 8.0f,
+				wave.color * ( 4.0f * wave.light * OrbSize( time - wave.start )), false );
+		}
 		if( strength <= 0.0f )
 			continue;
 
@@ -585,6 +604,32 @@ static void AddFog( const energywave_t &wave, float front, float age )
 	}
 }
 
+// a ball of energy over the centre
+static void AddOrb( const energywave_t &wave, float age, TextureHandle texture )
+{
+	const float size = wave.orb * OrbSize( age );
+	if( size <= 0.5f )
+		return;
+
+	const Vector center = OrbCenter( wave ), tint = Tint( wave );
+	const Vector white( 0.6f + wave.color.x * 0.4f, 0.6f + wave.color.y * 0.4f, 0.6f + wave.color.z * 0.4f );
+
+	for( int layer = 0; layer < 2; layer++ )
+	{
+		shell_t ball;
+		ball.center = center;
+		ball.radius = size * ( layer ? 1.0f : 0.65f );
+		ball.height = 0.0f;
+		ball.scroll = age * ( layer ? -1.4f : 2.2f );
+		ball.ripple = 0.1f;
+		ball.age = age * 2.5f + layer;
+		ball.color = Vector4D( tint.x, tint.y, tint.z, wave.opacity * ( layer ? 0.7f : 1.0f ));
+		AddShell( ball, texture );
+	}
+	AddSpot( center, size * 0.6f, age * 3.0f, PARTICLE_FLASH, 0.0f, 0.0f, size * 0.5f, Vector4D( white.x, white.y, white.z, 0.9f ), kRenderTransAdd );
+	AddSpot( center, size * 2.2f, -age, PARTICLE_FLASH, 0.0f, 0.0f, size, Vector4D( wave.color.x, wave.color.y, wave.color.z, 0.55f ), kRenderTransAdd );
+}
+
 // the glowing heart of it on the ground
 static void AddCore( const energywave_t &wave, float age, float strength, TextureHandle wall, TextureHandle ring )
 {
@@ -696,6 +741,9 @@ void EnergyWave_AddToDrawList( void )
 		const float age = time - wave.start;
 		if( front <= 1.0f )
 			continue;
+
+		if( wave.orb > 0.0f )
+			AddOrb( wave, age, style.wallTexture );
 
 		// the dust stays a while after the light is gone
 		if( wave.grounded && wave.dust > 0.0f )

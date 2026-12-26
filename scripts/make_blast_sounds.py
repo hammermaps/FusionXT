@@ -81,3 +81,25 @@ def surge(length, hit=False):
 
 write('energywave_start.wav', surge(2.2))
 write('energywave_hit.wav', surge(1.0, hit=True))
+
+
+def burst(length):
+	# a ball of energy which swells, tears and falls in
+	rng = random.Random(91)
+	low = 0.0
+	phase = 0.0
+	samples = []
+	for i in range(int(length * RATE)):
+		t = i / RATE
+		part = t / length
+		pitch = 180 + 700 * min(t * 6, 1.0) - 620 * part
+		phase += 2 * math.pi * pitch * (1 + 0.04 * math.sin(2 * math.pi * 31 * t)) / RATE
+		low += 0.22 * (rng.uniform(-1, 1) - low)
+		crackle = rng.uniform(-1, 1) if rng.random() < 0.03 * (1 - part) else 0.0
+		warp = math.sin(phase + 2.5 * math.sin(phase * 0.5))
+		value = 0.55 * warp + 1.1 * low * math.exp(-t / 0.3) + 0.8 * crackle + 0.5 * math.sin(2 * math.pi * 55 * t) * math.exp(-t / 0.4)
+		samples.append(value * fade(t, length, 0.008) * (1 - part) ** 0.5)
+	return samples
+
+
+write('energy_burst.wav', burst(1.6))

@@ -64,6 +64,7 @@ private:
 	float	m_flOpacity = 1.0f;
 	float	m_flColumn;
 	float	m_flCore;
+	float	m_flOrb;
 	float	m_flDust = 1.0f;
 	float	m_flLight = 1.0f;
 	float	m_flShake;
@@ -90,6 +91,7 @@ BEGIN_DATADESC( CEnvEnergyWave )
 	DEFINE_KEYFIELD( m_flOpacity, FIELD_FLOAT, "opacity" ),
 	DEFINE_KEYFIELD( m_flColumn, FIELD_FLOAT, "column" ),
 	DEFINE_KEYFIELD( m_flCore, FIELD_FLOAT, "core" ),
+	DEFINE_KEYFIELD( m_flOrb, FIELD_FLOAT, "orb" ),
 	DEFINE_KEYFIELD( m_flDust, FIELD_FLOAT, "dust" ),
 	DEFINE_KEYFIELD( m_flLight, FIELD_FLOAT, "light" ),
 	DEFINE_KEYFIELD( m_flShake, FIELD_FLOAT, "shake" ),
@@ -118,7 +120,7 @@ void CEnvEnergyWave::KeyValue( KeyValueData *pkvd )
 	{
 		{ "radius", m_flRadius }, { "speed", m_flSpeed }, { "height", m_flHeight }, { "damage", m_flDamage },
 		{ "blind", m_flBlind }, { "blindalpha", m_flBlindAlpha }, { "pressure", m_flPressure },
-		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake }, { "spread", m_flSpread }, { "spin", m_flSpin }, { "fog", m_flFog },
+		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "orb", m_flOrb }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake }, { "spread", m_flSpread }, { "spin", m_flSpin }, { "fog", m_flFog },
 	};
 
 	for( const auto &key : keys )
@@ -166,6 +168,7 @@ void CEnvEnergyWave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 	wave.opacity = m_flOpacity;
 	wave.column = m_flColumn;
 	wave.core = m_flCore;
+	wave.orb = m_flOrb;
 	wave.dust = m_flDust;
 	wave.light = m_flLight;
 	wave.style = Style();

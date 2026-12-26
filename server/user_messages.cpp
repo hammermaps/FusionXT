@@ -183,6 +183,7 @@ void UTIL_EnergyWave( const energywave_params_t &wave )
 		WRITE_SHORT( (int)wave.yaw );
 		WRITE_SHORT( (int)( bound( -20.0f, wave.spin, 20.0f ) * 100.0f ));
 		WRITE_BYTE( (int)( bound( 0.0f, wave.fog, 2.0f ) * 100.0f ));
+		WRITE_SHORT( (int)bound( 0.0f, wave.orb, 32000.0f ));
 	MESSAGE_END();
 }
 
