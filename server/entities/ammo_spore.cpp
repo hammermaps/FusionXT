@@ -79,6 +79,7 @@ void CSporeAmmo::Spawn( void )
 
 	SetAbsOrigin( GetAbsOrigin() + Vector( 0.0f, 0.0f, 16.0f ));
 	SetAbsAngles( GetAbsAngles() - Vector( 90.0f, 0.0f, 0.0f ));
+	RelinkEntity( TRUE );	// SetSize ran before the pod was solid, link it now
 
 	SetThink( &CSporeAmmo::IdleThink );
 	SetTouch( &CSporeAmmo::AmmoTouch );
