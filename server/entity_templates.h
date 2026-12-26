@@ -91,6 +91,9 @@ bool EntityTemplates_DetonateOnTouch( const CBaseEntity *projectile, const CBase
 // "aura_radius_damage_info" of the displacer ball
 void EntityTemplates_ProjectileAura( const CBaseEntity *projectile, float &damage, float &radius );
 void EntityTemplates_Frame( void );	// tracers and effects of what has just been launched
+// "jumping": NULL without settings; monsters only jump with "ability"
+const struct monster_jump_t *EntityTemplates_Jumping( const CBaseEntity *monster );
+bool EntityTemplates_CanJump( const CBaseEntity *monster );
 // "supply" of an item
 float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual );
 float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual );

@@ -104,6 +104,18 @@ It also changes how the projectile looks and when it goes off:
 
 `pressure_wave` scales the wave the player feels from the sonic attack of a houndeye or the stomp of a gargantua; 0 switches it off.
 
+## Jumping
+
+A monster with `jumping` jumps after an enemy when the chase fails, onto a ledge, across a gap or down.
+
+```json
+"monster_zombie": { "jumping": { "ability": true, "max_distance": 360, "max_height": 160 } }
+```
+
+`ability` switches it on (a bool or a skill value). The monster leaves the ground at the animation event `animation_event`,
+or after the part `start_frame_fraction` of the sequence, at once without both. `start_sequence`, `up_sequence` and
+`down_sequence` name sequences of the model in place of its `ACT_JUMP`. Followers don't jump after the player.
+
 ## Items
 
 `supply` changes what an item gives: `health` of `item_healthkit`, `armor` of `item_battery` and `ammo` of the ammunition items, with the amount per kind.

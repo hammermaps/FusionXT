@@ -19,6 +19,9 @@
 //
 // generic Monster
 //
+#include <optional>
+#include <string>
+
 class CBaseMonster : public CBaseToggle
 {
 private:
@@ -237,6 +240,25 @@ public:
 		virtual BOOL FInViewCone ( CBaseEntity *pEntity );// see if pEntity is in monster's view cone
 		virtual BOOL FInViewCone ( Vector *pOrigin );// see if given location is in monster's view cone
 		virtual void HandleAnimEvent( MonsterEvent_t *pEvent );
+
+	// jumping after an enemy ("jumping" of an entity template), monster_jump.cpp
+	float		m_flNextJump;
+	float		m_flFallStartTime;
+	Vector		m_vecJumpVelocity;
+	Vector		m_vecJumpTarget;	// not zero: straight up first, then forward
+	Vector		m_vecFallPrevOrigin;
+	int		MyJumpHull( void );
+	Vector		CalcArchedJump( const Vector &target, float maxHeight, float maxDistance );
+	void		SetJump( const Vector &velocity, const Vector &target );
+	bool		FindJumpToSpot( const Vector &target );
+	bool		TryJumpAfterEnemy( void );
+	void		MakeCurrentJump( void );
+	void		JumpSequence( const std::optional<std::string> &name );
+	void		StartJumpTask( void );
+	void		RunJumpTask( void );
+	void		HandleJumpEvent( int event );
+	void		StartJumpFallTask( void );
+	void		RunJumpFallTask( void );
 
 		virtual int CheckLocalMove ( const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pTarget, float *pflDist );// check validity of a straight move through space
 		virtual void Move( float flInterval = 0.1 );

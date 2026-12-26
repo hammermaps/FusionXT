@@ -84,6 +84,8 @@ typedef enum
 		SCHED_FREEROAM_ALERT,
 		SCHED_FREEROAM_COMBAT,
 
+		SCHED_JUMP_CHASE,	// after an enemy which can't be walked to
+
 		LAST_COMMON_SCHEDULE			// Leave this at the bottom
 } SCHEDULE_TYPE;
 
@@ -194,6 +196,9 @@ typedef enum
 		TASK_GET_PATH_TO_FREEROAM_NODE,
 
 		TASK_REGENERATION,		// "active_regeneration" of an entity template
+
+		TASK_JUMP,
+		TASK_JUMP_FALL,
 
 		LAST_COMMON_TASK, // LEAVE THIS AT THE BOTTOM!! (sjb)
 } SHARED_TASKS;

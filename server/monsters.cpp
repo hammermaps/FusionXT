@@ -57,6 +57,11 @@ extern CGraph WorldGraph;// the world node graph
 // that make the current schedule invalid, perhaps it's best
 // to just pick a new one when we start up again.
 BEGIN_DATADESC( CBaseMonster )
+	DEFINE_FIELD( m_flNextJump, FIELD_TIME ),
+	DEFINE_FIELD( m_flFallStartTime, FIELD_TIME ),
+	DEFINE_FIELD( m_vecJumpVelocity, FIELD_VECTOR ),
+	DEFINE_FIELD( m_vecJumpTarget, FIELD_POSITION_VECTOR ),
+	DEFINE_FIELD( m_vecFallPrevOrigin, FIELD_POSITION_VECTOR ),
 	DEFINE_FIELD( m_hEnemy, FIELD_EHANDLE ),
 	DEFINE_FIELD( m_hTargetEnt, FIELD_EHANDLE ),
 	DEFINE_AUTO_ARRAY( m_hOldEnemy, FIELD_EHANDLE ),
@@ -2896,7 +2901,9 @@ void CBaseMonster :: HandleAnimEvent( MonsterEvent_t *pEvent )
 		break;
 
 	default:
-		ALERT( at_aiconsole, "Unhandled animation event %d for %s\n", pEvent->event, STRING(pev->classname) );
+		if( m_vecJumpVelocity != g_vecZero )
+			HandleJumpEvent( pEvent->event );
+		else ALERT( at_aiconsole, "Unhandled animation event %d for %s\n", pEvent->event, STRING(pev->classname) );
 		break;
 
 	}

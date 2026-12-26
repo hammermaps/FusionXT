@@ -1180,6 +1180,24 @@ Task_t tlFreeroamCombat[] =
 	{ TASK_WAIT_RANDOM,			(float)0.2	},
 };
 
+static Task_t tlJumpChase[] =
+{
+	{ TASK_STOP_MOVING,	(float)0 },
+	{ TASK_JUMP,		(float)0 },
+	{ TASK_JUMP_FALL,	(float)0 },
+};
+
+Schedule_t slJumpChase[] =
+{
+	{
+		tlJumpChase,
+		ARRAYSIZE( tlJumpChase ),
+		0,
+		0,
+		"JumpChase"
+	},
+};
+
 Schedule_t slFreeroamCombat[] =
 {
 	{
@@ -1251,6 +1269,7 @@ Schedule_t *CBaseMonster::m_scheduleList[] =
 	slFreeroam,
 	slFreeroamAlert,
 	slFreeroamCombat,
+	slJumpChase,
 	slCower,
 	slTakeCoverFromOrigin,
 	slTakeCoverFromBestSound,
@@ -1467,6 +1486,7 @@ Schedule_t* CBaseMonster :: GetScheduleOfType ( int Type )
 	case SCHED_FREEROAM:		return slFreeroam;
 	case SCHED_FREEROAM_ALERT:	return slFreeroamAlert;
 	case SCHED_FREEROAM_COMBAT:	return slFreeroamCombat;
+	case SCHED_JUMP_CHASE:		return slJumpChase;
 	case SCHED_FAIL:
 		{
 			return slFail;

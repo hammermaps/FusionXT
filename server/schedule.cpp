@@ -342,6 +342,12 @@ void CBaseMonster :: RunTask ( Task_t *pTask )
 {
 	switch ( pTask->iTask )
 	{
+	case TASK_JUMP:
+		RunJumpTask();
+		break;
+	case TASK_JUMP_FALL:
+		RunJumpFallTask();
+		break;
 	case TASK_TURN_RIGHT:
 	case TASK_TURN_LEFT:
 		{
@@ -1536,6 +1542,12 @@ case TASK_GET_PATH_TO_BESTSCENT:
 		TaskComplete();
 		break;
 
+	case TASK_JUMP:
+		StartJumpTask();
+		break;
+	case TASK_JUMP_FALL:
+		StartJumpFallTask();
+		break;
 	default:
 		{
 			ALERT ( at_aiconsole, "No StartTask entry for %d\n", (SHARED_TASKS)pTask->iTask );
@@ -1572,6 +1584,9 @@ Schedule_t *CBaseMonster :: GetFailSchedule( int type )
 {
 	if( type == SCHED_CHASE_ENEMY_FAILED )
 	{
+		if( TryJumpAfterEnemy( ))
+			return GetScheduleOfType( SCHED_JUMP_CHASE );
+
 		switch( EntityTemplates_ChaseFailed( this ))
 		{
 		case CHASE_FAILED_FAIL:

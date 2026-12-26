@@ -12,6 +12,7 @@
 #include "filesystem_utils.h"
 #include "entity_sounds.h"
 #include "entity_templates.h"
+#include "monster_jump.h"
 #include <tuple>
 #include "entity_template_rules.h"
 #include "skill_values.h"
@@ -120,6 +121,9 @@ static std::vector<EHANDLE> g_launched;
 		// "projectile": damage of what the entity launches
 		std::optional<template_skill_t>	projectileDamage, projectileRadiusDamage, projectileRadius;
 		std::optional<template_skill_t>	auraDamage, auraRadius;
+		// "jumping"
+		std::optional<template_skill_t>	jumpAbility;
+		std::optional<monster_jump_t>	jump;
 		std::optional<int>		projectileEffects, tracerColor, detonateOnTouch;
 		float				tracerScale = 1.0f;
 		std::optional<float>		pressureWave;	// factor on the wave of an attack
@@ -211,6 +215,7 @@ static std::vector<EHANDLE> g_launched;
 				"check_melee_attack2": { "type": "object", "properties": { "distance": { "type": "number" }, "dot": { "type": "number" } }, "additionalProperties": false },
 				"leap_attack": { "type": "object" },
 				"projectile": { "type": "object" },
+				"jumping": { "type": "object" },
 				"supply": { "type": "object" },
 				"pressure_wave": { "type": "number", "minimum": 0 },
 				"gib_disposition": { "type": "array", "items": { "type": "object", "properties": {
@@ -250,7 +255,7 @@ static std::vector<EHANDLE> g_launched;
 		"inherits", "own_visual", "gib_visual", "classify", "health", "size", "blood", "field_of_view", "visuals", "soundscripts",
 		"sound_replacement", "precached_sounds", "precached_soundscripts", "speech_prefix", "npc_behavior", "take_damage", "trace_attack", "pain", "passive_regeneration", "active_regeneration", "regeneration_resource", "power_shield", "cloaking", "loot_drop", "equipment_drop", "skill",
 		"children",
-		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "projectile", "supply", "pressure_wave", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
+		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "jumping", "projectile", "supply", "pressure_wave", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
 	};
 
 	std::map<std::string, entity_template_t, config::NoCase> g_templates;
@@ -453,6 +458,8 @@ static std::vector<EHANDLE> g_launched;
 				if( value[key].HasMember( "distance" )) result.checkDistance[attack] = value[key]["distance"].GetFloat();
 				if( value[key].HasMember( "dot" )) result.checkDot[attack] = value[key]["dot"].GetFloat();
 			}
+			if( value.HasMember( "jumping" ))
+				ReadJumping( name, value["jumping"], result );
 			if( value.HasMember( "leap_attack" ))
 				ReadLeap( name, value["leap_attack"], result );
 			if( value.HasMember( "projectile" ))
@@ -687,6 +694,46 @@ static std::vector<EHANDLE> g_launched;
 				else if( !FStrEq( key, "damage_info" ) && !FStrEq( key, "punchangle" ))
 					m_unsupported.insert( std::string( "leap_attack/" ) + key );
 			}
+		}
+
+		void ReadJumping( const std::string &name, const rapidjson::Value &value, entity_template_t &result )
+		{
+			monster_jump_t jump = result.jump.value_or( monster_jump_t( ));
+			for( const auto &member : value.GetObject( ))
+			{
+				const char *key = member.name.GetString();
+				const auto &entry = member.value;
+				if( FStrEq( key, "ability" ))
+				{
+					template_skill_t skill;
+					if( entry.IsBool( ))
+					{
+						const float value = entry.GetBool() ? 1.0f : 0.0f;
+						for( auto &range : skill.ranges )
+							range = std::make_pair( value, value );
+						result.jumpAbility = skill;
+					}
+					else if( const std::string message = ReadTemplateSkill( entry, skill ); message.empty( ))
+						result.jumpAbility = skill;
+					else Report( name, "\"jumping\": " + message );
+				}
+				else if( FStrEq( key, "max_distance" ) && entry.IsNumber( ))
+					jump.maxDistance = Q_max( 1.0f, entry.GetFloat( ));
+				else if( FStrEq( key, "max_height" ) && entry.IsNumber( ))
+					jump.maxHeight = Q_max( 1.0f, entry.GetFloat( ));
+				else if( FStrEq( key, "animation_event" ) && entry.IsInt( ))
+					jump.animationEvent = entry.GetInt();
+				else if( FStrEq( key, "start_frame_fraction" ) && entry.IsNumber( ))
+					jump.startFraction = entry.GetFloat();
+				else if( FStrEq( key, "start_sequence" ) && entry.IsString( ))
+					jump.startSequence = entry.GetString();
+				else if( FStrEq( key, "up_sequence" ) && entry.IsString( ))
+					jump.upSequence = entry.GetString();
+				else if( FStrEq( key, "down_sequence" ) && entry.IsString( ))
+					jump.downSequence = entry.GetString();
+				else Report( name, std::string( "\"jumping\": wrong key or value \"" ) + key + "\"" );
+			}
+			result.jump = jump;
 		}
 
 		void ReadProjectile( const std::string &name, const rapidjson::Value &value, entity_template_t &result )
@@ -2042,6 +2089,18 @@ float EntityTemplates_PressureWave( const CBaseEntity *entity, float usual )
 {
 	const entity_template_t *source = TemplateOf( entity );
 	return source && source->pressureWave ? usual * *source->pressureWave : usual;
+}
+
+const monster_jump_t *EntityTemplates_Jumping( const CBaseEntity *monster )
+{
+	const entity_template_t *source = TemplateOf( monster );
+	return source && source->jump ? &*source->jump : nullptr;
+}
+
+bool EntityTemplates_CanJump( const CBaseEntity *monster )
+{
+	const entity_template_t *source = TemplateOf( monster );
+	return source && source->jumpAbility && PickValue( *source->jumpAbility, 0.0f ) != 0.0f;
 }
 
 float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual )
