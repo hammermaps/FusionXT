@@ -27,5 +27,8 @@ struct game_features_t
 
 extern game_features_t g_features;
 
+// what features/maxammo.cfg allows of an ammo type, -1: the file says nothing
+int GameFeatures_MaxAmmo( const char *ammo );
+
 void GameFeatures_Init( void );				// reads the file and registers the command "game_features"
 void GameFeatures_ReportErrors( entvars_t *pevPlayer );	// tells the player if configuration files have errors

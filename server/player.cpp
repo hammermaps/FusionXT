@@ -4400,6 +4400,8 @@ int CBasePlayer :: GiveAmmo( int iCount, char *szName, int iMax )
 	const int limited = GetAmmoIndex( szName );
 	if ( limited >= 0 && limited < MAX_AMMO_SLOTS && m_iMaxAmmo[limited] )
 		iMax = GetMaxAmmo( limited );
+	else if ( GameFeatures_MaxAmmo( szName ) > 0 )
+		iMax = GameFeatures_MaxAmmo( szName );
 
 	if ( !g_pGameRules->CanHaveAmmo( this, szName, iMax ) )
 	{

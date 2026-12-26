@@ -66,6 +66,13 @@ static const struct { const char *name; int maximum; } g_ammo[] =
 {
 	{ "9mm", _9MM_MAX_CARRY },
 	{ "nails", NAILS_MAX_CARRY },
+	{ "45acp", 200 },
+	{ "57mm", 200 },
+	{ "rounds", 200 },
+	{ "fuel", 100 },
+	{ "cells", 100 },
+	{ "slugs", 100 },
+	{ "charges", 10 },
 	{ "grenades", GRENADES_MAX_CARRY },
 	{ "357", _357_MAX_CARRY },
 	{ "buckshot", BUCKSHOT_MAX_CARRY },

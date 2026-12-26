@@ -106,3 +106,18 @@ Health below 1 kills the player.
 ```
 
 This gives a battery in half of the cases, and nothing in a quarter of them. Without a name, the item is there from the start, otherwise it appears when triggered. If many places use the same list, put it into one `info_item_random` and place `item_random_proxy` entities with its name in `template`.
+
+## Ammo limits
+
+`features/maxammo.cfg` changes how much of an ammo type the player can carry, one `type number`
+per line (1 to 254). `hand_grenade`, `satchel_charge` and `trip_mine` stand for the types with a
+space in their name. The command `game_features` reads the file again and lists the changed types.
+
+| Type | Limit | Type | Limit |
+| --- | --- | --- | --- |
+| `9mm` | 250 | `45acp`, `57mm` | 200 |
+| `buckshot` | 125 | `nails`, `rounds` | 200 |
+| `uranium`, `fuel`, `cells`, `slugs`, `Medicine` | 100 | `grenades` | 50 |
+| `556` | 200 | `charges`, `ARgrenades`, `Hand Grenade` | 10 |
+
+`trigger_changemaxammo` goes before the file.

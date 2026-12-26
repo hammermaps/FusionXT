@@ -27,6 +27,7 @@
 #include "player.h"
 #include "monsters.h"
 #include "weapons.h"
+#include "game_features.h"
 #include "weapon_templates.h"
 #include "entity_templates.h"
 #include "nodes.h"
@@ -65,6 +66,10 @@ MULTIDAMAGE gMultiDamage;
 //=========================================================
 int MaxAmmoCarry( int iszName )
 {
+	const int limit = GameFeatures_MaxAmmo( STRING( iszName ));
+	if ( limit > 0 )
+		return limit;
+
 	for ( int i = 0;  i < MAX_WEAPONS; i++ )
 	{
 		if ( CBaseWeaponContext::ItemInfoArray[i].pszAmmo1 && !strcmp( STRING(iszName), CBaseWeaponContext::ItemInfoArray[i].pszAmmo1 ) )
@@ -315,6 +320,10 @@ void UTIL_PrecacheOtherWeapon( const char *szClassname, bool precache = true )
 	if ( ((CBasePlayerItem*)pEntity)->GetItemInfo( &II ) )
 	{
 		WeaponTemplates_ApplyTo( II );
+		if ( II.pszAmmo1 && GameFeatures_MaxAmmo( II.pszAmmo1 ) > 0 )
+			II.iMaxAmmo1 = GameFeatures_MaxAmmo( II.pszAmmo1 );
+		if ( II.pszAmmo2 && GameFeatures_MaxAmmo( II.pszAmmo2 ) > 0 )
+			II.iMaxAmmo2 = GameFeatures_MaxAmmo( II.pszAmmo2 );
 		CBaseWeaponContext::ItemInfoArray[II.iId] = II;
 
 		if ( II.pszAmmo1 && *II.pszAmmo1 )

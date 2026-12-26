@@ -20,6 +20,45 @@ game_features_t g_features;
 
 static const char *FEATURES_FILE = "features/featureful_server.cfg";
 static config::ErrorList g_configErrors;
+
+static const char *MAXAMMO_FILE = "features/maxammo.cfg";
+static std::map<std::string, int, config::NoCase> g_maxAmmo;
+static const int MAXAMMO_HIGHEST = 254;	// the HUD gets the amount in one byte
+
+// "name number"; the types with a space in their name are written with "_"
+static void ReadMaxAmmo( void )
+{
+	g_maxAmmo.clear();
+
+	std::vector<uint8_t> data;
+	if( !fs::FileExists( MAXAMMO_FILE ) || !fs::LoadFileToBuffer( MAXAMMO_FILE, data ))
+		return;
+
+	const std::string_view text( reinterpret_cast<const char *>( data.data( )), data.size( ));
+	config::ParseKeyValues( text, MAXAMMO_FILE, g_configErrors, []( const std::string &key, const std::string &value ) -> std::string
+	{
+		int number;
+		if( !config::ParseInteger( value, number ) || number < 1 || number > MAXAMMO_HIGHEST )
+			return "the amount has to be 1 to 254";
+
+		std::string name = key;
+		for( const char *spaced : { "Hand Grenade", "Satchel Charge", "Trip Mine" } )
+		{
+			std::string written = spaced;
+			std::replace( written.begin(), written.end(), ' ', '_' );
+			if( !stricmp( key.c_str(), written.c_str( )))
+				name = spaced;
+		}
+		g_maxAmmo[name] = number;
+		return "";
+	});
+}
+
+int GameFeatures_MaxAmmo( const char *ammo )
+{
+	const auto found = g_maxAmmo.find( ammo );
+	return found != g_maxAmmo.end() ? found->second : -1;
+}
 static int g_unsupportedFeatures;
 
 struct feature_t
@@ -99,6 +138,10 @@ static void ReadFeatures( void )
 static void Cmd_GameFeatures_f( void )
 {
 	ReadFeatures();
+	ReadMaxAmmo();
+
+	for( const auto &[name, number] : g_maxAmmo )
+		ALERT( at_console, "max ammo %-19s %d\n", name.c_str(), number );
 
 	const game_features_t defaults;
 	for( const feature_t &feature : g_featureList )
@@ -115,6 +158,7 @@ void GameFeatures_Init( void )
 {
 	g_engfuncs.pfnAddServerCommand( "game_features", Cmd_GameFeatures_f );
 	ReadFeatures();
+	ReadMaxAmmo();
 }
 
 void GameFeatures_ReportErrors( entvars_t *pevPlayer )
