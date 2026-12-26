@@ -131,5 +131,15 @@ void CTriggerMotion::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 	}
 
 	if( !FStringNull( m_avelocity ) && TryCalcLocus_Velocity( this, pActivator, STRING( m_avelocity ), change ))
-		entity->SetLocalAvelocity( m_avelocityMode == 1 ? entity->GetLocalAvelocity() + change : change );
+	{
+		// PhysX bodies keep the spin in radians around the x, y and z axis, not in degrees of pitch, yaw and roll
+		const bool body = entity->m_iActorType == ACTOR_DYNAMIC;
+		if( body )
+			change = Vector( change.z, change.x, change.y ) * ( M_PI / 180.0f );
+		if( m_avelocityMode == 1 )
+			change += entity->GetLocalAvelocity();
+		entity->SetLocalAvelocity( change );
+		if( body )
+			WorldPhysic->SetAvelocity( entity, change );
+	}
 }
