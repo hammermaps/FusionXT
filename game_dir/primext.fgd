@@ -3089,11 +3089,48 @@
 	[
 		1: "Remove On fire" : 0
 		2: "Kill Center" : 0
+		4: "No screen shake" : 0
+		8: "Dynamic light" : 0
+		16: "No sounds" : 0
 	]
 	//frags(integer) : "Number Of Lightning Bolts" : 12
 	radius(string) : "Beam Radius" : "256"
 	warp_target(string) : "Warp Target(blank=itself)" : ""
 	damage_delay(string) : "Damage Delay" : ""
+	model(sprite) : "Sprite" : "sprites/fexplo1.spr"
+	rendercolor(color255) : "Sprite color" : "77 210 130"
+	renderamt(integer) : "Sprite brightness" : 255
+	scale(string) : "Sprite scale" : ""
+	framerate(string) : "Sprite frame rate" : ""
+	model2(sprite) : "Second sprite" : ""
+	rendercolor2(color255) : "Color of the second sprite" : ""
+	renderamt2(integer) : "Brightness of the second sprite" : 0
+	scale2(string) : "Scale of the second sprite" : ""
+	framerate2(string) : "Frame rate of the second sprite" : ""
+	amplitude(string) : "Shake amplitude (0-16)" : ""
+	frequency(string) : "Shake frequency" : ""
+	duration(string) : "Shake duration" : ""
+	beamcolor(color255) : "Beam color" : ""
+	beamcount(integer) : "Highest number of beams" : 0
+	noise1(sound) : "Own sound" : ""
+	noise2(sound) : "Second own sound" : ""
+	volume(string) : "Volume (1.0 is the highest)" : ""
+	soundradius(choices) : "Sound radius" : 0 =
+	[
+		-2 : "Small"
+		-1 : "Medium small"
+		0 : "Usual"
+		1 : "Large"
+		2 : "Very large"
+		3 : "Everywhere"
+	]
+	aisound(choices) : "Sound monsters hear" : 0 =
+	[
+		0 : "None"
+		1 : "Combat"
+		32 : "Danger"
+	]
+	aisound_duration(string) : "Seconds monsters hear it" : ""
 ]
 
 @PointClass base(Targetname, Target, Parent) size(-32 -32 -32, 32 32 32) color(0 255 0) iconsprite("sprites/fgd/env_warpball.spr") = env_warpball_templated : "Teleport effect of templates/warpball.json"

@@ -20,6 +20,9 @@
 
 #define SF_REMOVE_ON_FIRE	0x0001
 #define SF_KILL_CENTER		0x0002
+#define SF_WARPBALL_NOSHAKE	0x0004
+#define SF_WARPBALL_DYNLIGHT	0x0008
+#define SF_WARPBALL_NOSOUND	0x0010
 
 class CEnvWarpBall : public CBaseEntity
 {
@@ -34,5 +37,15 @@ public:
 
 	void PlayAt( const Vector &origin, CBaseEntity *pSource );
 
+	DECLARE_DATADESC();
+
 	Vector vecOrigin;
+
+private:
+	// 0 or an empty string: the usual value of the effect
+	float		m_flAmplitude, m_flFrequency, m_flDuration, m_flVolume;
+	float		m_flAiSoundDuration, m_flAmt2, m_flScale2, m_flFramerate2;
+	int		m_iBeamCount, m_iAiSound;
+	Vector		m_vecBeamColor, m_vecColor2;
+	string_t		m_iszModel2;
 };
