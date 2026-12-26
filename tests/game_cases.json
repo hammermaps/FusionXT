@@ -39,6 +39,15 @@
 		"expect": ["health=35\\.0"]
 	},
 	{
+		"name": "map_config_weapons",
+		"map": "featureful_demo",
+		"steps": [
+			"-|sleep 4|weapon_nailgun|sleep 1.5|+attack|sleep 0.5|-attack|weapon_grenadelauncher|sleep 1.5|+attack|sleep 1.5|-attack|sleep 4",
+			"-|developer 1|entity_inspect player|sleep 1"
+		],
+		"expect": ["armor=20\\.0"]
+	},
+	{
 		"name": "monsters_demo",
 		"map": "monsters_demo",
 		"steps": ["-|god|sleep 3|entity_fire monstermaker|sleep 20"]

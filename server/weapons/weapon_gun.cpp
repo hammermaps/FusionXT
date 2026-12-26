@@ -20,6 +20,7 @@
 #include "player.h"
 #include "weapons/gun.h"
 #include "weapons/minigun.h"
+#include "weapons/launchers.h"
 #include "server_weapon_layer_impl.h"
 
 static const sound_script_default_t SOUND_LASER_ON = { "Eagle.LaserOn", CHAN_ITEM, { "weapons/desert_eagle_sight.wav" } };
@@ -116,6 +117,12 @@ void CGunWeapon::Precache()
 		PRECACHE_SOUND( "weapons/sniper_reload3.wav" );
 		PrecacheSoundScript( SOUND_ZOOM );
 		break;
+	case WEAPON_NAILGUN:
+		UTIL_PrecacheOther( "nail" );
+		break;
+	case WEAPON_GRENADELAUNCHER:
+		UTIL_PrecacheOther( "grenaderound" );
+		break;
 	case WEAPON_MINIGUN:
 		for( const sound_script_default_t &sound : SOUNDS_MINIGUN )
 			PrecacheSoundScript( sound );
@@ -153,3 +160,23 @@ public:
 	}) {}
 };
 LINK_ENTITY_TO_CLASS( weapon_minigun, CMinigun );
+
+class CNailgun : public CGunWeapon
+{
+public:
+	CNailgun() : CGunWeapon( g_nailgunParams, []( CGunWeapon *weapon ) -> std::unique_ptr<CGunWeaponContext>
+	{
+		return std::make_unique<CNailgunWeaponContext>( std::make_unique<CServerWeaponLayerImpl>( weapon ));
+	}) {}
+};
+LINK_ENTITY_TO_CLASS( weapon_nailgun, CNailgun );
+
+class CGrenadeLauncher : public CGunWeapon
+{
+public:
+	CGrenadeLauncher() : CGunWeapon( g_grenadeLauncherParams, []( CGunWeapon *weapon ) -> std::unique_ptr<CGunWeaponContext>
+	{
+		return std::make_unique<CGrenadeLauncherWeaponContext>( std::make_unique<CServerWeaponLayerImpl>( weapon ));
+	}) {}
+};
+LINK_ENTITY_TO_CLASS( weapon_grenadelauncher, CGrenadeLauncher );

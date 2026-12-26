@@ -1515,6 +1515,8 @@
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_357ammobox.mdl") = ammo_357 : "357 Ammo" []
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_saw_clip.mdl") = ammo_556 : "M249 Ammo" []
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_m40a1clip.mdl") = ammo_762 : "Sniper Rifle Ammo" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_9mmARclip.mdl") = ammo_nails : "Nails" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_ARgrenade.mdl") = ammo_grenadeclip : "Grenades for the grenade launcher" []
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_rpgammo.mdl") = ammo_rpgclip : "RPG Ammo" []
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_gaussammo.mdl") = ammo_gaussclip : "Gauss Gun Ammo" []
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_crossbow_clip.mdl") = ammo_crossbow : "Crossbow Ammo" []
@@ -9651,6 +9653,10 @@
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_uzi.mdl") = weapon_uzi : "Uzi" []
 
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_minigun.mdl") = weapon_minigun : "Minigun" []
+
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_weaponbox.mdl") = weapon_nailgun : "Nailgun" []
+
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_weaponbox.mdl") = weapon_grenadelauncher : "Grenade Launcher" []
 
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_medkit.mdl") = weapon_medkit : "Medkit" []
 

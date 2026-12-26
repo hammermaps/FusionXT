@@ -69,6 +69,10 @@ struct gun_params_t
 	bool		endReloadAlways;	// false: only after the clip was empty
 	float		endReloadTime;
 
+	const char	*projectile;	// server/projectiles.cpp; null: bullets
+	Vector		muzzle;			// where it starts: forward, right, up of the eyes
+	bool		underwater;		// fires under water
+
 	alt_mode_t	altMode;
 	int			(*body)( int clip );	// body group of the view model
 };
@@ -98,6 +102,7 @@ public:
 	void ReadData( const weapon_data_s &data ) override;
 	void WriteData( weapon_data_s &data ) const override;
 	void UpdateSpot();		// server only
+	void Launch();			// server only
 
 	const gun_params_t &m_params;
 	int m_iLaserActive;

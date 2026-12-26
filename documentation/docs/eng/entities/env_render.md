@@ -9,6 +9,7 @@ Render Controls (a point entity).
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
 | `m_fScale` | string | New Scale |  |
+| `message` | string | Factor for the new amount (number or calc_* name) |  |
 | `netname` | string | Fire when Complete |  |
 | `frags` | string | Time | 0.0 |
 | `armorvalue` | string | Steps | 0 |

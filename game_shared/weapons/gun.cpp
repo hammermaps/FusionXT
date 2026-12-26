@@ -15,6 +15,7 @@
 
 #include "gun.h"
 #include "minigun.h"
+#include "launchers.h"
 #include "weaponinfo.h"
 #include "const.h"
 
@@ -25,6 +26,7 @@
 #include "monsters.h"
 #include "weapons.h"
 #include "player.h"
+#include "projectiles.h"
 #else
 #define LOUD_GUN_VOLUME		0
 #define NORMAL_GUN_VOLUME	0
@@ -229,7 +231,8 @@ const gun_params_t g_sniperParams = MakeSniper();
 
 const gun_params_t *GunParams( int weaponId )
 {
-	for( const gun_params_t *params : { &g_eagleParams, &g_m249Params, &g_sniperParams, &g_minigunParams } )
+	for( const gun_params_t *params : { &g_eagleParams, &g_m249Params, &g_sniperParams, &g_minigunParams,
+		&g_nailgunParams, &g_grenadeLauncherParams } )
 	{
 		if( params->id == weaponId )
 			return params;
@@ -306,7 +309,7 @@ void CGunWeaponContext::PrimaryAttack()
 	if( m_fInSpecialReload )
 		return;		// the weapon is still open
 
-	if( m_pLayer->GetPlayerWaterlevel() == 3 || !HasRound( ))
+	if( ( m_pLayer->GetPlayerWaterlevel() == 3 && !m_params.underwater ) || !HasRound( ))
 	{
 		PlayEmptySound();
 		m_flNextPrimaryAttack = GetNextPrimaryAttackDelay( 0.2f );
@@ -320,7 +323,8 @@ void CGunWeaponContext::PrimaryAttack()
 	matrix3x3 camera = m_pLayer->GetCameraOrientation();
 	camera.SetForward( m_pLayer->GetAutoaimVector( m_params.autoaim ));
 	const Vector forward = camera.GetForward();
-	const Vector spread = m_pLayer->FireBullets( 1, origin, camera, 8192, Spread(), m_params.bulletType, seed );
+	const Vector spread = m_params.projectile ? Vector( 0, 0, 0 ) :
+		m_pLayer->FireBullets( 1, origin, camera, 8192, Spread(), m_params.bulletType, seed );
 
 	WeaponEventParams params = {};
 	params.flags = WeaponEventFlags::NotHost;
@@ -334,6 +338,11 @@ void CGunWeaponContext::PrimaryAttack()
 	params.bparam1 = m_iClip == 0;
 	if( m_pLayer->ShouldRunFuncs( ))
 		m_pLayer->PlaybackWeaponEvent( params );
+
+#ifndef CLIENT_DLL
+	if( m_params.projectile )
+		Launch();	// before the kick of this shot
+#endif
 
 	m_pLayer->AddPlayerPunchangle( m_pLayer->GetRandomFloat( seed, m_params.punchPitch[0], m_params.punchPitch[1] ),
 		m_pLayer->GetRandomFloat( seed + 1, m_params.punchYaw[0], m_params.punchYaw[1] ), 0.0f );
@@ -365,6 +374,28 @@ void CGunWeaponContext::PrimaryAttack()
 	m_flTimeWeaponIdle = m_pLayer->GetWeaponTimeBase( UsePredicting( )) +
 		( m_params.fireIdle ? m_params.fireIdle : m_pLayer->GetRandomFloat( seed, 10.0f, 15.0f ));
 }
+
+#ifndef CLIENT_DLL
+// from the muzzle to what is in the middle of the screen
+void CGunWeaponContext::Launch()
+{
+	CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
+	UTIL_MakeVectors( player->pev->v_angle + player->pev->punchangle );
+	const Vector eyes = player->GetGunPosition();
+
+	TraceResult tr;
+	UTIL_TraceLine( eyes, eyes + gpGlobals->v_forward * 8192.0f, dont_ignore_monsters, player->edict(), &tr );
+
+	projectile_launch_t launch;
+	launch.name = m_params.projectile;
+	launch.origin = eyes + gpGlobals->v_forward * m_params.muzzle.x + gpGlobals->v_right * m_params.muzzle.y + gpGlobals->v_up * m_params.muzzle.z;
+	// close targets would turn the shot sideways
+	launch.direction = ( tr.vecEndPos - eyes ).Length() > 64.0f ? ( tr.vecEndPos - launch.origin ).Normalize() : gpGlobals->v_forward;
+	launch.angles = UTIL_VecToAngles( launch.direction );
+	launch.owner = player;
+	LaunchProjectile( launch );
+}
+#endif
 
 void CGunWeaponContext::SecondaryAttack()
 {

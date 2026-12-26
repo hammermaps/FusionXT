@@ -44,7 +44,8 @@ void CGunFireEvent::Execute()
 	}
 
 	const Vector direction = forward + m_arguments->fparam1 * right + m_arguments->fparam2 * up;
-	GameEventUtils::FireBullet( m_arguments->entindex, camera, GetOrigin(), direction, 2 );
+	if( !gun->projectile )
+		GameEventUtils::FireBullet( m_arguments->entindex, camera, GetOrigin(), direction, 2 );
 	gEngfuncs.pEventAPI->EV_PlaySound( GetEntityIndex(), GetOrigin(), CHAN_WEAPON, gun->fireSound,
 		gEngfuncs.pfnRandomFloat( gun->minVolume, 1.0f ), ATTN_NORM, 0, gEngfuncs.pfnRandomLong( gun->minPitch, gun->maxPitch ));
 }

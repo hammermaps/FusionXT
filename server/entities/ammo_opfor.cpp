@@ -46,6 +46,15 @@ static const char *const NAME_556 = "556";
 static const char *const MODEL_762 = "models/w_m40a1clip.mdl";
 static const char *const NAME_762 = "762";
 
+static const char *const MODEL_NAILS = "models/w_9mmARclip.mdl";
+static const char *const NAME_NAILS = "nails";
+static const char *const MODEL_GRENADES = "models/w_ARgrenade.mdl";
+static const char *const NAME_GRENADES = "grenades";
+
+using CNailsAmmo = CSimpleAmmo<MODEL_NAILS, NAME_NAILS, 30, NAILS_MAX_CARRY>;
+using CGrenadeClipAmmo = CSimpleAmmo<MODEL_GRENADES, NAME_GRENADES, 6, GRENADES_MAX_CARRY>;
+LINK_ENTITY_TO_CLASS( ammo_nails, CNailsAmmo );
+LINK_ENTITY_TO_CLASS( ammo_grenadeclip, CGrenadeClipAmmo );
 using CM249Ammo = CSimpleAmmo<MODEL_556, NAME_556, 50, _556_MAX_CARRY>;
 using CSniperAmmo = CSimpleAmmo<MODEL_762, NAME_762, 5, _762_MAX_CARRY>;
 LINK_ENTITY_TO_CLASS( ammo_556, CM249Ammo );

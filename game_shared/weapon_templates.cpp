@@ -32,6 +32,7 @@ static const weapon_place_t g_places[] =
 	{ "weapon_satchel",		14, 4, 1, false },
 	{ "weapon_snark",		15, 4, 3, false },
 	{ "weapon_grapple",		16, 0, 3, false },
+	{ "weapon_nailgun",		21, 3, 9, false },
 	{ "weapon_eagle",		17, 1, 2, false },
 	{ "weapon_pipewrench",	18, 0, 1, false },
 	{ "weapon_m249",		19, 2, 3, false },
@@ -48,6 +49,7 @@ static const weapon_place_t g_places[] =
 	{ "weapon_radio",		31, 4, 6, false },
 	{ "weapon_blowtorch",	32, 4, 7, false },
 	{ "weapon_tool",		33, 4, 8, false },
+	{ "weapon_grenadelauncher", 34, 3, 8, false },
 	{ "weapon_melee",		48, 0, 5, true },
 	{ "weapon_pistol",		50, 1, 4, true },
 	{ "weapon_pistol2",		51, 1, 5, true },
@@ -63,6 +65,8 @@ static const weapon_place_t g_places[] =
 static const struct { const char *name; int maximum; } g_ammo[] =
 {
 	{ "9mm", _9MM_MAX_CARRY },
+	{ "nails", NAILS_MAX_CARRY },
+	{ "grenades", GRENADES_MAX_CARRY },
 	{ "357", _357_MAX_CARRY },
 	{ "buckshot", BUCKSHOT_MAX_CARRY },
 	{ "bolts", BOLT_MAX_CARRY },
