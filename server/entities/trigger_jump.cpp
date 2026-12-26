@@ -79,9 +79,12 @@ void CTriggerJump::JumpTouch( CBaseEntity *pOther )
 	if( !TryCalcLocus_Position( this, pOther, GetTarget(), target ))
 		return;
 
-	const Vector start = pOther->GetAbsOrigin();
+	// the origin of a brush without origin brush is not inside of it
+	const bool brush = STRING( pOther->pev->model )[0] == '*';
+	const Vector start = brush ? pOther->Center() : pOther->GetAbsOrigin();
+	const float top = brush ? pOther->pev->size.z * 0.5f : pOther->pev->maxs.z;
 	const float gravity = Q_max( g_psv_gravity->value * ( pOther->pev->gravity > 0.0f ? pOther->pev->gravity : 1.0f ), 1.0f );
-	const float height = m_jumpHeight > 0.0f ? m_jumpHeight : Q_max( target.z - start.z, 0.0f ) + pOther->pev->maxs.z + 16.0f;
+	const float height = m_jumpHeight > 0.0f ? m_jumpHeight : Q_max( target.z - start.z, 0.0f ) + top + 16.0f;
 
 	// time up to the highest point and down to the target
 	const float timeUp = sqrt( 2.0f * height / gravity );
