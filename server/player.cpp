@@ -151,6 +151,7 @@ BEGIN_DATADESC( CBasePlayer )
 	DEFINE_FIELD( m_bOwnFlashlight, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bSuitLightRemoved, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bNightVision, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bMapConfigApplied, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bFlashlightOn, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bNightVisionOn, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bFlashlightFlicker, FIELD_BOOLEAN ),

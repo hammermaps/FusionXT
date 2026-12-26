@@ -191,6 +191,7 @@ public:
 	bool		m_bSpeedAbsolute;		// otherwise a factor
 	float		GetBaseSpeed( void ) const;
 	float		GetOverriddenSpeed( void ) const;
+	bool		m_bMapConfigApplied;	// the start of the map is given
 	string_t	m_iszPlayerTemplate;	// name in templates/player.json, 0: "default"
 	void		ApplyPlayerTemplate( string_t name );
 

@@ -24,6 +24,7 @@
 #include	"skill.h"
 #include	"items.h"
 #include "user_messages.h"
+#include "map_config.h"
 
 extern DLL_GLOBAL CGameRules	*g_pGameRules;
 extern DLL_GLOBAL BOOL	g_fGameOver;
@@ -140,6 +141,12 @@ BOOL CHalfLifeRules :: AllowAutoTargetCrosshair( void )
 //=========================================================
 void CHalfLifeRules :: PlayerThink( CBasePlayer *pPlayer )
 {
+	// when the HUD is there, so that the client hears of the weapons
+	if( !pPlayer->m_fInitHUD && !pPlayer->m_bMapConfigApplied )
+	{
+		pPlayer->m_bMapConfigApplied = true;
+		MapConfig_ApplyToPlayer( pPlayer );
+	}
 }
 
 
