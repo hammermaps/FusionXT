@@ -18,5 +18,10 @@ bool R_HasPrecipitation( void );
 bool R_DrawPrecipitation( void );
 void R_SetPrecipVolume( const precip_volume_t &volume );
 void R_DrawPrecipVolumes( void );
+// sand and dust in the air, it needs the map of the heights as well
+void R_SetAirDust( const struct airdust_params_t &params );
+bool R_HasAirDust( void );
+void R_AirDustFrame( void );
+void R_DrawAirDust( void );
 // strength (0 is none), way that the drops ran down, seconds, aspect ratio
 const float *R_LensDropParams( void );

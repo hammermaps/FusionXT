@@ -7,6 +7,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 */
 
 #include "energywave_params.h"
+#include "airdust_params.h"
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
@@ -504,6 +505,22 @@ static int __MsgFunc_SkyClouds( const char *pszName, int iSize, void *pbuf )
 }
 
 // sprites with the look of a visual, see server/visuals.cpp
+static int __MsgFunc_AirDust( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+		airdust_params_t dust;
+		dust.density = READ_BYTE() / 100.0f;
+		dust.color.x = READ_BYTE() / 255.0f;
+		dust.color.y = READ_BYTE() / 255.0f;
+		dust.color.z = READ_BYTE() / 255.0f;
+		dust.windX = READ_SHORT();
+		dust.windY = READ_SHORT();
+		dust.size = READ_BYTE() / 50.0f;
+	END_READ();
+	RendererAPI().SetAirDust( dust );
+	return 1;
+}
+
 static int __MsgFunc_EnergyWave( const char *pszName, int iSize, void *pbuf )
 {
 	energywave_params_t wave;
@@ -656,4 +673,5 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( VisualFx );
 	HOOK_MESSAGE( Pressure );
 	HOOK_MESSAGE( EnergyWave );
+	HOOK_MESSAGE( AirDust );
 }

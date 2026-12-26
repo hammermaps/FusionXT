@@ -174,6 +174,64 @@ void main( void )
 		alpha *= smoothstep( 1.0, 0.7, age );
 		var_Random = vec2( age, 1.0 + random.x * 8.0 );
 	}
+#elif defined( PRECIP_DUST )
+	// the second layer is what the wind carries, it is only seen where the sky is open
+	bool carried = u_PrecipParams[1].w > 0.5;
+	vec3 velocity = vec3( 0.0 );
+	position = attr_Position.xyz * size;
+	// whole turns in the period, so that nothing jumps
+	vec3 turns = floor( vec3( 2.0 ) + 8.0 * random.xyz ) * 6.2831853 / PERIOD;
+	vec3 swing = sin( time * turns + random.wxy * 6.2831853 );
+	if( carried )
+	{
+		position += vec3( u_PrecipParams[1].xy, 0.0 ) + swing * vec3( 30.0, 30.0, 22.0 );
+		velocity.xy = u_PrecipParams[2].xy;
+	}
+	else
+	{
+		position += swing * vec3( 14.0, 14.0, 9.0 );
+		position.z -= time * Fit( 3.0, size.z );
+	}
+	position = Wrap( position, size );
+
+	vec3 toMote = position - u_ViewOrigin;
+	float dist = length( toMote );
+	vec2 border = abs( toMote.xy ) / size.xy;
+	alpha *= 1.0 - smoothstep( 0.3, 0.5, max( max( border.x, border.y ), abs( toMote.z ) / size.z ));
+	alpha *= smoothstep( 14.0, 70.0, dist );
+	if( carried )
+	{
+		float ground = LandingHeight( position.xy );
+		if( position.z < ground )
+			return;
+		// sand stays close to the ground and comes in clouds
+		alpha *= 1.0 - smoothstep( 40.0, 320.0, position.z - ground ) * 0.85;
+		float cloud = sin(( position.x - u_PrecipParams[1].x ) * 0.0145 ) * sin(( position.y - u_PrecipParams[1].y ) * 0.0113 + 1.7 );
+		alpha *= 0.55 + 0.75 * max( cloud, -0.5 );
+	}
+	if( alpha <= 0.0 )
+		return;
+
+	// grains of sand are larger than the dust indoors
+	float width = ( carried ? 0.3 + 0.9 * random.x * random.x : 0.14 + 0.3 * random.x * random.x ) * u_PrecipParams[2].z;
+	alpha *= carried ? 1.8 : 0.6;
+	float shown = max( width, dist * pixel * ( carried ? 1.1 : 0.8 ));
+	alpha *= max( width / shown, carried ? 0.35 : 0.25 );
+	vec3 viewDir = toMote / max( dist, 0.001 );
+	vec3 along = velocity * 0.03;
+	along -= viewDir * dot( along, viewDir );
+	float len = length( along );
+	vec3 direction = len > 0.0001 ? along / len : normalize( cross( viewDir, vec3( 0.31, 0.95, 0.05 )));
+	vec3 right = cross( direction, viewDir );
+	position += direction * end * ( len + shown ) + right * side * shown;
+	alpha *= FogVisibility( u_FogParams, length( position - u_ViewOrigin ));
+	// the sand in the wind has to stand out against the ground it comes from
+	// only the brightness of the sky, the sand keeps its own colour
+	vec3 ambient = vec3( GetLuminance( AmbientColor( )));
+	vec3 light = ambient * ( carried ? 1.5 : 1.0 ) + vec3( carried ? 0.2 : 0.06 ) + min( LampColor( position ) * 0.3, vec3( 0.7 ));
+	var_Color = vec4( light * u_PrecipParams[3].rgb, min( alpha, 1.0 ));
+	gl_Position = gl_ModelViewProjectionMatrix * vec4( position, 1.0 );
+	return;	// what follows is for rain and snow
 #else
 	vec3 drift = vec3(( random.yz * 2.0 - 1.0 ) * u_PrecipParams[4].xy, 0.0 );
 	drift.xy = vec2( Fit( drift.x, size.x ), Fit( drift.y, size.y ));

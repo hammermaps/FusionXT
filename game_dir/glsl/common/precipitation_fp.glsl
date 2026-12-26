@@ -32,6 +32,8 @@ void main( void )
 		}
 		shape = min( shape, 1.0 );
 	}
+#elif defined( PRECIP_DUST )
+	shape = 1.0 - smoothstep( 0.2, 1.0, length( var_TexCoord ));
 #elif defined( PRECIP_SNOW )
 	// no two flakes have the same outline
 	float angle = atan( var_TexCoord.y, var_TexCoord.x );

@@ -375,6 +375,7 @@ void R_WeatherSurfacesNewMap( void )
 	g_cells.assign( GRID_SIZE * GRID_SIZE, Cell{ 0, 0, false } );
 	g_heights.assign( GRID_SIZE * GRID_SIZE, SHELTERED );
 
+	bool dust_on_map = false;
 	char key[1024], value[1024];
 	char *data = worldmodel->entities;
 	while( data && ( data = COM_ParseFile( data, key )) != NULL )
@@ -397,6 +398,7 @@ void R_WeatherSurfacesNewMap( void )
 				snow_mode |= !Q_strcmp( value, "env_snow" );
 				rain = snow_mode || !Q_strcmp( value, "env_rain" );
 				is_static = !Q_strcmp( value, "env_static" );
+				dust_on_map |= !Q_strcmp( value, "env_airdust" );
 			}
 			else if( !Q_strcmp( key, "model" ))
 				model.model = value;
@@ -460,7 +462,7 @@ void R_WeatherSurfacesNewMap( void )
 			g_weather.snow = g_weather.snow_target = snow;
 		}
 	}
-	if( g_weather.present )
+	if( g_weather.present || dust_on_map )
 		CreateMap();
 	else g_static_models.clear();
 }
@@ -506,7 +508,21 @@ void R_WeatherSurfacesFrame( void )
 	}
 	g_weather.mist_params[0] = 0.0f;
 	if( !g_weather.present )
+	{
+		// dust in the air without any rain: only the heights are needed
+		if( R_HasAirDust( ))
+		{
+			CreateMap();
+			// without env_rain the heights are measured from the sky down
+			g_weather.from_sky = true;
+			g_weather.height = SKY_HEIGHT;
+			g_weather.params[2] = 1.0f / ( GRID_SIZE * CELL_SIZE );
+			g_weather.params[3] = CELL_SIZE;
+			R_AirDustFrame();
+			UpdateGrid();
+		}
 		return;
+	}
 
 	if( !g_weather.started )
 	{
@@ -532,7 +548,9 @@ void R_WeatherSurfacesFrame( void )
 
 	const bool surfaces = CVAR_TO_BOOL( r_weather_surfaces ) && ( g_weather.params[0] > 0.0f || g_weather.params[1] > 0.0f );
 	R_PrecipitationFrame( g_weather.height );
-	if( surfaces || density > 0.0f || R_HasPrecipitation( ))
+	if( R_HasAirDust( ))
+		R_AirDustFrame();
+	if( surfaces || density > 0.0f || R_HasPrecipitation( ) || R_HasAirDust( ))
 		UpdateGrid();
 	if( density > 0.0f )
 	{

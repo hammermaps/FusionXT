@@ -2132,6 +2132,18 @@
 	]
 ]
 
+@PointClass base(Targetname, Angles) size(-8 -8 -8, 8 8 8) = env_airdust : "Sand and dust in the air. The wind (yaw, windspeed) carries it in the open, under a roof it only floats."
+[
+	density(string) : "Density 0 - 1" : "0.5"
+	windspeed(integer) : "Speed of the wind (units per second)" : 60
+	motesize(string) : "Size of the motes" : "1"
+	rendercolor(color255) : "Colour (0 0 0 = sand)" : "0 0 0"
+	spawnflags(flags) =
+	[
+		1 : "Start on (with a name)" : 0
+	]
+]
+
 @PointClass base(Targetname, Target, Angles) color(64 255 96) = env_energywave : "Wall of energy which runs outwards"
 [
 	style(choices) : "Colour variant" : 0 =

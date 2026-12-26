@@ -9,6 +9,7 @@ in on the other. Nothing is simulated or uploaded, and the map of gl_weather_sur
 hides everything that is below a roof.
 */
 #include "gl_precipitation.h"
+#include "airdust_params.h"
 #include "gl_common.h"
 #include "const.h"
 #include "com_model.h"
@@ -95,6 +96,17 @@ namespace
 	float g_lamp_values[MAX_LAMPS * 3][4];
 	int g_num_lamps;
 	word g_shaders[2][2][2][2];	// [snow][splash][sky][volume]
+	word g_dust_shaders[2];		// [sky]
+
+	constexpr int DUST_CALM = 3000, DUST_WIND = 9000;	// at density 1
+	struct DustState
+	{
+		airdust_params_t	params;
+		float	amount = 0.0f, time = 0.0f;
+		double	last_time = 0.0;
+		double	offset[2] = {};
+		float	gust = 1.0f;
+	} g_dust;
 
 	constexpr float VOLUME_MOVE_TIME = 0.12f;	// a little more than the time between two messages
 	constexpr float VOLUME_FADE_TIME = 1.0f;
@@ -160,6 +172,7 @@ namespace
 		{
 			sequence = tr.glsl_valid_sequence;
 			memset( g_shaders, 0, sizeof( g_shaders ));
+			memset( g_dust_shaders, 0, sizeof( g_dust_shaders ));
 		}
 		if( !shader )
 		{
@@ -318,20 +331,9 @@ namespace
 		GL_DepthMask( GL_TRUE );
 	}
 
-	void DrawLayer( const Layer &layer, int count, bool snow, float time )
+	void DrawQuads( const float (&values)[5][4], int count )
 	{
 		const float *weather = R_WeatherSurfaceParams();
-		const float pixel = 2.0f * tanf( DEG2RAD( RI->view.fov_y * 0.5f )) / Q_max( glState.height, 1 );
-		const float speed = snow ? SNOW_SPEED : DRIPSPEED;
-		const float values[5][4] =
-		{
-			{ layer.width, layer.height, layer.alpha, pixel },
-			{ float( fmod( g_precip.offset[0], layer.width )), float( fmod( g_precip.offset[1], layer.width )), time, g_precip.height },
-			{ g_precip.wind.x, g_precip.wind.y, speed, g_precip.amount },
-			{ g_precip.velocity.x, g_precip.velocity.y, g_precip.velocity.z, 0.0f },
-			{ Q_max( fabsf( g_precip.params.randX ), 12.0f ), Q_max( fabsf( g_precip.params.randY ), 12.0f ), float( g_num_lamps ), 0.0f },
-		};
-
 		glsl_program_t *shader = RI->currentshader;
 		for( int i = 0; i < shader->numUniforms; i++ )
 		{
@@ -375,6 +377,22 @@ namespace
 		r_stats.num_flushes_total++;
 	}
 
+	void DrawLayer( const Layer &layer, int count, bool snow, float time )
+	{
+		const float pixel = 2.0f * tanf( DEG2RAD( RI->view.fov_y * 0.5f )) / Q_max( glState.height, 1 );
+		const float speed = snow ? SNOW_SPEED : DRIPSPEED;
+		const float values[5][4] =
+		{
+			{ layer.width, layer.height, layer.alpha, pixel },
+			{ float( fmod( g_precip.offset[0], layer.width )), float( fmod( g_precip.offset[1], layer.width )), time, g_precip.height },
+			{ g_precip.wind.x, g_precip.wind.y, speed, g_precip.amount },
+			{ g_precip.velocity.x, g_precip.velocity.y, g_precip.velocity.z, 0.0f },
+			{ Q_max( fabsf( g_precip.params.randX ), 12.0f ), Q_max( fabsf( g_precip.params.randY ), 12.0f ), float( g_num_lamps ), 0.0f },
+		};
+
+		DrawQuads( values, count );
+	}
+
 	void UpdateLens( float time, const Vector &forward )
 	{
 		// only what falls from above hits the glass
@@ -407,6 +425,7 @@ void R_PrecipitationNewMap( void )
 	g_volumes.clear();
 	g_lamps.clear();
 	g_has_lamps = false;
+	g_dust = DustState();
 }
 
 void R_PrecipitationSetup( const rain_params_t &params )
@@ -593,6 +612,79 @@ void R_DrawPrecipVolumes( void )
 			GL_BindShader( &glsl_programs[splash] );
 			DrawLayer( layer, bound( 1, int( params.dripsPerSecond * 0.4f * density ), NUM_SPLASHES ), false, time );
 		}
+	}
+	EndDrawing();
+}
+
+void R_SetAirDust( const airdust_params_t &params )
+{
+	g_dust.params = params;
+}
+
+bool R_HasAirDust( void )
+{
+	return r_weather_particles->value > 0.0f && ( g_dust.params.density > 0.0f || g_dust.amount > 0.0f );
+}
+
+void R_AirDustFrame( void )
+{
+	const float time = g_dust.last_time > 0.0 ? bound( 0.0f, float( tr.time - g_dust.last_time ), 0.25f ) : 0.0f;
+	g_dust.last_time = tr.time;
+
+	// the first dust of a map is there at once
+	if( time <= 0.0f && g_dust.amount <= 0.0f )
+		g_dust.amount = g_dust.params.density;
+	else if( g_dust.params.density > g_dust.amount )
+		g_dust.amount = Q_min( g_dust.amount + time / FADE_TIME, g_dust.params.density );
+	else g_dust.amount = Q_max( g_dust.amount - time / FADE_TIME, g_dust.params.density );
+	g_dust.time = fmodf( g_dust.time + time, PERIOD );
+
+	const float t = float( fmod( tr.time, 10000.0 ));
+	g_dust.gust = 1.0f + 0.55f * sinf( t * 0.29f ) * sinf( t * 0.097f + 2.0f ) + 0.25f * sinf( t * 0.83f );
+	g_dust.offset[0] += g_dust.params.windX * g_dust.gust * time;
+	g_dust.offset[1] += g_dust.params.windY * g_dust.gust * time;
+}
+
+void R_DrawAirDust( void )
+{
+	if( g_dust.amount <= 0.0f || r_weather_particles->value <= 0.0f || !RP_NORMALPASS() || R_ViewInLiquid( ))
+		return;
+
+	const bool sky = R_SkyCube().Initialized();
+	const float density = bound( 0.0f, r_weather_particles->value, 1.0f ) * bound( 0.0f, g_dust.amount, 1.0f );
+	word &shader = g_dust_shaders[sky];
+	FindShader( false, false, sky );	// resets the handles after a change of the shaders
+	if( !shader )
+	{
+		char options[MAX_OPTIONS_LENGTH] = "";
+		GL_AddShaderDirective( options, "PRECIP_DUST" );
+		if( sky ) GL_AddShaderDirective( options, "WEATHER_SKY" );
+		shader = GL_FindShader( "common/precipitation", "common/precipitation", "common/precipitation", options );
+	}
+	if( !shader )
+		return;
+
+	CGpuTimerScope gpuTimer( "weather" );
+	if( !g_vao )
+		CreateBuffer();
+	SelectLamps();
+	BeginDrawing();
+	GL_BindShader( &glsl_programs[shader] );
+
+	// calm dust close to the viewer, then what the wind carries over the ground
+	const struct { float width, height, alpha; int count; } layers[2] = {{ 520.0f, 320.0f, 0.55f, DUST_CALM }, { 1300.0f, 700.0f, 0.5f, DUST_WIND }};
+	for( int i = 0; i < 2; i++ )
+	{
+		const float wind = i ? g_dust.gust : 0.0f;
+		const float values[5][4] =
+		{
+			{ layers[i].width, layers[i].height, layers[i].alpha, 2.0f * tanf( DEG2RAD( RI->view.fov_y * 0.5f )) / Q_max( glState.height, 1 ) },
+			{ float( fmod( g_dust.offset[0], layers[i].width )), float( fmod( g_dust.offset[1], layers[i].width )), g_dust.time, float( i ) },
+			{ g_dust.params.windX * wind, g_dust.params.windY * wind, g_dust.params.size, 0.0f },
+			{ g_dust.params.color.x, g_dust.params.color.y, g_dust.params.color.z, 0.0f },
+			{ 0.0f, 0.0f, float( g_num_lamps ), 0.0f },
+		};
+		DrawQuads( values, int( layers[i].count * density ));
 	}
 	EndDrawing();
 }

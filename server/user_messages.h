@@ -66,6 +66,7 @@ extern int gmsgSkyClouds;
 extern int gmsgNightVision;
 extern int gmsgVisualFx;
 extern int gmsgPressure;
+extern int gmsgAirDust;
 extern int gmsgEnergyWave;
 void UTIL_EnergyWave( const struct energywave_params_t &wave );	// shows one, without any effect on the game
 

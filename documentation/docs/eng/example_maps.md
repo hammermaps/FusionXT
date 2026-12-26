@@ -16,6 +16,7 @@ pxrad -fastsky -bounce 4 "$PWD/cold_start"
 
 Dry grass, scrub and dead trees are scattered over the ground by [vegetation profiles](./vegetation.md)
 (`cold_start_foliage.txt`); single plants at the crater rim are `env_foliage` entities.
+The wind carries sand over the ground ([env_airdust](./entities/env_airdust.md)); in the bunker only calm dust floats.
 
 Call the compilers with their path in `sdk/`. The map sets `_format pxwm` itself. Start it with `+map cold_start`.
 

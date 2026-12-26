@@ -76,6 +76,7 @@ typedef struct client_renderer_api_s
 	void	(*ApplyBlastShake)( Vector &origin, Vector &angles );	// explosions near the view
 	void	(*PressureWave)( const Vector &origin, float size );
 	void	(*EnergyWave)( const struct energywave_params_t &params );
+	void	(*SetAirDust)( const struct airdust_params_t &params );
 	void	(*GunSmoke)( const Vector &pos, int count );
 
 	// weather
