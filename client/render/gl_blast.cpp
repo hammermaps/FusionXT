@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 static constexpr int MAX_BLASTS = 8;
 static constexpr int PUFFS = 9;
+static constexpr int EMBERS = 18;
 static constexpr float LIFETIME = 4.5f;
 static constexpr float FLASH_TIME = 0.14f;
 static constexpr float WAVE_TIME = 0.4f;
@@ -77,18 +78,8 @@ static float Random( const blast_t &blast, int number )
 	return value - floorf( value );
 }
 
-static void AddQuad( const Vector &origin, float size, float angle, int shape, float age, float seed, float soft, const Vector4D &color, int rendermode )
+static void AddPoints( const Vector (&points)[4], int shape, float age, float seed, float soft, const Vector4D &color, int rendermode )
 {
-	const Vector left = GetVLeft(), up = GetVUp();
-	const float c = cosf( angle ) * size, s = sinf( angle ) * size;
-	const Vector points[4] =
-	{
-		origin + up * -c + left * -s,
-		origin + up * s + left * -c,
-		origin + up * c + left * s,
-		origin + up * -s + left * c,
-	};
-
 	particle_quad_t quad;
 	Vector absmin, absmax;
 	ClearBounds( absmin, absmax );
@@ -106,6 +97,32 @@ static void AddQuad( const Vector &origin, float size, float angle, int shape, f
 	entry.SetRenderParticle( quad, color, tr.whiteTexture, rendermode );
 	entry.ComputeViewDistance( absmin, absmax );
 	RI->frame.trans_list.AddToTail( entry );
+}
+
+// a quad facing the view, turned by angle
+static void AddQuad( const Vector &origin, float size, float angle, int shape, float age, float seed, float soft, const Vector4D &color, int rendermode )
+{
+	const Vector left = GetVLeft(), up = GetVUp();
+	const float c = cosf( angle ) * size, s = sinf( angle ) * size;
+	const Vector points[4] =
+	{
+		origin + up * -c + left * -s,
+		origin + up * s + left * -c,
+		origin + up * c + left * s,
+		origin + up * -s + left * c,
+	};
+	AddPoints( points, shape, age, seed, soft, color, rendermode );
+}
+
+// a glowing streak along its way
+static void AddStreak( const Vector &head, const Vector &tail, float width, const Vector4D &color )
+{
+	Vector side = CrossProduct( head - tail, GetVieworg() - head );
+	if( side.Length() < 0.01f )
+		return;
+	side = side.Normalize() * width;
+	const Vector points[4] = { tail - side, head - side, head + side, tail + side };
+	AddPoints( points, PARTICLE_FLASH, 0.0f, 0.0f, 4.0f, color, kRenderTransAdd );
 }
 
 void Blast_AddToDrawList( void )
@@ -135,6 +152,26 @@ void Blast_AddToDrawList( void )
 			const float part = age / WAVE_TIME;
 			AddQuad( blast.origin, ( 30.0f + 330.0f * sqrtf( part )) * size, 0.0f, PARTICLE_SHOCKWAVE, part, 0.0f, 24.0f,
 				Vector4D( 1.0f, 1.0f, 1.0f, 1.0f - part ), kRenderTransTexture );
+		}
+
+		// splinters which fly in arcs and cool down, the floor hides what falls through it
+		for( int i = 0; i < EMBERS; i++ )
+		{
+			const int number = 100 + i * 5;
+			const float life = 0.5f + 0.8f * Random( blast, number );
+			if( age >= life )
+				continue;
+
+			const float yaw = Random( blast, number + 1 ) * M_PI * 2.0f;
+			const float height = 0.1f + 0.9f * Random( blast, number + 2 );
+			const float flat = sqrtf( 1.0f - height * height );
+			const float speed = ( 180.0f + 320.0f * Random( blast, number + 3 )) * sqrtf( size );
+			const Vector velocity = Vector( cosf( yaw ) * flat, sinf( yaw ) * flat, height ) * speed;
+			const auto position = [&]( float t ) { return blast.origin + velocity * t + Vector( 0.0f, 0.0f, -400.0f * t * t ); };
+			const float left = 1.0f - age / life;
+
+			AddStreak( position( age ), position( Q_max( age - 0.06f, 0.0f )), 1.2f + 1.2f * left,
+				Vector4D( 1.0f, 0.3f + 0.5f * left, 0.08f + 0.25f * left * left, left ));
 		}
 
 		for( int i = 0; i < PUFFS; i++ )
