@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "gl_cvars.h"
 #include "gl_effect_lights.h"
 #include "gl_blast.h"
+#include "gl_energywave.h"
 #include "effect_light_set.h"
 #include "enginecallback.h"
 #include "beamdef.h"
@@ -177,6 +178,11 @@ bool EffectLights_AddEntity( const cl_entity_t *entity )
 	return replaced;
 }
 
+void EffectLights_AddLight( int key, const Vector &origin, float radius, const Vector &color )
+{
+	AddLight( key, origin, radius, color, false, 100.0f );
+}
+
 static void AddBeam( int key, const light_source_t &source, const Vector &start, const Vector &end, const color24 &color, float amount )
 {
 	const float length = ( end - start ).Length();
@@ -282,6 +288,7 @@ void EffectLights_Update( void )
 	{
 		AddTemporaryBeams();
 		AddEntityLights();
+		EnergyWave_AddLights();
 	}
 
 	std::sort( g_candidates.begin(), g_candidates.end(), []( const candidate_t &a, const candidate_t &b ) { return a.score != b.score ? a.score > b.score : a.key < b.key; });

@@ -85,6 +85,14 @@ void main( void )
 		color.rgb = mix( color.rgb, vec3( 1.0 ), glow * glow ) * 1.5;
 		color.a *= glow * glow;
 	}
+	else if( shape > 4.5 )
+	{
+		// energy wave: the texture flows, green is its body and red its glow
+		vec2 flow = vec2( sin( uv.y * 17.0 + age * 9.0 ), sin( uv.x * 23.0 - age * 7.0 )) * 0.012;
+		vec4 tex = texture2D( u_ColorMap, clamp( uv + flow, vec2( 0.0 ), vec2( 1.0 )));
+		color.rgb = color.rgb * tex.g + vec3( tex.r * tex.r * 0.35 );
+		color.a *= tex.a;
+	}
 	else
 	{
 		// shock wave: a ring which shows the picture behind it, pushed outwards
@@ -111,7 +119,7 @@ void main( void )
 	// the picture behind a shock wave already has its fog
 	if( additive )
 		color.rgb *= FogVisibility( u_FogParams, dist );
-	else if( shape < 3.5 )
+	else if( shape < 3.5 || shape > 4.5 )
 		color.rgb = CalculateFog( color.rgb, u_FogParams, dist );
 
 	gl_FragColor = color;

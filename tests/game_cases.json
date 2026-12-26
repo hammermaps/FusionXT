@@ -67,5 +67,15 @@
 			"-|entity_fire ex|sleep 2|developer 1|entity_list|sleep 1"
 		],
 		"expect": ["[0-9]+ gib\\b"]
+	},
+	{
+		"name": "energy_wave",
+		"map": "weather_demo",
+		"steps": [
+			"-|setpos -520 256 90|god|sleep 1",
+			"-|entity_create env_energywave origin \"-300 256 60\" targetname wv radius 600 speed 600|sleep 1",
+			"-|entity_fire wv|sleep 0.6|snd_muffle|sleep 2"
+		],
+		"expect": ["\"snd_muffle\" is \"0\\.[0-9]*[1-9]"]
 	}
 ]

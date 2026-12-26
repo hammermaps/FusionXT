@@ -66,6 +66,7 @@ extern int gmsgSkyClouds;
 extern int gmsgNightVision;
 extern int gmsgVisualFx;
 extern int gmsgPressure;
+extern int gmsgEnergyWave;
 
 // ringing ears, blurred sight and shaken view around the place; size 1 is a grenade
 void UTIL_PressureWave( const Vector &origin, float size );

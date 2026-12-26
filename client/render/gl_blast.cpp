@@ -303,6 +303,7 @@ static void AddPoints( const Vector (&points)[4], int shape, float age, float se
 	quad.age = age;
 	quad.seed = seed;
 	quad.soft = soft;
+	quad.uv[0] = quad.uv[1] = 0.0f, quad.uv[2] = quad.uv[3] = 1.0f;
 
 	CTransEntry entry;
 	entry.SetRenderParticle( quad, color, tr.whiteTexture, rendermode );

@@ -790,13 +790,24 @@ void R_RenderParticlePrimitive( CSolidEntry *entry )
 
 	static const float corners[4][2] = { { 0.0f, 1.0f }, { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f } };
 
+	// shells are seen from inside and outside, and they show a part of their texture
+	const bool energy = quad.shape == PARTICLE_ENERGY;
+	const float uv[4] = { energy ? quad.uv[0] : 0.0f, energy ? quad.uv[1] : 0.0f, energy ? quad.uv[2] : 1.0f, energy ? quad.uv[3] : 1.0f };
+	if( energy )
+		GL_Cull( GL_NONE );
+
 	pglBegin( GL_QUADS );
 	for( int i = 0; i < 4; i++ )
 	{
-		pglTexCoord4f( corners[i][0], corners[i][1], quad.age, quad.seed );
+		// the first corner is the lower one of the left side, v1 of a shell is its top
+		const float u = corners[i][0] > 0.5f ? uv[2] : uv[0];
+		const float v = energy ? ( corners[i][1] > 0.5f ? uv[1] : uv[3] ) : corners[i][1];
+		pglTexCoord4f( u, v, quad.age, quad.seed );
 		pglVertex3fv( quad.verts[i] );
 	}
 	pglEnd();
+	if( energy )
+		GL_Cull( GL_FRONT );
 
 	GL_BindShader( NULL );
 	r_stats.num_flushes_total++;

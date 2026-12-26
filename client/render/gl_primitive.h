@@ -33,6 +33,7 @@ enum
 	PARTICLE_FIRE,
 	PARTICLE_FLASH,
 	PARTICLE_SHOCKWAVE,	// bends the picture behind it
+	PARTICLE_ENERGY,	// part of a texture which flows (gl_energywave.cpp)
 };
 
 // quad of a particle with a shader: soft border, procedural smoke or fire
@@ -43,6 +44,7 @@ struct particle_quad_t
 	float	age;		// 0 - 1
 	float	seed;		// 0 - 1
 	float	soft;		// distance over which the quad fades into a surface
+	float	uv[4];		// part of the texture, used by PARTICLE_ENERGY
 };
 
 //#pragma pack(1)

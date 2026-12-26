@@ -22,6 +22,7 @@ void R_SetFlashlightBattery( float battery );
 #include "gl_precipitation.h"
 #include "gl_effect_lights.h"
 #include "gl_blast.h"
+#include "gl_energywave.h"
 #include "r_weather.h"
 #include "render_api/renderer_public.h"
 #include "render_api/renderer_callbacks.h"
@@ -64,6 +65,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	UTIL_RemoveAurora,
 	Blast_ApplyShake,
 	Blast_Wave,
+	EnergyWave_Start,
 	R_GunSmoke,
 	R_SetupRain,
 	R_SetFog,

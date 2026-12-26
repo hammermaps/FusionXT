@@ -1274,6 +1274,7 @@ void CParticleSystem :: DrawParticle( CParticle *part, const vec3_t &right, cons
 			quad.age = part->age_death > 0.0f ? bound( 0.0f, part->age / part->age_death, 1.0f ) : 0.0f;
 			quad.seed = part->m_fSeed;
 			quad.soft = type->m_flSoft;
+			quad.uv[0] = quad.uv[1] = 0.0f, quad.uv[2] = quad.uv[3] = 1.0f;
 			entry.SetRenderParticle( quad, partColor, hTexture, type->m_iRenderMode );
 		}
 		else entry.SetRenderPrimitive( point, partColor, hTexture, type->m_iRenderMode );

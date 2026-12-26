@@ -16,4 +16,6 @@ void EffectLights_Init( void );		// registers the commands
 void EffectLights_NewMap( void );
 bool EffectLights_AddEntity( const cl_entity_s *entity );	// true: its sprite is replaced by an explosion effect
 void EffectLights_AddBeamEntity( const cl_entity_s *beam );
+// a light of another effect, only valid while EffectLights_Update runs
+void EffectLights_AddLight( int key, const Vector &origin, float radius, const Vector &color );
 void EffectLights_Update( void );	// puts the most important ones into tr.dlights

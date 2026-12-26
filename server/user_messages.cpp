@@ -25,6 +25,7 @@ int gmsgSkyClouds = 0;
 int gmsgNightVision = 0;
 int gmsgVisualFx = 0;
 int gmsgPressure = 0;
+int gmsgEnergyWave = 0;
 int gmsgWeaponLimit = 0;
 int gmsgInventory = 0;
 int gmsgHudHint = 0;
@@ -153,6 +154,7 @@ void LinkUserMessages()
 	gmsgWeaponLimit = REG_USER_MSG("WeaponLimit", 4);
 	gmsgVisualFx = REG_USER_MSG("VisualFx", -1);
 	gmsgPressure = REG_USER_MSG("Pressure", -1);
+	gmsgEnergyWave = REG_USER_MSG("EnergyWave", -1);
 }
 void UTIL_PressureWave( const Vector &origin, float size )
 {

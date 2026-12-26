@@ -2132,6 +2132,22 @@
 	]
 ]
 
+@PointClass base(Targetname, Target) color(64 255 96) = env_energywave : "Wall of energy which runs outwards"
+[
+	radius(integer) : "Radius it reaches" : 1000
+	speed(integer) : "Units a second" : 700
+	height(integer) : "Height of a wall on the origin, 0 = a sphere" : 0
+	rendercolor(color255) : "Color" : "64 255 96"
+	damage(string) : "Damage on contact" : "0"
+	blind(string) : "Seconds the player is blinded" : "1.5"
+	blindalpha(integer) : "Strength of the blinding (0-255)" : 160
+	pressure(string) : "Wave the player feels (1 = grenade)" : "1"
+	spawnflags(flags) =
+	[
+		1 : "Only once" : 0
+	]
+]
+
 @PointClass base(Targetname) = env_shockwave : "Shockwave"
 [
 	m_iszPosition(string) : "Position" : "" : "Map value, this entity if empty"
