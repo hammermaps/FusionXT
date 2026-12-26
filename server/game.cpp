@@ -565,6 +565,8 @@ void GameDLLInit( void )
 	CVAR_REGISTER (&decalfrequency);
 	CVAR_REGISTER (&teamlist);
 	CVAR_REGISTER (&teamoverride);
+	static cvar_t npc_active_after_combat = { "npc_active_after_combat", "0", FCVAR_SERVER };
+	CVAR_REGISTER( &npc_active_after_combat );
 	CVAR_REGISTER (&defaultteam);
 	CVAR_REGISTER (&allowmonsters);
 

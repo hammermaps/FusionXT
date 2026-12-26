@@ -21,6 +21,8 @@ All monsters have these keys in addition to the usual ones. [monstermaker](entit
 | `soundmask` | Sounds the monster hears: 1 combat, 2 world, 4 player, 8 carcass, 16 meat, 32 danger, 64 garbage. -1 hears nothing, 1024 plus others removes these from the usual ones. |
 | `minhullsize`, `maxhullsize` | Corners of the box, for example `-16 -16 0` and `16 16 72`. |
 | `followage_policy` | Allies: 1 follows only by script and ignores use, 2 declines instead. |
+| `followfailpolicy` | Allies that cannot keep up: 0 and 1 keep trying, 2 stops following, 3 runs to the path node nearest to the leader. |
+| `active_alert` | After a fight and before it is idle again the monster goes to look where else it hears fighting: 1 never, 2 always, 0 as the cvar `npc_active_after_combat` says (off). |
 
 | Spawnflag | Meaning |
 | --- | --- |
@@ -55,3 +57,5 @@ It works for all monsters that walk or fly, those of Opposing Force included, an
 
 `info_bigmomma` with flag 4 makes Big Momma forget its enemies on arrival, `monster_bigmomma` with flag 1024 lays no headcrabs.
 `func_tracktrain` with `touch_proxy_name` has a point of that name following it.
+
+An ally that stands in the way of a follower, or of a monster on its way to a script, steps aside.

@@ -139,6 +139,7 @@ BEGIN_DATADESC( CBaseMonster )
 	DEFINE_KEYFIELD( m_iPrisonerTo, FIELD_INTEGER, "prisonerto" ),
 	DEFINE_KEYFIELD( m_iIgnoredBy, FIELD_INTEGER, "ignoredby" ),
 	DEFINE_KEYFIELD( m_iGibPolicy, FIELD_INTEGER, "gib_policy" ),
+	DEFINE_KEYFIELD( m_iActiveAlert, FIELD_INTEGER, "active_alert" ),
 	DEFINE_KEYFIELD( m_iFreeRoam, FIELD_INTEGER, "freeroam" ),
 	DEFINE_KEYFIELD( m_fReverseRelationship, FIELD_BOOLEAN, "is_player_ally" ),
 	DEFINE_FIELD( m_HackedGunPos, FIELD_VECTOR ),
@@ -1950,6 +1951,11 @@ void CBaseMonster :: Move ( float flInterval )
 		if (pBlocker)
 		{
 			DispatchBlocked( edict(), pBlocker->edict() );
+
+			// on the way of a script or to someone it follows: an ally in the way steps aside
+			CBaseMonster *pInTheWay = pBlocker->MyMonsterPointer();
+			if( pInTheWay && ( m_pCine || m_hTargetEnt != 0 ))
+				pInTheWay->MoveOutOfTheWay( this );
 		}
 
 		if ( pBlocker && m_moveWaitTime > 0 && pBlocker->IsMoving() && !pBlocker->IsPlayer() && (gpGlobals->time-m_flMoveWaitFinished) > 3.0 )
@@ -3169,7 +3175,7 @@ void CBaseMonster :: KeyValue( KeyValueData *pkvd )
 		|| ReadStringKey( pkvd, "gibmodel", m_iszGibModel ) || ReadStringKey( pkvd, "m_iszGibModel", m_iszGibModel )
 		|| ReadKey( pkvd, "field_of_view", m_flCustomFieldOfView ) || ReadKey( pkvd, "soundmask", m_iSoundMask )
 		|| ReadKey( pkvd, "prisonerto", m_iPrisonerTo ) || ReadKey( pkvd, "ignoredby", m_iIgnoredBy )
-		|| ReadKey( pkvd, "gib_policy", m_iGibPolicy ) || ReadKey( pkvd, "freeroam", m_iFreeRoam ) || ReadKey( pkvd, "is_player_ally", m_fReverseRelationship )
+		|| ReadKey( pkvd, "gib_policy", m_iGibPolicy ) || ReadKey( pkvd, "active_alert", m_iActiveAlert ) || ReadKey( pkvd, "freeroam", m_iFreeRoam ) || ReadKey( pkvd, "is_player_ally", m_fReverseRelationship )
 		|| ReadKey( pkvd, "classify", m_iClass ))
 	{
 		if( m_flCustomFieldOfView < -1.0f || m_flCustomFieldOfView >= 1.0f )
@@ -3818,4 +3824,11 @@ void CMonsterTarget::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		else
 			pev->health = 1;
 	}
+}
+
+bool CBaseMonster :: IsActiveAfterCombat( void )
+{
+	if( m_iActiveAlert == ACTIVE_ALERT_ALWAYS )
+		return true;
+	return m_iActiveAlert == ACTIVE_ALERT_DEFAULT && CVAR_GET_FLOAT( "npc_active_after_combat" ) != 0.0f;
 }

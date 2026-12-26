@@ -15,6 +15,11 @@
 #ifndef TALKMONSTER_H
 #define TALKMONSTER_H
 
+#define FOLLOW_FAIL_DEFAULT	0	// keeps trying
+#define FOLLOW_FAIL_REGULAR	1
+#define FOLLOW_FAIL_STOP	2	// stops following
+#define FOLLOW_FAIL_NEAREST	3	// runs to the path node nearest to its leader
+
 #ifndef MONSTERS_H
 #include "monsters.h"
 #endif
@@ -189,6 +194,8 @@ public:
 	float		m_useTime;		// Don't allow +USE until this time
 	enum { FOLLOW_DEFAULT = 0, FOLLOW_SCRIPTED, FOLLOW_SCRIPTED_DECLINE };
 	int	m_iFollowPolicy;	// FOLLOW_SCRIPTED: only the map can make it follow
+	int	m_iFollowFailPolicy;	// FOLLOW_FAIL_*, what it does when it cannot keep up
+	void	MoveOutOfTheWay( CBaseMonster *pOther ) override;
 	int		m_iszUse;			// Custom +USE sentence group (follow)
 	int		m_iszUnUse;		// Custom +USE sentence group (stop following)
 	int		m_iszDecline;		// Custom +USE sentence group (refuse to follow) LRC

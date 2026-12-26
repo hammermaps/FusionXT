@@ -18,6 +18,7 @@
 #include	"monsters.h"
 #include	"schedule.h"
 #include	"talkmonster.h"
+#include	"nodes.h"
 #include	"defaultai.h"
 #include	"scriptevent.h"
 #include	"scripted_sequence.h"
@@ -34,6 +35,7 @@ float	CTalkMonster::g_talkWaitTime = 0;		// time delay until it's ok to speak: u
 
 BEGIN_DATADESC( CTalkMonster )
 	DEFINE_KEYFIELD( m_iFollowPolicy, FIELD_INTEGER, "followage_policy" ),
+	DEFINE_KEYFIELD( m_iFollowFailPolicy, FIELD_INTEGER, "followfailpolicy" ),
 	DEFINE_FIELD( m_bitsSaid, FIELD_INTEGER ),
 	DEFINE_FIELD( m_nSpeak, FIELD_INTEGER ),
 	DEFINE_FIELD( m_useTime, FIELD_TIME ),
@@ -345,6 +347,26 @@ Schedule_t	slTlkIdleEyecontact[] =
 };
 
 
+// to the path node nearest to the one it follows, when the direct way failed
+static Task_t tlFollowNearestNode[] =
+{
+	{ TASK_STOP_MOVING,					(float)0 },
+	{ TASK_GET_PATH_TO_LASTPOSITION,	(float)0 },
+	{ TASK_RUN_PATH,					(float)0 },
+	{ TASK_WAIT_FOR_MOVEMENT,			(float)0 },
+};
+
+static Schedule_t slFollowNearestNode[] =
+{
+	{
+		tlFollowNearestNode,
+		ARRAYSIZE( tlFollowNearestNode ),
+		bits_COND_NEW_ENEMY | bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_HEAR_SOUND,
+		bits_SOUND_DANGER,
+		"FollowNearestNode"
+	},
+};
+
 DEFINE_CUSTOM_SCHEDULES( CTalkMonster )
 {
 	slIdleResponse,
@@ -358,6 +380,7 @@ DEFINE_CUSTOM_SCHEDULES( CTalkMonster )
 	slTlkIdleWatchClient,
 	&slTlkIdleWatchClient[ 1 ],
 	slTlkIdleEyecontact,
+	slFollowNearestNode,
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CTalkMonster, CBaseMonster );
@@ -1311,6 +1334,25 @@ Schedule_t* CTalkMonster :: GetScheduleOfType ( int Type )
 {
 	switch( Type )
 	{
+	case SCHED_FAIL:
+		// a follow schedule has failed
+		if( IsFollowing() && m_pSchedule && FStrEq( m_pSchedule->pName, "Follow" ))
+		{
+			if( m_iFollowFailPolicy == FOLLOW_FAIL_STOP )
+				StopFollowing( FALSE );
+			else if( m_iFollowFailPolicy == FOLLOW_FAIL_NEAREST && WorldGraph.m_fGraphPresent )
+			{
+				const int node = WorldGraph.FindNearestNode( m_hTargetEnt->GetAbsOrigin(), this );
+				ALERT( at_aiconsole, "%s cannot keep up, node %i\n", GetClassname(), node );
+				if( node >= 0 )
+				{
+					m_vecLastPosition = WorldGraph.m_pNodes[node].m_vecOrigin;
+					return slFollowNearestNode;
+				}
+			}
+		}
+		break;
+
 	case SCHED_MOVE_AWAY:
 		return slMoveAway;
 
@@ -1620,6 +1662,11 @@ void CTalkMonster::KeyValue( KeyValueData *pkvd )
 		m_iFollowPolicy = atoi(pkvd->szValue);
 		pkvd->fHandled = TRUE;
 	}
+	else if (FStrEq(pkvd->szKeyName, "followfailpolicy"))
+	{
+		m_iFollowFailPolicy = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
 	else if (FStrEq(pkvd->szKeyName, "UseSentence"))
 	{
 		m_iszUse = ALLOC_STRING(pkvd->szValue);
@@ -1666,3 +1713,14 @@ void CTalkMonster::ApplyCustomSentences( void )
 }
 
 
+
+void CTalkMonster :: MoveOutOfTheWay( CBaseMonster *pOther )
+{
+	if( !IsAlive() || IsTalking() || m_MonsterState == MONSTERSTATE_SCRIPT || m_MonsterState == MONSTERSTATE_COMBAT )
+		return;
+	if( FBitSet( pev->spawnflags, SF_MONSTER_IGNORE_PUSH ) || IRelationship( pOther ) != R_AL )
+		return;
+
+	SetConditions( bits_COND_CLIENT_PUSH );
+	MakeIdealYaw( pOther->GetAbsOrigin() );
+}

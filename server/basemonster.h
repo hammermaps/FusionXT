@@ -123,6 +123,10 @@ public:
 	int		m_iIgnoredBy;	// class that doesn't attack
 	int		m_iGibPolicy;	// GIB_POLICY_*
 	int		m_iFreeRoam;	// FREEROAM_*, wandering between the nodes of the map
+	int		m_iActiveAlert;	// ACTIVE_ALERT_*, looks after fight sounds once it has fought
+	bool		IsActiveAfterCombat( void );
+	// another one that cannot pass asks to be let through
+	virtual void	MoveOutOfTheWay( CBaseMonster *pOther ) {}
 	Schedule_t	*GetFreeroamSchedule( void );
 	Schedule_t	*GetFailSchedule( int type );	// of TASK_SET_FAIL_SCHEDULE
 	BOOL		m_fReverseRelationship;	// allies become enemies and the other way round

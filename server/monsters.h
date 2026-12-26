@@ -114,6 +114,12 @@ BOOL FBoxVisible ( entvars_t *pevLooker, entvars_t *pevTarget, Vector &vecTarget
 #define bits_MEMORY_MOVE_FAILED			( 1 << 5 )// Movement has already failed
 #define bits_MEMORY_FLINCHED			( 1 << 6 )// Has already flinched
 #define bits_MEMORY_KILLED				( 1 << 7 )// HACKHACK -- remember that I've already called my Killed()
+#define bits_MEMORY_ACTIVE_AFTER_COMBAT	( 1 << 16 )// has fought and was not idle since
+
+#define ACTIVE_ALERT_DEFAULT	0	// the cvar npc_active_after_combat decides
+#define ACTIVE_ALERT_NEVER	1
+#define ACTIVE_ALERT_ALWAYS	2
+
 #define bits_MEMORY_CUSTOM4				( 1 << 28 )	// Monster-specific memory
 #define bits_MEMORY_CUSTOM3				( 1 << 29 )	// Monster-specific memory
 #define bits_MEMORY_CUSTOM2				( 1 << 30 )	// Monster-specific memory

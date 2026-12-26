@@ -1675,6 +1675,14 @@ Schedule_t *CBaseMonster :: GetSchedule ( void )
 
 			else if ( HasConditions ( bits_COND_HEAR_SOUND ) )
 			{
+				// after a fight it goes and looks where else there is fighting
+				if( HasMemory( bits_MEMORY_ACTIVE_AFTER_COMBAT ) && IsActiveAfterCombat( ))
+				{
+					CSound *pSound = PBestSound();
+					if( pSound && FBitSet( pSound->m_iType, bits_SOUND_COMBAT ) && !FBitSet( pSound->m_iType, bits_SOUND_DANGER )
+						&& !( FBitSet( pSound->m_iType, bits_SOUND_PLAYER ) && IRelationship( UTIL_PlayerByIndex( 1 )) == R_AL ))
+						return GetScheduleOfType( SCHED_INVESTIGATE_SOUND );
+				}
 				return GetScheduleOfType( SCHED_ALERT_FACE );
 			}
 			else

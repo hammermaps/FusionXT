@@ -208,6 +208,9 @@ static void Cmd_EntInfo_f( void )
 			CSquadMonster *squad = monster->MySquadMonsterPointer();
 			EntityPrint( "      hears=0x%x capabilities=0x%x blood=%i squad=%i\n", monster->HeardSounds(), monster->m_afCapability, monster->BloodColor(),
 				squad && squad->InSquad() ? squad->MySquadLeader()->SquadCount() : 0 );
+			EntityPrint( "      schedule=\"%s\" task=%i target=\"%s\" enemy=\"%s\" state=%i\n", monster->m_pSchedule ? monster->m_pSchedule->pName : "", monster->m_iScheduleIndex,
+				monster->m_hTargetEnt != NULL ? monster->m_hTargetEnt->GetClassname() : "",
+				monster->m_hEnemy != NULL ? monster->m_hEnemy->GetClassname() : "", monster->m_MonsterState );
 		}
 		EntityPrint( "      rendermode=%i renderamt=%.0f renderfx=%i color=%.0f %.0f %.0f health=%.1f armor=%.1f/%.1f nextthink=%.2f (now %.2f)\n",
 			pev->rendermode, pev->renderamt, pev->renderfx, pev->rendercolor.x, pev->rendercolor.y, pev->rendercolor.z,

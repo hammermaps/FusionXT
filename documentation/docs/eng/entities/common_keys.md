@@ -625,6 +625,8 @@ Includes [Targetname](#targetname), [Targetx](#targetx), [Parent](#parent), [Ang
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
 | `followage_policy` | choices | Follows the player: 0 = When used, 1 = Only by script, use does nothing, 2 = Only by script, use is declined | 0 |
+| `followfailpolicy` | choices | If it cannot keep up: 0 = Keep trying, 2 = Stop following, 3 = Run to the path node nearest to the leader | 0 |
+| `active_alert` | choices | Looks after fight sounds once it has fought: 0 = As the cvar npc_active_after_combat says, 1 = Never, 2 = Always | 0 |
 | `UseSentence` | String | Use Sentence |  |
 | `UnUseSentence` | String | Un-Use Sentence |  |
 | `RefusalSentence` | String | Refusal Sentence |  |

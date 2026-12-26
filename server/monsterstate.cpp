@@ -31,6 +31,11 @@
 //=========================================================
 void CBaseMonster :: SetState ( MONSTERSTATE State )
 {
+	if( State == MONSTERSTATE_COMBAT || State == MONSTERSTATE_IDLE )
+		Forget( bits_MEMORY_ACTIVE_AFTER_COMBAT );
+	else if( State == MONSTERSTATE_ALERT && m_MonsterState == MONSTERSTATE_COMBAT )
+		Remember( bits_MEMORY_ACTIVE_AFTER_COMBAT );
+
 /*
 	if ( State != m_MonsterState )
 	{
