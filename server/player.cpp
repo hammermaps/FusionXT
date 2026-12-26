@@ -26,6 +26,7 @@
 #include "cbase.h"
 #include "entity_templates.h"
 #include "player_templates.h"
+#include "filesystem_utils.h"
 #include "env_weather.h"
 #include "player.h"
 #include "monster_info.h"
@@ -1852,8 +1853,35 @@ void CBasePlayer :: UpdateKeyCatchers( void )
 #define	CLIMB_PUNCH_X			-7  // how far to 'punch' client X axis when climbing
 #define CLIMB_PUNCH_Z			7	// how far to 'punch' client Z axis when climbing
 
+// Wet or snowy steps for a player under the open sky while the weather of the map runs
+void CBasePlayer::UpdateWeatherSteps( void )
+{
+	if( m_flNextWeatherCheck > gpGlobals->time && m_flNextWeatherCheck < gpGlobals->time + 1.0f )
+		return;
+	m_flNextWeatherCheck = gpGlobals->time + 0.3f;
+
+	int kind = 0;
+	weather_state_t weather;
+	if( CVAR_GET_FLOAT( "sv_weather_footsteps" ) != 0.0f && Weather_GetGlobal( weather ) && weather.dripsPerSecond > 0 )
+	{
+		TraceResult tr;
+		const Vector start = GetAbsOrigin();
+		UTIL_TraceLine( start, start + Vector( 0, 0, 8192 ), ignore_monsters, edict(), &tr );
+		if( UTIL_PointContents( tr.vecEndPos ) == CONTENTS_SKY )
+		{
+			// the steps in snow come with the data of Opposing Force
+			if( !weather.snow )
+				kind = 1;
+			else if( fs::FileExists( "sound/player/pl_snow1.wav" ))
+				kind = 2;
+		}
+	}
+	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "wt", va( "%d", kind ));
+}
+
 void CBasePlayer::PreThink(void)
 {
+	UpdateWeatherSteps();
 	int buttonsChanged = (m_afButtonLast ^ pev->button);	// These buttons have changed this frame
 	
 	// Debounced button codes for pressed/released
@@ -3282,6 +3310,15 @@ void CBasePlayer :: CheckCompatibility( void )
 
 void CBasePlayer :: Precache( void )
 {
+	for( const char *kind : { "slosh", "snow" } )
+	{
+		for( int i = 1; i <= 4; i++ )
+		{
+			const std::string name = std::string( "player/pl_" ) + kind + std::to_string( i ) + ".wav";
+			if( fs::FileExists(( "sound/" + name ).c_str( )))
+				UTIL_PrecacheSound( name.c_str( ));
+		}
+	}
 	// in the event that the player JUST spawned, and the level node graph
 	// was loaded, fix all of the node graph pointers before the game starts.
 	

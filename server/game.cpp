@@ -519,6 +519,8 @@ void GameDLLInit( void )
 	g_psv_stepsize = CVAR_GET_POINTER( "sv_stepsize" );
 	CVAR_REGISTER( &g_sync_physic );
 	CVAR_REGISTER( &g_far_movers );
+	static cvar_t weatherSteps = { "sv_weather_footsteps", "1", FCVAR_SERVER };
+	CVAR_REGISTER( &weatherSteps );
 	CVAR_REGISTER( &g_physics_gibs );
 	CVAR_REGISTER( &g_blast_debris );
 	CVAR_REGISTER( &g_physics_items );

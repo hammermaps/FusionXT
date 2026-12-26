@@ -193,6 +193,16 @@ void PM_PlayStepSound(int step, float fvol)
 	const char *sound = COM_MatdefStepSound(PM_StepMaterial(step), leftFoot, irand);
 	if (sound)
 		pmove->PM_PlaySound(CHAN_BODY, sound, fvol, ATTN_NORM, 0, PITCH_NORM);
+
+	// out in the rain or snow, the server tells by "wt"; the ground sound stays
+	const int weather = step == STEP_MATERIAL ? atoi( pmove->PM_Info_ValueForKey( pmove->physinfo, "wt" )) : 0;
+	if( weather )
+	{
+		static const char *rain[] = { "player/pl_slosh1.wav", "player/pl_slosh2.wav", "player/pl_slosh3.wav", "player/pl_slosh4.wav" };
+		static const char *snow[] = { "player/pl_snow1.wav", "player/pl_snow2.wav", "player/pl_snow3.wav", "player/pl_snow4.wav" };
+		const char *extra = ( weather == 2 ? snow : rain )[irand & 3];
+		pmove->PM_PlaySound( CHAN_STATIC, extra, fvol * ( weather == 2 ? 1.0f : 0.4f ), ATTN_NORM, 0, PITCH_NORM );
+	}
 }
 
 /*

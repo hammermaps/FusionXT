@@ -195,6 +195,8 @@ public:
 	string_t	m_iszPlayerTemplate;	// name in templates/player.json, 0: "default"
 	void		ApplyPlayerTemplate( string_t name );
 	void		SendHudColors( void );
+	void		UpdateWeatherSteps( void );
+	float		m_flNextWeatherCheck = 0.0f;
 
 	float		m_flMaxArmor;		// 0: that of the game features
 	float		m_flArmorStrength;		// health points that a point of armor protects, 0: usual
