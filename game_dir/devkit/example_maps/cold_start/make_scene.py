@@ -519,6 +519,23 @@ def people():
 		point("info_node", nx, ny, nz)
 
 
+def cascade():
+	"""A scripted flight while the experiment below ground goes wrong: the wave breaks out of the crater.
+
+	Started by the name "cascade". The camera flies towards it and is caught by the wave.
+	"""
+	x, y = 800, 800
+	point("env_energywave", x, y, ground(x, y) + 40, targetname="cascade_wave", radius=4200, speed=620, column=2200,
+		shake=5, blind=0, pressure=0)
+	point("info_target", x, y, ground(x, y) + 420, targetname="cascade_view")
+	# hidden HUD, player frozen and safe, flies to the first corner too, looks at the target from the start
+	point("trigger_camera", -2500, -2250, 620, targetname="cascade_cam", target="cascade_view", moveto="cascade_path1",
+		wait=12, spawnflags=4 | 8 | 256 | 16384 | 32768, turnspeed=60, acceleration=200, deceleration=200)
+	for number, (cx, cy, cz, speed) in enumerate(((-1900, -1750, 700, 220), (-1150, -1300, 800, 260), (-500, -1000, 880, 200), (0, -850, 900, 120)), 1):
+		point("path_corner", cx, cy, cz, targetname=f"cascade_path{number}", target=f"cascade_path{number + 1}" if number < 4 else "", speed=speed)
+	point("multi_manager", -2500, -2250, 560, targetname="cascade", cascade_cam=0.01, cascade_wave=2.5)
+
+
 def main():
 	for line in open(sys.argv[1]):
 		x, y, z = (float(v) for v in line.split())
@@ -527,6 +544,7 @@ def main():
 	portal()
 	surface()
 	people()
+	cascade()
 	point("light_environment", 0, 0, 900, angles="0 238 0", pitch=-9, _light="255 122 62 260", _diffuse_light="134 112 146 480")
 	keys = dict(wad="coldstart.wad;zhlt.wad", skyname="cs_dusk", message="Cold Start", maxrange=16384, fog="86 44 50 5", fog_start=1100, fog_height=260, sky_sun=0, mapversion=220, _format="pxwm")
 	with open(sys.argv[2], "w", newline="\n") as f:

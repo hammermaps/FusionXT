@@ -36,7 +36,8 @@ env_energywave: radius 12000, speed 1800, column 4000, shake 6, blind 0, pressur
 ```
 
 Above a radius of 3000 the start sound is `EnergyWave.StartHuge`, which is deep and heard everywhere.
-Run the flight itself with `trigger_camera` and `path_corner`.
+Run the flight itself with `trigger_camera` and `path_corner`, and start both with a `multi_manager`.
+The example map [cold_start](../example_maps.md) has such a scene.
 
 The sounds are `EnergyWave.Start` and `EnergyWave.Hit` (see [sound scripts](../sound_scripts.md)).
 The pictures are `gfx/effects/energywave_wall.png` (a strip which closes around, crest near the top) and

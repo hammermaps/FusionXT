@@ -8926,6 +8926,69 @@
 "origin" "2900 -1616 -240"
 }
 {
+"classname" "env_energywave"
+"origin" "800 800 -230"
+"targetname" "cascade_wave"
+"radius" "4200"
+"speed" "620"
+"column" "2200"
+"shake" "5"
+"blind" "0"
+"pressure" "0"
+}
+{
+"classname" "info_target"
+"origin" "800 800 150"
+"targetname" "cascade_view"
+}
+{
+"classname" "trigger_camera"
+"origin" "-2500 -2250 620"
+"targetname" "cascade_cam"
+"target" "cascade_view"
+"moveto" "cascade_path1"
+"wait" "12"
+"spawnflags" "49420"
+"turnspeed" "60"
+"acceleration" "200"
+"deceleration" "200"
+}
+{
+"classname" "path_corner"
+"origin" "-1900 -1750 700"
+"targetname" "cascade_path1"
+"target" "cascade_path2"
+"speed" "220"
+}
+{
+"classname" "path_corner"
+"origin" "-1150 -1300 800"
+"targetname" "cascade_path2"
+"target" "cascade_path3"
+"speed" "260"
+}
+{
+"classname" "path_corner"
+"origin" "-500 -1000 880"
+"targetname" "cascade_path3"
+"target" "cascade_path4"
+"speed" "200"
+}
+{
+"classname" "path_corner"
+"origin" "0 -850 900"
+"targetname" "cascade_path4"
+"target" ""
+"speed" "120"
+}
+{
+"classname" "multi_manager"
+"origin" "-2500 -2250 560"
+"targetname" "cascade"
+"cascade_cam" "0.01"
+"cascade_wave" "2.5"
+}
+{
 "classname" "light_environment"
 "origin" "0 0 900"
 "angles" "0 238 0"

@@ -16,6 +16,10 @@ pxrad -fastsky -bounce 4 "$PWD/cold_start"
 
 Call the compilers with their path in `sdk/`. The map sets `_format pxwm` itself. Start it with `+map cold_start`.
 
+A scripted flight shows the experiment below ground going wrong: a camera flies towards the crater,
+an [energy wave](./entities/env_energywave.md) with its pillar of light breaks out and catches it. It is
+started by the name `cascade` (console: `entity_fire cascade`); a map can fire that name with any trigger.
+
 To change the landscape, edit `terrain.json` or `make_scene.py` in `example_maps/cold_start/` and run `build.sh` there; this needs the repository.
 
 ## map2mdl
