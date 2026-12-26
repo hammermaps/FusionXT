@@ -1,0 +1,40 @@
+From eb63c3ad48511d093a6dfa7c3e2719ceb1e0d80a Mon Sep 17 00:00:00 2001
+From: Lucas <godkiller_nt@hammermaps.de>
+Date: Sat, 26 Dec 2026 23:44:04 +0100
+Subject: [PATCH] Return from Xen to an earth target farther than 8192 units
+
+GetDisplacerEarthTarget started with 8192 as the smallest distance so far. With all
+info_displacer_earth_target farther from the point where the player left, none was
+found: the displacer only played its refusal sound and trigger_xen_return did
+nothing, so the player stayed in Xen.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TcjbSXot2FWqjyM2gDcuPG
+---
+ dlls/triggers.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/dlls/triggers.cpp b/dlls/triggers.cpp
+index 6ac11fe3..2dd05cef 100644
+--- a/dlls/triggers.cpp
++++ b/dlls/triggers.cpp
+@@ -20,6 +20,7 @@
+ 
+ */
+ 
++#include <cfloat>
+ #include "extdll.h"
+ #include "util.h"
+ #include "cbase.h"
+@@ -5391,7 +5392,7 @@ LINK_ENTITY_TO_CLASS(info_displacer_earth_target, CDisplacerTarget)
+ 
+ CBaseEntity* GetDisplacerEarthTarget(CBaseEntity* pOther)
+ {
+-	float flMinDist = 8192;
++	float flMinDist = FLT_MAX;	// the nearest one, however far it is
+ 	CBaseEntity* pEarthTarget = nullptr;
+ 	CBasePlayer* pPlayer = nullptr;
+ 	if (pOther && pOther->IsPlayer())
+-- 
+2.43.0
+

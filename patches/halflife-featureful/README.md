@@ -31,6 +31,7 @@ Each patch can also be used alone, only 0008 needs 0007.
 | 0015 | `scripted_tanksequence` with "Don't turn": the tank turns to the angles `0 0 0` | Keeps its direction | `t_turn` |
 | 0016 | `scripted_tanksequence` without an enemy: the next trigger, when there is one, only stops the sequence | The next trigger starts it | `t_enemy` |
 | 0017 | `env_rope` without the key `segments`: the server crashes, signal 11 | Rope of 16 segments, the default of the FGD | `rope_noseg` |
+| 0018 | All `info_displacer_earth_target` farther than 8192 units from the point where the player left: `trigger_xen_return` does nothing and the displacer refuses, the player stays in Xen | The nearest target, however far it is | `disp_far` |
 
 ## How it was tested
 
