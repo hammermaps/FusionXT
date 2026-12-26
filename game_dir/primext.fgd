@@ -2141,6 +2141,9 @@
 	damage(string) : "Damage on contact" : "0"
 	blind(string) : "Seconds the player is blinded" : "1.5"
 	blindalpha(integer) : "Strength of the blinding (0-255)" : 160
+	opacity(string) : "Opacity (0-1)" : "1"
+	column(integer) : "Height of a pillar of light over the centre, 0 = none" : 0
+	shake(string) : "Shaking of the screen (0-16)" : "0"
 	pressure(string) : "Wave the player feels (1 = grenade)" : "1"
 	spawnflags(flags) =
 	[

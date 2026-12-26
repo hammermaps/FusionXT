@@ -89,7 +89,12 @@ void main( void )
 	{
 		// energy wave: the texture flows, green is its body and red its glow
 		vec2 flow = vec2( sin( uv.y * 17.0 + age * 9.0 ), sin( uv.x * 23.0 - age * 7.0 )) * 0.012;
-		vec4 tex = texture2D( u_ColorMap, clamp( uv + flow, vec2( 0.0 ), vec2( 1.0 )));
+		// around a shell the strip repeats, from its top to its foot it ends
+		vec2 place = vec2( uv.x + flow.x, clamp( uv.y + flow.y, 0.01, 0.99 ));
+		vec4 tex = texture2D( u_ColorMap, place );
+		// a second layer running the other way makes it boil
+		vec4 other = texture2D( u_ColorMap, vec2( place.x * 0.5 - age * 0.35, place.y ));
+		tex.rg = tex.rg * ( 0.65 + 0.9 * other.g );
 		color.rgb = color.rgb * tex.g + vec3( tex.r * tex.r * 0.35 );
 		color.a *= tex.a;
 	}

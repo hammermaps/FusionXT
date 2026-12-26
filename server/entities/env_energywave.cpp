@@ -20,6 +20,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 static const sound_script_default_t ENERGYWAVE_START = { "EnergyWave.Start", CHAN_STATIC, { "player/energywave_start.wav" }, 100.0f, 1.0f, ATTN_NORM };
 static const sound_script_default_t ENERGYWAVE_HIT = { "EnergyWave.Hit", CHAN_STATIC, { "player/energywave_hit.wav" }, 100.0f, 1.0f, ATTN_NORM };
 
+static const sound_script_default_t ENERGYWAVE_HUGE = { "EnergyWave.StartHuge", CHAN_STATIC, { "player/energywave_start.wav" }, 70.0f, 1.0f, ATTN_NONE };
+
 class CEnvEnergyWave : public CPointEntity
 {
 	DECLARE_CLASS( CEnvEnergyWave, CPointEntity );
@@ -46,6 +48,9 @@ private:
 	float	m_flBlind = 1.5f;	// seconds
 	float	m_flBlindAlpha = 160.0f;
 	float	m_flPressure = 1.0f;
+	float	m_flOpacity = 1.0f;
+	float	m_flColumn;
+	float	m_flShake;
 	float	m_flStart;
 	float	m_flReached;
 	EHANDLE	m_hUser;
@@ -61,6 +66,9 @@ BEGIN_DATADESC( CEnvEnergyWave )
 	DEFINE_KEYFIELD( m_flBlind, FIELD_FLOAT, "blind" ),
 	DEFINE_KEYFIELD( m_flBlindAlpha, FIELD_FLOAT, "blindalpha" ),
 	DEFINE_KEYFIELD( m_flPressure, FIELD_FLOAT, "pressure" ),
+	DEFINE_KEYFIELD( m_flOpacity, FIELD_FLOAT, "opacity" ),
+	DEFINE_KEYFIELD( m_flColumn, FIELD_FLOAT, "column" ),
+	DEFINE_KEYFIELD( m_flShake, FIELD_FLOAT, "shake" ),
 	DEFINE_FIELD( m_flStart, FIELD_TIME ),
 	DEFINE_FIELD( m_flReached, FIELD_FLOAT ),
 	DEFINE_FIELD( m_hUser, FIELD_EHANDLE ),
@@ -73,6 +81,7 @@ void CEnvEnergyWave::KeyValue( KeyValueData *pkvd )
 	{
 		{ "radius", m_flRadius }, { "speed", m_flSpeed }, { "height", m_flHeight }, { "damage", m_flDamage },
 		{ "blind", m_flBlind }, { "blindalpha", m_flBlindAlpha }, { "pressure", m_flPressure },
+		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "shake", m_flShake },
 	};
 
 	for( const auto &key : keys )
@@ -91,6 +100,7 @@ void CEnvEnergyWave::Precache( void )
 {
 	PrecacheSoundScript( ENERGYWAVE_START );
 	PrecacheSoundScript( ENERGYWAVE_HIT );
+	PrecacheSoundScript( ENERGYWAVE_HUGE );
 }
 
 void CEnvEnergyWave::Spawn( void )
@@ -106,7 +116,8 @@ void CEnvEnergyWave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 	m_flStart = gpGlobals->time;
 	m_flReached = 0.0f;
 	m_hUser = pActivator;
-	EmitSoundScript( ENERGYWAVE_START.name );
+	// a huge one is heard everywhere
+	EmitSoundScript( Radius() > 3000.0f ? ENERGYWAVE_HUGE.name : ENERGYWAVE_START.name );
 
 	const Vector origin = GetAbsOrigin();
 	const Vector color = Color();
@@ -120,7 +131,13 @@ void CEnvEnergyWave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		WRITE_BYTE( (int)color.x );
 		WRITE_BYTE( (int)color.y );
 		WRITE_BYTE( (int)color.z );
+		WRITE_BYTE( (int)( bound( 0.0f, m_flOpacity, 1.0f ) * 255.0f ));
+		WRITE_SHORT( (int)bound( 0.0f, m_flColumn, 32000.0f ));
 	MESSAGE_END();
+
+	// a huge wave shakes the ground for as long as it runs
+	if( m_flShake > 0.0f )
+		UTIL_ScreenShake( origin, m_flShake, 100.0f, Radius() / Speed(), Radius() * 2.0f, true );
 
 	SetThink( &CEnvEnergyWave::RunThink );
 	SetNextThink( 0.0f );
