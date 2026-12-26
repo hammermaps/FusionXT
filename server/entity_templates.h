@@ -82,6 +82,8 @@ float EntityTemplates_LeapHeight( const CBaseEntity *monster, float usual );
 // "projectile", before the damage rules of the victim
 void EntityTemplates_ProjectileDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage );
 void EntityTemplates_ProjectileRadius( entvars_t *pevInflictor, entvars_t *pevAttacker, float &damage, float &radius );
+// "pressure_wave" of a monster: factor on the size of its wave
+float EntityTemplates_PressureWave( const CBaseEntity *entity, float usual );
 // "supply" of an item
 float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual );
 float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual );

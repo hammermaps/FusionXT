@@ -43,6 +43,8 @@ struct blast_feel_t
 {
 	float	shake = 0.0f, shakeStart = 0.0f, shakeLength = 1.0f;
 	float	blur = 0.0f, blurStart = 0.0f, blurLength = 1.0f;
+	float	muffle = 0.0f, muffleStart = 0.0f, muffleLength = 1.0f;
+	float	sentMuffle = 0.0f;
 	float	rumbleTime = -1.0f, rumbleVolume = 0.0f;
 	int		rumblePitch = 100;
 	struct { Vector origin; float time; } last[MAX_BLASTS];	// to see a sprite only once
@@ -73,19 +75,20 @@ static float Remaining( float strength, float start, float length, float time )
 	return strength * left * left;
 }
 
-// a sound of its own which only the player hears; a static channel, so none replaces another
-static void PlayForPlayer( const char *name, float volume, int pitch )
+// a sound of its own which only the player hears; a static channel, so none replaces another.
+// "clear" ones are not muffled with the rest of the world.
+static void PlayForPlayer( const char *name, float volume, int pitch, bool clear = false )
 {
 	const cl_entity_t *player = gEngfuncs.GetLocalPlayer();
 	if( player )
-		gEngfuncs.pEventAPI->EV_PlaySound( player->index, (float *)&tr.cached_vieworigin, CHAN_STATIC, name, volume, ATTN_NONE, 0, pitch );
+		gEngfuncs.pEventAPI->EV_PlaySound( player->index, (float *)&tr.cached_vieworigin, CHAN_STATIC, name, volume, ATTN_NONE, clear ? (1 << 9) : 0, pitch );	// SND_LOCALSOUND of the engine
 }
 
 // the stronger the closer: shaken view, blurred sight, ringing in the ears, or a distant rumble
-static void Feel( const Vector &origin, float size, float time )
+static void Feel( const Vector &origin, float size, float time, bool explosion )
 {
-	if( !CVAR_TO_BOOL( r_blast_feel ))
-		return;
+	const float feel = bound( 0.0f, r_blast_feel->value, 1.0f );
+	const float ringing = bound( 0.0f, r_blast_ringing->value, 1.0f );
 
 	const Vector eye = tr.cached_vieworigin;
 	const float distance = ( origin - eye ).Length();
@@ -100,23 +103,35 @@ static void Feel( const Vector &origin, float size, float time )
 	float quake = bound( 0.0f, 1.0f - distance / ( SHAKE_RANGE * size ), 1.0f );
 	quake = quake * quake * cover;
 
-	if( quake * size > Remaining( g_feel.shake, g_feel.shakeStart, g_feel.shakeLength, time ))
+	if( feel * quake * size > Remaining( g_feel.shake, g_feel.shakeStart, g_feel.shakeLength, time ))
 	{
-		g_feel.shake = Q_min( quake * size, 1.5f );
+		g_feel.shake = feel * Q_min( quake * size, 1.5f );
 		g_feel.shakeStart = time;
 		g_feel.shakeLength = 0.6f + 1.2f * quake;
 	}
 
 	if( close > 0.1f )
 	{
-		if( close > Remaining( g_feel.blur, g_feel.blurStart, g_feel.blurLength, time ))
+		if( feel * close > Remaining( g_feel.blur, g_feel.blurStart, g_feel.blurLength, time ))
 		{
-			g_feel.blur = close;
+			g_feel.blur = feel * close;
 			g_feel.blurStart = time;
 			g_feel.blurLength = 0.8f + 3.0f * close;
 		}
-		PlayForPlayer( close > 0.45f ? "player/blast_ring_long.wav" : "player/blast_ring_short.wav", 0.25f + 0.55f * close, PITCH_NORM );
+
+		// several waves in a row don't stack their ringing
+		const float muffle = ringing * Q_min( close * 1.6f, 1.0f );
+		if( muffle > Remaining( g_feel.muffle, g_feel.muffleStart, g_feel.muffleLength, time ))
+		{
+			g_feel.muffle = muffle;
+			g_feel.muffleStart = time;
+			g_feel.muffleLength = close > 0.45f ? 5.0f : 2.5f;
+			PlayForPlayer( close > 0.45f ? "player/blast_ring_long.wav" : "player/blast_ring_short.wav", ( 0.25f + 0.55f * close ) * ringing, PITCH_NORM, true );
+		}
 	}
+
+	if( !explosion )
+		return;	// the attack brings its own sound
 
 	if( quake > 0.15f )
 		PlayForPlayer( "player/blast_thump.wav", Q_min( quake * 1.5f, 1.0f ), PITCH_NORM );
@@ -130,8 +145,24 @@ static void Feel( const Vector &origin, float size, float time )
 	}
 }
 
+void Blast_Wave( const Vector &origin, float size )
+{
+	Feel( origin, size, GET_CLIENT_TIME(), false );
+}
+
 void Blast_Think( void )
 {
+	// the world sounds dull while the ears ring; the first moment stays clear for the bang
+	const float age = GET_CLIENT_TIME() - g_feel.muffleStart;
+	float muffle = 0.0f;
+	if( age > 0.1f && age < g_feel.muffleLength )
+		muffle = g_feel.muffle * Q_min(( age - 0.1f ) * 5.0f, 1.0f ) * ( 1.0f - age / g_feel.muffleLength );
+	if( muffle != g_feel.sentMuffle )
+	{
+		gEngfuncs.Cvar_SetValue( "snd_muffle", muffle );
+		g_feel.sentMuffle = muffle;
+	}
+
 	if( g_feel.rumbleTime >= 0.0f && GET_CLIENT_TIME() >= g_feel.rumbleTime )
 	{
 		g_feel.rumbleTime = -1.0f;
@@ -186,7 +217,7 @@ void Blast_Start( const Vector &origin, float scale )
 	if( POINT_CONTENTS( (Vector &)origin ) != CONTENTS_EMPTY )
 		return;
 
-	Feel( origin, size, time );
+	Feel( origin, size, time, true );
 
 	if( !CVAR_TO_BOOL( r_blast_effects ))
 		return;

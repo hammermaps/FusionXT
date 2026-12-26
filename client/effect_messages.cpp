@@ -503,6 +503,19 @@ static int __MsgFunc_SkyClouds( const char *pszName, int iSize, void *pbuf )
 }
 
 // sprites with the look of a visual, see server/visuals.cpp
+static int __MsgFunc_Pressure( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+
+	const Vector origin = ReadCoords();
+	const float size = READ_BYTE() * 0.1f;
+
+	END_READ();
+
+	RendererAPI().PressureWave( origin, size );
+	return 1;
+}
+
 static int __MsgFunc_VisualFx( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -605,4 +618,5 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( Smoke );
 	HOOK_MESSAGE( BreakModel );
 	HOOK_MESSAGE( VisualFx );
+	HOOK_MESSAGE( Pressure );
 }

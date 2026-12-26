@@ -42,6 +42,7 @@ extern cvar_t *r_light_budget;
 extern cvar_t *r_effect_lights;
 extern cvar_t *r_blast_effects;
 extern cvar_t *r_blast_feel;
+extern cvar_t *r_blast_ringing;
 extern cvar_t *r_lightmap_budget;
 extern cvar_t *r_texture_budget;
 extern cvar_t *r_geometry_budget;

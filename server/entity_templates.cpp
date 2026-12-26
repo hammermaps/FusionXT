@@ -113,6 +113,7 @@ namespace
 		std::optional<Vector>	leapPunch;
 		// "projectile": damage of what the entity launches
 		std::optional<template_skill_t>	projectileDamage, projectileRadiusDamage, projectileRadius;
+		std::optional<float>		pressureWave;	// factor on the wave of an attack
 		// "supply": what an item gives
 		std::optional<template_skill_t>	supplyHealth, supplyArmor;
 		std::map<std::string, int, config::NoCase>	supplyAmmo;
@@ -201,6 +202,7 @@ namespace
 				"leap_attack": { "type": "object" },
 				"projectile": { "type": "object" },
 				"supply": { "type": "object" },
+				"pressure_wave": { "type": "number", "minimum": 0 },
 				"gib_disposition": { "type": "array", "items": { "type": "object", "properties": {
 					"count": { "type": "integer", "minimum": 0, "maximum": 32 },
 					"body": { "type": "integer", "minimum": 0 }, "min_body": { "type": "integer", "minimum": 0 }, "max_body": { "type": "integer", "minimum": 0 },
@@ -238,7 +240,7 @@ namespace
 		"inherits", "own_visual", "gib_visual", "classify", "health", "size", "blood", "field_of_view", "visuals", "soundscripts",
 		"sound_replacement", "precached_sounds", "precached_soundscripts", "speech_prefix", "npc_behavior", "take_damage", "trace_attack", "pain", "passive_regeneration", "active_regeneration", "regeneration_resource", "power_shield", "cloaking", "loot_drop", "equipment_drop", "skill",
 		"children",
-		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "projectile", "supply", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
+		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "projectile", "supply", "pressure_wave", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
 	};
 
 	std::map<std::string, entity_template_t, config::NoCase> g_templates;
@@ -445,6 +447,8 @@ namespace
 				ReadLeap( name, value["leap_attack"], result );
 			if( value.HasMember( "projectile" ))
 				ReadProjectile( name, value["projectile"], result );
+			if( value.HasMember( "pressure_wave" ))
+				result.pressureWave = value["pressure_wave"].GetFloat();
 			if( value.HasMember( "supply" ))
 				ReadSupply( name, value["supply"], result );
 			if( value.HasMember( "gib_disposition" ))
@@ -1868,6 +1872,12 @@ void EntityTemplates_ProjectileRadius( entvars_t *pevInflictor, entvars_t *pevAt
 		damage = PickValue( *source->projectileRadiusDamage, damage );
 	if( const entity_template_t *source = ProjectileSource( pevInflictor, pevAttacker, &entity_template_t::projectileRadius ))
 		radius = PickValue( *source->projectileRadius, radius );
+}
+
+float EntityTemplates_PressureWave( const CBaseEntity *entity, float usual )
+{
+	const entity_template_t *source = TemplateOf( entity );
+	return source && source->pressureWave ? usual * *source->pressureWave : usual;
 }
 
 float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual )

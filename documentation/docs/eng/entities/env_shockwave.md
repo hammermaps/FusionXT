@@ -12,6 +12,7 @@ Growing ring like the attack of a houndeye. It is only an effect and doesn't hur
 - **`Height of the wave`** (`m_iHeight`) - In units
 - **`Scroll rate`**, **`Distortion`**, **`Framerate`**, **`First frame`** - Animation of the sprite
 - **`Shape`** (`m_cType`) - Cylinder, torus or disk
+- **`pressure`** - Size of the wave the player feels (ringing, blurred sight, shaking); 1 is a grenade, 0 is only seen
 
 ## Spawnflags
 

@@ -24,6 +24,7 @@
 #include "scripted_sequence.h"
 #include "visuals.h"
 #include "entity_templates.h"
+#include "user_messages.h"
 
 class CSmoker;
 
@@ -275,6 +276,7 @@ void CGargantua::StompAttack( void )
 		StyleStomp( pStomp );
 	UTIL_ScreenShake( GetAbsOrigin(), 12.0, 100.0, 2.0, 1000 );
 	EmitSoundScript( Sound( "StompSound" ));
+	UTIL_PressureWave( GetAbsOrigin(), EntityTemplates_PressureWave( this, 1.6f ));
 
 	UTIL_TraceLine( GetAbsOrigin(), GetAbsOrigin() - Vector( 0, 0, 20 ), ignore_monsters, edict(), &trace );
 

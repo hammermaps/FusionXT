@@ -74,6 +74,7 @@ typedef struct client_renderer_api_s
 	void	(*CreateAurora)( cl_entity_t *ent, const char *file, int attachment, float lifetime );
 	void	(*RemoveAurora)( cl_entity_t *ent );
 	void	(*ApplyBlastShake)( Vector &origin, Vector &angles );	// explosions near the view
+	void	(*PressureWave)( const Vector &origin, float size );
 	void	(*GunSmoke)( const Vector &pos, int count );
 
 	// weather

@@ -24,6 +24,7 @@ int gmsgWeatherVolume = 0;
 int gmsgSkyClouds = 0;
 int gmsgNightVision = 0;
 int gmsgVisualFx = 0;
+int gmsgPressure = 0;
 int gmsgWeaponLimit = 0;
 int gmsgInventory = 0;
 int gmsgHudHint = 0;
@@ -151,4 +152,17 @@ void LinkUserMessages()
 	gmsgObjectHint = REG_USER_MSG("ObjectHint", -1);
 	gmsgWeaponLimit = REG_USER_MSG("WeaponLimit", 4);
 	gmsgVisualFx = REG_USER_MSG("VisualFx", -1);
+	gmsgPressure = REG_USER_MSG("Pressure", -1);
+}
+void UTIL_PressureWave( const Vector &origin, float size )
+{
+	if( size <= 0.0f )
+		return;
+
+	MESSAGE_BEGIN( MSG_BROADCAST, gmsgPressure );
+		WRITE_COORD( origin.x );
+		WRITE_COORD( origin.y );
+		WRITE_COORD( origin.z );
+		WRITE_BYTE( bound( 1, (int)( size * 10.0f ), 255 ));
+	MESSAGE_END();
 }

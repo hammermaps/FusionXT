@@ -13,7 +13,9 @@ void Blast_Start( const Vector &origin, float scale );
 // what the player feels: shaken view and blurred sight
 void Blast_ApplyShake( Vector &origin, Vector &angles );
 float Blast_Blur( void );	// 0 - 1
-// plays sounds which come later, once per frame
+// a pressure wave without explosion (houndeye, gargantua, maps)
+void Blast_Wave( const Vector &origin, float size );
+// muffles the world and plays sounds which come later, once per frame
 void Blast_Think( void );
 // adds the quads of all running explosions to the transparent list of the view
 void Blast_AddToDrawList( void );

@@ -91,6 +91,10 @@ This works for attacks of the monsters that use the usual test (not the kicks an
 
 `direct_damage_info` is the hit itself; hit groups don't change it. `radius_damage_info` is the explosion. For the weapons of the player, use the template `player`.
 
+## Pressure waves
+
+`pressure_wave` scales the wave the player feels from the sonic attack of a houndeye or the stomp of a gargantua; 0 switches it off.
+
 ## Items
 
 `supply` changes what an item gives: `health` of `item_healthkit`, `armor` of `item_battery` and `ammo` of the ammunition items, with the amount per kind.

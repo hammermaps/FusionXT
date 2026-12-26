@@ -19,6 +19,8 @@
 #include	"houndeye.h"
 #include "entity_sounds.h"
 #include "visuals.h"
+#include "user_messages.h"
+#include "entity_templates.h"
 
 // of the ring: a lone one, squads of two, three and four
 static const visual_default_t VISUAL_WAVES[] =
@@ -392,6 +394,7 @@ void CHoundeye :: SonicAttack ( void )
 	const Vector center = vecOrigin + Vector( 0.0f, 0.0f, 16.0f );
 	SendVisualWave( center, HOUNDEYE_MAX_ATTACK_RADIUS / 0.2f, wave );	// reaches the damage radius in .3 seconds
 	SendVisualWave( center, HOUNDEYE_MAX_ATTACK_RADIUS / 2.0f / 0.2f, wave );
+	UTIL_PressureWave( center, EntityTemplates_PressureWave( this, 0.8f + 0.15f * ( squad - 1 )));
 
 
 	CBaseEntity *pEntity = NULL;

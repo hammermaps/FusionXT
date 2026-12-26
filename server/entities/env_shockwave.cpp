@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "util.h"
 #include "cbase.h"
 #include "locus.h"
+#include "user_messages.h"
 
 #define SF_SHOCKWAVE_CENTERED		1
 #define SF_SHOCKWAVE_REPEATABLE	2
@@ -27,6 +28,7 @@ private:
 	int		m_iTime, m_iRadius, m_iHeight, m_iScrollRate, m_iNoise, m_iFrameRate, m_iStartFrame;
 	int		m_iType;
 	string_t	m_iszPosition;
+	float	m_flPressure;	// size of the wave the player feels, 0: only seen
 	int		m_iSprite;	// not saved
 };
 
@@ -42,6 +44,7 @@ BEGIN_DATADESC( CEnvShockwave )
 	DEFINE_KEYFIELD( m_iStartFrame, FIELD_INTEGER, "m_iStartFrame" ),
 	DEFINE_KEYFIELD( m_iType, FIELD_INTEGER, "m_cType" ),
 	DEFINE_KEYFIELD( m_iszPosition, FIELD_STRING, "m_iszPosition" ),
+	DEFINE_KEYFIELD( m_flPressure, FIELD_FLOAT, "pressure" ),
 END_DATADESC()
 
 void CEnvShockwave::KeyValue( KeyValueData *pkvd )
@@ -65,6 +68,12 @@ void CEnvShockwave::KeyValue( KeyValueData *pkvd )
 	if( FStrEq( pkvd->szKeyName, "m_iszPosition" ))
 	{
 		m_iszPosition = ALLOC_STRING( pkvd->szValue );
+		return;
+	}
+	if( FStrEq( pkvd->szKeyName, "pressure" ))
+	{
+		m_flPressure = Q_atof( pkvd->szValue );
+		pkvd->fHandled = TRUE;
 		return;
 	}
 	pkvd->fHandled = FALSE;
@@ -114,6 +123,8 @@ void CEnvShockwave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 		WRITE_BYTE( pev->renderamt );
 		WRITE_BYTE( m_iScrollRate );
 	MESSAGE_END();
+
+	UTIL_PressureWave( origin, m_flPressure );
 
 	if( !FBitSet( pev->spawnflags, SF_SHOCKWAVE_REPEATABLE ))
 	{

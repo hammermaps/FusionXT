@@ -63,6 +63,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	UTIL_CreateAurora,
 	UTIL_RemoveAurora,
 	Blast_ApplyShake,
+	Blast_Wave,
 	R_GunSmoke,
 	R_SetupRain,
 	R_SetFog,

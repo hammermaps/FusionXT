@@ -33,5 +33,8 @@
 "Realtime puddle reflections" "Spiegelnde Pfützen in Echtzeit"
 "Grass" "Gras"
 "Grass shadows" "Grasschatten"
+"Explosion effects" "Explosionseffekte"
+"Explosion shake" "Explosionswackeln"
+"Ringing after explosions" "Pfeifen nach Explosionen"
 }
 }
