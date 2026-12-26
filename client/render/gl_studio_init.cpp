@@ -729,6 +729,7 @@ void CStudioModelRenderer :: LoadStudioMaterials( void )
 			SetBits( pmaterial->flags, STUDIO_NF_HEIGHTMAP );
 
 		pmaterial->smoothness = desc->smoothness;
+		pmaterial->glossCut = desc->glossCut;
 		pmaterial->detailScale[0] = desc->detailScale[0];
 		pmaterial->detailScale[1] = desc->detailScale[1];
 		pmaterial->reflectScale = desc->reflectScale;

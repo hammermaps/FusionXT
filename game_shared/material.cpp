@@ -398,6 +398,7 @@ void COM_LoadMaterials(const char *path)
 		mat->detailScale[0] = 10.0f;
 		mat->detailScale[1] = 10.0f;
 		mat->smoothness = DEFAULT_SMOOTHNESS;
+		mat->glossCut = 0.0f;
 
 		// read opening brace
 		pfile = COM_ParseFile(pfile, token);
@@ -448,6 +449,17 @@ void COM_LoadMaterials(const char *path)
 
 				mat->smoothness = Q_atof(token);
 				mat->smoothness = bound(0.0f, mat->smoothness, 1.0f);
+			}
+			else if (!Q_stricmp(token, "gloss"))
+			{
+				pfile = COM_ParseFile(pfile, token);
+				if (!pfile)
+				{
+					ALERT(at_error, "COM_LoadMaterials: hit EOF while parsing 'gloss'\n");
+					goto getout;
+				}
+
+				mat->glossCut = 1.0f - bound(0.0f, (float)Q_atof(token), 1.0f);
 			}
 			else if (!Q_stricmp(token, "detailScale"))
 			{

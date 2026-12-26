@@ -33,6 +33,7 @@ typedef struct mstudiomat_s
 
 	// this part is shared with matdesc_t
 	float		smoothness;		// smoothness factor
+	float		glossCut;		// share of the glossy light which is left out
 	float		detailScale[2];		// detail texture scales x, y
 	float		reflectScale;		// reflection scale for translucent water
 	float		refractScale;		// refraction scale for mirrors, windows, water

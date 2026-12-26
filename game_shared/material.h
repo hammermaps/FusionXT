@@ -71,6 +71,8 @@ struct matdesc_t
 	char		normalmap[64];
 	char		glossmap[64];
 	char		detailmap[64];
+
+	float		glossCut;		// models: share of the glossy light which is left out ("gloss" 0 - 1 in *.mat)
 };
 
 // matdef is physical properties description

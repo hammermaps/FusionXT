@@ -282,7 +282,7 @@ static uniformTable_t glsl_uniformTable[] =
 { "u_LiquidColor",		UT_LIQUIDCOLOR,		0 },
 { "u_RenderAlpha",		UT_RENDERALPHA,		0 },
 { "u_Smoothness",		UT_SMOOTHNESS,		0 },
-{ "u_GlossCut",		UT_GLOSSCUT,		UFL_GLOBAL_PARM },
+{ "u_GlossCut",		UT_GLOSSCUT,		0 },
 { "u_ShadowMatrix",		UT_SHADOWMATRIX,		0 },
 { "u_ShadowSplitDist",	UT_SHADOWSPLITDIST,		UFL_GLOBAL_PARM },
 { "u_TexelSize",		UT_TEXELSIZE,		UFL_GLOBAL_PARM },

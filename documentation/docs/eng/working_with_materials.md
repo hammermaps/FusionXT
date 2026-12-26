@@ -96,6 +96,7 @@ The console command `dump_materials` prints all physical materials with their va
     "reflectScale"   "0.3"         // reflection brightness: 0.0 to 1.0
     "refractScale"   "0.5"         // refraction strength (only for transparent surfaces): 0.0 to 1.0
     "aberrationScale" "0.01"       // chromatic aberration effect (transparent surfaces): 0.0 to 0.1
+    "gloss"          "1.0"         // models: share of the glossy light, 0 turns the pale rim off (matte)
     "reliefScale"    "0.02"        // parallax mapping height: 0.0 to 1.0 (requires a heightmap texture)
     "swayHeight"     "10"          // height from model origin where vegetation swaying starts; 0 = disabled
     "detailScale"    "4 4"         // tiling scale of the detail texture (X Y)
