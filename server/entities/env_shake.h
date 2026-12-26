@@ -26,6 +26,9 @@ public:
 	void	Spawn( void );
 	void	Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void	KeyValue( KeyValueData *pkvd );
+	STATE	GetState( void ) override { return gpGlobals->time < m_flEndTime ? STATE_ON : STATE_OFF; }
+
+	DECLARE_DATADESC();
 
 	inline	float Amplitude( void ) { return pev->scale; }
 	inline	float Frequency( void ) { return pev->dmg_save; }
@@ -37,4 +40,5 @@ public:
 	inline	void SetDuration( float duration ) { pev->dmg_take = duration; }
 	inline	void SetRadius( float radius ) { pev->dmg = radius; }
 private:
+	float	m_flEndTime = 0.0f;
 };

@@ -27,6 +27,7 @@ public:
 	void	Precache( void );
 	void	KeyValue( KeyValueData *pkvd );
 	void	Activate( void );
+	STATE	GetState( void ) override { return m_active ? STATE_ON : STATE_OFF; }
 
 	void	StrikeThink( void );
 	void	DamageThink( void );

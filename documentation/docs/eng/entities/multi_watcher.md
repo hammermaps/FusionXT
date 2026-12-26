@@ -28,3 +28,21 @@ Entity for implementing an if-else logic condition. It fires when specified enti
   - XNOR — Inverse of XOR.
 - This entity is versatile and can be used for anything from combination locks to complex interactive scripted scenes that account for player actions.
 - The entity is useful as a …
+
+## Which states entities report
+
+| Entity | States |
+| --- | --- |
+| doors, buttons, platforms, trains | ON and OFF at the two ends, TURN ON / TURN OFF while moving |
+| `func_rotating` | OFF, TURN ON while it speeds up, ON at full speed, TURN OFF while it slows down |
+| `func_pendulum` | ON while it swings, TURN OFF while it returns, OFF |
+| `func_wall`, `func_wall_toggle` | ON when toggled (visible and solid), OFF |
+| `func_breakable`, `func_pushable` | ON while intact, DEAD while it breaks (a breakable is removed right after) |
+| `multi_manager` | ON while it works through its list (not for the copies of "multithreaded") |
+| `env_beam`, `env_laser`, `env_bubbles` | ON, OFF |
+| `env_shake` | ON for its duration |
+| `env_fade` | TURN ON while the screen fades out, ON while it holds; with "Fade From": ON while it holds, TURN OFF while it fades in |
+| `env_beverage` | ON while a can waits to be taken |
+| `func_tankcontrols` | IN USE while a player is on them |
+
+`trigger_relay` and `trigger_auto` have no state and are always OFF.

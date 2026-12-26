@@ -106,6 +106,7 @@ void CPendulum::Use(CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useT
 			SetLocalAvelocity(m_maxSpeed * pev->movedir);
 			SetNextThink(delta / m_maxSpeed);
 			SetThink(&CPendulum::Stop);
+			m_iState = STATE_TURN_OFF;
 		}
 		else
 		{

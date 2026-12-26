@@ -18,6 +18,10 @@
 
 LINK_ENTITY_TO_CLASS( env_shake, CShake );
 
+BEGIN_DATADESC( CShake )
+	DEFINE_FIELD( m_flEndTime, FIELD_TIME ),
+END_DATADESC()
+
 // pev->scale is amplitude
 // pev->dmg_save is frequency
 // pev->dmg_take is duration
@@ -69,4 +73,5 @@ void CShake::KeyValue( KeyValueData *pkvd )
 void CShake::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	UTIL_ScreenShake( GetAbsOrigin(), Amplitude(), Frequency(), Duration(), Radius(), FBitSet( pev->spawnflags, SF_SHAKE_INAIR ) ? true : false );
+	m_flEndTime = gpGlobals->time + Duration();
 }

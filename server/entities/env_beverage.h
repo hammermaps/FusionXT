@@ -29,5 +29,7 @@ class CEnvBeverage : public CBaseDelay
 public:
 	void	Spawn( void );
 	void	Precache( void );
+	// "on" while a can waits to be taken
+	STATE	GetState( void ) override { return pev->frags != 0 ? STATE_ON : STATE_OFF; }
 	void	Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 };

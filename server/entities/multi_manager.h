@@ -44,6 +44,8 @@ public:
 	void ManagerReport( void );
 #endif
 	BOOL HasTarget( string_t targetname );
+	// "on" while it works through its list
+	STATE GetState( void ) override { return m_iState == STATE_OFF ? STATE_OFF : STATE_ON; }
 	int ObjectCaps( void ) { return (BaseClass::ObjectCaps() & ~FCAP_ACROSS_TRANSITION) | FCAP_NOT_MASTER; }
 
 	DECLARE_DATADESC();

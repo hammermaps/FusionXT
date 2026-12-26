@@ -36,6 +36,7 @@ public:
 	DECLARE_DATADESC();
 
 	BOOL OnControls( CBaseEntity *pTest );
+	STATE GetState( void ) override { return m_hController != NULL ? STATE_IN_USE : STATE_OFF; }
 
 	CBasePlayer *Controller( void ) { return (CBasePlayer *)(CBaseEntity *)m_hController; }
 	void TankLost( void );	// frees the player if no tank is left

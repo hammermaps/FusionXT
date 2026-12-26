@@ -66,6 +66,7 @@ public:
 	bool CalcRatio( CBaseEntity *locus, float *result ) override { *result = pev->health > 0 && pev->max_health > 0 ? pev->health / pev->max_health : 0.0f; return true; }
 
 	BOOL IsBreakable( void );
+	STATE GetState( void ) override { return pev->deadflag == DEAD_DEAD ? STATE_DEAD : STATE_ON; }
 	BOOL SparkWhenHit( void );
 
 	const char *DamageDecal( int bitsDamageType );

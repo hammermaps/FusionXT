@@ -27,6 +27,7 @@ public:
 	void	KeyValue( KeyValueData *pkvd );
 	
 	void	FizzThink( void );
+	STATE	GetState( void ) override { return m_state ? STATE_ON : STATE_OFF; }
 	void	Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 
 	DECLARE_DATADESC();
