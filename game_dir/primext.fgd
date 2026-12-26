@@ -2755,6 +2755,7 @@
 @PointClass base(Targetname, Target, RenderFields) iconsprite("sprites/fgd/env_render.spr") size(-16 -16 -16, 16 16 16) color(100 100 0) = env_render : "Render Controls"
 [
 	m_fScale(string) : "New Scale"
+	message(string) : "Factor for the new amount (number or calc_* name)"
 	netname(string): "Fire when Complete"
 	frags(string): "Time" : "0.0"
 	armorvalue(string) : "Steps" : "0"
@@ -5947,6 +5948,12 @@
 	master(target_destination) : "Master" 
 	model(studio) : "Alternative Model"
 	health(integer) : "Health (0 = skill value)" : 0
+]
+@PointClass size(-16 -16 0, 16 16 36) base(Weapon, Parent, Targetx, Reflection) studio("models/w_weaponbox.mdl") = item_supply : "Gives what supply of its template says"
+[
+	master(target_destination) : "Master"
+	ent_template(string) : "Template (templates/entities.json)"
+	model(studio) : "Alternative Model"
 ]
 @PointClass size(-16 -16 0, 16 16 36) base(Weapon, Parent, Targetx, Reflection) studio() = item_vial : "Small amount of health"
 [

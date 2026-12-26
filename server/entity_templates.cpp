@@ -2142,6 +2142,14 @@ int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int u
 	return it != source->supplyAmmo.end() ? it->second : usual;
 }
 
+std::vector<std::pair<std::string, int>> EntityTemplates_SupplyAmmoList( const CBaseEntity *item )
+{
+	const entity_template_t *source = TemplateOf( item );
+	if( !source )
+		return {};
+	return { source->supplyAmmo.begin(), source->supplyAmmo.end() };
+}
+
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual )
 {
 	const entity_template_t *source = TemplateOf( monster );

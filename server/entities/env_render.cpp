@@ -15,6 +15,7 @@
 
 #include "env_render.h"
 #include "fader.h"
+#include "locus.h"
 
 LINK_ENTITY_TO_CLASS( env_render, CRenderFxManager );
 
@@ -54,6 +55,12 @@ void CRenderFxManager::Affect( CBaseEntity *pTarget, BOOL bIsFirst, CBaseEntity 
 {
 	entvars_t *pevTarget = pTarget->pev;
 
+	// "message": a number of the map logic which the new amount is multiplied with
+	float factor = 1.0f;
+	if( pev->message && !FBitSet( pev->spawnflags, SF_RENDER_MASKAMT ))
+		TryCalcLocus_Ratio( this, pActivator, STRING( pev->message ), factor );
+	const float amount = pev->renderamt * factor;
+
 	if ( !FBitSet( pev->spawnflags, SF_RENDER_MASKFX ) )
 		pevTarget->renderfx = pev->renderfx;
 
@@ -68,7 +75,7 @@ void CRenderFxManager::Affect( CBaseEntity *pTarget, BOOL bIsFirst, CBaseEntity 
 	if (pev->frags == 0) // not fading?
 	{
 		if ( !FBitSet( pev->spawnflags, SF_RENDER_MASKAMT ) )
-			pevTarget->renderamt = pev->renderamt;
+			pevTarget->renderamt = amount;
 		if ( !FBitSet( pev->spawnflags, SF_RENDER_MASKCOLOR ) )
 			pevTarget->rendercolor = pev->rendercolor;
 		if ( pev->scale )
@@ -95,7 +102,7 @@ void CRenderFxManager::Affect( CBaseEntity *pTarget, BOOL bIsFirst, CBaseEntity 
 			pFader->pev->target = pev->netname;
 
 		if ( !FBitSet( pev->spawnflags, SF_RENDER_MASKAMT ) )
-			pFader->m_iOffsetAmt = pev->renderamt - pevTarget->renderamt;
+			pFader->m_iOffsetAmt = amount - pevTarget->renderamt;
 		else
 			pFader->m_iOffsetAmt = 0;
 

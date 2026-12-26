@@ -101,6 +101,7 @@ float EntityTemplates_SupplyAirTime( const CBaseEntity *item, float usual );	// 
 bool EntityTemplates_SupplyOverheal( const CBaseEntity *item );	// "allow_overheal": past the full health
 bool EntityTemplates_SupplyOvercharge( const CBaseEntity *item );	// "allow_armor_overcharge"
 int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual );
+std::vector<std::pair<std::string, int>> EntityTemplates_SupplyAmmoList( const CBaseEntity *item );
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual );
 void EntityTemplates_LeapPunch( const CBaseEntity *monster, CBaseEntity *hurt );	// after the usual punch
 // "gib_disposition": the pieces of the body, NULL without; the model of one of them, NULL: the usual one

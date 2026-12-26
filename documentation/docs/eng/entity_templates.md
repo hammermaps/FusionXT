@@ -133,6 +133,14 @@ past the full health, with `allow_armor_overcharge` a battery charges past the f
 
 The key `health` of a single entity in the map still counts before the template.
 
+`item_supply` is an item of its own which gives whatever `supply` of its template says: health, armor (with the suit) and
+ammunition, all at once. Without a template, or when the player needs none of it, it stays where it is. In the map give it the
+template with `ent_template`:
+
+```json
+"medic_bag": { "supply": { "health": 25, "armor": 15, "ammo": { "9mm": 34 } } }
+```
+
 ## Gibs
 
 `gib_disposition` lists the pieces a gibbed monster leaves behind, in place of the usual ones. A model of the map (key `gibmodel`) comes first.
