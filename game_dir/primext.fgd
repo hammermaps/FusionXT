@@ -2154,6 +2154,7 @@
 	spread(integer) : "Directed: half angle in degrees" : 35
 	opacity(string) : "Opacity (0-1)" : "1"
 	column(integer) : "Height of a pillar of light over the centre, 0 = none" : 0
+	spin(string) : "Pillar: turns a second, negative = the other way" : "0.5"
 	core(integer) : "Radius of a glowing core on the ground, 0 = none" : 0
 	dust(string) : "Wall of dust on the ground (0 = none, up to 2)" : "1"
 	light(string) : "Dynamic lights (0 = none, up to 5)" : "1"

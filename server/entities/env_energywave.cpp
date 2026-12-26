@@ -67,6 +67,7 @@ private:
 	float	m_flLight = 1.0f;
 	float	m_flShake;
 	float	m_flSpread;
+	float	m_flSpin = 0.5f;
 	int	m_iStyle;
 	int	m_iShape;
 	float	m_flStart;
@@ -91,6 +92,7 @@ BEGIN_DATADESC( CEnvEnergyWave )
 	DEFINE_KEYFIELD( m_flLight, FIELD_FLOAT, "light" ),
 	DEFINE_KEYFIELD( m_flShake, FIELD_FLOAT, "shake" ),
 	DEFINE_KEYFIELD( m_flSpread, FIELD_FLOAT, "spread" ),
+	DEFINE_KEYFIELD( m_flSpin, FIELD_FLOAT, "spin" ),
 	DEFINE_KEYFIELD( m_iStyle, FIELD_INTEGER, "style" ),
 	DEFINE_KEYFIELD( m_iShape, FIELD_INTEGER, "shape" ),
 	DEFINE_FIELD( m_flStart, FIELD_TIME ),
@@ -113,7 +115,7 @@ void CEnvEnergyWave::KeyValue( KeyValueData *pkvd )
 	{
 		{ "radius", m_flRadius }, { "speed", m_flSpeed }, { "height", m_flHeight }, { "damage", m_flDamage },
 		{ "blind", m_flBlind }, { "blindalpha", m_flBlindAlpha }, { "pressure", m_flPressure },
-		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake }, { "spread", m_flSpread },
+		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake }, { "spread", m_flSpread }, { "spin", m_flSpin },
 	};
 
 	for( const auto &key : keys )
@@ -175,6 +177,7 @@ void CEnvEnergyWave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		WRITE_BYTE( (int)Spread( ));
 		WRITE_SHORT( (int)GetAbsAngles().x );
 		WRITE_SHORT( (int)GetAbsAngles().y );
+		WRITE_SHORT( (int)( bound( -20.0f, m_flSpin, 20.0f ) * 100.0f ));
 	MESSAGE_END();
 
 	// a huge wave shakes the ground for as long as it runs

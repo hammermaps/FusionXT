@@ -24,6 +24,7 @@ struct energywave_params_t
 	float	height = 192.0f;	// of a wall
 	float	opacity = 1.0f;
 	float	column = 0.0f;		// height of the pillar, 0: none
+	float	spin = 0.5f;		// of the pillar, turns a second, negative: the other way
 	float	core = 0.0f;		// radius of the glow in the centre, 0: none
 	float	dust = 1.0f;
 	float	light = 1.0f;

@@ -587,13 +587,40 @@ static void AddColumn( const energywave_t &wave, float age, float strength, Text
 		pillar.center = wave.origin;
 		pillar.radius = width * ( layer ? 2.4f : 1.0f );
 		pillar.height = wave.column * rise;
-		pillar.scroll = age * ( layer ? -0.9f : 1.6f );
+		// the strip turns with the pillar (REPEATS of it go around), its two layers against each other a little
+		pillar.scroll = -age * wave.spin * REPEATS + age * ( layer ? -0.3f : 0.3f );
 		pillar.ripple = 0.18f;
 		pillar.age = age * 2.0f;
 		const Vector tint = Tint( wave );
 		pillar.color = Vector4D( tint.x, tint.y, tint.z, strength * ( layer ? 0.25f : 0.7f ));
 		AddShell( pillar, texture );
 	}
+	// strands winding up around it, they show how it turns
+	static constexpr int STRANDS = 3, PARTS = 40;
+	const Vector tint = Tint( wave );
+	const float turning = age * wave.spin * M_PI * 2.0f;
+
+	for( int strand = 0; strand < STRANDS; strand++ )
+	{
+		Vector last = g_vecZero;
+		for( int part = 0; part <= PARTS; part++ )
+		{
+			const float along = (float)part / PARTS;
+			const float angle = turning + strand * M_PI * 2.0f / STRANDS - along * M_PI * 3.0f;
+			const float out = width * ( 3.2f - 1.6f * along ) * ( 1.0f + 0.1f * sinf( along * 23.0f - age * 9.0f ));
+			const Vector point = wave.origin + Vector( cosf( angle ) * out, sinf( angle ) * out, wave.column * rise * along );
+
+			if( part > 0 )
+			{
+				const float u = along * 3.0f - age;
+				const float uv[4] = { u - 3.0f / PARTS, 0.22f, u, 0.4f };
+				AddRibbon( last, point, width * 0.45f * ( 1.0f - 0.6f * along ), uv, PARTICLE_ENERGY, age,
+					Vector4D( tint.x, tint.y, tint.z, strength * ( 1.0f - 0.7f * along )), texture );
+			}
+			last = point;
+		}
+	}
+
 	AddSpot( wave.origin, wave.column * 0.18f * ( 1.0f + 0.2f * sinf( age * 23.0f )), age, PARTICLE_FLASH, 0.0f, 0.0f, 64.0f,
 		Vector4D( 0.4f + wave.color.x * 0.6f, 0.4f + wave.color.y * 0.6f, 0.4f + wave.color.z * 0.6f, strength * 0.8f ), kRenderTransAdd );
 }
