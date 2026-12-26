@@ -1,0 +1,29 @@
+From e8a3f71533206def9100dec9eb1cfec7f07d4719 Mon Sep 17 00:00:00 2001
+From: Lucas <godkiller_nt@hammermaps.de>
+Date: Sat, 26 Dec 2026 23:31:15 +0100
+Subject: [PATCH] Don't crash on an env_rope without segments
+
+InitRope created the last segment at index -1 when the key "segments" was not set.
+The FGD gives 16 as the default.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TcjbSXot2FWqjyM2gDcuPG
+---
+ dlls/ropes.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/dlls/ropes.cpp b/dlls/ropes.cpp
+index 52028b29..4e0e52c4 100644
+--- a/dlls/ropes.cpp
++++ b/dlls/ropes.cpp
+@@ -234,6 +234,7 @@ void CRope::KeyValue( KeyValueData* pkvd )
+ 
+ CRope::CRope()
+ {
++	m_iSegments = 16;	// as in the FGD, the key may be missing
+ 	mBodyModel = MAKE_STRING( "models/rope16.mdl" );
+ 	mEndingModel = MAKE_STRING( "models/rope16.mdl" );
+ 
+-- 
+2.43.0
+

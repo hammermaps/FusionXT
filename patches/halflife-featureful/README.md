@@ -30,6 +30,7 @@ Each patch can also be used alone, only 0008 needs 0007.
 | 0014 | `scripted_tanksequence`: the time limit is never read, no end and no "Trigger on timeout" | Ends after the time limit and triggers the target | `t_time` |
 | 0015 | `scripted_tanksequence` with "Don't turn": the tank turns to the angles `0 0 0` | Keeps its direction | `t_turn` |
 | 0016 | `scripted_tanksequence` without an enemy: the next trigger, when there is one, only stops the sequence | The next trigger starts it | `t_enemy` |
+| 0017 | `env_rope` without the key `segments`: the server crashes, signal 11 | Rope of 16 segments, the default of the FGD | `rope_noseg` |
 
 ## How it was tested
 
