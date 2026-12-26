@@ -52,6 +52,7 @@ private:
 	float	m_flColumn;
 	float	m_flCore;
 	float	m_flDust = 1.0f;
+	float	m_flLight = 1.0f;
 	float	m_flShake;
 	float	m_flStart;
 	float	m_flReached;
@@ -72,6 +73,7 @@ BEGIN_DATADESC( CEnvEnergyWave )
 	DEFINE_KEYFIELD( m_flColumn, FIELD_FLOAT, "column" ),
 	DEFINE_KEYFIELD( m_flCore, FIELD_FLOAT, "core" ),
 	DEFINE_KEYFIELD( m_flDust, FIELD_FLOAT, "dust" ),
+	DEFINE_KEYFIELD( m_flLight, FIELD_FLOAT, "light" ),
 	DEFINE_KEYFIELD( m_flShake, FIELD_FLOAT, "shake" ),
 	DEFINE_FIELD( m_flStart, FIELD_TIME ),
 	DEFINE_FIELD( m_flReached, FIELD_FLOAT ),
@@ -85,7 +87,7 @@ void CEnvEnergyWave::KeyValue( KeyValueData *pkvd )
 	{
 		{ "radius", m_flRadius }, { "speed", m_flSpeed }, { "height", m_flHeight }, { "damage", m_flDamage },
 		{ "blind", m_flBlind }, { "blindalpha", m_flBlindAlpha }, { "pressure", m_flPressure },
-		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "shake", m_flShake },
+		{ "opacity", m_flOpacity }, { "column", m_flColumn }, { "core", m_flCore }, { "dust", m_flDust }, { "light", m_flLight }, { "shake", m_flShake },
 	};
 
 	for( const auto &key : keys )
@@ -139,6 +141,7 @@ void CEnvEnergyWave::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		WRITE_SHORT( (int)bound( 0.0f, m_flColumn, 32000.0f ));
 		WRITE_SHORT( (int)bound( 0.0f, m_flCore, 32000.0f ));
 		WRITE_BYTE( (int)( bound( 0.0f, m_flDust, 2.0f ) * 100.0f ));
+		WRITE_BYTE( (int)( bound( 0.0f, m_flLight, 5.0f ) * 50.0f ));
 	MESSAGE_END();
 
 	// a huge wave shakes the ground for as long as it runs

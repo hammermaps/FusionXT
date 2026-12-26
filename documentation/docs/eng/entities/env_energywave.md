@@ -22,6 +22,7 @@ shaken view). Walls stop it: what is behind them is not touched.
 | `column` | height of a pillar of light rising from the centre, 0 = none | 0 |
 | `core` | radius of a glowing core on the ground at the centre, 0 = none | 0 |
 | `dust` | wall of dust the front pushes over the ground, 0 = none, up to 2 | 1 |
+| `light` | strength of the dynamic lights, 0 = none, up to 5. A light over the centre with shadows, eight which run with the front and short flashes of the lightning; they need `r_effect_lights` | 1 |
 | `shake` | screen shake while the wave runs, 0 - 16 | 0 |
 | `target` | fired when the wave is gone | |
 

@@ -31,6 +31,8 @@ static constexpr int DUST = 270;	// puffs of the wall of dust
 static constexpr float DUST_TIME = 3.0f;	// it settles after the wave is gone
 static constexpr int GROUND_AROUND = 32;	// the ground is measured once, when the wave starts
 static constexpr int GROUND_OUT = 12;
+static constexpr int FRONT_LIGHTS = 8;	// which run with the front
+static constexpr int LIGHT_KEYS = 16;	// numbers one wave uses
 static constexpr float BOLT_LIFE = 0.09f;	// then lightning takes another way
 
 struct energywave_t
@@ -44,6 +46,7 @@ struct energywave_t
 	float	column = 0.0f;	// height of the pillar, 0: none
 	float	core = 0.0f;	// radius of the glow in the centre, 0: none
 	float	dust = 1.0f;	// strength of the wall of dust, 0: none
+	float	light = 1.0f;	// strength of the dynamic lights, 0: none
 	int	seed = 0;
 	float	ground[GROUND_AROUND][GROUND_OUT];	// height in rings around the centre
 	float	start = -1.0f;	// no wave
@@ -114,7 +117,7 @@ static float GroundAt( const energywave_t &wave, float yaw, float distance )
 	return a + ( b - a ) * fa;
 }
 
-void EnergyWave_Start( const Vector &origin, float radius, float speed, float height, const Vector &color, float opacity, float column, float core, float dust )
+void EnergyWave_Start( const Vector &origin, float radius, float speed, float height, const Vector &color, float opacity, float column, float core, float dust, float light )
 {
 	const float time = GET_CLIENT_TIME();
 	energywave_t *slot = &g_waves[0];
@@ -135,6 +138,7 @@ void EnergyWave_Start( const Vector &origin, float radius, float speed, float he
 	slot->column = column;
 	slot->core = core;
 	slot->dust = dust;
+	slot->light = light;
 	slot->seed = RANDOM_LONG( 0, 9999 );
 	slot->start = time;
 
@@ -147,6 +151,13 @@ void EnergyWave_Start( const Vector &origin, float radius, float speed, float he
 	MeasureGround( *slot );
 }
 
+// 0 - 1, always the same for one wave and number
+static float Random( const energywave_t &wave, int number )
+{
+	const float value = sinf(( wave.seed + number * 131 ) * 12.9898f ) * 43758.5453f;
+	return value - floorf( value );
+}
+
 void EnergyWave_AddLights( void )
 {
 	const float time = GET_CLIENT_TIME();
@@ -154,23 +165,52 @@ void EnergyWave_AddLights( void )
 	for( int i = 0; i < MAX_WAVES; i++ )
 	{
 		const energywave_t &wave = g_waves[i];
-		if( !Running( wave, time ))
+		if( !Running( wave, time ) || wave.light <= 0.0f )
 			continue;
 
 		float strength;
 		const float front = Front( wave, time, strength );
-		// it flickers, and it flashes when it starts
-		const float flash = 1.0f + 4.0f * bound( 0.0f, 1.0f - ( time - wave.start ) * 2.0f, 1.0f );
-		const Vector color = wave.color * (( 3.0f + 0.8f * sinf( time * 37.0f ) * sinf( time * 13.0f )) * strength * flash );
-		EffectLights_AddLight( 0x20000000 + i, wave.origin + Vector( 0.0f, 0.0f, 32.0f ), Q_min( front + 300.0f, 2500.0f ), color );
-	}
-}
+		strength *= wave.light;
+		if( strength <= 0.0f )
+			continue;
 
-// 0 - 1, always the same for one wave and number
-static float Random( const energywave_t &wave, int number )
-{
-	const float value = sinf(( wave.seed + number * 131 ) * 12.9898f ) * 43758.5453f;
-	return value - floorf( value );
+		const float age = time - wave.start;
+		const int key = 0x20000000 + i * LIGHT_KEYS;
+		const float flicker = 1.0f + 0.25f * sinf( time * 37.0f ) * sinf( time * 13.0f );
+		const float flash = 1.0f + 3.0f * bound( 0.0f, 1.0f - age * 2.0f, 1.0f );
+
+		// over the centre, high enough to reach over walls and into the distance, it throws shadows
+		const float lift = bound( 96.0f, Q_max( wave.column * 0.25f, wave.core ), 700.0f );
+		EffectLights_AddLight( key, wave.origin + Vector( 0.0f, 0.0f, lift ), bound( 400.0f, front * 1.3f + 500.0f, 5000.0f ),
+			wave.color * ( 4.0f * strength * flicker * flash ), true );
+
+		// they run with the front and light the ground it passes
+		const float reach = bound( 200.0f, front * 0.7f, 1100.0f );
+		const float out = Q_min( front, wave.radius ) * 0.96f;
+		for( int j = 0; j < FRONT_LIGHTS; j++ )
+		{
+			const float yaw = j * M_PI * 2.0f / FRONT_LIGHTS + age * 0.25f;
+			Vector place( wave.origin.x + cosf( yaw ) * out, wave.origin.y + sinf( yaw ) * out, 0.0f );
+			place.z = ( wave.grounded ? GroundAt( wave, yaw, out ) : wave.origin.z ) + reach * 0.2f;
+			const float wave_beat = 0.8f + 0.2f * sinf( time * 11.0f + j * 2.3f );
+			EffectLights_AddLight( key + 1 + j, place, reach, wave.color * ( 2.5f * strength * wave_beat ), false );
+		}
+
+		// lightning: short white flashes at the ends of two bolts, where AddBolts draws them
+		const int beat = (int)( age / BOLT_LIFE );
+		for( int bolt = 0; bolt < 2; bolt++ )
+		{
+			const int number = beat * 97 + bolt * 13;
+			if( Random( wave, number ) < 0.3f )
+				continue;
+
+			const float yaw = Random( wave, number + 1 ) * M_PI * 2.0f;
+			const float pitch = ( wave.height > 0.0f ? 0.08f : 0.45f ) * Random( wave, number + 2 ) * M_PI;
+			const Vector end = wave.origin + Vector( cosf( yaw ) * cosf( pitch ), sinf( yaw ) * cosf( pitch ), sinf( pitch )) * ( front * 0.8f );
+			const Vector white = Vector( 0.5f, 0.5f, 0.5f ) + wave.color * 0.5f;
+			EffectLights_AddLight( key + 1 + FRONT_LIGHTS + bolt, end, bound( 200.0f, front * 0.8f, 1600.0f ), white * ( 4.0f * strength ), false );
+		}
+	}
 }
 
 static void AddPoints( const Vector (&points)[4], const float (&uv)[4], int shape, float age, float seed, float soft,
