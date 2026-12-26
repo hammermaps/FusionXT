@@ -304,5 +304,6 @@ MOD="$MOD" "$ROOT/scripts/stage_featureful.sh"
 # Data of Half-Life: Opposing Force for tests, only if the game is installed.
 MOD="$MOD" "$ROOT/scripts/stage_opfor.sh"
 MOD="$MOD" "$ROOT/scripts/stage_bshift.sh"
+MOD="$MOD" "$ROOT/scripts/stage_extra_mods.sh"
 
 echo "Staged into $MOD"
