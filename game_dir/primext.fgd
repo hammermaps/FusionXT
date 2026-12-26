@@ -2132,10 +2132,10 @@
 	]
 ]
 
-@PointClass base(Targetname, Angles) size(-8 -8 -8, 8 8 8) = env_airdust : "Sand and dust which sinks to the ground. A wind (yaw, windspeed) takes it sideways in the open."
+@PointClass base(Targetname, Angles) size(-8 -8 -8, 8 8 8) = env_airdust : "Sand and dust which hangs in the air. A wind (yaw, windspeed) carries it away in the open."
 [
 	density(string) : "Density 0 - 1" : "0.5"
-	windspeed(integer) : "Speed of the wind (units per second), 0 = falls straight" : 0
+	windspeed(integer) : "Speed of the wind (units per second), 0 = stays in place" : 0
 	motesize(string) : "Size of the motes" : "1"
 	rendercolor(color255) : "Colour (0 0 0 = sand)" : "0 0 0"
 	spawnflags(flags) =

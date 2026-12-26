@@ -175,7 +175,7 @@ void main( void )
 		var_Random = vec2( age, 1.0 + random.x * 8.0 );
 	}
 #elif defined( PRECIP_DUST )
-	// small flakes: they sail, tumble and sink slowly. The second layer is what the wind
+	// specks which hang in the air and drift a little to and fro. The second layer is what the wind
 	// carries, it is only seen where the sky is open
 	bool carried = u_PrecipParams[1].w > 0.5;
 	position = attr_Position.xyz * size;
@@ -183,9 +183,8 @@ void main( void )
 	vec3 turns = floor( vec3( 2.0 ) + 7.0 * random.xyz ) * 6.2831853 / PERIOD;
 	vec3 swing = sin( time * turns + random.wxy * 6.2831853 );
 	vec3 flutter = sin( time * turns.yzx * 3.0 + random.zwx * 6.2831853 );
-	position += swing * vec3( 5.0, 5.0, 3.0 ) + flutter * vec3( 2.0, 2.0, 1.5 );
-	// they fall to the ground, only a wind of the map takes them sideways
-	position.z -= time * Fit( 16.0 + 14.0 * random.y, size.z );
+	// no fall: to the sides, hardly up and down. Only a wind of the map carries them away
+	position += swing * vec3( 14.0, 14.0, 1.5 ) + flutter * vec3( 2.5, 2.5, 0.5 );
 	if( carried )
 		position.xy += u_PrecipParams[1].xy;
 	position = Wrap( position, size );
@@ -208,11 +207,11 @@ void main( void )
 	if( alpha <= 0.0 )
 		return;
 
-	float width = ( carried ? 0.9 + 1.8 * random.x * random.x : 0.35 + 0.7 * random.x * random.x ) * u_PrecipParams[2].z;
-	alpha *= carried ? 1.6 : 0.7;
+	float width = ( carried ? 0.25 + 0.45 * random.x * random.x : 0.12 + 0.25 * random.x * random.x ) * u_PrecipParams[2].z;
+	alpha *= carried ? 2.0 : 0.9;
 	// a flake needs a few pixels to have a shape
-	float shown = max( width, dist * pixel * ( carried ? 2.1 : 1.3 ));
-	alpha *= max( width / shown, 0.35 );
+	float shown = max( width, dist * pixel * 1.5 );
+	alpha *= max( width / shown, 0.75 );
 	vec3 viewDir = toMote / max( dist, 0.001 );
 	vec3 right = normalize( cross( viewDir, vec3( 0.0, 0.0, 1.0 )) + vec3( 0.0001, 0.0, 0.0 ));
 	vec3 above = cross( right, viewDir );
@@ -225,7 +224,7 @@ void main( void )
 	alpha *= FogVisibility( u_FogParams, length( position - u_ViewOrigin ));
 	// only the brightness of the sky, the sand keeps its own colour
 	vec3 ambient = vec3( GetLuminance( AmbientColor( )));
-	vec3 light = ambient * ( carried ? 1.5 : 1.0 ) + vec3( carried ? 0.2 : 0.06 ) + min( LampColor( position ) * 0.08, vec3( 0.2 ));
+	vec3 light = ambient * ( carried ? 1.4 : 1.0 ) + vec3( carried ? 0.22 : 0.07 ) + min( LampColor( position ) * 0.08, vec3( 0.2 ));
 	var_Color = vec4( light * u_PrecipParams[3].rgb, min( alpha, 1.0 ));
 	gl_Position = gl_ModelViewProjectionMatrix * vec4( position, 1.0 );
 	return;	// what follows is for rain and snow
