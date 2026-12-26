@@ -1644,6 +1644,8 @@ void CBaseMonster :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector
 	}
 }
 
+int g_bulletGibPolicy = BULLET_GIB_DEFAULT;
+
 /*
 ================
 FireBullets
@@ -1665,7 +1667,9 @@ void CBaseEntity::FireBullets(ULONG cShots, Vector vecSrc, Vector vecDirShooting
 		pevAttacker = pev;  // the default attacker is ourselves
 
 	ClearMultiDamage();
-	gMultiDamage.type = DMG_BULLET | DMG_NEVERGIB;
+	// func_tank may say itself whether its bullets gib
+	const int gibBits = g_bulletGibPolicy == BULLET_GIB_ALWAYS ? DMG_ALWAYSGIB : g_bulletGibPolicy == BULLET_GIB_NORMAL ? 0 : DMG_NEVERGIB;
+	gMultiDamage.type = DMG_BULLET | gibBits;
 
 	for (ULONG iShot = 1; iShot <= cShots; iShot++)
 	{
@@ -1729,7 +1733,7 @@ void CBaseEntity::FireBullets(ULONG cShots, Vector vecSrc, Vector vecDirShooting
 			vecDir = vecDir.Normalize();
 			if ( iDamage )
 			{
-				pEntity->TraceAttack(pevAttacker, iDamage, vecDir, &tr, DMG_BULLET | ((iDamage > 16) ? DMG_ALWAYSGIB : DMG_NEVERGIB) );
+				pEntity->TraceAttack(pevAttacker, iDamage, vecDir, &tr, DMG_BULLET | (g_bulletGibPolicy != BULLET_GIB_DEFAULT ? gibBits : (iDamage > 16) ? DMG_ALWAYSGIB : DMG_NEVERGIB) );
 				
 				TEXTURETYPE_PlaySound(&tr, vecSrc, vecEnd, iBulletType);
 				DecalGunshot(&tr, iBulletType, vecSrc, vecEnd);

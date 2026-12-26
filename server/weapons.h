@@ -289,4 +289,8 @@ public:
 	static CLaserSpot *CreateSpot( void );
 };
 
+// whether the bullets of FireBullets gib, set around the call
+enum { BULLET_GIB_DEFAULT = 0, BULLET_GIB_NORMAL, BULLET_GIB_NEVER, BULLET_GIB_ALWAYS };
+extern int g_bulletGibPolicy;
+
 #endif // WEAPONS_H

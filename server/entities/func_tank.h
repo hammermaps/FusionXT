@@ -22,4 +22,9 @@ class CFuncTankGun : public CBaseTank
 	DECLARE_CLASS( CFuncTankGun, CBaseTank );
 public:
 	void Fire( const Vector &barrelEnd, const Vector &forward, entvars_t *pevAttacker );
+	void KeyValue( KeyValueData *pkvd ) override;
+	DECLARE_DATADESC();
+
+private:
+	int m_iBulletGibPolicy = 0;	// BULLET_GIB_*
 };

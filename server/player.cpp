@@ -143,6 +143,7 @@ BEGIN_DATADESC( CBasePlayer )
 	DEFINE_FIELD( m_flAdrenalineEnd, FIELD_TIME ),
 	DEFINE_FIELD( m_iAdrenalineSaves, FIELD_INTEGER ),
 	DEFINE_FIELD( m_iSuppressed, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iSuppressedByWeapon, FIELD_INTEGER ),
 	DEFINE_FIELD( m_flSpeedOverride, FIELD_FLOAT ),
 	DEFINE_FIELD( m_iszPlayerTemplate, FIELD_STRING ),
 	DEFINE_FIELD( m_bSpeedAbsolute, FIELD_BOOLEAN ),

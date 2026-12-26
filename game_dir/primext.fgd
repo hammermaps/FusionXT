@@ -3730,6 +3730,13 @@
 
 @SolidClass base(BaseTank, ZHLT) = func_tank : "Brush Gun Turret" 
 [
+	bullet_gib_policy(choices) : "Gibs of the bullets" : 0 =
+	[
+		0 : "Above 16 damage"
+		1 : "By the health of the victim"
+		2 : "Never"
+		3 : "Always"
+	]
 	bullet(choices) : "Bullets" : 0 = 
 	[
 		0: "None"
@@ -9257,6 +9264,7 @@
 		8: "No clients" : 0
 		16:"FireClientOnly" : 0
 		32:"TouchClientOnly" : 0
+		64: "Also monsters that stand still" : 0
 		128: "Full damage every half second" : 0
 		256: "Ignore armor" : 0
 		512: "No punch" : 0

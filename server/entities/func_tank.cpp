@@ -17,6 +17,21 @@
 LINK_ENTITY_TO_CLASS( func_tank, CFuncTankGun );
 LINK_ENTITY_TO_CLASS( func_tank_of, CFuncTankGun );	// Opposing Force
 
+BEGIN_DATADESC( CFuncTankGun )
+	DEFINE_KEYFIELD( m_iBulletGibPolicy, FIELD_INTEGER, "bullet_gib_policy" ),
+END_DATADESC()
+
+void CFuncTankGun::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "bullet_gib_policy" ))
+	{
+		m_iBulletGibPolicy = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else
+		BaseClass::KeyValue( pkvd );
+}
+
 void CFuncTankGun::Fire( const Vector &barrelEnd, const Vector &forward, entvars_t *pevAttacker )
 {
 	int i;
@@ -30,6 +45,7 @@ void CFuncTankGun::Fire( const Vector &barrelEnd, const Vector &forward, entvars
 
 		if( bulletCount > 0 )
 		{
+			g_bulletGibPolicy = m_iBulletGibPolicy;
 			for( i = 0; i < bulletCount && m_bulletType != TANK_BULLET_NONE && TakeBullet(); i++ )
 			{
 				switch( m_bulletType )
@@ -47,6 +63,8 @@ void CFuncTankGun::Fire( const Vector &barrelEnd, const Vector &forward, entvars
 				default: break;
 				}
 			}
+
+			g_bulletGibPolicy = BULLET_GIB_DEFAULT;
 
 			BaseClass::Fire( barrelEnd, forward, pevAttacker );
 		}

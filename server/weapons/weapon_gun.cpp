@@ -18,6 +18,7 @@
 #include "cbase.h"
 #include "weapons.h"
 #include "player.h"
+#include "player_abilities.h"
 #include "weapons/gun.h"
 #include "weapons/minigun.h"
 #include "weapons/launchers.h"
@@ -158,6 +159,20 @@ public:
 	{
 		return std::make_unique<CMinigunWeaponContext>( std::make_unique<CServerWeaponLayerImpl>( weapon ));
 	}) {}
+
+	// it is too heavy to jump with
+	BOOL Deploy() override
+	{
+		const BOOL deployed = CGunWeapon::Deploy();
+		if( deployed )
+			m_pPlayer->SetSuppressedByWeapon( PLAYER_SUPPRESS_JUMP );
+		return deployed;
+	}
+	void Holster() override
+	{
+		m_pPlayer->SetSuppressedByWeapon( 0 );
+		CGunWeapon::Holster();
+	}
 };
 LINK_ENTITY_TO_CLASS( weapon_minigun, CMinigun );
 

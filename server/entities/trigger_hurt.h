@@ -21,6 +21,7 @@
 #define SF_TRIGGER_HURT_NO_CLIENTS	8		// spawnflag that makes trigger_push spawn turned OFF
 #define SF_TRIGGER_HURT_CLIENTONLYFIRE	16	// trigger hurt will only fire its target if it is hurting a client
 #define SF_TRIGGER_HURT_CLIENTONLYTOUCH 32	// only clients may touch this trigger.
+#define SF_TRIGGER_HURT_NON_MOVING	64	// also hurt monsters that stand still
 
 class CTriggerHurt : public CBaseTrigger
 {
@@ -28,6 +29,7 @@ class CTriggerHurt : public CBaseTrigger
 public:
 	void Spawn( void );
 	void RadiationThink( void );
+	void NonMovingThink( void );
 
 	DECLARE_DATADESC();
 };

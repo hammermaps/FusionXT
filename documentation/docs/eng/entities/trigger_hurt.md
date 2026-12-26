@@ -22,6 +22,7 @@ Trigger player hurt (a brush entity).
 | 8 | No clients |
 | 16 | FireClientOnly |
 | 32 | TouchClientOnly |
+| 64 | Also monsters that stand still |
 | 128 | Full damage every half second |
 | 256 | Ignore armor |
 | 512 | No punch |

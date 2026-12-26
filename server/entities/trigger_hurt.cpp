@@ -20,6 +20,7 @@ LINK_ENTITY_TO_CLASS( trigger_hurt, CTriggerHurt );
 
 BEGIN_DATADESC( CTriggerHurt )
 	DEFINE_FUNCTION( RadiationThink ),
+	DEFINE_FUNCTION( NonMovingThink ),
 END_DATADESC()
 
 //
@@ -45,6 +46,12 @@ void CTriggerHurt :: Spawn( void )
 	{
 		SetThink( &CTriggerHurt::RadiationThink );
 		pev->nextthink = gpGlobals->time + RANDOM_FLOAT(0.0, 0.5); 
+	}
+	else if( FBitSet( pev->spawnflags, SF_TRIGGER_HURT_NON_MOVING ))
+	{
+		// a monster that doesn't move never touches a trigger
+		SetThink( &CTriggerHurt::NonMovingThink );
+		pev->nextthink = gpGlobals->time + 0.1f;
 	}
 
 	if ( FBitSet (pev->spawnflags, SF_TRIGGER_HURT_START_OFF) )// if flagged to Start Turned Off, make trigger nonsolid.
@@ -109,4 +116,22 @@ void CTriggerHurt :: RadiationThink( void )
 	}
 
 	SetNextThink( 0.25 );
+}
+
+void CTriggerHurt :: NonMovingThink( void )
+{
+	pev->nextthink = gpGlobals->time + 0.5f;
+
+	if( pev->solid == SOLID_NOT )
+		return;
+
+	CBaseEntity *list[32];
+	const int count = UTIL_EntitiesInBox( list, ARRAYSIZE( list ), pev->absmin, pev->absmax, FL_MONSTER );
+
+	for( int i = 0; i < count; i++ )
+	{
+		CBaseMonster *monster = list[i]->MyMonsterPointer();
+		if( monster && !monster->IsMoving( ))
+			HurtTouch( monster );
+	}
 }
