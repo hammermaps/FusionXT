@@ -49,6 +49,12 @@ void CHud::Think( void )
 	m_color.r = static_cast<uint8_t>(m_pCvarColorRed->value);
 	m_color.g = static_cast<uint8_t>(m_pCvarColorGreen->value);
 	m_color.b = static_cast<uint8_t>(m_pCvarColorBlue->value);
+
+	// the template of the player
+	if( !HasWeapon( WEAPON_SUIT ) && FBitSet( m_iTemplateHud, 2 ))
+		m_color = m_templateColor[1];
+	else if( FBitSet( m_iTemplateHud, 1 ))
+		m_color = m_templateColor[0];
 }
 
 int CHud :: Redraw( float flTime, int intermission )

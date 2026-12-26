@@ -546,6 +546,10 @@ public:
 	int m_iCameraMode;
 	int m_iFontHeight;
 	color24 m_color;
+	// colors of the player template, the bits of m_iTemplateHud say which count
+	int m_iTemplateHud = 0;	// 1: color, 2: without suit, 4: low health, 8: HUD without suit
+	color24 m_templateColor[3] = {};
+	bool HasHud( void ) { return HasWeapon( WEAPON_SUIT ) || FBitSet( m_iTemplateHud, 8 ); }
 
 	int DrawHudNumber( int x, int y, int iFlags, int iNumber, int r, int g, int b );
 	int DrawHudString( int x, int y, int iMaxX, char *szString, int r, int g, int b );
@@ -599,6 +603,7 @@ public:
 	int _cdecl MsgFunc_GameMode( const char *pszName, int iSize, void *pbuf );
 	int _cdecl MsgFunc_Logo( const char *pszName, int iSize, void *pbuf );
 	int _cdecl MsgFunc_ResetHUD( const char *pszName,  int iSize, void *pbuf );
+	int _cdecl MsgFunc_HudColors( const char *pszName, int iSize, void *pbuf );
 	int _cdecl MsgFunc_InitHUD( const char *pszName, int iSize, void *pbuf );
 	int _cdecl MsgFunc_ViewMode( const char *pszName, int iSize, void *pbuf );
 	int _cdecl MsgFunc_SetFOV(const char *pszName,  int iSize, void *pbuf);

@@ -28,7 +28,19 @@ static const char *SCHEMA = R"({
 			"nosuit_allow_healthcharger": { "type": "boolean" },
 			"play_hev_dead": { "enum": [ "always", "suit", "never" ] },
 			"allowed_items": { "type": "array", "items": { "type": "string" } },
-			"prohibited_items": { "type": "array", "items": { "type": "string" } }
+			"prohibited_items": { "type": "array", "items": { "type": "string" } },
+			"hud_color": {},
+			"hud_color_nosuit": {},
+			"hud_color_critical": {},
+			"hud_draw_nosuit": { "type": "boolean" },
+			"weapons": {
+				"type": "object",
+				"additionalProperties": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": { "viewmodel": { "type": "string" }, "viewmodel_detonator": { "type": "string" } }
+				}
+			}
 		}
 	}
 })";
@@ -74,12 +86,72 @@ void PlayerTemplates_Load( void )
 				for( const auto &item : value["prohibited_items"].GetArray( ))
 					result.prohibited.insert( item.GetString());
 
+			const std::pair<const char *, std::optional<std::array<int, 3>> player_template_t::*> colors[] =
+			{
+				{ "hud_color", &player_template_t::hudColor },
+				{ "hud_color_nosuit", &player_template_t::hudColorNoSuit },
+				{ "hud_color_critical", &player_template_t::hudColorCritical },
+			};
+			for( const auto &[key, field] : colors )
+			{
+				int color[3];
+				if( !value.HasMember( key ))
+					continue;
+				if( config::ParseColor( value[key], color ))
+					result.*field = std::array<int, 3>{ color[0], color[1], color[2] };
+				else ALERT( at_error, "%s: \"%s\" is not a color\n", FILE_NAME, key );
+			}
+			if( value.HasMember( "hud_draw_nosuit" ))
+				result.hudWithoutSuit = value["hud_draw_nosuit"].GetBool();
+			if( value.HasMember( "weapons" ))
+			{
+				for( const auto &weapon : value["weapons"].GetObject( ))
+				{
+					player_template_t::view_models_t models;
+					if( weapon.value.HasMember( "viewmodel" ))
+						models.view = weapon.value["viewmodel"].GetString();
+					if( weapon.value.HasMember( "viewmodel_detonator" ))
+						models.detonator = weapon.value["viewmodel_detonator"].GetString();
+					result.weapons[weapon.name.GetString()] = std::move( models );
+				}
+			}
+
 			g_playerTemplates[*member.name.GetString() ? member.name.GetString() : "default"] = std::move( result );
 		}
 	}
 
 	for( const std::string &message : errors.Messages( ))
 		ALERT( at_error, "%s\n", message.c_str( ));
+
+	// the models have to be there before a player uses them; the names stay where they are
+	for( const auto &[name, source] : g_playerTemplates )
+	{
+		for( const auto &[weapon, models] : source.weapons )
+		{
+			for( const std::string *model : { &models.view, &models.detonator } )
+			{
+				if( model->empty( ))
+					continue;
+				if( fs::FileExists( model->c_str( )))
+					PRECACHE_MODEL( (char *)model->c_str( ));
+				else ALERT( at_warning, "%s: %s is missing\n", FILE_NAME, model->c_str( ));
+			}
+		}
+	}
+}
+
+const char *PlayerTemplates_ViewModel( const CBasePlayer *player, const char *classname, const char *model )
+{
+	const player_template_t *source = PlayerTemplate( player );
+	if( !source )
+		return model;
+
+	const auto it = source->weapons.find( std::string_view( classname ));
+	if( it == source->weapons.end( ))
+		return model;
+
+	const std::string &own = strstr( model, "satchel_radio" ) ? it->second.detonator : it->second.view;
+	return !own.empty() && fs::FileExists( own.c_str( )) ? own.c_str() : model;
 }
 
 bool PlayerTemplates_Exists( const char *name )

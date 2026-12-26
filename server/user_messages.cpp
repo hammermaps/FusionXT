@@ -46,6 +46,7 @@ int gmsgLogo = 0;
 int gmsgWeaponList = 0;
 int gmsgAmmoX = 0;
 int gmsgHudText = 0;
+int gmsgHudColors = 0;
 int gmsgMonsterInfo = 0;
 int gmsgDeathMsg = 0;
 int gmsgScoreInfo = 0;
@@ -89,6 +90,7 @@ void LinkUserMessages()
 	}
 
 	gmsgSelAmmo = REG_USER_MSG("SelAmmo", sizeof(SelAmmo));
+	gmsgHudColors = REG_USER_MSG("HudColors", 10);
 	gmsgCurWeapon = REG_USER_MSG("CurWeapon", 3);
 	gmsgWeapons = REG_USER_MSG("Weapons", MAX_WEAPON_BYTES);
 	gmsgGeigerRange = REG_USER_MSG("Geiger", 1);

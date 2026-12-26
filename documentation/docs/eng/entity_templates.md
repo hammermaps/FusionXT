@@ -121,7 +121,8 @@ or after the part `start_frame_fraction` of the sequence, at once without both. 
 `supply` changes what an item gives: `health` of `item_healthkit`, `armor` of `item_battery` and `ammo` of the ammunition items, with the amount per kind.
 
 `air_time` is the number of seconds of air from `item_airtank` (usually 12). With `allow_overheal` a health kit also heals
-past the full health, with `allow_armor_overcharge` a battery charges past the full armor.
+past the full health, with `allow_armor_overcharge` a battery charges past the full armor. A number alone (`"supply": 30`) is
+the amount of the item itself: of a health kit, a battery or an air tank.
 
 ```json
 "strong_kit": { "supply": { "health": 50, "allow_overheal": true } }
@@ -133,7 +134,7 @@ past the full health, with `allow_armor_overcharge` a battery charges past the f
 
 The key `health` of a single entity in the map still counts before the template.
 
-`item_supply` is an item of its own which gives whatever `supply` of its template says: health, armor (with the suit) and
+`item_supply` is an item of its own which gives whatever `supply` of its template says: health, armor (with the suit, unless `armor_requires_suit` is false) and
 ammunition, all at once. Without a template, or when the player needs none of it, it stays where it is. In the map give it the
 template with `ent_template`:
 

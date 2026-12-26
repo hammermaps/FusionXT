@@ -35,6 +35,7 @@ DECLARE_HUDMESSAGE( RainData );
 DECLARE_HUDMESSAGE( SetBody );
 DECLARE_HUDMESSAGE( SetSkin );
 DECLARE_HUDMESSAGE( ResetHUD );
+DECLARE_HUDMESSAGE( HudColors );
 DECLARE_HUDMESSAGE( InitHUD );
 DECLARE_HUDMESSAGE( ViewMode );
 DECLARE_HUDMESSAGE( Particle );
@@ -54,6 +55,7 @@ int CHud :: InitHUDMessages( void )
 {
 	HOOK_MESSAGE( Logo );
 	HOOK_MESSAGE( ResetHUD );
+	HOOK_MESSAGE( HudColors );
 	HOOK_MESSAGE( GameMode );
 	HOOK_MESSAGE( InitHUD );
 	HOOK_MESSAGE( ViewMode );
@@ -598,5 +600,21 @@ int CHud :: MsgFunc_MusicFade( const char *pszName, int iSize, void *pbuf )
 
 	END_READ();
 
+	return 1;
+}
+
+int CHud :: MsgFunc_HudColors( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+
+	m_iTemplateHud = READ_BYTE();
+	for( color24 &color : m_templateColor )
+	{
+		color.r = READ_BYTE();
+		color.g = READ_BYTE();
+		color.b = READ_BYTE();
+	}
+
+	END_READ();
 	return 1;
 }

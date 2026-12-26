@@ -74,7 +74,7 @@ int CHudBattery::Draw( float flTime )
 	if( gHUD.m_iHideHUDDisplay & HIDEHUD_HEALTH )
 		return 1;
 
-	if( !gHUD.HasWeapon( WEAPON_SUIT ))
+	if( !gHUD.HasHud( ))
 		return 1;
 
 	int r, g, b, x, y, a;

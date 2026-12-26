@@ -826,7 +826,7 @@ int CHudAmmo::Draw( float flTime )
 	int a, x, y, r, g, b;
 	int AmmoWidth;
 
-	if (!gHUD.HasWeapon( WEAPON_SUIT ))
+	if (!gHUD.HasHud())
 		return 1;
 
 	if(( gHUD.m_iHideHUDDisplay & ( HIDEHUD_WEAPONS | HIDEHUD_ALL )))

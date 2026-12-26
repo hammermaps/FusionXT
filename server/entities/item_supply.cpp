@@ -75,7 +75,7 @@ BOOL CItemSupply::MyTouch( CBasePlayer *pPlayer )
 
 	const float armor = EntityTemplates_SupplyArmor( this, 0.0f );
 	const bool overcharge = EntityTemplates_SupplyOvercharge( this );
-	if( armor > 0.0f && pPlayer->HasWeapon( WEAPON_SUIT ) && ( overcharge || pPlayer->pev->armorvalue < pPlayer->MaxArmor()))
+	if( armor > 0.0f && ( pPlayer->HasWeapon( WEAPON_SUIT ) || !EntityTemplates_SupplyArmorNeedsSuit( this )) && ( overcharge || pPlayer->pev->armorvalue < pPlayer->MaxArmor()))
 	{
 		if( overcharge )
 			pPlayer->pev->armorvalue += armor;

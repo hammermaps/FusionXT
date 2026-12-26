@@ -100,6 +100,7 @@ float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual );
 float EntityTemplates_SupplyAirTime( const CBaseEntity *item, float usual );	// "air_time" of item_airtank
 bool EntityTemplates_SupplyOverheal( const CBaseEntity *item );	// "allow_overheal": past the full health
 bool EntityTemplates_SupplyOvercharge( const CBaseEntity *item );	// "allow_armor_overcharge"
+bool EntityTemplates_SupplyArmorNeedsSuit( const CBaseEntity *item );	// "armor_requires_suit"
 int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual );
 std::vector<std::pair<std::string, int>> EntityTemplates_SupplyAmmoList( const CBaseEntity *item );
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual );

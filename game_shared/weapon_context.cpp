@@ -29,6 +29,7 @@ GNU General Public License for more details.
 #include "util.h"
 #include "cbase.h"
 #include "player.h"
+#include "player_templates.h"
 #include "monsters.h"
 #include "weapons.h"
 #include "nodes.h"
@@ -227,6 +228,8 @@ bool CBaseWeaponContext :: DefaultDeploy( char *szViewModel, char *szWeaponModel
 	CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
 	player->pev->weaponmodel = MAKE_STRING(szWeaponModel);
 	Q_strncpy( player->m_szAnimExtention, szAnimExt, sizeof( player->m_szAnimExtention ));
+	// the template of the player may show another view model
+	szViewModel = const_cast<char*>( PlayerTemplates_ViewModel( player, m_pLayer->GetWeaponEntity()->GetClassname(), szViewModel ));
 #endif
 	m_pLayer->SetPlayerViewmodel(szViewModel);
 	SendWeaponAnim( iAnim, body );

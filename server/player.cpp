@@ -3095,6 +3095,31 @@ void CBasePlayer::ApplyPlayerTemplate( string_t name )
 			m_rgSuitPlayList[i] = 0;
 		m_flSuitUpdate = 0.0f;
 	}
+
+	if( m_fGameHUDInitialized )
+		SendHudColors();
+}
+
+void CBasePlayer::SendHudColors( void )
+{
+	const player_template_t *source = PlayerTemplate( this );
+	const std::optional<std::array<int, 3>> none;
+	const std::optional<std::array<int, 3>> *colors[3] =
+	{
+		source ? &source->hudColor : &none,
+		source ? &source->hudColorNoSuit : &none,
+		source ? &source->hudColorCritical : &none,
+	};
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgHudColors, NULL, pev );
+		// which of the colors count, and whether the HUD shows without the suit
+		WRITE_BYTE(( *colors[0] ? 1 : 0 ) | ( *colors[1] ? 2 : 0 ) | ( *colors[2] ? 4 : 0 ) | ( source && source->hudWithoutSuit ? 8 : 0 ));
+		for( const auto *color : colors )
+		{
+			for( int i = 0; i < 3; i++ )
+				WRITE_BYTE( *color ? (**color)[i] : 0 );
+		}
+	MESSAGE_END();
 }
 
 void CBasePlayer::Spawn( void )
@@ -4607,6 +4632,7 @@ void CBasePlayer :: UpdateClientData( void )
 				pEntity->SendInitialState( this );
 		}
 		SendNightVision();
+		SendHudColors();
 	}
 
 	if ( m_iHideHUD != m_iClientHideHUD )

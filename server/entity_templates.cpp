@@ -129,7 +129,8 @@ static std::vector<EHANDLE> g_launched;
 		std::optional<float>		pressureWave;	// factor on the wave of an attack
 		// "supply": what an item gives
 		std::optional<template_skill_t>	supplyHealth, supplyArmor, supplyAirTime;
-		std::optional<bool>		supplyOverheal, supplyOvercharge;
+		std::optional<template_skill_t>	supplyBase;	// "supply": 30, the amount of the item itself
+		std::optional<bool>		supplyOverheal, supplyOvercharge, supplyArmorNeedsSuit;
 		std::map<std::string, int, config::NoCase>	supplyAmmo;
 	};
 
@@ -216,7 +217,7 @@ static std::vector<EHANDLE> g_launched;
 				"leap_attack": { "type": "object" },
 				"projectile": { "type": "object" },
 				"jumping": { "type": "object" },
-				"supply": { "type": "object" },
+				"supply": {},
 				"pressure_wave": { "type": "number", "minimum": 0 },
 				"gib_disposition": { "type": "array", "items": { "type": "object", "properties": {
 					"count": { "type": "integer", "minimum": 0, "maximum": 32 },
@@ -819,10 +820,23 @@ static std::vector<EHANDLE> g_launched;
 
 		void ReadSupply( const std::string &name, const rapidjson::Value &value, entity_template_t &result )
 		{
+			if( !value.IsObject( ))
+			{
+				template_skill_t skill;
+				const std::string message = ReadTemplateSkill( value, skill );
+				if( !message.empty( ))
+					Report( name, "\"supply\": " + message );
+				else
+					result.supplyBase = skill;
+				return;
+			}
+
 			for( const auto &member : value.GetObject( ))
 			{
 				const char *key = member.name.GetString();
-				if( FStrEq( key, "health" ) || FStrEq( key, "armor" ))
+				if( FStrEq( key, "armor_requires_suit" ) && member.value.IsBool( ))
+					result.supplyArmorNeedsSuit = member.value.GetBool();
+				else if( FStrEq( key, "health" ) || FStrEq( key, "armor" ))
 				{
 					template_skill_t skill;
 					const std::string message = ReadTemplateSkill( member.value, skill );
@@ -2106,19 +2120,28 @@ bool EntityTemplates_CanJump( const CBaseEntity *monster )
 float EntityTemplates_SupplyHealth( const CBaseEntity *item, float usual )
 {
 	const entity_template_t *source = TemplateOf( item );
-	return source && source->supplyHealth ? PickValue( *source->supplyHealth, usual ) : usual;
+	if( source && source->supplyHealth )
+		return PickValue( *source->supplyHealth, usual );
+	// an item_supply has no amount of its own
+	return source && source->supplyBase && usual > 0.0f ? PickValue( *source->supplyBase, usual ) : usual;
 }
 
 float EntityTemplates_SupplyArmor( const CBaseEntity *item, float usual )
 {
 	const entity_template_t *source = TemplateOf( item );
-	return source && source->supplyArmor ? PickValue( *source->supplyArmor, usual ) : usual;
+	if( source && source->supplyArmor )
+		return PickValue( *source->supplyArmor, usual );
+	// an item_supply has no amount of its own
+	return source && source->supplyBase && usual > 0.0f ? PickValue( *source->supplyBase, usual ) : usual;
 }
 
 float EntityTemplates_SupplyAirTime( const CBaseEntity *item, float usual )
 {
 	const entity_template_t *source = TemplateOf( item );
-	return source && source->supplyAirTime ? PickValue( *source->supplyAirTime, usual ) : usual;
+	if( source && source->supplyAirTime )
+		return PickValue( *source->supplyAirTime, usual );
+	// an item_supply has no amount of its own
+	return source && source->supplyBase && usual > 0.0f ? PickValue( *source->supplyBase, usual ) : usual;
 }
 
 bool EntityTemplates_SupplyOverheal( const CBaseEntity *item )
@@ -2131,6 +2154,12 @@ bool EntityTemplates_SupplyOvercharge( const CBaseEntity *item )
 {
 	const entity_template_t *source = TemplateOf( item );
 	return source && source->supplyOvercharge.value_or( false );
+}
+
+bool EntityTemplates_SupplyArmorNeedsSuit( const CBaseEntity *item )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return !source || source->supplyArmorNeedsSuit.value_or( true );
 }
 
 int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual )

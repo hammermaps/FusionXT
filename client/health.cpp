@@ -154,6 +154,12 @@ void CHudHealth::GetPainColor( int &r, int &g, int &b )
 		r = 250;
 		g = 0;
 		b = 0;
+		if( FBitSet( gHUD.m_iTemplateHud, 4 ))
+		{
+			r = gHUD.m_templateColor[2].r;
+			g = gHUD.m_templateColor[2].g;
+			b = gHUD.m_templateColor[2].b;
+		}
 	}
 }
 
@@ -196,7 +202,7 @@ int CHudHealth::Draw( float flTime )
 	ScaleColors( r, g, b, a );
 
 	// Only draw health if we have the suit.
-	if (gHUD.HasWeapon( WEAPON_SUIT ))
+	if (gHUD.HasHud())
 	{
 		HealthWidth = gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).right - gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).left;
 		int CrossWidth = gHUD.GetSpriteRect( m_HUD_cross ).right - gHUD.GetSpriteRect( m_HUD_cross ).left;
