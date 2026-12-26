@@ -31,7 +31,7 @@ private:
 	bool IsActive( void ) const { return FBitSet( pev->spawnflags, SF_AIRDUST_ACTIVE ) != 0; }
 	static void Send( CBaseEntity *pPlayer );
 
-	float	m_flDensity = 0.5f, m_flSpeed = 60.0f, m_flSize = 1.0f;
+	float	m_flDensity = 0.5f, m_flSpeed = 0.0f, m_flSize = 1.0f;
 	float	m_flActivated = 0.0f;
 };
 

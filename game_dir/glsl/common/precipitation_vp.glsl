@@ -183,8 +183,9 @@ void main( void )
 	vec3 turns = floor( vec3( 2.0 ) + 7.0 * random.xyz ) * 6.2831853 / PERIOD;
 	vec3 swing = sin( time * turns + random.wxy * 6.2831853 );
 	vec3 flutter = sin( time * turns.yzx * 3.0 + random.zwx * 6.2831853 );
-	position += swing * vec3( 26.0, 26.0, 12.0 ) + flutter * vec3( 6.0, 6.0, 4.0 );
-	position.z -= time * Fit( 5.0 + 6.0 * random.y, size.z );
+	position += swing * vec3( 5.0, 5.0, 3.0 ) + flutter * vec3( 2.0, 2.0, 1.5 );
+	// they fall to the ground, only a wind of the map takes them sideways
+	position.z -= time * Fit( 16.0 + 14.0 * random.y, size.z );
 	if( carried )
 		position.xy += u_PrecipParams[1].xy;
 	position = Wrap( position, size );

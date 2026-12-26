@@ -562,7 +562,7 @@ def main():
 	people()
 	cascade()
 	crater_rim()
-	point("env_airdust", 0, 0, 600, density=0.6, windspeed=55, angles="0 35 0",
+	point("env_airdust", 0, 0, 600, density=0.6, windspeed=0, angles="0 35 0",
 		motesize=1.2, rendercolor="215 125 75")
 	point("light_environment", 0, 0, 900, angles="0 238 0", pitch=-9, _light="255 122 62 260", _diffuse_light="134 112 146 480")
 	keys = dict(wad="coldstart.wad;zhlt.wad", skyname="cs_dusk", message="Cold Start", maxrange=16384, fog="86 44 50 5", fog_start=1100, fog_height=260, sky_sun=0, mapversion=220, _format="pxwm")
