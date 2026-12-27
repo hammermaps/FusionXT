@@ -18,6 +18,7 @@
 #include	"monsters.h"
 #include	"schedule.h"
 #include	"talkmonster.h"
+#include "key_reader.h"
 #include	"nodes.h"
 #include	"defaultai.h"
 #include	"scriptevent.h"
@@ -44,6 +45,10 @@ BEGIN_DATADESC( CTalkMonster )
 	DEFINE_KEYFIELD( m_iszDecline, FIELD_STRING, "RefusalSentence" ), //LRC
 	DEFINE_KEYFIELD( m_iszSpeakAs, FIELD_STRING, "SpeakAs" ), //LRC
 	DEFINE_KEYFIELD( m_iTolerance, FIELD_SHORT, "tolerance" ),
+	DEFINE_KEYFIELD( m_iAlertFriends, FIELD_INTEGER, "alert_friends" ),
+	DEFINE_KEYFIELD( m_iAlertable, FIELD_INTEGER, "alertable_by_friends" ),
+	DEFINE_KEYFIELD( m_iCustomPitch, FIELD_INTEGER, "voicepitch" ),
+	DEFINE_KEYFIELD( m_bPreProvoked, FIELD_BOOLEAN, "suspicious" ),
 	DEFINE_FIELD( m_cPlayerHits, FIELD_SHORT ),
 	DEFINE_FIELD( m_flLastPlayerHit, FIELD_TIME ),
 	DEFINE_FIELD( m_flLastSaidSmelled, FIELD_TIME ),
@@ -664,7 +669,10 @@ void CTalkMonster :: Killed( entvars_t *pevAttacker, int iGib )
 	// If a client killed me (unless I was already Barnacle'd), make everyone else mad/afraid of him
 	if ( (pevAttacker->flags & FL_CLIENT) && m_MonsterState != MONSTERSTATE_PRONE )
 	{
-		AlertFriends();
+		// by default also a monster which forgives everything is missed by its friends
+		const bool fighting = m_hEnemy != NULL && !m_hEnemy->IsPlayer();
+		if( m_iAlertFriends != 3 && !( m_iAlertFriends == 2 && fighting ) && !( m_iAlertFriends == 0 && m_iTolerance >= 6 ))
+			AlertFriends();
 		LimitFollowers( CBaseEntity::Instance(pevAttacker), 0 );
 	}
 
@@ -722,7 +730,10 @@ void CTalkMonster::AlertFriends( void )
 		while ((pFriend = EnumFriends( pFriend, i, TRUE )))
 		{
 			CBaseMonster *pMonster = pFriend->MyMonsterPointer();
-			if ( pMonster->IsAlive() )
+			CTalkMonster *pTalk = pMonster->MyTalkMonsterPointer();
+			const bool alertable = !pTalk || pTalk->m_iAlertable == 1 || ( pTalk->m_iAlertable == 0 && pTalk->m_iTolerance < 5 );
+
+			if ( pMonster->IsAlive() && alertable )
 			{
 				// don't provoke a friend that's playing a death animation. They're a goner
 				pMonster->m_afMemory |= bits_MEMORY_PROVOKED;
@@ -928,7 +939,15 @@ CBaseEntity *CTalkMonster :: FindNearestFriend(BOOL fPlayer)
 
 int CTalkMonster :: GetVoicePitch( void )
 {
-	return m_voicePitch + RANDOM_LONG(0,3);
+	return ( m_iCustomPitch > 0 ? m_iCustomPitch : m_voicePitch ) + RANDOM_LONG(0,3);
+}
+
+void CTalkMonster :: StartMonster( void )
+{
+	CSquadMonster::StartMonster();
+
+	if( m_bPreProvoked )
+		Remember( bits_MEMORY_PROVOKED );
 }
 
 
@@ -1651,6 +1670,10 @@ void CTalkMonster::KeyValue( KeyValueData *pkvd )
 	{
 		m_iszDecline = ALLOC_STRING(pkvd->szValue);
 		pkvd->fHandled = TRUE;
+	}
+	else if (ReadKey( pkvd, "alert_friends", m_iAlertFriends ) || ReadKey( pkvd, "alertable_by_friends", m_iAlertable )
+		|| ReadKey( pkvd, "voicepitch", m_iCustomPitch ) || ReadKey( pkvd, "suspicious", m_bPreProvoked ))
+	{
 	}
 	else if (FStrEq(pkvd->szKeyName, "tolerance"))
 	{

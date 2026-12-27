@@ -110,6 +110,11 @@ public:
 	// the key "tolerance": how much friendly fire it takes
 	bool			PlayerHitProvokes( entvars_t *pevAttacker );
 	short			m_iTolerance;		// 0 is the usual behaviour
+	int			m_iAlertFriends;	// killed by the player: 0/1 always, 2 if not in combat, 3 never
+	int			m_iAlertable;		// by the death of a friend: 0 by the tolerance, 1 yes, 2 no
+	int			m_iCustomPitch;		// key "voicepitch", 0 is the usual one
+	BOOL			m_bPreProvoked;		// key "suspicious"
+	void			StartMonster( void );
 	short			m_cPlayerHits;
 	float			m_flLastPlayerHit;
 	void			TalkInit( void );				

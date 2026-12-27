@@ -361,6 +361,7 @@
 		524288: "Ignore player push" : 0
 		1048576: "Act out of PVS" : 0
 	]
+	scale(string) : "Scale"
 ]
 
 @BaseClass base(Target, Targetname, Reflection, RenderFields, Angles) color(0 200 200) = Monster
@@ -507,6 +508,8 @@
 		524288: "Ignore player push" : 0
 		1048576: "Act out of PVS" : 0
 	]
+	ent_template(string) : "Template (templates/entities.json)"
+	scale(string) : "Scale"
 ]
 @BaseClass = TalkMonster
 [
@@ -532,11 +535,31 @@
 	UnUseSentence(String) : "Un-Use Sentence"
 	RefusalSentence(String) : "Refusal Sentence"
 	master(target_destination) : "Master (prevents following)"
+	alert_friends(choices) : "Killed by the player: tell friends" : 0 =
+	[
+		0 : "Default"
+		1 : "Always"
+		2 : "Only if not in a fight"
+		3 : "Never"
+	]
+	alertable_by_friends(choices) : "Turns against the player when a friend is killed" : 0 =
+	[
+		0 : "Depends on the tolerance"
+		1 : "Yes"
+		2 : "No"
+	]
+	voicepitch(integer) : "Voice pitch, 100 is normal (0 = as usual)" : 0
+	suspicious(choices) : "Hostile to the player from the start" : 0 =
+	[
+		0 : "No"
+		1 : "Yes"
+	]
 	SpeakAs(string) : "Speech Group"
 	spawnflags(Flags) =
 	[
 		256: "Pre-Disaster" 	: 0
 	]
+	tolerance(integer) : "Hits of the player it forgives (0 = usual)" : 0
 ]
 
 @BaseClass base(Targetname, Angles, Parent) size(-16 -16 -16, 16 16 16) = gibshooterbase

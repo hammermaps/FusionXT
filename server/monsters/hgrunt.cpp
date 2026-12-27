@@ -84,7 +84,7 @@ const char *CHGrunt::SentenceGroup( int sentence )
 void CHGrunt::Speak( int sentence )
 {
 	if( const char *group = SentenceGroup( sentence ))
-		SENTENCEG_PlayRndSz( edict(), group, HGRUNT_SENTENCE_VOLUME, GRUNT_ATTN, 0, m_voicePitch );
+		SENTENCEG_PlayRndSz( edict(), group, HGRUNT_SENTENCE_VOLUME, GRUNT_ATTN, 0, GetVoicePitch( ));
 }
 
 float CHGrunt::DefaultHealth( void ) { return GetSkillValue( "hgrunt_health" ); }

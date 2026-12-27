@@ -51,6 +51,10 @@ It works for all monsters that walk or fly, those of Opposing Force included, an
 | Key | Monsters | Meaning |
 | --- | --- | --- |
 | `tolerance` | Barney, Otis, scientists, allied soldiers | How much fire from the player they take: 1 angry at once, 2 the usual, 3 and 4 more, 5 and 6 never |
+| `alert_friends` | Barney, Otis, scientists, allied soldiers | Killed by the player, friends who see it turn hostile: 0 as usual, 1 always, 2 only if not fighting somebody else, 3 never |
+| `alertable_by_friends` | the same | Turns hostile when a friend is killed: 0 unless the tolerance is 5 or more, 1 yes, 2 no |
+| `voicepitch` | the same | Pitch of the voice, 100 is normal, 0 as usual |
+| `suspicious` | the same | `1`: hostile to the player from the start |
 | `bodystate` | `monster_barney`, `monster_otis` | Gun at start: -1 random, 0 holstered, 1 drawn |
 | `standgroundrange` | `monster_human_grunt` | Shoots from its place until the enemy is this close |
 | `laycrabs` | `info_bigmomma` | From this node on: 1 lay headcrabs, 2 don't, 3 toggle |
