@@ -568,6 +568,7 @@ static int __MsgFunc_Lightning( const char *pszName, int iSize, void *pbuf )
 	strike.parts = READ_BYTE();
 	strike.fireTime = READ_BYTE() * 0.5f;
 	strike.seed = READ_SHORT();
+	strike.energy = READ_BYTE() / 50.0f;
 
 	END_READ();
 

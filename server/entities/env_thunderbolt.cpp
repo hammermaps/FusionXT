@@ -14,6 +14,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "user_messages.h"
 #include "lightning.h"
 #include "lightning_params.h"
+#include "player.h"
+#include "shake.h"
 
 #define SF_LIGHTNING_START_OFF	1
 #define SF_LIGHTNING_NO_SCORCH	2
@@ -22,8 +24,11 @@ static constexpr float FIRE_RADIUS = 48.0f;
 static constexpr float FIRE_STEP = 0.5f;
 static constexpr float FIRE_DAMAGE = 5.0f;	// each step
 static constexpr float SKY_SEARCH = 4096.0f;
+static constexpr float HUGE_ENERGY = 2.0f;
+static constexpr float BOSS_HEALTH = 500.0f;	// more than this survives a direct stroke
+static constexpr float LETHAL_DAMAGE = 10000.0f;	// no armour takes it
 
-static void SendLightning( CBaseEntity *pPlayer, const Vector &ground, const Vector &top, int parts, float fireTime, int seed )
+static void SendLightning( CBaseEntity *pPlayer, const Vector &ground, const Vector &top, int parts, float fireTime, int seed, float energy )
 {
 	MESSAGE_BEGIN( pPlayer ? MSG_ONE : MSG_ALL, gmsgLightning, NULL, pPlayer ? pPlayer->edict() : NULL );
 		WRITE_COORD( ground.x );
@@ -35,6 +40,7 @@ static void SendLightning( CBaseEntity *pPlayer, const Vector &ground, const Vec
 		WRITE_BYTE( parts );
 		WRITE_BYTE( (int)bound( 0.0f, fireTime * 2.0f, 255.0f ));
 		WRITE_SHORT( seed );
+		WRITE_BYTE( (int)bound( 1.0f, energy * 50.0f, 255.0f ));
 	MESSAGE_END();
 }
 
@@ -50,17 +56,18 @@ public:
 		SetNextThink( FIRE_STEP );
 	}
 
-	void Start( float seconds, int seed )
+	void Start( float seconds, int seed, float energy )
 	{
+		pev->scale = energy;
 		pev->dmgtime = gpGlobals->time + seconds;
 		pev->impulse = seed;
-		SendLightning( NULL, GetAbsOrigin(), GetAbsOrigin(), LIGHTNING_FIRE, seconds, seed );
+		SendLightning( NULL, GetAbsOrigin(), GetAbsOrigin(), LIGHTNING_FIRE, seconds, seed, energy );
 	}
 
 	void SendInitialState( CBaseEntity *pPlayer )
 	{
 		if( pev->dmgtime > gpGlobals->time )
-			SendLightning( pPlayer, GetAbsOrigin(), GetAbsOrigin(), LIGHTNING_FIRE, pev->dmgtime - gpGlobals->time, pev->impulse );
+			SendLightning( pPlayer, GetAbsOrigin(), GetAbsOrigin(), LIGHTNING_FIRE, pev->dmgtime - gpGlobals->time, pev->impulse, pev->scale );
 	}
 
 	void BurnThink( void )
@@ -70,7 +77,7 @@ public:
 			UTIL_Remove( this );
 			return;
 		}
-		::RadiusDamage( GetAbsOrigin() + Vector( 0.0f, 0.0f, 12.0f ), pev, pev, FIRE_DAMAGE, FIRE_RADIUS, CLASS_NONE, DMG_BURN );
+		::RadiusDamage( GetAbsOrigin() + Vector( 0.0f, 0.0f, 12.0f ), pev, pev, FIRE_DAMAGE, FIRE_RADIUS * sqrt( pev->scale ), CLASS_NONE, DMG_BURN );
 		SetNextThink( FIRE_STEP );
 	}
 
@@ -88,30 +95,126 @@ void Lightning_Precache( void )
 	PRECACHE_SOUND( "weather/thunder_close.wav" );
 	PRECACHE_SOUND( "weather/thunder_mid.wav" );
 	PRECACHE_SOUND( "weather/thunder_far.wav" );
+	PRECACHE_SOUND( "weapons/electro4.wav" );
 }
 
-void Lightning_Strike( const Vector &ground, const Vector &top, const lightning_hit_t &hit )
+// small ones are common, huge ones rare
+static float RandomEnergy( void )
 {
-	const int seed = RANDOM_LONG( 0, 0x7FFF );
-	SendLightning( NULL, ground, top, LIGHTNING_BOLT, 0.0f, seed );
+	const float dice = RANDOM_FLOAT( 0.0f, 1.0f );
+	if( dice < 0.3f )
+		return RANDOM_FLOAT( 0.35f, 0.65f );
+	if( dice < 0.95f )
+		return RANDOM_FLOAT( 0.8f, 1.3f );
+	return RANDOM_FLOAT( 2.5f, 3.5f );
+}
 
+// Who is hit directly dies, only the big ones like a gargantua survive it. Who stands
+// near gets an electric shock, weaker with the distance; walls between protect.
+static void Electrocute( const Vector &spot, float energy, const lightning_hit_t &hit )
+{
+	const float direct = 32.0f + 32.0f * energy;
+	const float reach = Q_max( hit.damageRadius * sqrt( energy ), direct + 1.0f );
 	CBaseEntity *pWorld = CBaseEntity::Instance( INDEXENT( 0 ));
-	if( hit.damage > 0.0f )
+
+	CBaseEntity *pOther = NULL;
+	while(( pOther = UTIL_FindEntityInSphere( pOther, spot, reach + 64.0f )) != NULL )
 	{
-		::RadiusDamage( ground + Vector( 0.0f, 0.0f, 8.0f ), pWorld->pev, pWorld->pev, hit.damage, hit.damageRadius, CLASS_NONE,
-			DMG_SHOCK | DMG_BURN );
+		if( pOther->pev->takedamage == DAMAGE_NO )
+			continue;
+
+		// from the sides of its box, so a large one is hit anywhere on it
+		const float x = Q_max( 0.0f, Q_max( pOther->pev->absmin.x - spot.x, spot.x - pOther->pev->absmax.x ));
+		const float y = Q_max( 0.0f, Q_max( pOther->pev->absmin.y - spot.y, spot.y - pOther->pev->absmax.y ));
+		const float z = Q_max( 0.0f, Q_max( pOther->pev->absmin.z - spot.z, spot.z - pOther->pev->absmax.z ));
+		const float distance = Vector( x, y, z ).Length();
+		if( distance >= reach )
+			continue;
+
+		TraceResult tr;
+		UTIL_TraceLine( spot + Vector( 0.0f, 0.0f, 24.0f ), pOther->Center(), ignore_monsters, NULL, &tr );
+		if( tr.flFraction < 1.0f && tr.pHit != pOther->edict( ))
+			continue;
+
+		const bool living = pOther->IsPlayer() || pOther->MyMonsterPointer() != NULL;
+		if( distance < direct )
+		{
+			const bool boss = !pOther->IsPlayer() && pOther->pev->max_health > BOSS_HEALTH;
+			// the body stays, it is not torn apart
+			// some of them shrug off everything but blasts and beams
+			pOther->TakeDamage( pWorld->pev, pWorld->pev, boss ? 200.0f * energy : LETHAL_DAMAGE,
+				DMG_SHOCK | DMG_BURN | DMG_NEVERGIB | ( boss ? DMG_ENERGYBEAM : 0 ));
+			continue;
+		}
+
+		const float part = 1.0f - ( distance - direct ) / ( reach - direct );
+		pOther->TakeDamage( pWorld->pev, pWorld->pev, hit.damage * energy * ( 0.25f + 0.75f * part ), DMG_SHOCK );
+		if( !living )
+			continue;
+
+		EMIT_SOUND_DYN( pOther->edict(), CHAN_BODY, "weapons/electro4.wav", 0.4f + 0.6f * part, ATTN_NORM, 0, RANDOM_LONG( 90, 120 ));
+		if( pOther->IsPlayer( ))
+		{
+			UTIL_ScreenFade( pOther, Vector( 170, 200, 255 ), 0.5f * part + 0.2f, 0.05f, (int)( 60 + 120 * part ), FFADE_IN );
+			UTIL_ScreenShakePlayer( pOther, 4.0f + 12.0f * part, 150.0f, 0.4f + part );
+			pOther->pev->punchangle.x += RANDOM_FLOAT( -8.0f, 8.0f ) * part;
+			pOther->pev->punchangle.z += RANDOM_FLOAT( -10.0f, 10.0f ) * part;
+		}
+	}
+}
+
+// the wave along the ground of a huge one
+static void Shockwave( const Vector &spot, float energy )
+{
+	const float reach = 200.0f * energy;
+
+	CBaseEntity *pOther = NULL;
+	while(( pOther = UTIL_FindEntityInSphere( pOther, spot, reach )) != NULL )
+	{
+		if( !pOther->IsPlayer() && !pOther->MyMonsterPointer( ))
+			continue;
+		Vector away = pOther->Center() - spot;
+		const float part = 1.0f - bound( 0.0f, away.Length() / reach, 1.0f );
+		away.z = 0.0f;
+		pOther->pev->velocity = pOther->pev->velocity + away.Normalize() * ( 450.0f * part ) + Vector( 0.0f, 0.0f, 220.0f * part );
+		pOther->pev->flags &= ~FL_ONGROUND;
 	}
 
-	const bool water = UTIL_PointContents( ground + Vector( 0.0f, 0.0f, 1.0f )) == CONTENTS_WATER;
-	if( water )
+	UTIL_PressureWave( spot, energy * 0.6f );
+	UTIL_ScreenShake( spot, 14.0f, 80.0f, 1.5f, reach * 4.0f, true );
+}
+
+void Lightning_Strike( const Vector &spot, const Vector &top, const lightning_hit_t &hit )
+{
+	const int seed = RANDOM_LONG( 0, 0x7FFF );
+	const float energy = hit.energy > 0.0f ? bound( 0.1f, hit.energy, 5.0f ) : RandomEnergy();
+
+	// the spot may be on the head of somebody, the ground is below
+	TraceResult down;
+	UTIL_TraceLine( spot + Vector( 0.0f, 0.0f, 4.0f ), spot - Vector( 0.0f, 0.0f, 256.0f ), ignore_monsters, NULL, &down );
+	const Vector ground = down.flFraction < 1.0f && !down.fStartSolid ? down.vecEndPos : spot;
+	SendLightning( NULL, spot, top, LIGHTNING_BOLT, 0.0f, seed, energy );
+
+	if( hit.damage > 0.0f )
+		Electrocute( spot, energy, hit );
+	if( energy >= HUGE_ENERGY && hit.damage > 0.0f )
+		Shockwave( ground, energy );
+
+	if( UTIL_PointContents( ground + Vector( 0.0f, 0.0f, 1.0f )) == CONTENTS_WATER )
 		return;
 
 	if( hit.scorch )
 	{
-		TraceResult tr;
-		UTIL_TraceLine( ground + Vector( 0.0f, 0.0f, 16.0f ), ground - Vector( 0.0f, 0.0f, 16.0f ), ignore_monsters, NULL, &tr );
-		if( tr.flFraction < 1.0f )
-			UTIL_TraceCustomDecal( &tr, "burnhole", RANDOM_FLOAT( 0.0f, 360.0f ));
+		// a huge one scorches a wider place
+		const int spots = energy >= HUGE_ENERGY ? 5 : 1;
+		for( int i = 0; i < spots; i++ )
+		{
+			const Vector aside( i ? RANDOM_FLOAT( -70.0f, 70.0f ) : 0.0f, i ? RANDOM_FLOAT( -70.0f, 70.0f ) : 0.0f, 0.0f );
+			TraceResult tr;
+			UTIL_TraceLine( ground + aside + Vector( 0.0f, 0.0f, 24.0f ), ground + aside - Vector( 0.0f, 0.0f, 32.0f ), ignore_monsters, NULL, &tr );
+			if( tr.flFraction < 1.0f && !tr.fStartSolid )
+				UTIL_TraceCustomDecal( &tr, "burnhole", RANDOM_FLOAT( 0.0f, 360.0f ));
+		}
 	}
 
 	if( hit.fireTime > 0.0f )
@@ -120,7 +223,7 @@ void Lightning_Strike( const Vector &ground, const Vector &top, const lightning_
 		pFire->pev->classname = MAKE_STRING( "lightning_fire" );
 		UTIL_SetOrigin( pFire, ground );
 		pFire->Spawn();
-		pFire->Start( hit.fireTime, seed );
+		pFire->Start( hit.fireTime * sqrt( energy ), seed, energy );
 	}
 }
 
@@ -212,7 +315,8 @@ private:
 	float	m_flRadius;		// around the entity, 0 = straight down onto its place
 	float	m_flMinDistance;
 	float	m_flDamage = 60.0f;
-	float	m_flDamageRadius = 160.0f;
+	float	m_flDamageRadius = 220.0f;
+	float	m_flEnergy;		// 0 = at random
 	float	m_flFireTime = 8.0f;
 	bool	m_bActive;
 };
@@ -226,6 +330,7 @@ BEGIN_DATADESC( CEnvThunderbolt )
 	DEFINE_KEYFIELD( m_flDamage, FIELD_FLOAT, "damage" ),
 	DEFINE_KEYFIELD( m_flDamageRadius, FIELD_FLOAT, "damageradius" ),
 	DEFINE_KEYFIELD( m_flFireTime, FIELD_FLOAT, "firetime" ),
+	DEFINE_KEYFIELD( m_flEnergy, FIELD_FLOAT, "energy" ),
 	DEFINE_FIELD( m_bActive, FIELD_BOOLEAN ),
 	DEFINE_FUNCTION( StrikeThink ),
 END_DATADESC()
@@ -236,6 +341,7 @@ void CEnvThunderbolt::KeyValue( KeyValueData *pkvd )
 	{
 		{ "rate", m_flRate }, { "radius", m_flRadius }, { "mindistance", m_flMinDistance },
 		{ "damage", m_flDamage }, { "damageradius", m_flDamageRadius }, { "firetime", m_flFireTime },
+		{ "energy", m_flEnergy },
 	};
 
 	for( const auto &key : keys )
@@ -273,6 +379,7 @@ void CEnvThunderbolt::Strike( void )
 	lightning_hit_t hit;
 	hit.damage = m_flDamage;
 	hit.damageRadius = m_flDamageRadius;
+	hit.energy = m_flEnergy;
 	hit.fireTime = m_flFireTime;
 	hit.scorch = !FBitSet( pev->spawnflags, SF_LIGHTNING_NO_SCORCH );
 

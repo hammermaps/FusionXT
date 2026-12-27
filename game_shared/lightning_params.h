@@ -16,5 +16,6 @@ struct lightning_params_t
 	Vector	top;		// where it comes from
 	int		parts;		// LIGHTNING_*
 	float	fireTime;	// seconds the ground still burns
+	float	energy;		// 1 = a usual one, small below 0.7, huge from 2
 	int		seed;
 };

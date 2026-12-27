@@ -11,8 +11,9 @@ class CBaseEntity;
 
 struct lightning_hit_t
 {
-	float	damage = 60.0f;			// at the spot, 0 = harmless
-	float	damageRadius = 160.0f;
+	float	energy = 0.0f;			// 1 = usual, 0 = at random: small, usual or rarely huge
+	float	damage = 60.0f;			// of the shock next to the spot for a usual one, 0 = harmless
+	float	damageRadius = 220.0f;	// reach of the shock for a usual one
 	float	fireTime = 8.0f;		// seconds the ground burns, 0 = no fire
 	bool	scorch = true;
 };

@@ -218,7 +218,7 @@ void CBaseWeather::WeatherStrike( void )
 		if( !pPlayer )
 			pPlayer = UTIL_PlayerByIndex( 1 );
 		if( pPlayer )
-			Lightning_StrikeArea( pPlayer->EyePosition(), Vector( 2500.0f, 2500.0f, 0.0f ), 300.0f, hit );
+			Lightning_StrikeArea( pPlayer->EyePosition(), Vector( 2500.0f, 2500.0f, 0.0f ), 0.0f, hit );
 		return;
 	}
 

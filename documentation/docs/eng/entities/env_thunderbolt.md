@@ -1,7 +1,14 @@
 # env_thunderbolt
 Strokes of lightning. A stroke goes as in nature: a faint leader feels its way down with its branches, then the channel lights up and flickers a few times. Its light throws shadows, the clouds light up and the thunder arrives by its distance. Near ones shake the view and ring in the ears.
 
-Where it hits, what is near takes damage, the ground gets a burnt spot and burns for a while. The fire hurts who stands in it. In water there is neither.
+## Strength and danger
+Every stroke has a strength. Most are usual ones, about one in three is small and one in twenty huge. It sets the width and branches of the channel, the light, the thunder, the reach and the fire.
+
+- **Direct hit:** players and monsters die at once. Only big ones with more than 500 health survive and take heavy damage.
+- **Near:** an electric shock, weaker with the distance, with a flash and shaking for players. Walls protect.
+- **Huge ones** also send a wave along the ground which throws players and monsters off their feet.
+
+The ground gets a burnt spot and burns for a while. The fire hurts who stands in it. In water there is neither.
 
 `env_lightning` is not this entity: it is the Half-Life name of [env_beam](./env_beam.md).
 
@@ -13,8 +20,9 @@ For a thunderstorm nothing else is needed: give [env_rain](./env_rain.md), [env_
 - **`rate`** - Strokes per minute. With `0` every trigger is one stroke, otherwise triggering turns the storm on and off.
 - **`radius`** - Strikes at random under open sky this far around the entity. `0`: straight down from the entity.
 - **`mindistance`** - No closer to the entity than this, with `radius`
-- **`damage`** - At the spot (60), 0 is harmless
-- **`damageradius`** - Reach of the damage (160)
+- **`energy`** - Strength: `0` at random, `0.5` small, `1` usual, `2` and more huge (up to 5)
+- **`damage`** - Shock next to the spot for a usual stroke (60), 0 makes the stroke harmless, also the direct hit
+- **`damageradius`** - Reach of the shock for a usual stroke (220)
 - **`firetime`** - Seconds the ground burns (8), 0 = no fire
 - **`Target`** - Triggered with every stroke
 

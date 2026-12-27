@@ -46,6 +46,8 @@ namespace
 		std::vector<segment_t>	segments;
 		float	thunderTime = -1.0f;
 		float	distance = 0.0f;
+		float	energy = 1.0f;
+		Vector	light;		// of the map where it hit, for the dust
 	};
 
 	struct fire_t
@@ -53,6 +55,7 @@ namespace
 		float	start = 0.0f, end = 0.0f;
 		Vector	origin;
 		int		seed = 0;
+		float	size = 1.0f;
 	};
 
 	strike_t g_strikes[MAX_STRIKES];
@@ -90,7 +93,7 @@ namespace
 		}
 	}
 
-	void AddChannel( strike_t &strike, const Vector &from, const Vector &to, int levels, float width, float startAlong, float spanAlong, int depth, Sequence &random )
+	void AddChannel( strike_t &strike, const Vector &from, const Vector &to, int levels, float width, float startAlong, float spanAlong, int depth, float density, Sequence &random )
 	{
 		std::vector<Vector> points = { from, to };
 		Subdivide( points, levels, 0.22f, random );
@@ -103,12 +106,12 @@ namespace
 			const float thin = depth ? width * ( 1.0f - 0.75f * i / count ) : width;
 			strike.segments.push_back( { points[i], points[i + 1], along, thin, depth > 0 } );
 
-			if( depth < 2 && i > count / 16 && i < count - count / 8 && random() < ( depth ? 0.07f : 0.085f ))
+			if( depth < 2 && i > count / 16 && i < count - count / 8 && random() < ( depth ? 0.07f : 0.085f ) * density )
 			{
 				const float length = ( to - from ).Length() * ( 0.12f + 0.28f * random( )) * ( 1.0f - 0.5f * i / count );
 				// downwards and away
 				const Vector way = Vector( random.Signed(), random.Signed(), -0.4f - random( )).Normalize();
-				AddChannel( strike, points[i], points[i] + way * length, levels - 2, thin * 0.45f, along, spanAlong * length / ( to - from ).Length(), depth + 1, random );
+				AddChannel( strike, points[i], points[i] + way * length, levels - 2, thin * 0.45f, along, spanAlong * length / ( to - from ).Length(), depth + 1, density, random );
 			}
 		}
 	}
@@ -125,6 +128,8 @@ namespace
 		}
 		return bright;
 	}
+
+	constexpr float WAVE_TIME = 0.8f;	// of the ring on the ground of a huge one
 
 	float LifeTime( const strike_t &strike )
 	{
@@ -198,6 +203,7 @@ namespace
 		slot->start = time;
 		slot->end = time + params.fireTime;
 		slot->seed = params.seed;
+		slot->size = bound( 0.6f, sqrtf( params.energy ), 2.0f );
 	}
 }
 
@@ -232,6 +238,8 @@ void Lightning_Start( const lightning_params_t &params )
 	slot->start = time;
 	slot->ground = params.ground;
 	slot->top = params.top;
+	slot->energy = params.energy;
+	slot->light = R_ParticleMapLight( params.ground + Vector( 0.0f, 0.0f, 24.0f ));
 	slot->segments.clear();
 	float when = LEADER_TIME;
 	for( int i = 0; i < STROKES; i++ )
@@ -239,16 +247,19 @@ void Lightning_Start( const lightning_params_t &params )
 		slot->strokes[i] = when;
 		when += 0.05f + 0.13f * random();
 	}
-	AddChannel( *slot, params.top, params.ground, LEVELS, 1.0f, 0.0f, 1.0f, 0, random );
+	AddChannel( *slot, params.top, params.ground, LEVELS, 1.0f, 0.0f, 1.0f, 0, bound( 0.5f, sqrtf( params.energy ), 1.7f ), random );
 
 	slot->distance = ( params.ground - tr.cached_vieworigin ).Length();
 	slot->thunderTime = time + LEADER_TIME + slot->distance / SOUND_SPEED;
 
+	const float size = sqrtf( params.energy );
+
 	const Vector way = params.ground - tr.cached_vieworigin;
 	R_SkyCloudsFlash( Vector( way.x, way.y, Q_max( way.Length2D() * 0.35f, 200.0f )).Normalize( ));
 	// close ones shake the view and ring in the ears
-	if( slot->distance < 900.0f )
-		Blast_Wave( params.ground, 1.0f + ( 900.0f - slot->distance ) / 900.0f );
+	const float near = 900.0f * size;
+	if( slot->distance < near )
+		Blast_Wave( params.ground, size * ( 1.0f + ( near - slot->distance ) / near ));
 }
 
 void Lightning_Think( void )
@@ -264,11 +275,14 @@ void Lightning_Think( void )
 		if( !player )
 			continue;
 
-		const char *name = strike.distance < 1200.0f ? "weather/thunder_close.wav"
-			: strike.distance < 4000.0f ? "weather/thunder_mid.wav" : "weather/thunder_far.wav";
-		const float volume = bound( 0.35f, 1.2f - strike.distance / 9000.0f, 1.0f );
+		// a strong one carries farther and sounds deeper
+		const float heard = strike.distance / sqrtf( strike.energy );
+		const char *name = heard < 1200.0f ? "weather/thunder_close.wav"
+			: heard < 4000.0f ? "weather/thunder_mid.wav" : "weather/thunder_far.wav";
+		const float volume = bound( 0.25f, ( 1.2f - heard / 9000.0f ) * sqrtf( strike.energy ), 1.0f );
+		const int pitch = bound( 70, int( 110.0f - 18.0f * strike.energy ) + RANDOM_LONG( -8, 8 ), 125 );
 		gEngfuncs.pEventAPI->EV_PlaySound( player->index, (float *)&tr.cached_vieworigin, CHAN_STATIC, name, volume, ATTN_NONE,
-			0, RANDOM_LONG( 90, 110 ));
+			0, pitch );
 	}
 }
 
@@ -288,8 +302,8 @@ void Lightning_AddLights( void )
 
 		// high above the spot for the land around with its shadows, and one close to the ground
 		const float height = Q_min( strike.top.z - strike.ground.z, 700.0f );
-		EffectLights_AddLight( LIGHT_KEY + i * 2, strike.ground + Vector( 0.0f, 0.0f, height ), 3500.0f, white * ( 7.0f * bright ), true );
-		EffectLights_AddLight( LIGHT_KEY + i * 2 + 1, strike.ground + Vector( 0.0f, 0.0f, 32.0f ), 500.0f, white * ( 5.0f * bright ), false );
+		EffectLights_AddLight( LIGHT_KEY + i * 2, strike.ground + Vector( 0.0f, 0.0f, height ), 3500.0f * sqrtf( strike.energy ), white * ( 7.0f * bright * sqrtf( strike.energy )), true );
+		EffectLights_AddLight( LIGHT_KEY + i * 2 + 1, strike.ground + Vector( 0.0f, 0.0f, 32.0f ), 500.0f * sqrtf( strike.energy ), white * ( 5.0f * bright * sqrtf( strike.energy )), false );
 	}
 
 	for( int i = 0; i < MAX_FIRES; i++ )
@@ -298,7 +312,7 @@ void Lightning_AddLights( void )
 		if( time >= fire.end || time < fire.start )
 			continue;
 		const float strength = Q_min(( fire.end - time ) / 3.0f, 1.0f ) * ( 0.8f + 0.2f * sinf( time * 13.0f + i ) * sinf( time * 7.3f ));
-		EffectLights_AddLight( LIGHT_KEY + 0x100 + i, fire.origin + Vector( 0.0f, 0.0f, 24.0f ), 220.0f,
+		EffectLights_AddLight( LIGHT_KEY + 0x100 + i, fire.origin + Vector( 0.0f, 0.0f, 24.0f ), 220.0f * fire.size,
 			Vector( 2.0f, 0.9f, 0.3f ) * strength, false );
 	}
 }
@@ -310,7 +324,30 @@ void Lightning_AddToDrawList( void )
 	for( strike_t &strike : g_strikes )
 	{
 		const float age = time - strike.start;
-		if( !strike.used || age < 0.0f || age > LifeTime( strike ))
+		if( !strike.used || age < 0.0f )
+			continue;
+		const float size = sqrtf( strike.energy );
+
+		// a huge one sends a wave along the ground, with dust
+		const float wave = ( age - LEADER_TIME ) / WAVE_TIME;
+		if( strike.energy >= 2.0f && wave >= 0.0f && wave < 1.0f )
+		{
+			const float reach = 200.0f * strike.energy;
+			const float radius = reach * ( 0.1f + 0.9f * sqrtf( wave ));
+			const Vector center = strike.ground + Vector( 0.0f, 0.0f, 10.0f );
+			const Vector ring[4] = { center + Vector( -radius, radius, 0 ), center + Vector( -radius, -radius, 0 ),
+				center + Vector( radius, -radius, 0 ), center + Vector( radius, radius, 0 ) };
+			AddPoints( ring, PARTICLE_SHOCKWAVE, wave, 0.0f, 0.0f, Vector4D( 1.0f, 1.0f, 1.0f, 1.0f - wave ), kRenderTransTexture );
+			const Vector dust( 0.55f * Q_min( strike.light.x, 0.8f ), 0.47f * Q_min( strike.light.y, 0.8f ), 0.4f * Q_min( strike.light.z, 0.8f ));
+			for( int i = 0; i < 44; i++ )
+			{
+				const float yaw = ( i + Random( i, 3 )) * M_PI * 2.0f / 44.0f;
+				const float puff = 12.0f + 40.0f * wave * ( 0.4f + 1.2f * Random( i, 7 ));
+				AddPuff( center + Vector( cosf( yaw ) * radius * 0.85f, sinf( yaw ) * radius * 0.85f, puff * 0.4f ), puff, puff * 0.7f,
+					PARTICLE_SMOKE, wave, Random( i, 11 ), Vector4D( dust.x, dust.y, dust.z, 0.55f * ( 1.0f - wave )), kRenderTransTexture );
+			}
+		}
+		if( age > LifeTime( strike ))
 			continue;
 
 		const bool leader = age < LEADER_TIME;
@@ -328,7 +365,7 @@ void Lightning_AddToDrawList( void )
 				continue;
 			// far away it still covers a pixel or two
 			const float distance = ( segment.from - GetVieworg( )).Length();
-			const float core = Q_max( 1.8f * segment.width, distance * 0.0012f * segment.width );
+			const float core = Q_max( 1.8f * size * segment.width, distance * 0.0012f * size * segment.width );
 			AddSegment( segment.from, segment.to, core * 9.0f, Vector4D( 0.35f, 0.42f, 1.0f, 0.22f * light ));
 			AddSegment( segment.from, segment.to, core, Vector4D( 0.85f, 0.9f, 1.0f, light ));
 		}
@@ -336,9 +373,9 @@ void Lightning_AddToDrawList( void )
 		if( !leader && bright > 0.05f )
 		{
 			// the glare where it hits and where it leaves the cloud
-			AddPuff( strike.ground + Vector( 0.0f, 0.0f, 8.0f ), 90.0f * bright, 90.0f * bright, PARTICLE_FLASH, 0.0f, 0.0f,
+			AddPuff( strike.ground + Vector( 0.0f, 0.0f, 8.0f ), 90.0f * size * bright, 90.0f * size * bright, PARTICLE_FLASH, 0.0f, 0.0f,
 				Vector4D( 0.7f, 0.78f, 1.0f, bright ), kRenderTransAdd );
-			AddPuff( strike.top, 420.0f, 200.0f, PARTICLE_FLASH, 0.0f, 0.0f, Vector4D( 0.45f, 0.5f, 0.9f, 0.45f * bright ), kRenderTransAdd );
+			AddPuff( strike.top, 420.0f * size, 200.0f * size, PARTICLE_FLASH, 0.0f, 0.0f, Vector4D( 0.45f, 0.5f, 0.9f, 0.45f * bright ), kRenderTransAdd );
 		}
 	}
 
@@ -353,8 +390,8 @@ void Lightning_AddToDrawList( void )
 		{
 			const float beat = 0.5f + 0.5f * Random( fire.seed, i );
 			const float part = fmodf( time / beat + Random( fire.seed, i + 20 ), 1.0f );
-			const Vector spread( ( Random( fire.seed, i + 40 ) - 0.5f ) * 56.0f, ( Random( fire.seed, i + 60 ) - 0.5f ) * 56.0f, 0.0f );
-			const float size = ( 10.0f + 12.0f * Random( fire.seed, i + 80 )) * strength * ( 1.0f - 0.5f * part );
+			const Vector spread( ( Random( fire.seed, i + 40 ) - 0.5f ) * 56.0f * fire.size, ( Random( fire.seed, i + 60 ) - 0.5f ) * 56.0f * fire.size, 0.0f );
+			const float size = ( 10.0f + 12.0f * Random( fire.seed, i + 80 )) * fire.size * strength * ( 1.0f - 0.5f * part );
 			AddPuff( fire.origin + spread + Vector( 0.0f, 0.0f, size * 1.5f + part * 14.0f ), size, size * 1.7f, PARTICLE_FIRE, part,
 				Random( fire.seed, i ), Vector4D( 1.0f, 1.0f, 1.0f, ( 1.0f - part * part ) * strength ), kRenderTransAdd );
 		}
@@ -362,7 +399,7 @@ void Lightning_AddToDrawList( void )
 		for( int i = 0; i < 6; i++ )
 		{
 			const float part = fmodf( time / 2.4f + i / 6.0f, 1.0f );
-			const float size = 14.0f + 38.0f * part;
+			const float size = ( 14.0f + 38.0f * part ) * fire.size;
 			const Vector drift( sinf( i * 2.4f ) * 30.0f * part, cosf( i * 1.7f ) * 30.0f * part, 30.0f + 130.0f * part );
 			AddPuff( fire.origin + drift, size, size, PARTICLE_SMOKE, part, Random( fire.seed, i + 100 ),
 				Vector4D( 0.12f, 0.11f, 0.1f, 0.5f * strength * sinf( part * M_PI )), kRenderTransTexture );

@@ -2183,8 +2183,9 @@
 	rate(string) : "Strokes per minute (0 = one for each trigger)" : "0"
 	radius(integer) : "Strikes around the entity (0 = right below)" : 0
 	mindistance(integer) : "Closest to the entity" : 0
-	damage(integer) : "Damage" : 60
-	damageradius(integer) : "Reach of the damage" : 160
+	energy(string) : "Strength (0 = at random, 0.5 small, 1 usual, 3 huge)" : "0"
+	damage(integer) : "Shock damage next to the spot (0 = harmless)" : 60
+	damageradius(integer) : "Reach of the shock" : 220
 	firetime(string) : "Seconds the ground burns (0 = no fire)" : "8"
 	spawnflags(flags) =
 	[
