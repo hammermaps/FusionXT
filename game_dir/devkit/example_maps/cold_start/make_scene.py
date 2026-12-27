@@ -106,6 +106,7 @@ def cable(points, width=5):
 
 
 world, details, entities = [], [], []
+MENU = False
 
 
 def detail(*brushes, **keys):
@@ -507,7 +508,14 @@ def people():
 		point(name, px, py, ground(px, py) + 4, angles="0 14 0", targetname=f"worker{i}")
 		tx, ty = 1760 + i * 60, PY + (i - 1) * 44
 		point("scripted_sequence", tx, ty, 4, targetname="walk", m_iszEntity=f"worker{i}", m_fMoveTo=1, m_flRadius=4096, spawnflags=32, angles="0 0 0")
-	point("trigger_auto", x, y, ground(x, y) + 60, target="walk", delay=3, spawnflags=1, triggerstate=2)
+	if not MENU:
+		point("trigger_auto", x, y, ground(x, y) + 60, target="walk", delay=3, spawnflags=1, triggerstate=2)
+	else:
+		# back again, for the next round of the menu background
+		for i, (name, dx, dy) in enumerate(places):
+			px, py = -260 + dx * 4.4, -1360 + dy + dx * 1.1
+			point("scripted_sequence", px, py, ground(px, py) + 4, targetname="walk_back", m_iszEntity=f"worker{i}",
+				m_fMoveTo=1, m_flRadius=4096, spawnflags=32, angles="0 180 0")
 	point("monster_barney", 1520, PY - 170, 4, angles="0 165 0")
 	for i in range(20):
 		t = i / 19 * 3.999
@@ -606,7 +614,49 @@ def cascade():
 	point("multi_manager", -2500, -2250, 560, targetname="cascade", cascade_cam=0.01, cascade_wave=2.5)
 
 
+# one round of the menu background in seconds
+ROUND = 100
+
+
+def menu():
+	"""The live background of the main menu: an endless flight over the site while the weather changes and the
+	experiment goes wrong once a round. Used instead of cascade()."""
+	x, y = 800, 800
+	point("env_energywave", x, y, ground(x, y) + 40, targetname="cascade_wave", radius=4200, speed=620, column=2200,
+		core=420, dust=1, shake=0, blind=0, pressure=0)
+	point("info_target", x, y, ground(x, y) + 320, targetname="menu_view")
+
+	# a wide circle around the crater, above everything which stands there
+	path = ((-1900, -1750, 700), (-900, -1500, 640), (100, -1250, 620), (1300, -900, 760), (2000, 100, 860),
+		(1700, 1700, 900), (400, 2100, 880), (-900, 1500, 840), (-1700, 300, 780), (-2200, -900, 720))
+	point("trigger_camera", *path[0], targetname="menu_cam", target="menu_view", moveto="menu_path0", wait=-1,
+		spawnflags=4 | 8 | 256 | 512 | 16384 | 32768, turnspeed=40, acceleration=80, deceleration=80)
+	for number, (cx, cy, cz) in enumerate(path):
+		point("path_corner", cx, cy, cz, targetname=f"menu_path{number}", target=f"menu_path{(number + 1) % len(path)}",
+			speed=120)
+
+	point("env_rain", 0, 0, 900, m_iMode=0, m_flDistance=900)
+	point("env_rainmodify", 0, 0, 920, targetname="menu_rain", m_iDripsPerSecond=900, m_flWindX=120, m_flRandX=60,
+		m_flRandY=40, m_flTime=6)
+	point("env_rainmodify", 0, 0, 940, targetname="menu_dry", m_iDripsPerSecond=0, m_flTime=8)
+	point("env_clouds", 0, 0, 960, targetname="menu_fair", coverage=0.35, darkness=0.2, windspeed=1.5, spawnflags=1,
+		fadetime=8)
+	point("env_clouds", 0, 0, 980, targetname="menu_storm", coverage=0.9, darkness=0.75, windspeed=3, lightning=1,
+		fadetime=8)
+	point("env_thunderbolt", 1900, 1500, 300, targetname="menu_bolt", energy=1)
+
+	# the camera once, then round after round
+	point("trigger_auto", 0, 0, 1000, target="menu_start", delay=1, spawnflags=1, triggerstate=2)
+	point("multi_manager", 0, 0, 1020, targetname="menu_start", menu_cam=0, menu_round=1)
+	point("trigger_relay", 0, 0, 1040, targetname="menu_next", target="menu_round", delay=2, triggerstate=2)
+	point("multi_manager", 0, 0, 1060, targetname="menu_round", **{
+		"walk": 2, "menu_storm#on": 18, "menu_rain": 24, "menu_bolt": 34, "menu_bolt#1": 39, "menu_storm#off": 52,
+		"menu_fair#on": 53, "menu_dry": 56, "walk_back": 60, "cascade_wave": 74, "menu_next": ROUND})
+
+
 def main():
+	global MENU
+	MENU = len(sys.argv) > 3 and sys.argv[3] == "menu"
 	for line in open(sys.argv[1]):
 		x, y, z = (float(v) for v in line.split())
 		heights[round((x - MIN) / CELL), round((y - MIN) / CELL)] = z
@@ -614,7 +664,10 @@ def main():
 	portal()
 	surface()
 	people()
-	cascade()
+	if MENU:
+		menu()
+	else:
+		cascade()
 	crater_rim()
 	desert()
 	point("env_airdust", 0, 0, 600, density=0.6, windspeed=0, angles="0 35 0",
@@ -623,7 +676,7 @@ def main():
 	for x, y, yaw, count in ((-1150, -1900, 112, 5), (250, -720, 165, 4)):
 		point("env_tumbleweed", x, y, ground(x, y) + 120, angles=f"0 {yaw} 0", count=count, radius=300, range=1900, windspeed=150, gust=0.6)
 	point("light_environment", 0, 0, 900, angles="0 238 0", pitch=-9, _light="255 122 62 260", _diffuse_light="134 112 146 480")
-	keys = dict(wad="coldstart.wad;zhlt.wad", skyname="cs_dusk", message="Cold Start", maxrange=16384, fog="86 44 50 5", fog_start=1100, fog_height=260, sky_sun=0, mapversion=220, _format="pxwm")
+	keys = dict(wad="coldstart.wad;zhlt.wad", skyname="cs_dusk", message="Cold Start", maxrange=16384, fog="86 44 50 5", fog_start=1100, fog_height=260, sky_ground=100, sky_sun=0, mapversion=220, _format="pxwm")
 	with open(sys.argv[2], "w", newline="\n") as f:
 		f.write(entity("worldspawn", world, **keys) + "".join(details) + "".join(entities))
 

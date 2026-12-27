@@ -15,3 +15,6 @@ fi
 "$PXTERRAIN" heights "$HERE/terrain.json" "$TMP/heights.csv"
 python3 "$HERE/make_scene.py" "$TMP/heights.csv" "$TMP/scene.map"
 "$PXTERRAIN" build "$HERE/terrain.json" "$TMP/scene.map" "$HERE/../cold_start.map"
+# the live background of the main menu: the same site with a camera which flies in a circle
+python3 "$HERE/make_scene.py" "$TMP/heights.csv" "$TMP/menu.map" menu
+"$PXTERRAIN" build "$HERE/terrain.json" "$TMP/menu.map" "$HERE/../menu_background.map"

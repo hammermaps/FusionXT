@@ -7,6 +7,7 @@
 "fog" "86 44 50 5"
 "fog_start" "1100"
 "fog_height" "260"
+"sky_ground" "100"
 "sky_sun" "0"
 "mapversion" "220"
 "_format" "pxwm"
