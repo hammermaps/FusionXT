@@ -59,7 +59,7 @@ try
 		var set = TerrainSpec.Read<TextureSet>(json);
 		Directory.CreateDirectory(detailed);
 		var wad = new WadWriter();
-		var entries = set.Textures.Select(texture => TexturePainter.Write(texture, detailed, wad)).ToList();
+		var entries = set.Textures.Select(texture => TexturePainter.Write(texture, detailed, wad, Path.GetDirectoryName(Path.GetFullPath(json))!)).ToList();
 		wad.Save(target);
 		if (materials.Length > 0)
 			File.WriteAllText(materials[0], string.Join("\n", entries));

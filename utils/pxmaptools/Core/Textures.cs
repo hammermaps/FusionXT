@@ -11,7 +11,7 @@ namespace PxMapTools;
 public sealed class TextureSpec
 {
 	public string Name { get; set; } = "";
-	/// <summary>rock, concrete, metal, planks, cloth, camo, fence, lamp, panel</summary>
+	/// <summary>rock, concrete, metal, planks, cloth, camo, fence, lamp, panel, image</summary>
 	public string Kind { get; set; } = "rock";
 	/// <summary>Pixels of the detailed files, the WAD gets wadSize.</summary>
 	public int Size { get; set; } = 512;
@@ -34,6 +34,12 @@ public sealed class TextureSpec
 	public float Metal { get; set; }
 	/// <summary>Depth of the parallax relief (reliefScale of the material), 0 writes no height map.</summary>
 	public float Relief { get; set; }
+	/// <summary>For "image": a PNG (RGB, 8 bits) that repeats, next to the description.</summary>
+	public string? File { get; set; }
+	/// <summary>Its normal map, written instead of one made from the heights.</summary>
+	public string? NormalFile { get; set; }
+	/// <summary>The green of the normal map points up (OpenGL), it gets turned around.</summary>
+	public bool GreenUp { get; set; }
 }
 
 public sealed class TextureSet
@@ -46,20 +52,32 @@ public static class TexturePainter
 	// Gloss changes the smoothness of the texture, Rust turns it into matte dirt
 	private readonly record struct Texel(Vector3 Color, float Height, float Alpha = 1, float Glow = 0, float Gloss = 0, float Rust = 0);
 
-	public static string Write(TextureSpec spec, string detailed, WadWriter wad)
+	public static string Write(TextureSpec spec, string detailed, WadWriter wad, string folder = ".")
 	{
 		if (spec.Name.Length is 0 or > 15)
 			throw new InvalidDataException($"the name \"{spec.Name}\" must have 1 to 15 characters");
 		if (spec.WadSize % 16 != 0 || spec.Size % spec.WadSize != 0)
 			throw new InvalidDataException($"{spec.Name}: wadSize must be a multiple of 16 and fit into size");
-		if (spec.Colors.Count == 0)
+		if (spec.Colors.Count == 0 && spec.Kind != "image")
 			throw new InvalidDataException($"{spec.Name} needs colors");
 		int n = spec.Size;
 		var texels = new Texel[n * n];
+		Picture? picture = spec.Kind == "image" ? Picture.Read(folder, spec.File, spec.Name) : null;
+		Picture? normals = spec.NormalFile != null ? Picture.Read(folder, spec.NormalFile, spec.Name) : null;
 		Parallel.For(0, n, y =>
 		{
 			for (int x = 0; x < n; x++)
-				texels[y * n + x] = Paint(spec, (x + 0.5f) / n, (y + 0.5f) / n);
+			{
+				float u = (x + 0.5f) / n, v = (y + 0.5f) / n;
+				if (picture != null)
+				{
+					Vector3 color = picture.Sample(u, v);
+					// darker parts lie deeper, good enough for occlusion and parallax
+					texels[y * n + x] = new(color, Vector3.Dot(color, new(0.3f, 0.59f, 0.11f)) / 255);
+				}
+				else
+					texels[y * n + x] = Paint(spec, u, v);
+			}
 		});
 		bool alpha = spec.Name[0] == '{', glow = spec.Kind == "lamp" || texels.Any(t => t.Glow > 0);
 		int channels = alpha ? 4 : 3;
@@ -80,11 +98,17 @@ public static class TexturePainter
 			float dy = texels[(y + n - 1) % n * n + x].Height - texels[(y + 1) % n * n + x].Height;
 			// DirectX style: green points down in the picture
 			Vector3 v = Vector3.Normalize(new Vector3(dx * spec.Bump * n / 64, dy * spec.Bump * n / 64, 1)) * 127.5f + new Vector3(127.5f);
+			if (normals != null)
+			{
+				v = normals.Sample((x + 0.5f) / n, (y + 0.5f) / n);
+				if (spec.GreenUp)
+					v.Y = 255 - v.Y;
+			}
 			for (int c = 0; c < 3; c++)
 				normal[i * 3 + c] = Byte(v[c]);
 		}
 		Png.Write(Path.Combine(detailed, spec.Name + ".png"), n, n, channels, 8, color);
-		if (spec.Bump > 0)
+		if (spec.Bump > 0 || normals != null)
 			Png.Write(Path.Combine(detailed, spec.Name + "_norm.png"), n, n, 3, 8, normal);
 		if (glow)
 			Png.Write(Path.Combine(detailed, spec.Name + "_luma.png"), n, n, 3, 8, light);
@@ -110,6 +134,30 @@ public static class TexturePainter
 		wad.Add(spec.Name, m, m, channels, reduced);
 		WriteSurface(spec, detailed, texels);
 		return Material(spec);
+	}
+
+	/// <summary>A picture from a file, read with repetition.</summary>
+	private sealed record Picture(int Width, int Height, int Channels, byte[] Pixels)
+	{
+		public static Picture Read(string folder, string? file, string name)
+		{
+			var (width, height, channels, bits, pixels) = Png.Read(Path.Combine(folder, file ?? throw new InvalidDataException($"{name} needs a file")));
+			if (channels < 3 || bits != 8)
+				throw new InvalidDataException($"{file} must be RGB with 8 bits");
+			return new(width, height, channels, pixels);
+		}
+
+		public Vector3 Sample(float u, float v)
+		{
+			float x = u * Width - 0.5f, y = v * Height - 0.5f;
+			int x0 = (int)MathF.Floor(x), y0 = (int)MathF.Floor(y);
+			Vector3 Texel(int i, int j)
+			{
+				int at = (((j % Height) + Height) % Height * Width + ((i % Width) + Width) % Width) * Channels;
+				return new(Pixels[at], Pixels[at + 1], Pixels[at + 2]);
+			}
+			return Vector3.Lerp(Vector3.Lerp(Texel(x0, y0), Texel(x0 + 1, y0), x - x0), Vector3.Lerp(Texel(x0, y0 + 1), Texel(x0 + 1, y0 + 1), x - x0), y - y0);
+		}
 	}
 
 	/// <summary>Entry of the material file: values the renderer uses without or with the maps.</summary>

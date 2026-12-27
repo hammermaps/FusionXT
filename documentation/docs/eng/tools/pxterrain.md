@@ -82,7 +82,7 @@ The first entry of `materials` that fits is used: `slope` is a range in degrees 
 ## Skies and textures
 A sky is described by color gradients (`gradient`, `gradientAway`), `sun`, `clouds` and mountains on the `horizon`. If the painted sky already has a sun, set `sky_sun` of [worldspawn](../entities/worldspawn.md) to 0.
 
-Textures repeat without seams. `kind` is `rock`, `concrete`, `metal`, `planks`, `cloth`, `camo`, `fence`, `lamp` or `panel`. The tool writes a small version into the WAD file and the detailed one into the texture folder, together with these maps:
+Textures repeat without seams. `kind` is `rock`, `concrete`, `metal`, `planks`, `cloth`, `camo`, `fence`, `lamp`, `panel` or `image`. The tool writes a small version into the WAD file and the detailed one into the texture folder, together with these maps:
 
 | File | Content | Setting of the texture |
 |------|---------|------------------------|
@@ -90,6 +90,14 @@ Textures repeat without seams. `kind` is `rock`, `concrete`, `metal`, `planks`, 
 | `_pbr` | Red smoothness, green metal, blue occlusion in the joints, half size | `smooth` 0-1 (-1 writes none), `metal` 0-1. Rust and gaps become matte by themselves |
 | `_hmap` | Height map for parallax relief, half size | `relief`, the `reliefScale` of the material, 0 (default) writes none |
 | `_luma` | Glowing parts | written for lamps and panels |
+
+With `"kind": "image"` a picture of your own is used instead of a painted one: `file` names a PNG (RGB, 8 bits) next to
+the description which already repeats without a seam, `normalFile` its normal map. Set `greenUp` if green points up in that
+map (OpenGL style), the tool turns it around. The other maps are made as usual, darker parts count as deeper.
+
+```json
+{ "name": "cs_rock", "kind": "image", "size": 1024, "wadSize": 256, "file": "images/ground.png", "normalFile": "images/ground_norm.png", "greenUp": true }
+```
 
 The optional material file holds `smoothness` and `reliefScale` of every texture; put it into the `scripts` folder of the game. The gloss maps take effect with `gl_specular 1`, the relief with `gl_parallax` above 0. Relief costs speed, use it only on surfaces one looks at closely.
 
