@@ -1,19 +1,33 @@
 #!/usr/bin/env bash
-# Copies the demo map of Spirit of Half-Life (submodule external/spirit-of-half-life)
-# into the staged game and writes its entities for our game (spirit_convert.py).
-# The map is not ours: it stays in mod/, never commit it.
+# Copies the demo maps of Spirit of Half-Life (submodule external/spirit-of-half-life)
+# and their sounds, models and pictures into the staged game and writes their
+# entities for our game (spirit_convert.py). Files of ours are never replaced.
+# The data is not ours: it stays in mod/, never commit it.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MAP="$ROOT/external/spirit-of-half-life/Spirit/maps/spiritdemo.bsp"
+SPIRIT="$ROOT/external/spirit-of-half-life/Spirit"
 MOD="${MOD:-$ROOT/mod}"
-DEST="$MOD/primext/maps"
 
-if [[ ! -f "$MAP" || ! -d "$MOD/primext" ]]; then
-	echo "stage_spirit: no Spirit demo map or no staged game, skipped"
+if [[ ! -d "$SPIRIT/maps" || ! -d "$MOD/primext" ]]; then
+	echo "stage_spirit: no Spirit maps or no staged game, skipped"
 	exit 0
 fi
 
-mkdir -p "$DEST"
-cp "$MAP" "$DEST/spiritdemo.bsp"
-python3 "$ROOT/scripts/spirit_convert.py" "$DEST/spiritdemo.bsp" "$DEST/spiritdemo.ent"
-echo "stage_spirit: maps/spiritdemo (map spiritdemo)"
+mkdir -p "$MOD/primext/maps"
+for dir in models sound sprites gfx aurora events; do
+	[[ -d "$SPIRIT/$dir" ]] && cp -rn "$SPIRIT/$dir" "$MOD/primext/" 2>/dev/null || true
+done
+
+count=0
+for map in "$SPIRIT"/maps/*.bsp; do
+	name="$(basename "$map" .bsp)"
+	# a map of ours or of another source keeps its place
+	if [[ -e "$MOD/primext/maps/$name.bsp" ]] && ! cmp -s "$map" "$MOD/primext/maps/$name.bsp"; then
+		echo "stage_spirit: maps/$name exists already, skipped"
+		continue
+	fi
+	cp "$map" "$MOD/primext/maps/$name.bsp"
+	python3 "$ROOT/scripts/spirit_convert.py" "$map" "$MOD/primext/maps/$name.ent"
+	count=$((count + 1))
+done
+echo "stage_spirit: $count demo maps (map spiritdemo, weathdemo, ...)"

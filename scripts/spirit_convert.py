@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 PrimeXT contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Writes maps/spiritdemo.ent: the entities of the demo map of Spirit of Half-Life,
+"""Writes maps/<name>.ent: the entities of a demo map of Spirit of Half-Life,
 with what Spirit does in another way expressed with our entities. The map itself
 stays unchanged.
 
  - watcher             -> multi_watcher
  - env_rain (a volume) -> func_rainvolume, the lightning one -> env_thunderbolt
- - info_alias/info_group: the elevator sets the destination and the doors of the
-   called floor with trigger_changevalue instead of renaming an alias
+ - rain_settings       -> env_rain, rain_modify -> env_rainmodify
+ - player_freeze       -> trigger_playerfreeze
+ - env_fog which starts on and fades in -> turned on by a trigger_auto
+ - multi_alias         -> left out, the tank controls take the first gun of the group
+ - info_alias/info_group (elevator of spiritdemo): the elevator sets the destination
+   and the doors of the called floor with trigger_changevalue instead of an alias
  - onoffmode           -> m_iObeyTriggerMode
  - movewith, immediatemode, "+name"/"-name" are understood by the game
 
-usage: spirit_convert.py <spiritdemo.bsp> <out.ent>
+usage: spirit_convert.py <map.bsp> <out.ent>
 """
 import re
 import struct
@@ -54,7 +58,19 @@ def watcher(ent):
 	out = entity("multi_watcher", origin=keys.get("origin", SPOT), logic=logic, target=keys.get("target", ""),
 		offtarget=keys.get("target", ""))
 	out.append((keys["m_iszWatch"], wanted))
+	if "targetname" in keys:
+		out.append(("targetname", keys["targetname"]))
 	return out
+
+
+def fading_fog(ent, number):
+	# Spirit fades a fog in which is on from the start; here a trigger turns it on
+	keys = dict(ent)
+	name = keys.get("targetname", f"fading_fog_{number}")
+	fog = [(k, v) for k, v in ent if k not in ("targetname", "spawnflags")]
+	fog += [("targetname", name), ("spawnflags", str(int(keys["spawnflags"]) & ~1))]
+	start = entity("trigger_auto", origin=keys.get("origin", SPOT), target=name, delay=0.5, triggerstate=1, spawnflags=1)
+	return [fog, start]
 
 
 def lightning(ent):
@@ -85,13 +101,29 @@ def call_floor(ent):
 
 def convert(entities):
 	out = []
+	# the first member of each group stands for it
+	groups = {}
+	for ent in entities:
+		keys = dict(ent)
+		if keys.get("classname") == "multi_alias":
+			members = [k for k, v in ent if k not in ("classname", "targetname", "origin", "angles", "m_iMode")]
+			guns = [m for m in members if "body" in m] or members
+			groups["*" + keys["targetname"]] = guns[-1] if guns else ""
+	elevator = any(dict(ent).get("classname") == "info_group" for ent in entities)
+
 	for ent in entities:
 		keys = dict(ent)
 		classname = keys.get("classname")
 
-		if classname in ("info_alias", "info_group"):
+		if classname in ("info_alias", "info_group", "multi_alias"):
 			continue
-		if classname == "watcher":
+		renamed = {"rain_settings": "env_rain", "rain_modify": "env_rainmodify", "player_freeze": "trigger_playerfreeze"}
+		if classname in renamed:
+			out.append([(k, renamed[classname] if k == "classname" else v) for k, v in ent])
+			continue
+		if classname == "env_fog" and int(keys.get("spawnflags", "0")) & 1 and float(keys.get("fadein", "0")) > 0:
+			out += fading_fog(ent, len(out))
+		elif classname == "watcher":
 			out.append(watcher(ent))
 		elif classname == "env_rain" and keys.get("texture", "").endswith("lgtning.spr"):
 			out.append(lightning(ent))
@@ -99,15 +131,15 @@ def convert(entities):
 			# its flag 1 means "starts off", which a rain with a name does anyway
 			out.append(entity("func_rainvolume", model=keys["model"], targetname=keys["targetname"],
 				rendercolor=keys.get("rendercolor", "0 0 0"), intensity=200, spawnflags=0))
-		elif classname == "multi_manager" and re.fullmatch(r"call_[1-6]", keys.get("targetname", "")):
+		elif elevator and classname == "multi_manager" and re.fullmatch(r"call_[1-6]", keys.get("targetname", "")):
 			out.append(call_floor(ent))
-		elif classname == "scripted_trainsequence":
+		elif elevator and classname == "scripted_trainsequence":
 			out.append([(k, "floor1_pos" if k == "m_iszDestination" else v) for k, v in ent])
 		else:
-			replace = {"*installtest": "fluorolight", "+*callto.doors": "+floor1_doors"}
+			replace = {"*installtest": "fluorolight", "+*callto.doors": "+floor1_doors", **groups}
 			out.append([("m_iObeyTriggerMode" if k == "onoffmode" else k, replace.get(v, v)) for k, v in ent])
 
-	return out + elevator_logic()
+	return out + elevator_logic() if elevator else out
 
 
 def main():
