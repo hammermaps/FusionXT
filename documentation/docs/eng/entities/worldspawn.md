@@ -1,5 +1,3 @@
-<!-- generated from primext.fgd by scripts/fgd_docs.py, do not edit: write a page by hand instead -->
-
 # worldspawn
 
 World entity (a brush entity).

@@ -96,6 +96,7 @@ Includes [Targetname](#targetname), [Target](#target), [Parent](#parent), [Refle
 | `explosion` | choices | Gibs Direction: 0 = Random, 1 = Relative to Attack | 0 |
 | `delay` | string | Delay before fire | 0 |
 | `gibmodel` | studio | Gib Model |  |
+| `respawn` | string | Come back after (seconds). Empty or 0: broken for good |  |
 | `spawnobject` | choices | Spawn On Break: 0 = Nothing, 1 = Battery, 2 = Healthkit, 3 = 9mm Handgun, 4 = 9mm Clip, 5 = Machine Gun, 6 = Machine Gun Clip, 7 = Machine Gun Grenades, 8 = Shotgun, 9 = Shotgun Shells, 10 = Crossbow, 11 = Crossbow Bolts, 12 = 357, 13 = 357 clip, 14 = RPG, 15 = RPG Clip, 16 = Gauss clip, 17 = Hand grenade, 18 = Tripmine, 19 = Satchel Charge, 20 = Snark, 21 = Hornet Gun, 22 = Crowbar, 23 = Pipe wrench, 24 = Sniper rifle, 25 = Sniper rifle clip, 26 = Knife, 27 = M249, 28 = Penguins, 29 = M249 clip, 30 = Spore launcher, 31 = Displacer, 32 = 9mm box, 35 = Desert Eagle, 36 = Barnacle grapple, 38 = HEV suit | 0 |
 | `explodemagnitude` | integer | Explode Magnitude (0=none) | 0 |
 | `spawnobject_name` | string | Spawn On Break (classname). Replaces the list above |  |
@@ -230,6 +231,7 @@ Includes [Appearflags](#appearflags), [Targetname](#targetname), [Reflection](#r
 | `noise1` | sound | Move sound file. Instead of the number |  |
 | `noise2` | sound | Stop sound file. Instead of the number |  |
 | `noise3` | sound | File of the stop sound of the way back. Instead of the number |  |
+| `immediatemode` | choices | Fire target when it starts to move: 0 = No, when it arrives, 1 = Yes | 0 |
 | `m_iObeyTriggerMode` | choices | On and off open and close: 0 = No, always toggle, 1 = Yes, at the end positions, 2 = Yes, also turns around while it moves | 0 |
 | `m_fIgnoreTargetname` | choices | Opens by touch with a name: 0 = No, 1 = Yes | 0 |
 | `blocker_recheck` | choices | Go on after the blocker died: 0 = As set for the game, 1 = Yes, 2 = No | 0 |

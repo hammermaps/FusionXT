@@ -83,6 +83,7 @@ public:
 	void DoorGoDown( void );
 	void DoorHitTop( void );
 	void DoorHitBottom( void );
+	void FireArrival( bool top );
 	void DoorTouch( CBaseEntity *pOther );
 	void ChainTouch( CBaseEntity *pOther );
 	void ChainUse( USE_TYPE useType, float value );
@@ -100,6 +101,7 @@ public:
 	float	m_flReturnSpeed;	// 0 is the normal speed
 	int	m_iDirectUse;		// 1 only if the player looks at it, 2 not through walls
 	int	m_iTriggerMode;		// meaning of on and off: 0 none, 1 open and close, 2 also while it moves
+	bool	m_bImmediate;	// fire "target" when the movement starts
 	bool	m_bIgnoreName;		// opens by touch even with a name
 	int	m_iBlockerRecheck;	// goes on if the blocker is destroyed: 0 as set for the game, 1 yes, 2 no
 

@@ -26,6 +26,7 @@ BEGIN_DATADESC( CBaseDoor )
 	DEFINE_KEYFIELD( m_flReturnSpeed, FIELD_FLOAT, "return_speed" ),
 	DEFINE_KEYFIELD( m_iDirectUse, FIELD_INTEGER, "directuse" ),
 	DEFINE_KEYFIELD( m_iTriggerMode, FIELD_INTEGER, "m_iObeyTriggerMode" ),
+	DEFINE_KEYFIELD( m_bImmediate, FIELD_BOOLEAN, "immediatemode" ),
 	DEFINE_KEYFIELD( m_bIgnoreName, FIELD_BOOLEAN, "m_fIgnoreTargetname" ),
 	DEFINE_KEYFIELD( m_iBlockerRecheck, FIELD_INTEGER, "blocker_recheck" ),
 	DEFINE_KEYFIELD( m_iChainTarget, FIELD_STRING, "chaintarget" ),
@@ -75,6 +76,11 @@ void CBaseDoor::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "m_iObeyTriggerMode" ))
 	{
 		m_iTriggerMode = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "immediatemode" ))
+	{
+		m_bImmediate = Q_atoi( pkvd->szValue ) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_fIgnoreTargetname" ))
@@ -473,6 +479,9 @@ void CBaseDoor::DoorGoUp( void )
 	m_iState = STATE_TURN_ON;
 	SetMoveDone( &CBaseDoor::DoorHitTop );
 
+	if( m_bImmediate )
+		FireArrival( true );
+
 	if( IsRotatingDoor( ))
 	{
 		float sign = 1.0;
@@ -560,9 +569,16 @@ void CBaseDoor::DoorHitTop( void )
 	m_events.Fire( MOVER_STOP, m_hActivator, this );
 	m_events.Fire( FBitSet( pev->spawnflags, SF_DOOR_START_OPEN ) ? MOVER_CLOSED : MOVER_OPENED, m_hActivator, this );
 
+	if( !m_bImmediate )
+		FireArrival( true );
+}
+
+// "target" of the door, when it arrives or with "immediatemode" when it starts
+void CBaseDoor::FireArrival( bool top )
+{
 	if( FBitSet( pev->spawnflags, SF_DOOR_ONOFF_MODE ))
-		SUB_UseTargets( m_hActivator, USE_OFF, 0 ); 
-	else SUB_UseTargets( m_hActivator, USE_TOGGLE, 0 ); // this isn't finished
+		SUB_UseTargets( m_hActivator, top ? USE_OFF : USE_ON, 0 );
+	else SUB_UseTargets( m_hActivator, USE_TOGGLE, 0 );
 }
 
 void CBaseDoor::DoorGoDown( void )
@@ -574,6 +590,9 @@ void CBaseDoor::DoorGoDown( void )
 	m_iState = STATE_TURN_OFF;
 
 	SetMoveDone( &CBaseDoor::DoorHitBottom );
+
+	if( m_bImmediate )
+		FireArrival( false );
 
 	if( IsRotatingDoor( ))
 		AngularMove( m_vecAngle1, m_flReturnSpeed > 0.0f ? m_flReturnSpeed : pev->speed );
@@ -619,9 +638,8 @@ void CBaseDoor::DoorHitBottom( void )
 	m_events.Fire( MOVER_STOP, m_hActivator, this );
 	m_events.Fire( FBitSet( pev->spawnflags, SF_DOOR_START_OPEN ) ? MOVER_OPENED : MOVER_CLOSED, m_hActivator, this );
 
-	if( FBitSet( pev->spawnflags, SF_DOOR_ONOFF_MODE ))
-		SUB_UseTargets( m_hActivator, USE_ON, 0 );
-	else SUB_UseTargets( m_hActivator, USE_TOGGLE, 0 );
+	if( !m_bImmediate )
+		FireArrival( false );
 }
 
 // lists all doors in the same movement group as this one

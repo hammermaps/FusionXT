@@ -881,6 +881,11 @@
 	noise1(sound) : "Move sound file" : "" : "Instead of the number"
 	noise2(sound) : "Stop sound file" : "" : "Instead of the number"
 	noise3(sound) : "File of the stop sound of the way back" : "" : "Instead of the number"
+	immediatemode(choices) : "Fire target when it starts to move" : 0 = 
+	[
+		0 : "No, when it arrives"
+		1 : "Yes"
+	]
 	m_iObeyTriggerMode(choices) : "On and off open and close" : 0 =
 	[
 		0 : "No, always toggle"
