@@ -8185,6 +8185,7 @@
 ]
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 36) studio("models/w_squeak.mdl") = monster_snark : "Armed Snark" []
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 36) studio("models/w_penguin.mdl") = monster_penguin : "Penguin with a Bomb" []
+@PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 36) studio("models/w_toad.mdl") = monster_toad : "Toad with a bite (Azure Sheep)" []
 @PointClass color(0 200 200) base(Targetname, Global, Parent) iconsprite("sprites/fgd/monster_target.spr") size(-16 -16 -16, 16 16 16) = monster_target : "Target for monsters to attack"
 [
 	frags(choices) : "Behave as" : 0 =
@@ -9805,6 +9806,15 @@
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_displacer.mdl") = weapon_displacer : "Displacer" []
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_penguinnest.mdl") = weapon_penguin : "Penguins" []
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_uzi.mdl") = weapon_uzi : "Uzi" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_9mmhandgun.mdl") = weapon_barney9mmhg : "Barney pistol (Azure Sheep)" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_9mmberetta.mdl") = weapon_beretta : "Beretta (Azure Sheep)" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_9mmAR.mdl") = weapon_barney9mmar : "Barney MP5 (Azure Sheep)" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_shotgun.mdl") = weapon_barneyshotgun : "Barney shotgun (Azure Sheep)" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_9mmm41a.mdl") = weapon_9mmm41a : "M41A (Azure Sheep)" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_grenade.mdl") = weapon_barneyhandgrenade : "Barney hand grenade (Azure Sheep)" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_poolstick.mdl") = weapon_poolstick : "Pool cue (Azure Sheep)" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/toad_nest.mdl") = weapon_toad : "Toads (Azure Sheep)" []
+@PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_kmedkit.mdl") = weapon_kmedkit : "Medkit of Kate (Azure Sheep)" []
 
 @PointClass base(Weapon, Targetx, Parent, Reflection) studio("models/w_minigun.mdl") = weapon_minigun : "Minigun" []
 

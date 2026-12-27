@@ -22,9 +22,12 @@
 #endif
 
 const squeak_weapon_t g_snarkWeapon = { WEAPON_SNARK, 3, CLASSNAME_STR(SNARK_CLASSNAME), "Snarks", SNARK_MAX_CARRY, SNARK_DEFAULT_GIVE,
-	"models/v_squeak.mdl", "models/p_squeak.mdl", "models/w_sqknest.mdl", "monster_snark" };
+	"models/v_squeak.mdl", "models/p_squeak.mdl", "models/w_sqknest.mdl", "monster_snark", "Snark.Hunt" };
 const squeak_weapon_t g_penguinWeapon = { WEAPON_PENGUIN, 4, "weapon_penguin", "Penguins", PENGUIN_MAX_CARRY, 3,
-	"models/v_penguin.mdl", "models/p_penguin.mdl", "models/w_penguinnest.mdl", "monster_penguin" };
+	"models/v_penguin.mdl", "models/p_penguin.mdl", "models/w_penguinnest.mdl", "monster_penguin", "Snark.Hunt" };
+// the toad of Azure Sheep
+const squeak_weapon_t g_toadWeapon = { WEAPON_TOAD, 9, "weapon_toad", "Toads", 12, 1,
+	"models/v_toad.mdl", "models/p_toad.mdl", "models/toad_nest.mdl", "monster_toad", "Toad.Hunt" };
 
 CSqueakWeaponContext::CSqueakWeaponContext(std::unique_ptr<IWeaponLayer>&& layer, const squeak_weapon_t &params) :
 	CBaseWeaponContext(std::move(layer)),
@@ -57,7 +60,7 @@ bool CSqueakWeaponContext::Deploy()
 #ifndef CLIENT_DLL
 	// play hunt sound
 	CSqueak *pWeapon = static_cast<CSqueak*>(m_pLayer->GetWeaponEntity());
-	pWeapon->EmitSoundScript( "Snark.Hunt" );
+	pWeapon->EmitSoundScript( m_params.huntSound );
 
 	pWeapon->m_pPlayer->m_iWeaponVolume = QUIET_GUN_VOLUME;
 #endif

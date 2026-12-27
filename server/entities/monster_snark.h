@@ -45,6 +45,8 @@ public:
 
 	DECLARE_DATADESC();
 
+	// name of the sound script, another creature has its own
+	virtual const char *Voice( const char *snark ) { return snark; }
 	virtual const char *DefaultModel(void) { return "models/w_squeak.mdl"; }
 	virtual float DefaultHealth(void) { return gSkillData.snarkHealth; }
 	virtual float BiteDamage(void) { return gSkillData.snarkDmgBite; }

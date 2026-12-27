@@ -21,6 +21,23 @@
 
 #define WEAPON_MEDKIT		29
 #define MEDICINE_MAX_CARRY	100
+#define WEAPON_KMEDKIT		43
+
+// the medkit and its relative of Azure Sheep
+struct medkit_params_t
+{
+	int			id, position;
+	const char	*name, *ammo;
+	int			maxCarry, defaultGive;
+	const char	*viewModel, *playerModel, *worldModel;
+	struct { int idle, longIdle, longUse, shortUse, holster, draw; } anim;
+	const char	*skill;			// health of one treatment
+	bool		charges;		// a treatment takes one charge, not one unit of medicine for each point
+	bool		reports;		// the second attack tells the health of the patient instead of healing the player
+	const char	*healSound, *selfSound, *refuseSound;	// sound scripts
+};
+extern const medkit_params_t g_medkitParams;
+extern const medkit_params_t g_kmedkitParams;
 
 #ifndef CLIENT_DLL
 class CBaseEntity;
@@ -31,7 +48,7 @@ class CBaseEntity;
 class CMedkitWeaponContext : public CBaseWeaponContext
 {
 public:
-	explicit CMedkitWeaponContext( std::unique_ptr<IWeaponLayer> &&layer );
+	explicit CMedkitWeaponContext( std::unique_ptr<IWeaponLayer> &&layer, const medkit_params_t &params = g_medkitParams );
 
 	int iItemSlot() override { return 1; }
 	int GetItemInfo( ItemInfo *p ) const override;
@@ -50,7 +67,9 @@ private:
 	CBaseEntity *FindPatient( float range );
 	void Animate( int anim );
 	void Heal();
+	void Report();
 #endif
+	const medkit_params_t &m_params;
 	int		m_iHealing = 0;	// 1: somebody else, 2: the player
 	float	m_flHealTime = 0.0f;	// until the medicine takes effect
 };

@@ -411,6 +411,12 @@ CBaseWeaponContext* CWeaponPredictingContext::GetWeaponContext(uint32_t weaponID
 			case WEAPON_GRAPPLE:
 				m_weaponsState[weaponID] = std::make_unique<CGrappleWeaponContext>(std::make_unique<CClientWeaponLayerImpl>(m_playerState));
 				break;
+			case WEAPON_TOAD:
+				m_weaponsState[weaponID] = std::make_unique<CSqueakWeaponContext>(std::make_unique<CClientWeaponLayerImpl>(m_playerState), g_toadWeapon);
+				break;
+			case WEAPON_KMEDKIT:
+				m_weaponsState[weaponID] = std::make_unique<CMedkitWeaponContext>(std::make_unique<CClientWeaponLayerImpl>(m_playerState), g_kmedkitParams);
+				break;
 			case WEAPON_PENGUIN:
 				m_weaponsState[weaponID] = std::make_unique<CSqueakWeaponContext>(std::make_unique<CClientWeaponLayerImpl>(m_playerState), g_penguinWeapon);
 				break;

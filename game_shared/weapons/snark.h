@@ -20,6 +20,7 @@
 
 #define WEAPON_SNARK		15
 #define WEAPON_PENGUIN		26
+#define WEAPON_TOAD			42
 #define SNARK_WEIGHT		5
 #define SNARK_MAX_CLIP		WEAPON_NOCLIP
 #define SNARK_DEFAULT_GIVE	5
@@ -49,9 +50,11 @@ struct squeak_weapon_t
 	int			maxCarry, defaultGive;
 	const char	*viewModel, *playerModel, *worldModel;
 	const char	*monster;
+	const char	*huntSound;
 };
 extern const squeak_weapon_t g_snarkWeapon;
 extern const squeak_weapon_t g_penguinWeapon;
+extern const squeak_weapon_t g_toadWeapon;
 
 class CSqueakWeaponContext : public CBaseWeaponContext
 {

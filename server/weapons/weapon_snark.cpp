@@ -31,6 +31,20 @@ public:
 };
 LINK_ENTITY_TO_CLASS( weapon_penguin, CPenguin );
 
+static const sound_script_default_t SOUND_TOAD_HUNT = { "Toad.Hunt", CHAN_VOICE, { "toad/toad_hunt2.wav", "toad/toad_hunt3.wav" } };
+
+class CToad : public CSqueak
+{
+public:
+	CToad() : CSqueak(g_toadWeapon) {}
+	void Precache() override
+	{
+		PrecacheSoundScript( SOUND_TOAD_HUNT );
+		CSqueak::Precache();
+	}
+};
+LINK_ENTITY_TO_CLASS( weapon_toad, CToad );
+
 CSqueak::CSqueak(const squeak_weapon_t &params) : m_params(params)
 {
 	auto layerImpl = std::make_unique<CServerWeaponLayerImpl>(this);

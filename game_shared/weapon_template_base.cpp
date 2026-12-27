@@ -362,6 +362,124 @@ static const struct
 	"secondary_attack": "switch_mode", "switch_mode": { "attack_delay": 0.5 }, "zoom": { "fov": 18, "sound": "weapons/sniper_zoom.wav" },
 	"reload": { "anim": 6, "duration": 2.353 }
 })" },
+// The weapons of Azure Sheep. Those of Barney are the usual ones in other hands.
+{ "weapon_barney9mmhg", R"({
+	"view_model": "models/v_barney9mmhg.mdl", "world_model": "models/w_9mmhandgun.mdl", "player_model": "models/p_9mmhandgun.mdl", "player_anim_ext": "onehanded",
+	"priority": 10, "ammo_name": "9mm", "max_clip": 17,
+	"deploy": { "anim": 7 }, "holster": { "anim": 8 },
+	"idle": [ { "anim": 2, "chance": 0.3, "duration": 3.0625 }, { "anim": 0, "chance": 0.3, "duration": 3.75 }, { "anim": 1, "chance": 0.4, "duration": 2.5 } ],
+	"idle_empty": [],
+	"fire": {
+		"type": "bullets", "damage": "plr_9mm_bullet", "anims": [3], "anims_last_shot": [4],
+		"sound": { "waves": ["weapons/pl_gun3.wav"], "volume": [0.92, 1.0], "pitch": [98, 101] },
+		"spread": 0.01, "cycle_time": 0.3, "autoaim": "10degrees", "muzzleflash": true, "weapon_volume": "normal", "weapon_flash": "normal",
+		"delay_after_empty": 0.2, "client_punch_pitch": -2)" CASE_9MM R"(
+	},
+	"alt_fire": { "spread": 0.1, "cycle_time": 0.2, "autoaim": 0 }, "secondary_attack": "alt_fire",
+	"reload": { "anim": 6, "duration": 1.5, "idle_delay": [10, 15] }, "reload_empty": { "anim": 5 }
+})" },
+{ "weapon_barney9mmar", R"({
+	"view_model": "models/v_barney9mmar.mdl", "world_model": "models/w_9mmAR.mdl", "player_model": "models/p_9mmAR.mdl", "player_anim_ext": "mp5",
+	"priority": 15, "ammo_name": "9mm", "secondary_ammo_name": "ARgrenades", "max_clip": 50,
+	"deploy": { "anim": 4 },
+	"idle": [ { "anim": 0, "chance": 0.5, "duration": 5.125 }, { "anim": 1, "chance": 0.5, "duration": 3.171 } ],
+	"fire": {
+		"type": "bullets", "damage": "plr_9mmAR_bullet", "anims": [5, 6, 7], "sound": { "waves": ["weapons/hks1.wav", "weapons/hks2.wav"], "volume": [0.92, 1.0], "pitch": [94, 109] },
+		"spread": "3degrees", "cycle_time": 0.1, "allow_underwater": false, "tracer_freq": 2, "autoaim": "5degrees", "muzzleflash": true,
+		"weapon_volume": "normal", "weapon_flash": "normal", "client_punch_pitch": [-2, 2])" CASE_9MM R"(
+	},
+	"alt_fire": {
+		"type": "projectile", "anims": [2], "projectile": { "name": "grenade", "offset": { "forward": 16 }, "adjust_to_cross": false },
+		"sound": { "waves": ["weapons/glauncher.wav", "weapons/glauncher2.wav"], "volume": 1, "pitch": [94, 109] },
+		"spread": 0, "cycle_time": 1, "idle_delay": 5, "use_secondary_ammo": true, "autoaim": 0, "muzzleflash": false,
+		"weapon_flash": "bright", "delay_after_empty": 0, "client_punch_pitch": -10, "shell": { "model": null }
+	},
+	"secondary_attack": "alt_fire",
+	"reload": { "anim": 3, "duration": 1.5 },
+	"multiplayer": { "fire": { "spread": "6degrees" } }
+})" },
+{ "weapon_barneyshotgun", R"({
+	"view_model": "models/v_barneyshotgun.mdl", "world_model": "models/w_shotgun.mdl", "player_model": "models/p_shotgun.mdl", "player_anim_ext": "shotgun",
+	"priority": 15, "ammo_name": "buckshot", "max_clip": 8,
+	"deploy": { "anim": 6 },
+	"idle": [ { "anim": 9, "chance": 0.8, "duration": 5 }, { "anim": 0, "chance": 0.15, "duration": 2.222 }, { "anim": 8, "chance": 0.05, "duration": 2.222 } ],
+	"fire": {
+		"type": "bullets", "damage": "plr_buckshot", "anims": [1], "sound": { "waves": ["weapons/sbarrel1.wav"], "volume": [0.95, 1.0], "pitch": [93, 124] },
+		"spread": "10degrees", "cycle_time": 0.75, "idle_delay": 5, "idle_delay_empty": 0.75, "allow_underwater": false, "bullet_count": 6, "autoaim": "5degrees",
+		"muzzleflash": true, "weapon_volume": "loud", "weapon_flash": "normal", "pump_delay": 0.5, "pump_sound": { "waves": ["weapons/scock1.wav"], "pitch": [95, 126] },
+		"bullet_distance": 2048, "client_punch_pitch": -5,
+		"shell": { "model": "models/shotgunshell.mdl", "sound_type": "shotgun_shell", "offset": { "forward": 32, "up": -12, "side": 6 } }
+	},
+	"alt_fire": {
+		"anims": [2], "sound": { "waves": ["weapons/dbarrel1.wav"], "volume": [0.98, 1.0], "pitch": [85, 116] }, "cycle_time": 1.5, "idle_delay": 6, "idle_delay_empty": 1.5,
+		"ammo_per_fire": 2, "bullet_count": 12, "pump_delay": 0.95, "shell": { "count": 2 }
+	},
+	"secondary_attack": "alt_fire", "manual_reload": true, "reload_autostart": true,
+	"start_reload": { "anim": 5, "duration": 0.7 },
+	"reload": { "anim": 3, "idle_delay": 0.5, "duration": 0, "wait_for_recoil": true, "sound": { "waves": ["weapons/reload1.wav", "weapons/reload3.wav"], "pitch": [85, 114] } },
+	"end_reload": { "anim": 4, "idle_delay": 1.5, "sound": { "waves": ["weapons/scock1.wav"], "pitch": [95, 124] } },
+	"multiplayer": {
+		"fire": { "bullet_count": 4, "spread": { "lateral": 0.08716, "vertical": 0.04362 } },
+		"alt_fire": { "bullet_count": 8, "spread": { "lateral": 0.17365, "vertical": 0.04362 } }
+	}
+})" },
+{ "weapon_barneyhandgrenade", R"({
+	"view_model": "models/v_barneygrenade.mdl", "world_model": "models/w_grenade.mdl", "player_model": "models/p_grenade.mdl", "player_anim_ext": "crowbar",
+	"priority": 5, "ammo_name": "Hand Grenade", "max_clip": 0, "exhaustible": true,
+	"deploy": { "anim": 7 }, "holster": { "anim": 6 },
+	"idle": [ { "anim": 0, "chance": 0.75, "duration": [10, 15] }, { "anim": 1, "chance": 0.25, "duration": 2.5 } ],
+	"fire": {
+		"type": "projectile", "anims": [3], "cycle_time": 0.5, "idle_delay": 0.5, "charge_anims": [2], "charge_time": 0.5, "charge_allow_holster": false, "charge_each_fire": true,
+		"cooldown_anims": [7], "cooldown_time": 0.5,
+		"projectile": { "name": "hand grenade", "offset": { "forward": 16 }, "add_player_velocity": "absolute", "time": 3, "cooked": true, "grenade_physics": "auto",
+			"far_throw_anims": [4], "farthest_throw_anims": [5] }
+	}
+})" },
+{ "weapon_beretta", R"({
+	"view_model": "models/v_9mmberetta.mdl", "world_model": "models/w_9mmberetta.mdl", "player_model": "models/p_9mmberetta.mdl", "player_anim_ext": "onehanded",
+	"priority": 15, "ammo_name": "9mm", "max_clip": 15,
+	"deploy": { "anim": 7 }, "holster": { "anim": 8 },
+	"idle": [ { "anim": 2, "chance": 0.3, "duration": 3.0625 }, { "anim": 0, "chance": 0.3, "duration": 3.75 }, { "anim": 1, "chance": 0.4, "duration": 2.5 } ],
+	"idle_empty": [],
+	"fire": {
+		"type": "bullets", "damage": "plr_beretta_bullet", "anims": [3], "anims_last_shot": [4],
+		"sound": { "waves": ["weapons/beretta_fire1.wav"], "volume": [0.92, 1.0], "pitch": [98, 101] },
+		"spread": 0.01, "cycle_time": 0.3, "autoaim": "10degrees", "muzzleflash": true, "weapon_volume": "normal", "weapon_flash": "normal",
+		"delay_after_empty": 0.2, "client_punch_pitch": -2)" CASE_9MM R"(
+	},
+	"alt_fire": { "spread": 0.1, "cycle_time": 0.2, "autoaim": 0 }, "secondary_attack": "alt_fire",
+	"reload": { "anim": 6, "duration": 1.5, "idle_delay": [10, 15] }, "reload_empty": { "anim": 5 }
+})" },
+{ "weapon_9mmm41a", R"({
+	"view_model": "models/v_9mmm41a.mdl", "world_model": "models/w_9mmm41a.mdl", "player_model": "models/p_9mmm41a.mdl", "player_anim_ext": "mp5",
+	"priority": 15, "ammo_name": "9mm", "secondary_ammo_name": "ARgrenades", "max_clip": 50, "ammo_amount": 25,
+	"deploy": { "anim": 4 },
+	"idle": [ { "anim": 0, "chance": 0.5, "duration": 5.125 }, { "anim": 1, "chance": 0.5, "duration": 3.171 } ],
+	"fire": {
+		"type": "bullets", "damage": "plr_9mmM41A_bullet", "anims": [5, 6, 7], "sound": { "waves": ["weapons/m41ahks1.wav", "weapons/m41ahks2.wav", "weapons/m41ahks3.wav"], "volume": [0.92, 1.0], "pitch": [94, 109] },
+		"spread": "3degrees", "cycle_time": 0.1, "allow_underwater": false, "tracer_freq": 2, "autoaim": "5degrees", "muzzleflash": true,
+		"weapon_volume": "normal", "weapon_flash": "normal", "client_punch_pitch": [-2, 2])" CASE_9MM R"(
+	},
+	"alt_fire": {
+		"type": "projectile", "damage": "plr_9mmM41A_grenade", "anims": [2], "projectile": { "name": "grenade", "offset": { "forward": 16 }, "adjust_to_cross": false },
+		"sound": { "waves": ["weapons/m41aglauncher.wav", "weapons/m41aglauncher2.wav"], "volume": 1, "pitch": [94, 109] },
+		"spread": 0, "cycle_time": 1, "idle_delay": 5, "use_secondary_ammo": true, "autoaim": 0, "muzzleflash": false,
+		"weapon_flash": "bright", "delay_after_empty": 0, "client_punch_pitch": -10, "shell": { "model": null }
+	},
+	"secondary_attack": "alt_fire",
+	"reload": { "anim": 3, "duration": 1.5 },
+	"multiplayer": { "fire": { "spread": "6degrees" } }
+})" },
+{ "weapon_poolstick", R"({
+	"view_model": "models/v_poolstick.mdl", "world_model": "models/w_poolstick.mdl", "player_model": "models/p_poolstick.mdl", "player_anim_ext": "crowbar",
+	"priority": 0, "deploy": { "anim": 1 }, "holster": { "anim": 2 },
+	"idle": [ { "anim": 0, "chance": 1, "duration": 2.8 } ],
+	"fire": {
+		"type": "melee", "damage": "plr_poolstick", "subsequent_swing_dmg_factor": 0.5, "anims": [4, 5, 7], "hit_anims": [3, 6, 8], "sound": "weapons/pstk_miss1.wav",
+		"cycle_time": 0.5, "hit_cycle_time": 0.25, "idle_delay": [6, 10], "hit_body_sound": ["weapons/pstk_hitbod1.wav", "weapons/pstk_hitbod2.wav", "weapons/pstk_hitbod3.wav"],
+		"hit_wall_sound": { "waves": ["weapons/pstk_hit1.wav", "weapons/pstk_hit2.wav"], "pitch": [98, 101] }
+	}
+})" },
 { "weapon_throwable", R"({
 	"view_model": "models/v_grenade.mdl", "world_model": "models/w_grenade.mdl", "player_model": "models/p_grenade.mdl", "player_anim_ext": "crowbar",
 	"priority": 5, "ammo_name": "Hand Grenade", "max_clip": 0, "ammo_amount": 1, "exhaustible": true,

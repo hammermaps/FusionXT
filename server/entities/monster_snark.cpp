@@ -43,6 +43,43 @@ public:
 };
 LINK_ENTITY_TO_CLASS(monster_penguin, CPenguinGrenade);
 
+static const sound_script_default_t SOUNDS_TOAD[] =
+{
+	{ "Toad.Die", CHAN_ITEM, { "toad/toad_blast1.wav" }, PITCH_NORM, 1.0f, 0.5f },
+	{ "Toad.Gibbed", CHAN_VOICE, { "common/bodysplat.wav" }, 200, 0.75f },
+	{ "Toad.Squeak", CHAN_VOICE, { "toad/toad_die1.wav" }, { 100, 163 } },
+	{ "Toad.Deploy", CHAN_WEAPON, { "toad/toad_deploy1.wav" } },
+	{ "Toad.Bounce", CHAN_VOICE, { "toad/toad_hunt1.wav", "toad/toad_hunt2.wav", "toad/toad_hunt3.wav" } },
+};
+
+// Azure Sheep: a snark which bites harder
+class CToadGrenade : public CSqueakGrenade
+{
+	DECLARE_CLASS(CToadGrenade, CSqueakGrenade);
+public:
+	const char *DefaultModel(void) override { return "models/w_toad.mdl"; }
+	float DefaultHealth(void) override { return SkillValue("toad_health"); }
+	float BiteDamage(void) override { return SkillValue("toad_dmg_bite"); }
+	float PopDamage(void) override { return SkillValue("toad_dmg_pop"); }
+	float AddedPopDamage(void) override { return SkillValue("toad_dmg_pop"); }
+	const char *Voice( const char *snark ) override
+	{
+		for( const sound_script_default_t &sound : SOUNDS_TOAD )
+		{
+			if( !strcmp( sound.name + 5, snark + 6 ))	// behind "Toad." and "Snark."
+				return sound.name;
+		}
+		return snark;
+	}
+	void Precache(void) override
+	{
+		CSqueakGrenade::Precache();
+		for( const sound_script_default_t &sound : SOUNDS_TOAD )
+			PrecacheSoundScript( sound );
+	}
+};
+LINK_ENTITY_TO_CLASS(monster_toad, CToadGrenade);
+
 static const sound_script_default_t SOUND_DIE = { "Snark.Die", CHAN_ITEM,
 	{ "squeek/sqk_blast1.wav" }, PITCH_NORM, 1.0f, 0.5f };
 static const sound_script_default_t SOUND_GIBBED = { "Snark.Gibbed", CHAN_VOICE,
@@ -151,7 +188,7 @@ void CSqueakGrenade::Killed(entvars_t *pevAttacker, int iGib)
 	pev->takedamage = DAMAGE_NO;
 
 	// play squeek blast
-	EmitSoundScript( "Snark.Die" );
+	EmitSoundScript( Voice( "Snark.Die" ) );
 
 	CSoundEnt::InsertSound(bits_SOUND_COMBAT, GetAbsOrigin(), SMALL_EXPLOSION_VOLUME, 3.0);
 
@@ -171,7 +208,7 @@ void CSqueakGrenade::Killed(entvars_t *pevAttacker, int iGib)
 
 void CSqueakGrenade::GibMonster(void)
 {
-	EmitSoundScript( "Snark.Gibbed" );
+	EmitSoundScript( Voice( "Snark.Gibbed" ) );
 }
 
 void CSqueakGrenade::HuntThink(void)
@@ -239,7 +276,7 @@ void CSqueakGrenade::HuntThink(void)
 	// squeek if it's about time blow up
 	if ((m_flDie - gpGlobals->time <= 0.5) && (m_flDie - gpGlobals->time >= 0.3))
 	{
-		EmitSoundScript( "Snark.Squeak" );
+		EmitSoundScript( Voice( "Snark.Squeak" ) );
 		CSoundEnt::InsertSound(bits_SOUND_COMBAT, GetAbsOrigin(), 256, 0.25);
 	}
 
@@ -353,7 +390,7 @@ void CSqueakGrenade::SuperBounceTouch(CBaseEntity *pOther)
 				// make bite sound
 				sound_modifier_t voice;
 				voice.pitchScale = (int)flpitch / 100.0f;
-				EmitSoundScript( "Snark.Deploy", voice );
+				EmitSoundScript( Voice( "Snark.Deploy" ), voice );
 				m_flNextAttack = gpGlobals->time + 0.5;
 			}
 		}
@@ -381,7 +418,7 @@ void CSqueakGrenade::SuperBounceTouch(CBaseEntity *pOther)
 		// play bounce sound
 		sound_modifier_t voice;
 		voice.pitchScale = (int)flpitch / 100.0f;
-		EmitSoundScript( "Snark.Bounce", voice );
+		EmitSoundScript( Voice( "Snark.Bounce" ), voice );
 		CSoundEnt::InsertSound(bits_SOUND_COMBAT, GetAbsOrigin(), 256, 0.25);
 	}
 	else
