@@ -5,7 +5,7 @@ sidebar_position: 12
 The sources of the example maps are in `sdk/example_maps/` next to the game directory (`game_dir/devkit/example_maps/` in the repository). Compile them inside `primext/maps/`, so that the compilers find the textures and WAD files.
 
 ## cold_start
-A large outdoor area made with [pxterrain](./tools/pxterrain.md): a crater, two broken radar dishes, a watch tower, a camp, the portal of a bunker and rooms below the ground. It shows terrain, a painted sky, fog and `sky_sun`. Its textures, sky and `coldstart.wad` come with the game; people and some sprites are those of Half-Life.
+A large outdoor area made with [pxterrain](./tools/pxterrain.md): a terraced pit with a walkway, floodlights, ramps down to the bottom and a drain which falls into a basin, two broken radar dishes, a watch tower, a camp, and a bunker with stairs down to a maintenance station (corridor, generator room, supplies, store hall). It shows terrain, a painted sky, fog and `sky_sun`. Its textures, sky and `coldstart.wad` come with the game; people and some sprites are those of Half-Life.
 
 ```sh
 cp sdk/example_maps/cold_start.map sdk/example_maps/cold_start_foliage.json primext/maps/
@@ -25,7 +25,11 @@ A scripted flight shows the experiment below ground going wrong: a camera flies 
 an [energy wave](./entities/env_energywave.md) with its pillar of light breaks out and catches it. It is
 started by the name `cascade` (console: `entity_fire cascade`); a map can fire that name with any trigger.
 
-To change the landscape, edit `terrain.json` or `make_scene.py` in `example_maps/cold_start/` and run `build.sh` there; this needs the repository.
+To change the landscape, edit `terrain.json`, `make_scene.py`, `pit.py` (the pit) or `bunker.py` (entrance and rooms) in `example_maps/cold_start/` and run `build.sh` there; this needs the repository.
+
+## tram_station
+A wrecked tram in its station below the facility: a car hangs over the broken track, the tunnel behind it glows red. The camera
+drifts on its own, the map is one of the pictures behind the main menu. `tram.py` next to the other scripts of cold_start writes it.
 
 ## map2mdl
 `shed.map` is a small building. `map2mdl_test.map` places it twice: once made of brushes and as a [model](./tools/pxmap2mdl.md), also turned and at half size. Convert the building first, then compile the test map:

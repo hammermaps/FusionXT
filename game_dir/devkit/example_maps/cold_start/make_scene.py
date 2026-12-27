@@ -10,13 +10,18 @@ import math
 import random
 import sys
 
+import bunker
+import pit
+
 CELL, MIN, COUNT = 96, -3072, 64
-FLOOR, CEILING = -256, -112
 heights = {}
 rnd = random.Random(12)
 
 
 def ground(x, y):
+	inner = pit.height(x, y)
+	if inner is not None:
+		return inner
 	gx, gy = (x - MIN) / CELL, (y - MIN) / CELL
 	i, j = min(max(int(gx), 0), COUNT - 1), min(max(int(gy), 0), COUNT - 1)
 	u, v = gx - i, gy - j
@@ -165,78 +170,7 @@ def ceiling_lamp(x, y, z, amount=70, color=WARM, texture="CS_LAMPWARM", turn=Fal
 	light(x, y, z - 14, color, amount)
 
 
-PY = -1008  # middle of the entrance
-
-
-def underground():
-	room(1728, PY - 96, 0, 2288, PY + 96, 160, [("w", PY - 96, PY + 96, 0, 160), ("e", PY - 96, PY + 96, 0, 160)])
-	# stairwell: 16 steps to the south
-	room(2320, -1488, FLOOR, 2496, PY + 96, 160, [("w", PY - 96, PY + 96, 0, 160), ("s", 2352, 2464, FLOOR, FLOOR + 120)])
-	world.append(box(2304, PY - 96, -16, 2320, PY + 96, 0, "CS_FLOOR"))
-	world.append(box(2320, PY - 96, FLOOR, 2496, PY + 96, 0, "CS_FLOOR"))
-	for i in range(1, 16):
-		y = PY - 96 - i * 24
-		world.append(box(2320, y, FLOOR, 2496, y + 24, -i * 16, "CS_FLOOR", faces=[((0, -1, 0), "CS_CONC")]))
-	corridor = [("n", 2352, 2464, FLOOR, FLOOR + 120), ("s", 1700, 1796, FLOOR, FLOOR + 112), ("n", 2600, 2680, FLOOR, FLOOR + 112), ("e", -1664, -1568, FLOOR, FLOOR + 112)]
-	room(1520, -1712, FLOOR, 2752, -1520, CEILING, corridor)
-	room(1600, -2100, FLOOR, 2050, -1744, CEILING, [("n", 1700, 1796, FLOOR, FLOOR + 112)])
-	room(2560, -1488, FLOOR, 2752, -1270, CEILING, [("s", 2600, 2680, FLOOR, FLOOR + 112)])
-	room(2784, -1900, FLOOR, 3040, -1400, CEILING, [("w", -1664, -1568, FLOOR, FLOOR + 112)])
-
-	# frame inside the tunnel, as in the drawing
-	for a, b in ((-96, -72), (72, 96)):
-		detail(box(1840, PY + a, 0, 1872, PY + b, 160, "CS_CONC"))
-	detail(box(1840, PY - 72, 132, 1872, PY + 72, 160, "CS_CONC"))
-	ceiling_lamp(2060, PY, 160, 110, turn=True)
-	ceiling_lamp(2408, -1100, 160, 130)
-	ceiling_lamp(2408, -1420, 160, 120)
-	for x in (1620, 1900, 2180, 2600):
-		ceiling_lamp(x, -1616, CEILING, 60)
-	ceiling_lamp(1750, -1920, CEILING, 60, WHITE, "CS_LAMPWHITE")
-	ceiling_lamp(1920, -1920, CEILING, 60, WHITE, "CS_LAMPWHITE")
-	ceiling_lamp(2656, -1380, CEILING, 55)
-	ceiling_lamp(2912, -1530, CEILING, 65)
-	ceiling_lamp(2912, -1780, CEILING, 65)
-
-	# generators with exhaust pipes
-	for y in (-1870, -2000):
-		detail(box(1640, y - 40, FLOOR, 1800, y + 40, FLOOR + 12, "CS_CONC"), box(1650, y - 30, FLOOR + 12, 1750, y + 30, FLOOR + 66, "CS_GREEN", fit=True),
-			box(1750, y - 22, FLOOR + 12, 1790, y + 22, FLOOR + 52, "CS_METAL"), box(1756, y - 6, FLOOR + 52, 1768, y + 6, CEILING, "CS_RUST"))
-	detail(box(1980, -2060, FLOOR, 2050, -1980, FLOOR + 80, "CS_METAL", faces=[((-1, 0, 0), "CS_RADIO")], fit=True))
-	light(1965, -2020, FLOOR + 50, "255 210 150", 12)
-	# pipes along the corridor
-	for z, w in ((CEILING - 14, 12), (CEILING - 28, 8)):
-		detail(rod((1520, -1702, z), (2752, -1702, z), w, "CS_RUST"))
-	for x, y, s in ((2580, -1300, 40), (2624, -1296, 32), (2730, -1310, 36), (2820, -1430, 48), (2872, -1424, 40), (2820, -1480, 40), (3010, -1870, 48), (2960, -1874, 40), (3008, -1816, 40), (2820, -1868, 48)):
-		detail(box(x - s / 2, y - s / 2, FLOOR, x + s / 2, y + s / 2, FLOOR + s, "CS_CRATE", fit=True))
-	detail(box(2814, -1448, FLOOR + 48, 2850, -1412, FLOOR + 84, "CS_GREEN", fit=True))
-	point("item_battery", 2656, -1330, FLOOR + 8)
-	point("item_healthkit", 2690, -1330, FLOOR + 8)
-	# closed door to the next part
-	detail(box(3032, -1680, FLOOR, 3040, -1584, FLOOR + 112, "CS_DOOR", fit=True), box(3032, -1692, FLOOR, 3040, -1680, FLOOR + 124, "CS_YELLOW"),
-		box(3032, -1584, FLOOR, 3040, -1572, FLOOR + 124, "CS_YELLOW"), box(3032, -1680, FLOOR + 112, 3040, -1584, FLOOR + 124, "CS_YELLOW"))
-	detail(box(3034, -1640, FLOOR + 130, 3040, -1624, FLOOR + 138, "CS_METAL", 0.5, [((-1, 0, 0), "CS_LAMPRED")], True))
-	light(3020, -1632, FLOOR + 130, "255 40 24", 25)
-
-
-def portal():
-	front, back, top = 1656, 1760, 262
-	for s in (-1, 1):
-		def y(v): return PY + s * v
-		# front that leans back, outer edge sloped
-		detail(hull([(front, y(96), -16), (front, y(236), -16), (back, y(96), -16), (back, y(270), -16), (front + 40, y(96), top), (front + 40, y(170), top), (back, y(96), top), (back, y(200), top)], "CS_CONC"))
-		# retaining wall that runs out into the ground
-		detail(hull([(front + 20, y(232), -40), (front + 20, y(272), -40), (1330, y(262), -40), (1330, y(286), -40), (front + 20, y(238), 190), (front + 20, y(272), 190), (1330, y(262), 26), (1330, y(286), 26)], "CS_CONCWALL"))
-	detail(hull([(front + 24, PY - 96, 160), (front + 24, PY + 96, 160), (back, PY - 96, 160), (back, PY + 96, 160), (front + 40, PY - 96, top), (front + 40, PY + 96, top), (back, PY - 96, top), (back, PY + 96, top)], "CS_CONC"))
-	detail(box(1656, PY - 120, top - 6, 1770, PY + 120, top + 14, "CS_CONC"))
-	world.append(box(1640, PY - 96, -24, 1728, PY + 96, 0.0, "CS_FLOOR"))
-	detail(box(1664, PY - 30, 176, 1690, PY + 30, 196, "CS_METAL", 0.5, [((-1, 0, 0), "CS_LAMPWARM")], True))
-	light(1640, PY, 176, WARM, 170)
-	light(1790, PY, 140, WARM, 90)
-	glow(1654, PY, 186, "255 200 120", 0.8)
-	x, y = 1610, PY + 190
-	detail(box(x - 34, y - 34, 0, x + 34, y + 34, 62, "CS_CRATE", fit=True))
-	detail(box(x - 74, y - 6, 0, x - 38, y + 30, 36, "CS_GREEN", fit=True))
+PY = bunker.PY  # middle of the entrance
 
 
 def dish(cx, cy, cz, radius, yaw, pitch, seed, hole):
@@ -464,18 +398,17 @@ def work_light(x, y, yaw, amount=160):
 
 
 def surface():
-	dish_station(-620, 420, 300, 170, 250, -60, 38, 3, (2, 9))
-	dish_station(1900, 2060, 320, 120, 270, 215, 30, 5, (20, 10))
-	tower(2208, -430)
-	wall_line([(-330, 640), (-420, 1300), (-150, 1950), (500, 2200), (1200, 2300), (1700, 2250)], 90, 0.35, 1)
-	wall_line([(2120, 1850), (2350, 1200), (2300, 500), (2130, 0)], 90, 0.3, 2)
+	dish_station(-480, 575, 300, 170, 250, -60, 38, 3, (2, 9))
+	dish_station(1030, 2100, 320, 120, 270, 215, 30, 5, (20, 10))
+	tower(1857, 1410)
+	wall_line([(2250, 1850), (2500, 1200), (2450, 500), (2300, 0)], 90, 0.3, 2)
 	wall_line([(-2650, -1500), (-2650, -900), (-2300, -500)], 100, 0.5, 3)
-	fence_line([(2300, -430), (2560, -330), (2840, -360)])
+	fence_line([(2150, -430), (2460, -330), (2840, -360)])
 	fence_line([(-2700, -2350), (-2100, -2350), (-1500, -2150), (-900, -2060)])
 	ruin(-700, 1500, 420, 260, 330, 4)
 	ruin(-360, 2200, 300, 200, 420, 6)
 	ruin(-2250, -700, 340, 220, 190, 8)
-	for x, y in ((200, -420), (640, -330), (1040, -420), (-450, -260), (1460, -480), (1180, -700), (-1200, -900), (-60, -760)):
+	for x, y in ((200, -600), (640, -640), (1040, -640), (-450, -260), (1460, -560), (1180, -700), (-1200, -900), (-60, -760)):
 		hedgehog(x, y)
 	for x, y, t in ((1000, -860, 12), (1180, -820, 4), (1360, -800, -4), (300, -1010, 24), (100, -1100, 20), (-900, -1300, 60), (-1600, -1450, 15), (820, -1310, 20)):
 		barrier(x, y, t)
@@ -489,10 +422,12 @@ def surface():
 	# work at the bottom of the crater
 	for x, y, yaw in ((690, 760, 20), (900, 900, 200)):
 		work_light(x, y, yaw, 400)
-	light(800, 820, ground(800, 820) + 260, "255 200 150", 1500)
-	for x, y, color, amount in ((800, 860, "190 170 160", 46), (850, 800, "170 160 160", 36)):
+	light(800, 820, ground(800, 820) + 260, "255 200 150", 2600)
+	for x, y in ((660, 700), (940, 720), (900, 940), (680, 920)):
+		light(x, y, ground(x, y) + 90, "255 214 178", 600)
+	for x, y, color, amount in ((800, 860, "150 134 128", 22), (850, 800, "136 128 128", 18)):
 		point("env_smoker", x, y, ground(x, y) + 20, model="sprites/steam1.spr", scale=3, scale_unit_type=1, scale_speed=0.5, dmg_take=0.35, dmg_save=0.6, speed=55, framerate=5, rendermode=5, rendercolor=color, renderamt=amount, spawnflags=1 | 4 | 16)
-	for x, y in ((-2350, -1750), (-1350, -1450), (-150, 1900), (1200, 2240), (2280, 600)):
+	for x, y in ((-2350, -1750), (-1350, -1450), (-300, 2100), (1500, 2300), (2380, 700)):
 		z = ground(x, y)
 		detail(rod((x, y, z - 10), (x, y, z + 130), 6, "CS_RUST"), box(x - 9, y - 9, z + 122, x + 9, y + 9, z + 132, "CS_METAL", 0.5, [((0, 0, -1), "CS_LAMPWARM")], True))
 		light(x, y, z + 112, WARM, 120)
@@ -523,8 +458,6 @@ def people():
 		k = int(t)
 		nx, ny = (road[k][j] + (road[k + 1][j] - road[k][j]) * (t - k) for j in (0, 1))
 		point("info_node", nx, ny, ground(nx, ny) + 16)
-	for nx, ny, nz in ((1720, PY, 16), (2040, PY, 16), (2408, PY, 16), (2408, -1616, FLOOR + 16), (1750, -1616, FLOOR + 16), (1750, -1800, FLOOR + 16), (2640, -1616, FLOOR + 16), (2900, -1616, FLOOR + 16)):
-		point("info_node", nx, ny, nz)
 
 
 DESERT = "desert_hd"	# "desert" is the low poly set with the same shapes
@@ -535,8 +468,8 @@ def desert():
 	rnd = random.Random(33)
 	road = [(-2400, -1950), (-1300, -1650), (-200, -1400), (800, -1080), (1500, PY), (2450, PY)]
 	walk = [(-260, -1360), (60, -1200), (1760, PY)]	# the workers go there
-	taken = [(560, -1560, 420), (-620, 420, 420), (1900, 2060, 430), (2208, -430, 230), (-700, 1500, 330), (-360, 2200, 260),
-		(-2250, -700, 260), (800, 800, 1350), (2000, PY, 620), (-420, -900, 160), (-2300, -1930, 120)]
+	taken = [(560, -1560, 420), (-480, 575, 420), (1030, 2100, 430), (1857, 1410, 230), (-700, 1500, 330), (-360, 2200, 260),
+		(-2250, -700, 260), (800, 800, 1430), (2000, PY, 620), (-420, -900, 160), (-2300, -1930, 120)]
 
 	def off_way(x, y, way):
 		best = 1e9
@@ -586,7 +519,7 @@ def crater_rim():
 	rnd = random.Random(21)
 	for patch in range(16):
 		turn = rnd.uniform(0, math.tau)
-		radius = rnd.uniform(1000, 1180)
+		radius = rnd.uniform(1370, 1540)
 		x, y = 800 + math.cos(turn) * radius, 800 + math.sin(turn) * radius
 		for plant in range(rnd.randint(3, 7)):
 			px, py = x + rnd.uniform(-70, 70), y + rnd.uniform(-70, 70)
@@ -660,9 +593,9 @@ def main():
 	for line in open(sys.argv[1]):
 		x, y, z = (float(v) for v in line.split())
 		heights[round((x - MIN) / CELL), round((y - MIN) / CELL)] = z
-	underground()
-	portal()
+	bunker.build(sys.modules[__name__])
 	surface()
+	pit.build(sys.modules[__name__])
 	people()
 	if MENU:
 		menu()
@@ -676,9 +609,10 @@ def main():
 	for x, y, yaw, count in ((-1150, -1900, 112, 5), (250, -720, 165, 4)):
 		point("env_tumbleweed", x, y, ground(x, y) + 120, angles=f"0 {yaw} 0", count=count, radius=300, range=1900, windspeed=150, gust=0.6)
 	point("light_environment", 0, 0, 900, angles="0 238 0", pitch=-9, _light="255 122 62 260", _diffuse_light="134 112 146 480")
-	keys = dict(wad="coldstart.wad;zhlt.wad", skyname="cs_dusk", message="Cold Start", maxrange=16384, fog="86 44 50 5", fog_start=1100, fog_height=260, sky_ground=100, sky_sun=0, mapversion=220, _format="pxwm")
+	keys = dict(wad="coldstart.wad;zhlt.wad;develops.wad", skyname="cs_dusk", message="Cold Start", maxrange=16384, fog="86 44 50 5", fog_start=1100, fog_height=260, sky_ground=100, sky_sun=0, mapversion=220, _format="pxwm")
 	with open(sys.argv[2], "w", newline="\n") as f:
 		f.write(entity("worldspawn", world, **keys) + "".join(details) + "".join(entities))
 
 
-main()
+if __name__ == "__main__":
+	main()

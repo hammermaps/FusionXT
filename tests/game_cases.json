@@ -172,5 +172,14 @@
    "health=20\\.0",
    "entity_check: 0 problems"
   ]
- }
+ },
+	{
+		"name": "tram_station",
+		"map": "tram_station",
+		"steps": [
+			"view|sleep 4",
+			"-|entity_list trigger_camera|sleep 1"
+		],
+		"expect": ["name=\"cam\""]
+	}
 ]

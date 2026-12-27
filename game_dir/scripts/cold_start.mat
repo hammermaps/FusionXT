@@ -1,12 +1,12 @@
 "cs_rock"
 {
-	"smoothness"	"0.18"
-	"reliefScale"	"0.04"
+	"smoothness"	"0.12"
+	"reliefScale"	"0.03"
 }
 
 "cs_rockdark"
 {
-	"smoothness"	"0.2"
+	"smoothness"	"0.14"
 	"reliefScale"	"0.05"
 }
 
@@ -16,21 +16,25 @@
 	"reliefScale"	"0.05"
 }
 
+"cs_ledge"
+{
+	"smoothness"	"0.12"
+	"reliefScale"	"0.03"
+}
+
 "cs_conc"
 {
-	"smoothness"	"0.2"
+	"smoothness"	"0.18"
 }
 
 "cs_concwall"
 {
 	"smoothness"	"0.2"
-	"reliefScale"	"0.02"
 }
 
 "cs_floor"
 {
-	"smoothness"	"0.35"
-	"reliefScale"	"0.02"
+	"smoothness"	"0.3"
 }
 
 "cs_rust"
@@ -51,6 +55,11 @@
 "cs_green"
 {
 	"smoothness"	"0.4"
+}
+
+"cs_blue"
+{
+	"smoothness"	"0.35"
 }
 
 "cs_red"
