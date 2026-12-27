@@ -9,6 +9,8 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
+#include "player.h"
+#include "weapon_context.h"
 #include "entity_templates.h"
 #include "weapon_template_entities.h"
 #include "weapons/weapon_template.h"
@@ -41,8 +43,25 @@ static void Cmd_DumpWeaponTemplates_f( void )
 	ALERT( at_console, "dump_weapon_templates: %d templates\n", count );
 }
 
+// every kind of ammo of the map and what the first player carries of it
+static void Cmd_DumpAmmo_f( void )
+{
+	CBasePlayer *pPlayer = static_cast<CBasePlayer *>( UTIL_PlayerByIndex( 1 ));
+	int count = 0;
+	for( int i = 0; i < MAX_AMMO_SLOTS; i++ )
+	{
+		const char *name = CBaseWeaponContext::AmmoInfoArray[i].pszName;
+		if( !name )
+			continue;
+		count++;
+		ALERT( at_console, "%d \"%s\": %d\n", i, name, pPlayer ? pPlayer->m_rgAmmo[i] : 0 );
+	}
+	ALERT( at_console, "dump_ammo: %d of %d kinds\n", count, MAX_AMMO_SLOTS - 1 );
+}
+
 void WeaponTemplates_Init( void )
 {
+	g_engfuncs.pfnAddServerCommand( "dump_ammo", Cmd_DumpAmmo_f );
 	g_engfuncs.pfnAddServerCommand( "dump_weapon_templates", Cmd_DumpWeaponTemplates_f );
 }
 

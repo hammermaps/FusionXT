@@ -112,7 +112,11 @@ public:
 
 ///// AMMO /////
 	int	GetAmmo( int iId ) { return iId; }
-	void	SetAmmo( int iId, int iCount ) { riAmmo[ iId ] = iCount;	}
+	void	SetAmmo( int iId, int iCount )
+	{
+		if( iId >= 0 && iId < MAX_AMMO_SLOTS )
+			riAmmo[iId] = iCount;
+	}
 	SpriteHandle	*GetAmmoPicFromWeapon( int iAmmoId, wrect_t& rect );
 
 	int CountAmmo( int iId ) 

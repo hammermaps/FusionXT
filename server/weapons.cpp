@@ -260,10 +260,12 @@ void AddAmmoNameToAmmoRegistry( const char *szAmmoname )
 	}
 
 
+	if ( giAmmoIndex + 1 >= MAX_AMMO_SLOTS )
+	{
+		ALERT( at_error, "too many kinds of ammo, \"%s\" is left out (at most %d)\n", szAmmoname, MAX_AMMO_SLOTS - 1 );
+		return;
+	}
 	giAmmoIndex++;
-	ASSERT( giAmmoIndex < MAX_AMMO_SLOTS );
-	if ( giAmmoIndex >= MAX_AMMO_SLOTS )
-		giAmmoIndex = 0;
 
 	CBaseWeaponContext::AmmoInfoArray[giAmmoIndex].pszName = szAmmoname;
 	CBaseWeaponContext::AmmoInfoArray[giAmmoIndex].iId = giAmmoIndex;   // yes, this info is redundant

@@ -1005,6 +1005,12 @@ int CRestore::ReadField( const void *pBaseData, DATAMAP *pMap, TYPEDESCRIPTION *
 						pOutputData = dataBuffer.data();
 					}
 
+					// an array which was saved shorter than it is now: the rest stays zero
+					const bool isString = pTest->fieldType == FIELD_STRING || pTest->fieldType == FIELD_MODELNAME
+						|| pTest->fieldType == FIELD_SOUNDNAME;
+					if( !isString && !FBitSet( pTest->flags, FTYPEDESC_CUSTOMCALLBACK ) && (char *)pInputData >= (char *)pData + size )
+						break;
+
 					switch( pTest->fieldType )
 					{
 					case FIELD_TIME:
@@ -1028,6 +1034,8 @@ int CRestore::ReadField( const void *pBaseData, DATAMAP *pMap, TYPEDESCRIPTION *
 							pString++;
 						}
 						pInputData = pString;
+						if( (char *)pInputData >= (char *)pData + size )
+							break;
 						if ( strlen( (char *)pInputData ) == 0 )
 							*((int *)pOutputData) = 0;
 						else
