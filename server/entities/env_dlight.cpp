@@ -186,3 +186,22 @@ void CEnvDLight::Send( CBaseEntity *pPlayer, int mode )
 		}
 	MESSAGE_END();
 }
+
+// env_elight of Half-Life: Decay names the entity that carries the light in "target"
+class CEnvELight : public CEnvDLight
+{
+	DECLARE_CLASS( CEnvELight, CEnvDLight );
+public:
+	void Spawn( void ) override
+	{
+		if( !FStringNull( pev->target ))
+		{
+			pev->message = pev->target;
+			pev->target = iStringNull;
+			SetBits( pev->spawnflags, SF_DLIGHT_TRACK | SF_DLIGHT_ENTITY );
+		}
+		BaseClass::Spawn();
+	}
+};
+
+LINK_ENTITY_TO_CLASS( env_elight, CEnvELight );

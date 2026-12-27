@@ -36,6 +36,7 @@ MODS = (
 		'sprites/weapon_toad.txt', 'sprites/ammo.spr', 'sprites/w_9mmhg.spr',
 		'sprites/handgun_xhair.spr', 'sprites/crosshairsas.spr', 'sprites/640hudas*.spr', 'sprites/320hudas*.spr'), (b'BN_', b'KA_')),
 	('decay/decay', ('sound/keller/*.wav', 'sound/wheelchair/*.wav', 'sound/rosenberg/*.wav',
+		'models/collar_test*.mdl', 'models/focus_emitter*.mdl',
 		'models/wheelchair_sci*.mdl', 'models/scientist_rosenberg*.mdl'), (b'DK_', b'RO_')),
 )
 

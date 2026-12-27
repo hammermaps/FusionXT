@@ -21,6 +21,7 @@
 #include "visuals.h"
 
 LINK_ENTITY_TO_CLASS( env_warpball, CEnvWarpBall );
+LINK_ENTITY_TO_CLASS( effect_warpball, CEnvWarpBall );	// name of Half-Life: Decay
 
 static const sound_script_default_t SOUND_START = { "WarpBall.Start", CHAN_BODY,
 	{ "debris/beamstart2.wav" } };

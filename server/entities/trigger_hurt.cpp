@@ -18,6 +18,8 @@
 
 LINK_ENTITY_TO_CLASS( trigger_hurt, CTriggerHurt );
 
+LINK_ENTITY_TO_CLASS( trigger_new_hurt, CTriggerHurt );	// name of Half-Life: Decay
+
 BEGIN_DATADESC( CTriggerHurt )
 	DEFINE_FUNCTION( RadiationThink ),
 	DEFINE_FUNCTION( NonMovingThink ),

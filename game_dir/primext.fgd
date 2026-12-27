@@ -8331,6 +8331,21 @@
 		8 : "Beretta" : 0
 	]
 ]
+// Half-Life: Decay
+@PointClass base(Targetname, Target) = trigger_bit : "Bit switch (Decay)" [ skin(integer) : "Bit 1-8" : 1 ]
+@PointClass base(Targetname, Target) = trigger_bit_counter : "Fires when the bits match (Decay)" [ triggermask(integer) : "Mask" : 1 ]
+@PointClass base(Targetname) size(-8 -8 -8, 8 8 8) iconsprite("sprites/xflare1.spr") = env_lensflare : "Glow of a lens flare (Decay)" [ scale(string) : "Scale" : "2" ]
+@SolidClass base(Targetname, Target) = func_notepad : "Note to read (Decay)" [ text(string) : "Text" ]
+@PointClass base(Targetname, Angles) size(-8 -8 -8, 8 8 8) studio("models/collar_test.mdl") = item_slave_collar : "Slave collar zap (Decay)" [ spawnflags(flags) = [ 1 : "Start on" : 0 ] ]
+@PointClass base(Targetname, Angles) size(-30 -30 0, 30 30 72) studio("models/focus_emitter.mdl") = item_focusemitter : "Focus emitter (Decay)"
+[
+	lasertarget(target_destination) : "Beam comes from"
+	deploy_target(target_destination) : "Fire when open"
+	death_target(target_destination) : "Fire when destroyed"
+	spawnflags(flags) = [ 1 : "Start open" : 0 ]
+]
+@PointClass base(Targetname, Target) = info_emittertarget : "Target of the focus emitter (Decay)" []
+
 // Azure Sheep
 @PointClass base(Targetname) = trigger_die : "Kill a monster (Azure Sheep)" [ monstername(target_destination) : "Monster to kill" ]
 @PointClass base(Targetname) = trigger_katehealth : "Heal a companion (Azure Sheep)" [ katename(target_destination) : "Companion" ]
