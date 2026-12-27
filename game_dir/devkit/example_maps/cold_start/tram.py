@@ -7,7 +7,7 @@ tram.py out.map [--model models/local/tram_monorail.mdl]
 
 The car of the monorail hangs over the pit from its rail, the tunnel behind it glows red. The player only watches. With
 --model a model of your own takes the place of the built car: its floor 50 units below the origin, the top of its
-hangers 130 above it (scripts/stage_monorail.sh).
+hangers 130 above it (scripts/stage_local_maps.sh).
 """
 import math
 import random
@@ -143,7 +143,7 @@ def furniture():
 	# doors and frames below the galleries
 	for x in range(-600, 800, 260):
 		for y in (-712, 712):
-			s.detail(s.box(x, y - 8, 0, x + 150, y + 8, 140, "CS_DOOR", fit=True))
+			s.detail(s.box(x, y - 8, 0, x + 150, y + 8, 140, "CS_GATE", fit=True))
 	# girders under the ceiling
 	for x in (-380, 80, 520):
 		s.detail(s.box(x, -720, TOP - 44, x + 44, 720, TOP, "CS_CONC"))
@@ -154,7 +154,7 @@ def furniture():
 		s.glow(x, y, 270, "230 235 210", 0.5, 90)
 	# cargo on the right side
 	for x, y, size, tex in ((120, -350, 92, "CS_GREEN"), (220, -372, 76, "CS_GREEN"), (130, -346, 60, "CS_CRATE"), (480, -340, 80, "CS_CRATE"), (556, -352, 56, "CS_CRATE"),
-			(-300, -420, 84, "CS_GREEN"), (420, 520, 90, "CS_GREEN"), (330, 530, 64, "CS_CRATE"), (-430, 560, 96, "CS_CRATE"), (-330, 576, 70, "CS_GREEN")):
+			(-300, -420, 84, "CS_GREEN"), (420, 520, 90, "CS_GREEN"), (330, 530, 64, "CS_CRATE"), (-430, 560, 96, "CS_CRATE"), (-330, 576, 70, "CS_GREEN")) if bunker.OWN_PROPS else ():
 		z = 92 if (x, size) == (130, 60) else 0
 		s.detail(s.box(x - size / 2, y - size / 2, z, x + size / 2, y + size / 2, z + size, tex, fit=True, turn=(x % 7) - 3))
 	for x, y, z in ((-500, 660, 90), (300, 690, 70), (-640, -600, 80)):
@@ -210,6 +210,7 @@ def monorail(model):
 def main():
 	# brushes of the shell are sized for this map, no terrain is involved
 	s.BRIGHT = 30
+	s.original_textures(True)
 	shell()
 	tunnel()
 	model = sys.argv[3] if sys.argv[2:3] == ["--model"] else ""

@@ -6,6 +6,8 @@
 make_scene.py heights.csv out.map    (heights.csv comes from "pxterrain heights terrain.json")
 """
 import itertools
+import json
+import os
 import math
 import random
 import sys
@@ -72,12 +74,14 @@ def hull(points, texture, scale=1.0, faces=None, fit=False):
 		s, t = axes(n)
 		on = [p for p in points if abs(dot(n, p) - d) < 0.05]
 		us, vs = [dot(s, p) for p in on], [dot(t, p) for p in on]
+		tex, other = SWAP.get(tex, (tex, None))
 		if fit and tex != "NULL":
 			size = SIZES.get(tex.lower(), 128)
-			su, sv = (max(us) - min(us)) / size, (max(vs) - min(vs)) / size
-			ou, ov = -min(us) / su % size, -min(vs) / sv % size
+			wide, high = size if isinstance(size, tuple) else (size, size)
+			su, sv = (max(us) - min(us)) / wide, (max(vs) - min(vs)) / high
+			ou, ov = -min(us) / su % wide, -min(vs) / sv % high
 		else:
-			su = sv = scale
+			su = sv = other or scale
 			ou = ov = 0
 		text = " ".join("( %s )" % " ".join(number(v) for v in p) for p in (a, b, c))
 		ax = " ".join("[ %s ]" % " ".join(number(round(v, 5)) for v in (*w, o)) for w, o in ((s, ou), (t, ov)))
@@ -86,6 +90,20 @@ def hull(points, texture, scale=1.0, faces=None, fit=False):
 
 
 SIZES = {"cs_radio": 256, "cs_lampwarm": 64, "cs_lampwhite": 64, "cs_lampred": 64}
+# name -> (texture, scale or None to keep the one of the caller); CS_GRATE and CS_GATE have no textures of their own
+PLAIN = {"CS_GRATE": ("CS_CABLE", None), "CS_GATE": ("CS_DOOR", None)}
+SWAP = dict(PLAIN)
+
+
+def original_textures(on):
+	"""In the local variant (NO_PROPS) the station wears the textures listed in prefabs.json."""
+	SWAP.clear()
+	SWAP.update(PLAIN)
+	if on and os.environ.get("NO_PROPS"):
+		with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "prefabs.json")) as f:
+			for name, (texture, scale, *size) in json.load(f)["textures"].items():
+				SWAP[name] = (texture, scale)
+				SIZES[texture.lower()] = tuple(size) or 128
 
 
 def box(x0, y0, z0, x1, y1, z1, texture, scale=1.0, faces=None, fit=False, turn=0.0):
@@ -622,7 +640,9 @@ def main():
 	for line in open(sys.argv[1]):
 		x, y, z = (float(v) for v in line.split())
 		heights[round((x - MIN) / CELL), round((y - MIN) / CELL)] = z
+	original_textures(True)
 	bunker.build(sys.modules[__name__])
+	original_textures(False)
 	surface()
 	pit.build(sys.modules[__name__])
 	people()

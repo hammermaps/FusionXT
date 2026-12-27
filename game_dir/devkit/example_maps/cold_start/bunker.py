@@ -7,6 +7,10 @@ Numbers of the areas as in the floor plan: 5 entrance, 6 stairwell, 7 maintenanc
 8 generator room, 9 supplies, 10 the way on to the next part.
 """
 import math
+import os
+
+# with NO_PROPS the crates and cabinets of this file are left out, a prefab collection takes their place
+OWN_PROPS = not os.environ.get("NO_PROPS")
 
 PY = -1008			# middle of the entrance
 FLOOR = -256
@@ -24,6 +28,8 @@ def stripes(s, a, b, high, lift, normal=(0, 0, 1)):
 	across = s.cross(normal, along)
 	at = lambda t, h, out: s.add(s.add(s.add(a, along, t), across, h), normal, out)
 	s.detail(s.hull([at(t, h, o) for t in (0, long) for h in (0, high) for o in (0, lift)], "CS_YELLOW"))
+	if "CS_YELLOW" in s.SWAP:		# the texture has its own stripes
+		return
 	for i in range(int((long - high) // 28) + 1):
 		t = i * 28
 		s.detail(s.rod(at(t + 6, 1, lift + 0.5), at(t + 6 + high - 4, high - 1, lift + 0.5), 9, "CS_CABLE", 0.5, 2), zhlt_noclip=1)
@@ -59,15 +65,21 @@ def wheel(s, x, y, z, nx, ny, radius=22):
 
 
 def crate(s, x, y, z, size, turn=0):
+	if not OWN_PROPS:
+		return
 	s.detail(s.box(x - size / 2, y - size / 2, z, x + size / 2, y + size / 2, z + size, "CS_CRATE", fit=True, turn=turn))
 
 
 def chest(s, x, y, z, turn=0):
+	if not OWN_PROPS:
+		return
 	s.detail(s.box(x - 30, y - 18, z, x + 30, y + 18, z + 30, "CS_GREEN", fit=True, turn=turn), s.box(x - 32, y - 20, z + 30, x + 32, y + 20, z + 36, "CS_METAL", 0.5, turn=turn))
 
 
 def locker(s, x0, y0, x1, y1, z, face, lamp=True):
 	"""Grey cabinet, face is the direction of its front."""
+	if not OWN_PROPS:
+		return
 	s.detail(s.box(x0, y0, z, x1, y1, z + 128, "CS_METAL", 0.5))
 	cx, cy = (x0 + x1) / 2 + face[0] * (x1 - x0) / 2, (y0 + y1) / 2 + face[1] * (y1 - y0) / 2
 	sx, sy = abs(face[1]), abs(face[0])
@@ -201,7 +213,7 @@ def stairwell(s):
 	s.room(x0, STAIR_END - 128, FLOOR, x1, STAIR_END, FLOOR + 160, [("n", x0, x1, FLOOR, FLOOR + 160), ("s", 1952, 2080, FLOOR, FLOOR + 132)])
 	wall_lamp(s, (x0 + x1) / 2, STAIR_END - 126, FLOOR + 146, 0, 1, 45)
 	pressure_door(s, 1952, 2080, STAIR_END - 134, FLOOR)
-	s.detail(s.box(2000, STAIR_END - 70, FLOOR, 2040, STAIR_END - 42, FLOOR + 1, "CS_CABLE", 0.5))
+	s.detail(s.box(2000, STAIR_END - 70, FLOOR, 2040, STAIR_END - 42, FLOOR + 1, "CS_GRATE", 0.5))
 
 
 def corridor(s):
@@ -230,7 +242,7 @@ def corridor(s):
 	pipe(s, [(2084, -2124, CEILING - 12), (2496, -2124, CEILING - 12)], 7, "CS_CABLE")
 	# gratings along the walls
 	for y in (-2300, -2138):
-		s.detail(s.box(1290, y, FLOOR, 1490, y + 22, FLOOR + 1, "CS_CABLE", 0.5), s.box(1780, y, FLOOR, 2480, y + 22, FLOOR + 1, "CS_CABLE", 0.5))
+		s.detail(s.box(1290, y, FLOOR, 1490, y + 22, FLOOR + 1, "CS_GRATE", 0.5), s.box(1780, y, FLOOR, 2480, y + 22, FLOOR + 1, "CS_GRATE", 0.5))
 		s.detail(*[s.box(x, y + 1, FLOOR, x + 4, y + 21, FLOOR + 2, "CS_METAL", 0.5) for x in range(1794, 2480, 24)], zhlt_noclip=1)
 	crate(s, 1880, -2150, FLOOR, 44, 8)
 	s.detail(s.box(2340, -2304, FLOOR + 40, 2400, -2292, FLOOR + 96, "CS_METAL", 0.5))
@@ -295,7 +307,7 @@ def generator_room(s):
 		s.detail(s.box(cx + dx - 20, cy - 20, FLOOR + 176, cx + dx + 20, cy + 20, FLOOR + 186, "CS_RUST"), zhlt_noclip=1)
 	# gratings around it
 	for a, b, c, d in ((cx - 220, cy + 84, cx + 210, cy + 112), (cx - 220, cy - 80, cx - 192, cy + 84)):
-		s.detail(s.box(a, b, FLOOR, c, d, FLOOR + 1, "CS_CABLE", 0.5))
+		s.detail(s.box(a, b, FLOOR, c, d, FLOOR + 1, "CS_GRATE", 0.5))
 		s.detail(*[s.box(x, b + 2, FLOOR, x + 4, d - 2, FLOOR + 2, "CS_RUST") for x in range(int(a) + 8, int(c) - 4, 18)], zhlt_noclip=1)
 	# steel trusses below the ceiling
 	for y in (cy + 30, cy + 260):
@@ -324,8 +336,8 @@ def generator_room(s):
 		locker(s, x, y0, x + 62, y0 + 30, FLOOR, (0, 1, 0))
 	for y in (-2560, -2496, -2432):
 		locker(s, x1 - 30, y, x1, y + 62, FLOOR, (-1, 0, 0), y != -2432)
-	wall_lamp(s, 1770, y0 + 4, top - 60, 0, 1, 30)
-	s.work_light(1380, -2610, 40, 45)
+	wall_lamp(s, 1770, y0 + 4, top - 100, 0, 1, 70)
+	wall_lamp(s, 1450, y0 + 4, top - 100, 0, 1, 60)
 	crate(s, 1356, -2372, FLOOR, 68)
 	crate(s, 1360, -2440, FLOOR, 56, 4)
 	crate(s, 1352, -2372, FLOOR + 68, 48, -6)

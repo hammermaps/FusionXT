@@ -38,6 +38,13 @@ from the ceiling, the tunnel behind it glows red. The camera
 drifts on its own, the map is one of the pictures behind the main menu. `tram.py` next to the other scripts of cold_start writes it; `--model` puts a model of your own in place of the built car. A
 model source can be made from a group of the Red Faction level editor with `scripts/asset_tools/rfg2smd.py`.
 
+## Objects of your own
+`scripts/stage_local_maps.sh` builds variants of the three cold_start maps with things which are not part of the repository:
+the car of a monorail (`external/monorail/source/`) and the crates, cabinets, barrels and chargers of the prefab collection
+of the Half-Life SDK (`external/prefabs/halflife_prefabs.rmf`, textures from your `valve` folder). The station also wears textures of
+Half-Life then (warning stripes, floor gratings, concrete, doors). Where which object stands and which texture takes the
+place of which is written in `cold_start/prefabs.json`; `scripts/asset_tools/prefab_map.py collection.rmf --list` shows the numbers.
+
 ## map2mdl
 `shed.map` is a small building. `map2mdl_test.map` places it twice: once made of brushes and as a [model](./tools/pxmap2mdl.md), also turned and at half size. Convert the building first, then compile the test map:
 
