@@ -229,7 +229,7 @@ for tool in mdldec studiomdl; do
 	fi
 done
 
-# pxterrain, pxmap2mdl, pxfoliage and pxlandscape (.NET 10), see scripts/build_pxmaptools.sh
+# pxterrain, pxmap2mdl, pxfoliage, pxlandscape and pxdata (.NET 10), see scripts/build_pxmaptools.sh
 PXMAPTOOLS_BUILD="${PXMAPTOOLS_BUILD_DIR:-$ROOT/build/pxmaptools}"
 if [ -d "$PXMAPTOOLS_BUILD" ]; then
 	mkdir -p "$MOD/sdk/pxmaptools"

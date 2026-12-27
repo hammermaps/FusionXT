@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>pxdata</AssemblyName>
+		<RootNamespace>PxData</RootNamespace>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="../Core/PxMapTools.Core.csproj" />
+		<PackageReference Include="Avalonia" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+	</ItemGroup>
+	<!-- the rules of the data files are the schemas of the game code, read from its sources -->
+	<ItemGroup>
+		<EmbeddedResource Include="../../../game_shared/effect_light_set.cpp;../../../game_shared/inventory_set.cpp;../../../game_shared/material_set.cpp;../../../game_shared/object_hint_set.cpp;../../../game_shared/sound_scripts.cpp;../../../game_shared/visual_set.cpp;../../../game_shared/warpball_set.cpp;../../../game_shared/sentence_set.h;../../../game_shared/foliage_profiles.h;../../../server/player_templates.cpp;../../../server/entity_templates.cpp;../../../client/hud_config.cpp;../../../client/monster_info.cpp;../../../client/render/gl_decals.cpp;../../../client/render/gl_grass.cpp;../../../client/render/gl_rpart.cpp;../../../client/render/world_scene.cpp" LogicalName="%(Filename)%(Extension)" />
+	</ItemGroup>
+</Project>
