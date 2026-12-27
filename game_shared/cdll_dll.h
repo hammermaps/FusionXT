@@ -20,7 +20,7 @@
 #ifndef CDLL_DLL_H
 #define CDLL_DLL_H
 
-#define MAX_WEAPONS			64
+#define MAX_WEAPONS			128
 #define MAX_WEAPON_BYTES		(( MAX_WEAPONS + 7 ) / 8 )
 #define WEAPON_SUIT			(MAX_WEAPONS - 1)
 

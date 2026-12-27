@@ -654,7 +654,10 @@ int CHudAmmo::MsgFunc_WeaponList( const char *pszName, int iSize, void *pbuf )
 	Weapon.iFlags = READ_BYTE();
 	Weapon.iClip = 0;
 
-	gWR.AddWeapon( &Weapon );
+	if( Weapon.iId >= 0 && Weapon.iId < MAX_WEAPONS && Weapon.iSlot >= 0 && Weapon.iSlot <= MAX_WEAPON_SLOTS
+		&& Weapon.iSlotPos >= 0 && Weapon.iSlotPos < MAX_WEAPON_POSITIONS )
+		gWR.AddWeapon( &Weapon );
+	else gEngfuncs.Con_Printf( "WeaponList: %s does not fit into the HUD (id %d, slot %d, position %d)\n", Weapon.szName, Weapon.iId, Weapon.iSlot, Weapon.iSlotPos );
 
 	END_READ();
 
@@ -1085,12 +1088,36 @@ int CHudAmmo::DrawWList( float flTime )
 			if( p )
 				iWidth = p->rcActive.right - p->rcActive.left;
 
+			// a long list scrolls, so that the selected weapon stays on the screen
+			int count = 0, selected = 0, rowHeight = 0;
+
 			for( int iPos = 0; iPos < MAX_WEAPON_POSITIONS; iPos++ )
+			{
+				p = gWR.GetWeaponSlot( i, iPos );
+				if( !p || !p->iId )
+					continue;
+				if( gpActiveSel == p )
+					selected = count;
+				rowHeight = Q_max( rowHeight, p->rcActive.bottom - p->rcActive.top + 5 );
+				count++;
+			}
+
+			const int rows = rowHeight > 0 ? Q_max( 1, ( ScreenHeight - y ) / rowHeight ) : count;
+			int skip = Q_max( 0, selected - rows + 1 ), shown = 0;
+
+			for( int iPos = 0; iPos < MAX_WEAPON_POSITIONS && shown < rows; iPos++ )
 			{
 				p = gWR.GetWeaponSlot( i, iPos );
 
 				if( !p || !p->iId )
 					continue;
+
+				if( skip > 0 )
+				{
+					skip--;
+					continue;
+				}
+				shown++;
 
 				r = gHUD.m_color.r;
 				g = gHUD.m_color.g;

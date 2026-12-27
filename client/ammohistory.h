@@ -17,7 +17,7 @@
 #define AMMOHISTORY_H
 
 // this is the max number of items in each bucket
-#define MAX_WEAPON_POSITIONS		16
+#define MAX_WEAPON_POSITIONS		26
 
 class WeaponsResource
 {
