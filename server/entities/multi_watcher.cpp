@@ -16,6 +16,7 @@ GNU General Public License for more details.
 #include "multi_watcher.h"
 
 LINK_ENTITY_TO_CLASS( multi_watcher, CMultiMaster );
+LINK_ENTITY_TO_CLASS( watcher, CMultiMaster );	// the name of Spirit
 
 BEGIN_DATADESC( CMultiMaster )
 	DEFINE_FIELD( m_cTargets, FIELD_INTEGER ),

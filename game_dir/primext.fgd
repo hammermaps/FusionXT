@@ -8620,6 +8620,33 @@
 	]
 ]
 
+@PointClass base(Targetname) iconsprite("sprites/fgd/multi_watcher.spr") = watcher_count : "Counts entities of a name"
+[
+	watch(target_destination) : "Count entities named"
+	count(string) : "Threshold (number or calc entity)" : "1"
+	compare(choices) : "On when the number is" : ">=" =
+	[
+		">=" : "at least the threshold"
+		">" : "more"
+		"=" : "exactly"
+		"!=" : "different"
+		"<" : "fewer"
+		"<=" : "at most"
+	]
+	target(target_destination) : "Fire when it becomes true"
+	offtarget(target_destination) : "Fire when it becomes false"
+	changetarget(target_destination) : "Fire when the number changes"
+	uptarget(target_destination) : "Fire when the number rises"
+	downtarget(target_destination) : "Fire when the number falls"
+	master(string) : "Master"
+	spawnflags(flags) =
+	[
+		1 : "Fire for the state at the start" : 0
+		2 : "Count only the living" : 0
+		4 : "Start off" : 0
+	]
+]
+
 @PointClass base(Targetname) iconsprite("sprites/fgd/multi_watcher.spr") = multi_watcher : "State Watcher"
 [
 	target(target_destination) : "Target('SmartEdit' for multiple)"
