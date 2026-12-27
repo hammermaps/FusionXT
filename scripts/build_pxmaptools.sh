@@ -15,7 +15,14 @@ export DOTNET_NOLOGO=1
 
 # global.json is looked up from the working directory
 cd "$ROOT/utils/pxmaptools"
+# one platform only, else the graphics libraries of pxfoliage come for all of them
+case "$(uname -s)" in
+	MINGW*|MSYS*|CYGWIN*) RID="${PXMAPTOOLS_RID:-win-x64}" ;;
+	Darwin) RID="${PXMAPTOOLS_RID:-osx-x64}" ;;
+	*) RID="${PXMAPTOOLS_RID:-linux-x64}" ;;
+esac
+
 for project in Terrain/PxTerrain.csproj Map2Mdl/PxMap2Mdl.csproj Foliage/PxFoliage.csproj; do
-	dotnet publish "$project" -c "${PXMAPTOOLS_CONFIG:-Release}" --self-contained false -p:UseSharedCompilation=false -o "$OUTPUT"
+	dotnet publish "$project" -c "${PXMAPTOOLS_CONFIG:-Release}" -r "$RID" --self-contained false -p:UseSharedCompilation=false -o "$OUTPUT"
 done
 echo "pxmaptools: $OUTPUT"
