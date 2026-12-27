@@ -24,6 +24,7 @@ void Pxwm_DrawSolidEntry( CSolidEntry *entry );	// collects the surface, has to 
 void Pxwm_FlushSolidEntries( void );		// this before anything else is drawn
 void Pxwm_DrawTransEntry( CTransEntry *entry );
 void Pxwm_SetupSkyView( void );
+const std::vector<Vector> &Pxwm_GetSkyTriangles( void );
 struct world_scene_t *Pxwm_GetRenderScene( void );
 // Cell of the current view and what may be seen of the boxes from there. Only the
 // cell has to be asked for in each frame. 0 is outside of the cells, all is visible.

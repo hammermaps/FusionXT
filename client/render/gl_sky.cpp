@@ -9,7 +9,9 @@
 #include "gl_shader.h"
 #include "gl_cvars.h"
 #include "gl_debug.h"
+#include "gl_pxwm.h"
 #include <string>
+#include <vector>
 
 #define MAX_CLIP_VERTS	128	// skybox clip vertices
 
@@ -225,6 +227,112 @@ static void MakeSkyVec( float s, float t, int axis )
 	pglVertex3fv( v );
 }
 
+// sky faces of the world seen by each view of the pass hierarchy
+static std::vector<msurface_t *> g_skyFaces[MAX_REF_STACK];
+
+void R_ClearSkyFaces( void )
+{
+	g_skyFaces[glState.stack_position].clear();
+}
+
+static void DrawSkyFaces( void )
+{
+	for( msurface_t *fa : g_skyFaces[glState.stack_position] )
+	{
+		for( glpoly_t *p = fa->polys; p; p = p->next )
+		{
+			pglBegin( GL_POLYGON );
+			for( int i = 0; i < p->numverts; i++ )
+				pglVertex3fv( p->verts[i] );
+			pglEnd();
+		}
+	}
+
+	const std::vector<Vector> &triangles = Pxwm_GetSkyTriangles();
+	if( !triangles.empty( ))
+	{
+		pglBegin( GL_TRIANGLES );
+		for( const Vector &vertex : triangles )
+			pglVertex3fv( vertex );
+		pglEnd();
+	}
+}
+
+static bool HasSkyFaces( void )
+{
+	return CVAR_TO_BOOL( r_sky_occlude ) && ( !g_skyFaces[glState.stack_position].empty() || !Pxwm_GetSkyTriangles().empty( ));
+}
+
+/*
+=================
+R_DrawSkyDepth
+
+The sky is a background without depth, so whatever lies behind a sky face and
+is in the visible set would be drawn over it. Write the faces into the depth
+buffer alone.
+=================
+*/
+void R_DrawSkyDepth( void )
+{
+	if( !HasSkyFaces( ))
+		return;
+
+	GL_DEBUG_SCOPE();
+	GL_BindShader( NULL );
+	GL_Blend( GL_FALSE );
+	GL_AlphaTest( GL_FALSE );
+	GL_DepthMask( GL_TRUE );
+	pglColorMask( GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE );
+
+	DrawSkyFaces();
+
+	pglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
+}
+
+/*
+=================
+R_RestoreSkyDepth
+
+After the scene the sky is the far distance again, as the sun shafts and the
+other post effects expect it: a shader writes 1.0 where the depth still is the
+one of a sky face.
+=================
+*/
+void R_RestoreSkyDepth( void )
+{
+	if( !HasSkyFaces( ) || !RP_NORMALPASS( ))
+		return;
+
+	const word hProgram = GL_FindShader( "forward/sky_depth", "forward/sky_depth", "forward/sky_depth" );
+	if( !hProgram )
+		return;
+
+	GL_DEBUG_SCOPE();
+	R_CopySceneDepth();
+
+	GL_BindShader( &glsl_programs[hProgram] );
+	for( int i = 0; i < RI->currentshader->numUniforms; i++ )
+	{
+		uniform_t *u = &RI->currentshader->uniforms[i];
+		if( u->type == UT_DEPTHMAP )
+			u->SetValue( tr.screen_depth.ToInt( ));
+		else if( u->type == UT_SCREENSIZEINV )
+			u->SetValue( 1.0f / glState.width, 1.0f / glState.height );
+	}
+
+	GL_Blend( GL_FALSE );
+	GL_AlphaTest( GL_FALSE );
+	GL_Cull( GL_FRONT );
+	GL_DepthMask( GL_TRUE );
+	pglEnable( GL_DEPTH_TEST );	// no depth is written without the test
+	pglDepthFunc( GL_ALWAYS );
+	pglColorMask( GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE );
+	DrawSkyFaces();
+	pglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
+	pglDepthFunc( GL_LEQUAL );
+	GL_BindShader( NULL );
+}
+
 /*
 =================
 R_AddSkyBoxSurface
@@ -233,6 +341,10 @@ R_AddSkyBoxSurface
 void R_AddSkyBoxSurface( msurface_t *fa )
 {
 	Vector verts[MAX_CLIP_VERTS];
+
+	// sky faces of brush entities are in local space, only the world hides
+	if( RI->currententity && RI->currententity->index == 0 )
+		g_skyFaces[glState.stack_position].push_back( fa );
 
 	// calculate vertex values for sky box
 	for( glpoly_t *p = fa->polys; p; p = p->next )

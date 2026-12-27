@@ -88,6 +88,7 @@ namespace
 		std::vector<std::unique_ptr<PxwmSpecialSurface>> specials;
 		bool loaded = false;
 		bool has_sky = false;
+		std::vector<Vector> sky_triangles;	// of the world, three points each
 		world_scene_t scene;
 		CBoxTree static_tree;				// surfaces of the world itself
 		std::vector<uint32_t> grass_surfaces;		// not in the tree, grass is taller than its ground
@@ -1318,6 +1319,7 @@ void Pxwm_FreeWorld( void )
 	g_pxwm.probes.clear();
 	g_pxwm.loaded = false;
 	g_pxwm.has_sky = false;
+	g_pxwm.sky_triangles.clear();
 	g_pxwm.material_flags_reported = false;
 	g_pxwm_depth_shader = 0;
 }
@@ -1585,6 +1587,17 @@ void Pxwm_LoadWorld( model_t *mod )
 			{
 				g_pxwm.has_sky = true;
 				AddLightMesh( mesh, sm, origin, true );
+
+				auto owner = g_pxwm.owners.find( mesh.owner_id );
+				if( owner == g_pxwm.owners.end() || SubmodelNumber( owner->second.model_name.c_str( )) == 0 )
+				{
+					for( uint32_t i = sm.first_index; i < sm.first_index + sm.index_count; ++i )
+					{
+						const auto &position = mesh.vertices[mesh.indices[i]].position;
+						g_pxwm.sky_triangles.emplace_back( float( origin[0] + position[0] ),
+							float( origin[1] + position[1] ), float( origin[2] + position[2] ));
+					}
+				}
 				continue; // drawn as a skybox pass, not as a world texture
 			}
 
@@ -1939,6 +1952,11 @@ bool Pxwm_SampleLight( const Vector &point, mstudiolight_t *light )
 		}
 	}
 	return true;
+}
+
+const std::vector<Vector> &Pxwm_GetSkyTriangles( void )
+{
+	return g_pxwm.sky_triangles;
 }
 
 void Pxwm_SetupSkyView( void )

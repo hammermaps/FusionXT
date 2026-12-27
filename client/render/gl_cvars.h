@@ -80,6 +80,7 @@ extern cvar_t *r_allow_mirrors;
 extern cvar_t *r_allow_portals;
 extern cvar_t *r_allow_screens;
 extern cvar_t *r_allow_3dsky;
+extern cvar_t *r_sky_occlude;
 extern cvar_t *cv_renderer;
 extern cvar_t *cv_brdf;
 extern cvar_t *cv_bump;

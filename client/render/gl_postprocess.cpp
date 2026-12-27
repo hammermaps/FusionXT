@@ -914,6 +914,12 @@ void RenderNerveGasBlur( void )
 	RenderBlur( blurX, blurY );
 }
 
+// the depth of the scene so far into tr.screen_depth
+void R_CopySceneDepth( void )
+{
+	post.RequestScreenDepth();
+}
+
 void RenderDOF( void )
 {
 	CGpuTimerScope gpuTimer( "dof" );

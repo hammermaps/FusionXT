@@ -16,3 +16,9 @@ You can adjust the scale manually for your model; any scale value greater than z
 The 3D skybox is created in an enclosed space, whose contents are projected onto brushes covered with the `sky` texture in the main level.
 If multiple skyboxes are enabled, only one is rendered: the one that appears first in the entity list.
 Avoid using fog, mirrors, and portals inside the 3D skybox, as they reduce performance.
+
+## What lies behind the sky
+
+Sky faces hide everything behind them: parts of the map on the far side of a sky brush are not drawn over the sky.
+The console variable `r_sky_occlude` (default 1, saved) switches this off, then the sky is only a background as in
+GoldSrc. A map which relies on looking through its sky needs it off.

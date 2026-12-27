@@ -1017,6 +1017,10 @@ bool R_FullBright();
 //
 void R_AddSkyBoxSurface( msurface_t *fa );
 void R_DrawSkyBox( void );
+void R_DrawSkyDepth( void );
+void R_ClearSkyFaces( void );
+void R_RestoreSkyDepth( void );
+void R_CopySceneDepth( void );
 void R_UpdateSkyCube( void );
 void R_FreeSkyCube( void );
 TextureHandle R_SkyCube( void ); // null without a seamless sky

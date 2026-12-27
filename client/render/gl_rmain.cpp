@@ -540,6 +540,8 @@ static void R_SetupViewCache( const ref_viewpass_t *rvp )
 		mextrasurf_t	*esrf;
 		int		i, j;
 
+		R_ClearSkyFaces();
+
 		if( FBitSet( RI->params, RP_SKYVIEW ))
 		{
 			for( i = 0; i < 6; i++ )
@@ -1066,6 +1068,7 @@ void R_RenderScene( const ref_viewpass_t *rvp, RefParams params )
 	{
 		CGpuTimerScope gpuTimer( "sky" );
 		R_DrawSkyBox();
+		R_DrawSkyDepth();
 	}
 	{
 		CGpuTimerScope gpuTimer( "world" );
@@ -1093,6 +1096,8 @@ void R_RenderScene( const ref_viewpass_t *rvp, RefParams params )
 		R_DrawWeather();
 		Renderer_GetClientAPI().DrawTransparentTriangles();
 	}
+
+	R_RestoreSkyDepth();
 
 	GL_CheckForErrors();
 
