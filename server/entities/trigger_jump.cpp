@@ -47,7 +47,7 @@ void CTriggerJump::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "height" ))
-		m_jumpHeight = Q_atof( pkvd->szValue );
+		m_jumpHeight = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "trigger_on_jump" ))
 		m_onJump = ALLOC_STRING( pkvd->szValue );
 	else

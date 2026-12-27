@@ -33,7 +33,7 @@ void CBlood::KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "color"))
 	{
-		int color = atoi(pkvd->szValue);
+		int color = atoi( KeyNumber( pkvd ));
 		switch( color )
 		{
 		case 1:
@@ -48,7 +48,7 @@ void CBlood::KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "amount"))
 	{
-		SetBloodAmount( atof(pkvd->szValue) );
+		SetBloodAmount( atof( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else

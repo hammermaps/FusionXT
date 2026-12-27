@@ -119,12 +119,12 @@ void CBaseDelay :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "delay" ))
 	{
-		m_flDelay = Q_atof( pkvd->szValue );
+		m_flDelay = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "wait" ))
 	{
-		m_flWait = Q_atof( pkvd->szValue );
+		m_flWait = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "killtarget" ))
@@ -139,22 +139,22 @@ void CBaseDelay :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "ignore_corpses" ))
 	{
-		m_bIgnoreCorpses = Q_atoi( pkvd->szValue ) != 0;
+		m_bIgnoreCorpses = Q_atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "instant_gib_corpses" ))
 	{
-		m_bGibCorpses = Q_atoi( pkvd->szValue ) != 0;
+		m_bGibCorpses = Q_atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "handle_tiny_creatures" ))
 	{
-		m_iTinyCreatures = Q_atoi( pkvd->szValue );
+		m_iTinyCreatures = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "soundradius" ))
 	{
-		m_iSoundRadius = Q_atoi( pkvd->szValue );
+		m_iSoundRadius = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else
@@ -295,12 +295,12 @@ void CBaseToggle::KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "lip"))
 	{
-		m_flLip = atof(pkvd->szValue);
+		m_flLip = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "distance"))
 	{
-		m_flMoveDistance = atof(pkvd->szValue);
+		m_flMoveDistance = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

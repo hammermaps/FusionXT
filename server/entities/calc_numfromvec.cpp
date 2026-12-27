@@ -34,7 +34,7 @@ void CCalcNumFromVec::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "vector_type" ))
-		m_vectorType = Q_atoi( pkvd->szValue );
+		m_vectorType = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

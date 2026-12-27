@@ -46,9 +46,9 @@ void CEnvState::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "turnontime" ))
-		m_turnOnTime = Q_atof( pkvd->szValue );
+		m_turnOnTime = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "turnofftime" ))
-		m_turnOffTime = Q_atof( pkvd->szValue );
+		m_turnOffTime = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "fire_when_on" ))
 		m_onOn = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "fire_when_off" ))

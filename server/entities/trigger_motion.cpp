@@ -53,19 +53,19 @@ void CTriggerMotion::KeyValue( KeyValueData *pkvd )
 	if( FStrEq( pkvd->szKeyName, "m_iszPosition" ))
 		m_position = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_iPosMode" ))
-		m_positionMode = Q_atoi( pkvd->szValue );
+		m_positionMode = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iszAngles" ))
 		m_angles = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_iAngMode" ))
-		m_anglesMode = Q_atoi( pkvd->szValue );
+		m_anglesMode = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iszVelocity" ))
 		m_velocity = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_iVelMode" ))
-		m_velocityMode = Q_atoi( pkvd->szValue );
+		m_velocityMode = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iszAVelocity" ))
 		m_avelocity = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_iAVelMode" ))
-		m_avelocityMode = Q_atoi( pkvd->szValue );
+		m_avelocityMode = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

@@ -26,7 +26,7 @@ void CTriggerRelay::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "triggerstate" ))
 	{
-		int type = Q_atoi( pkvd->szValue );
+		int type = Q_atoi( KeyNumber( pkvd ));
 		switch( type )
 		{
 		case 0:
@@ -46,7 +46,7 @@ void CTriggerRelay::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "value" ))
 	{
-		pev->scale = Q_atof( pkvd->szValue );
+		pev->scale = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_iszAltTarget" ))

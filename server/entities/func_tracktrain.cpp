@@ -71,17 +71,17 @@ void CFuncTrackTrain :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "wheels" ))
 	{
-		m_length = Q_atof( pkvd->szValue );
+		m_length = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "height" ))
 	{
-		m_height = Q_atof( pkvd->szValue );
+		m_height = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "startspeed" ))
 	{
-		m_startSpeed = Q_atof( pkvd->szValue );
+		m_startSpeed = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "sounds" ))
@@ -101,18 +101,18 @@ void CFuncTrackTrain :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "volume" ))
 	{
-		m_flVolume = (float)( Q_atoi( pkvd->szValue ));
+		m_flVolume = (float)( Q_atoi( KeyNumber( pkvd )));
 		m_flVolume *= 0.1f;
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "acceltype" ))
 	{
-		m_eVelocityType = Q_atoi( pkvd->szValue );
+		m_eVelocityType = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "orientation" ))
 	{
-		m_eOrientationType = Q_atoi( pkvd->szValue );
+		m_eOrientationType = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "touch_proxy_name" ))
@@ -122,7 +122,7 @@ void CFuncTrackTrain :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "bank" ))
 	{
-		m_flBank = Q_atof( pkvd->szValue );
+		m_flBank = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

@@ -66,27 +66,27 @@ void CTriggerSensor::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "radius" ))
-		m_radius = Q_atof( pkvd->szValue );
+		m_radius = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "position" ))
 		m_position = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "line_blocked" ))
-		m_lineBlocked = Q_atoi( pkvd->szValue );
+		m_lineBlocked = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "trace_to" ))
-		m_traceTo = Q_atoi( pkvd->szValue );
+		m_traceTo = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "fire_trigger_policy" ))
-		m_policy = Q_atoi( pkvd->szValue );
+		m_policy = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "alive_filter" ))
-		m_alive = Q_atoi( pkvd->szValue );
+		m_alive = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "takedamage_filter" ))
-		m_takeDamage = Q_atoi( pkvd->szValue );
+		m_takeDamage = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "sensed_master" ))
 		m_sensedMaster = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "sensed_classname" ))
 		m_sensedClassname = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "classify" ))
-		m_class = Q_atoi( pkvd->szValue );
+		m_class = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "relationship_filter" ))
-		m_relationship = Q_atoi( pkvd->szValue );
+		m_relationship = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

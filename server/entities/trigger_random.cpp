@@ -80,15 +80,15 @@ void CTriggerRandom::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "min_delay" ))
-		m_minDelay = Q_max( Q_atof( pkvd->szValue ), 0.0f );
+		m_minDelay = Q_max( Q_atof( KeyNumber( pkvd )), 0.0f );
 	else if( FStrEq( pkvd->szKeyName, "max_delay" ))
-		m_maxDelay = Q_max( Q_atof( pkvd->szValue ), 0.0f );
+		m_maxDelay = Q_max( Q_atof( KeyNumber( pkvd )), 0.0f );
 	else if( FStrEq( pkvd->szKeyName, "trigger_number" ))
-		m_limit = Q_max( Q_atoi( pkvd->szValue ), 0 );
+		m_limit = Q_max( Q_atoi( KeyNumber( pkvd )), 0 );
 	else if( FStrEq( pkvd->szKeyName, "target_count" ))
-		m_targetCount = bound( 0, Q_atoi( pkvd->szValue ), MAX_RANDOM_TARGETS );
+		m_targetCount = bound( 0, Q_atoi( KeyNumber( pkvd )), MAX_RANDOM_TARGETS );
 	else if( FStrEq( pkvd->szKeyName, "first_target" ))
-		m_firstTarget = Q_atoi( pkvd->szValue );
+		m_firstTarget = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "trigger_on_limit" ))
 		m_onLimit = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "trigger_on_exhaust" ))

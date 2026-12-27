@@ -61,7 +61,7 @@ void CGibShooter::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "m_iGibs" ))
 	{
-		m_iGibs = m_iGibCapacity = Q_atoi( pkvd->szValue );
+		m_iGibs = m_iGibCapacity = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flVelocity" ))
@@ -74,12 +74,12 @@ void CGibShooter::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flVariance" ))
 	{
-		m_flVariance = Q_atof( pkvd->szValue );
+		m_flVariance = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flGibLife" ))
 	{
-		m_flGibLife = Q_atof( pkvd->szValue );
+		m_flGibLife = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iszTargetName"))
@@ -104,7 +104,7 @@ void CGibShooter::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_iBloodColor" ) || FStrEq( pkvd->szKeyName, "bloodcolor" ))
 	{
-		m_iBloodColor = Q_atoi(pkvd->szValue);
+		m_iBloodColor = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

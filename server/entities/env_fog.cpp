@@ -58,7 +58,7 @@ END_DATADESC()
 
 void CEnvFog::KeyValue( KeyValueData *pkvd )
 {
-	const float value = Q_atof( pkvd->szValue );
+	const float value = Q_atof( KeyNumber( pkvd ));
 	pkvd->fHandled = TRUE;
 
 	if( FStrEq( pkvd->szKeyName, "startdist" ))
@@ -70,7 +70,7 @@ void CEnvFog::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "fog_height" ))
 		m_flHeight = Q_max( value, 0.0f );
 	else if( FStrEq( pkvd->szKeyName, "fogtype" ))
-		m_iType = Q_atoi( pkvd->szValue );
+		m_iType = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "fadein" ))
 		m_flFadeIn = Q_max( value, 0.0f );
 	else if( FStrEq( pkvd->szKeyName, "fadeout" ))

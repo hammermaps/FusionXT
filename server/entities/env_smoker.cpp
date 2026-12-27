@@ -77,9 +77,9 @@ void CSmoker::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "direction" ))
 		m_iszDirection = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "scale_speed" ))
-		m_flScaleSpeed = Q_atof( pkvd->szValue );
+		m_flScaleSpeed = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "scale_unit_type" ))
-		m_iScaleUnit = Q_atoi( pkvd->szValue );
+		m_iScaleUnit = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

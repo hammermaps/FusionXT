@@ -35,7 +35,7 @@ void CEnvExplosion::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "iMagnitude" ))
 	{
-		m_iMagnitude = atoi(pkvd->szValue);
+		m_iMagnitude = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

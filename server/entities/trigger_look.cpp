@@ -47,9 +47,9 @@ void CTriggerLook::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "field_of_view" ))
-		m_fieldOfView = Q_atof( pkvd->szValue );
+		m_fieldOfView = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "look_time" ))
-		m_lookTime = Q_atof( pkvd->szValue );
+		m_lookTime = Q_atof( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

@@ -91,12 +91,12 @@ void CMomentaryRotButton :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "returnspeed" ))
 	{
-		m_returnSpeed = Q_atof( pkvd->szValue );
+		m_returnSpeed = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flStartPos" ))
 	{
-		m_startPosition = Q_atof( pkvd->szValue );
+		m_startPosition = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "sounds"))

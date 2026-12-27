@@ -84,11 +84,11 @@ void CTriggerCondition::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "m_iszCheckValue" ))
 		m_checkValue = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_iCheckType" ))
-		m_test = Q_atoi( pkvd->szValue );
+		m_test = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iCheckBehaviour" ))
-		m_behavior = Q_atoi( pkvd->szValue );
+		m_behavior = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_fCheckInterval" ))
-		m_interval = Q_atof( pkvd->szValue );
+		m_interval = Q_atof( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

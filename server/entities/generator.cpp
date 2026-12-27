@@ -50,12 +50,12 @@ void CGenerator :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "maxcount" ))
 	{
-		m_iMaxFireCount = Q_atoi( pkvd->szValue );
+		m_iMaxFireCount = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	if( FStrEq( pkvd->szKeyName, "mode" ))
 	{
-		pev->button = atoi( pkvd->szValue );
+		pev->button = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else CBaseDelay::KeyValue( pkvd );

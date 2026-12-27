@@ -56,7 +56,7 @@ void CBaseDoor::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "healthvalue" ))
 	{
-		m_bHealthValue = Q_atoi( pkvd->szValue );
+		m_bHealthValue = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "returnstopsnd" ))
@@ -66,32 +66,32 @@ void CBaseDoor::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "return_speed" ))
 	{
-		m_flReturnSpeed = Q_atof( pkvd->szValue );
+		m_flReturnSpeed = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "directuse" ))
 	{
-		m_iDirectUse = Q_atoi( pkvd->szValue );
+		m_iDirectUse = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_iObeyTriggerMode" ))
 	{
-		m_iTriggerMode = Q_atoi( pkvd->szValue );
+		m_iTriggerMode = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "immediatemode" ))
 	{
-		m_bImmediate = Q_atoi( pkvd->szValue ) != 0;
+		m_bImmediate = Q_atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_fIgnoreTargetname" ))
 	{
-		m_bIgnoreName = Q_atoi( pkvd->szValue ) != 0;
+		m_bIgnoreName = Q_atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "blocker_recheck" ))
 	{
-		m_iBlockerRecheck = Q_atoi( pkvd->szValue );
+		m_iBlockerRecheck = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( m_lockKeys.KeyValue( pkvd ) || m_events.KeyValue( pkvd ))
@@ -100,7 +100,7 @@ void CBaseDoor::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "WaveHeight" ))
 	{
-		pev->scale = Q_atof( pkvd->szValue ) * (1.0f / 8.0f);
+		pev->scale = Q_atof( KeyNumber( pkvd )) * (1.0f / 8.0f);
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "chaintarget" ))

@@ -5659,7 +5659,7 @@ void CStripWeapons :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( !strncmp( pkvd->szKeyName, "weapon_", 7 ))
 	{
-		AddEntry( pkvd->szKeyName, Q_atoi( pkvd->szValue ));
+		AddEntry( pkvd->szKeyName, Q_atoi( KeyNumber( pkvd )));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );
@@ -5783,22 +5783,22 @@ void CRevertSaved :: KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "duration"))
 	{
-		SetDuration( atof(pkvd->szValue) );
+		SetDuration( atof( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "holdtime"))
 	{
-		SetHoldTime( atof(pkvd->szValue) );
+		SetHoldTime( atof( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "messagetime"))
 	{
-		SetMessageTime( atof(pkvd->szValue) );
+		SetMessageTime( atof( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "loadtime"))
 	{
-		SetLoadTime( atof(pkvd->szValue) );
+		SetLoadTime( atof( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else 

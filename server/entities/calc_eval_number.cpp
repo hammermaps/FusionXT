@@ -63,7 +63,7 @@ void CCalcEvalNumber::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "third_operand" ))
 		m_operands[2] = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "operation" ))
-		m_operation = Q_atoi( pkvd->szValue );
+		m_operation = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "store_result" ))
 		m_storeIn = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "trigger_on_fail" ))
@@ -73,17 +73,17 @@ void CCalcEvalNumber::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "max_value" ))
 		m_max = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "clamp_policy" ))
-		m_clampPolicy = Q_atoi( pkvd->szValue );
+		m_clampPolicy = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "vector_mode" ))
-		m_vectorMode = Q_atoi( pkvd->szValue );
+		m_vectorMode = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "first_cast_mode" ))
-		m_operandCasts[0] = Q_atoi( pkvd->szValue );
+		m_operandCasts[0] = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "second_cast_mode" ))
-		m_operandCasts[1] = Q_atoi( pkvd->szValue );
+		m_operandCasts[1] = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "third_cast_mode" ))
-		m_operandCasts[2] = Q_atoi( pkvd->szValue );
+		m_operandCasts[2] = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "result_cast_mode" ))
-		m_resultCast = Q_atoi( pkvd->szValue );
+		m_resultCast = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

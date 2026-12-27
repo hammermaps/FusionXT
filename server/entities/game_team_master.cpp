@@ -21,12 +21,12 @@ void CGameTeamMaster::KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "teamindex"))
 	{
-		m_teamIndex = atoi( pkvd->szValue );
+		m_teamIndex = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "triggerstate"))
 	{
-		int type = atoi( pkvd->szValue );
+		int type = atoi( KeyNumber( pkvd ));
 		switch( type )
 		{
 		case 0:

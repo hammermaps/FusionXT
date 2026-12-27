@@ -1526,13 +1526,13 @@ void CNodeEnt :: KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "hinttype"))
 	{
-		m_sHintType = (int16_t)atoi( pkvd->szValue );
+		m_sHintType = (int16_t)atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 
 	if (FStrEq(pkvd->szKeyName, "activity"))
 	{
-		m_sHintActivity = (int16_t)atoi( pkvd->szValue );
+		m_sHintActivity = (int16_t)atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

@@ -63,7 +63,7 @@ void CItemRandom::KeyValue( KeyValueData *pkvd )
 		return;
 	}
 	pkvd->fHandled = TRUE;
-	const float probability = Q_atof( pkvd->szValue );
+	const float probability = Q_atof( KeyNumber( pkvd ));
 	if( probability <= 0.0f )
 		return;
 	if( m_iItems == MAX_RANDOM_ITEMS )

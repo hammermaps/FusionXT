@@ -25,7 +25,7 @@ void CFuncTankGun::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "bullet_gib_policy" ))
 	{
-		m_iBulletGibPolicy = Q_atoi( pkvd->szValue );
+		m_iBulletGibPolicy = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

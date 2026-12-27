@@ -48,11 +48,11 @@ void CModelTrain::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "move_sequence" ))
 		m_iszMove = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "idle_framerate" ))
-		m_flIdleRate = Q_atof( pkvd->szValue );
+		m_flIdleRate = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "move_framerate" ))
-		m_flMoveRate = Q_atof( pkvd->szValue );
+		m_flMoveRate = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "turn_policy" ))
-		m_iTurnPolicy = Q_atoi( pkvd->szValue );
+		m_iTurnPolicy = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

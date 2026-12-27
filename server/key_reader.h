@@ -25,7 +25,7 @@ inline bool ReadKey( KeyValueData *pkvd, const char *name, int &value )
 {
 	if ( !FStrEq( pkvd->szKeyName, name ))
 		return false;
-	value = Q_atoi( pkvd->szValue );
+	value = Q_atoi( KeyNumber( pkvd ));
 	pkvd->fHandled = TRUE;
 	return true;
 }
@@ -34,7 +34,7 @@ inline bool ReadKey( KeyValueData *pkvd, const char *name, float &value )
 {
 	if ( !FStrEq( pkvd->szKeyName, name ))
 		return false;
-	value = Q_atof( pkvd->szValue );
+	value = Q_atof( KeyNumber( pkvd ));
 	pkvd->fHandled = TRUE;
 	return true;
 }

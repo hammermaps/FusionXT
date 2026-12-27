@@ -32,12 +32,12 @@ void CInfoBM::KeyValue( KeyValueData* pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "radius"))
 	{
-		pev->scale = atof(pkvd->szValue);
+		pev->scale = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "reachdelay"))
 	{
-		pev->speed = atof(pkvd->szValue);
+		pev->speed = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "reachtarget"))
@@ -52,7 +52,7 @@ void CInfoBM::KeyValue( KeyValueData* pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "laycrabs"))
 	{
-		pev->weapons = Q_atoi( pkvd->szValue );
+		pev->weapons = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "presequence"))

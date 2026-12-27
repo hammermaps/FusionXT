@@ -36,12 +36,12 @@ void CPendulum::KeyValue(KeyValueData *pkvd)
 {
 	if (FStrEq(pkvd->szKeyName, "distance"))
 	{
-		m_distance = Q_atof(pkvd->szValue);
+		m_distance = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "damp"))
 	{
-		m_damp = Q_atof(pkvd->szValue) * 0.001;
+		m_damp = Q_atof( KeyNumber( pkvd )) * 0.001;
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "axes"))

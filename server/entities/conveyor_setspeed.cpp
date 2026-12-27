@@ -28,7 +28,7 @@ void CConveyorSetSpeed :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "time" ))
 	{
-		m_flTime = Q_atof( pkvd->szValue );
+		m_flTime = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

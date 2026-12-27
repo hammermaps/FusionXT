@@ -28,7 +28,7 @@ void CBaseParticle::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "attachment" ))
 	{
-		pev->impulse = Q_atoi( pkvd->szValue );
+		pev->impulse = Q_atoi( KeyNumber( pkvd ));
 		pev->impulse = bound( 1, pev->impulse, 4 );
 		pkvd->fHandled = TRUE;
 	}

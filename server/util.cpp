@@ -1603,6 +1603,34 @@ float UTIL_SplineFraction( float value, float scale )
 }
 
 
+const char *KeyNumber( const KeyValueData *pkvd )
+{
+	const char *value = pkvd->szValue;
+	const char *end = value;
+
+	while( *end == ' ' )
+		end++;
+
+	if( *end == '\0' )
+		return value;	// empty keys are 0 on purpose
+
+	// 'a' is the code of a character, as Q_atoi reads it
+	if( *end != '\'' )
+	{
+		char *parsed = NULL;
+		strtod( end, &parsed );
+		const bool number = parsed != end;
+
+		while( *parsed == ' ' )
+			parsed++;
+
+		if( !number || *parsed != '\0' )
+			ALERT( at_warning, "%s: key \"%s\" expects a number, got \"%s\"\n", pkvd->szClassName ? pkvd->szClassName : "entity", pkvd->szKeyName, value );
+	}
+
+	return value;
+}
+
 char* UTIL_VarArgs( char *format, ... )
 {
 	va_list		argptr;

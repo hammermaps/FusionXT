@@ -70,7 +70,7 @@ void CTriggerCompare::KeyValue( KeyValueData *pkvd )
 
 	if( FStrEq( pkvd->szKeyName, "testtype" ))
 	{
-		pev->impulse = Q_atoi( pkvd->szValue );
+		pev->impulse = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

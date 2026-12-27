@@ -185,7 +185,7 @@ void CPushable :: KeyValue( KeyValueData *pkvd )
 {
 	if ( FStrEq(pkvd->szKeyName, "size") )
 	{
-		int bbox = atoi(pkvd->szValue);
+		int bbox = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 
 		switch( bbox )
@@ -211,22 +211,22 @@ void CPushable :: KeyValue( KeyValueData *pkvd )
 	}
 	else if ( FStrEq(pkvd->szKeyName, "physics") )
 	{
-		m_fPhysics = atoi(pkvd->szValue) != 0;
+		m_fPhysics = atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "density") )
 	{
-		m_flDensity = MetricDensityToEngine( atof(pkvd->szValue) );
+		m_flDensity = MetricDensityToEngine( atof( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "toggleable_push" ))
 	{
-		m_fToggleable = atoi( pkvd->szValue ) != 0;
+		m_fToggleable = atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "buoyancy") )
 	{
-		pev->skin = atof(pkvd->szValue);
+		pev->skin = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

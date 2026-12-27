@@ -171,12 +171,12 @@ void CMonsterMaker :: KeyValue( KeyValueData *pkvd )
 	
 	if ( FStrEq(pkvd->szKeyName, "monstercount") )
 	{
-		m_cNumMonsters = atoi(pkvd->szValue);
+		m_cNumMonsters = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "m_imaxlivechildren") )
 	{
-		m_iMaxLiveChildren = atoi(pkvd->szValue);
+		m_iMaxLiveChildren = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "monstertype") )

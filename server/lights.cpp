@@ -80,38 +80,38 @@ void CLight :: KeyValue( KeyValueData* pkvd)
 {
 	if (FStrEq(pkvd->szKeyName, "m_iOnStyle"))
 	{
-		m_iOnStyle = Q_atoi(pkvd->szValue);
+		m_iOnStyle = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iOffStyle"))
 	{
-		m_iOffStyle = Q_atoi(pkvd->szValue);
+		m_iOffStyle = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iTurnOnStyle"))
 	{
-		m_iTurnOnStyle = Q_atoi(pkvd->szValue);
+		m_iTurnOnStyle = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iTurnOffStyle"))
 	{
-		m_iTurnOffStyle = Q_atoi(pkvd->szValue);
+		m_iTurnOffStyle = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iTurnOnTime"))
 	{
-		m_iTurnOnTime = Q_atoi(pkvd->szValue);
+		m_iTurnOnTime = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iTurnOffTime"))
 	{
-		m_iTurnOffTime = Q_atoi(pkvd->szValue);
+		m_iTurnOffTime = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
  	else if (FStrEq(pkvd->szKeyName, "pitch"))
 	{
 		Vector angles = GetAbsAngles();
-		angles.x = Q_atof(pkvd->szValue);
+		angles.x = Q_atof( KeyNumber( pkvd ));
 		SetAbsAngles( angles );
 		pkvd->fHandled = TRUE;
 	}
@@ -442,12 +442,12 @@ void CTriggerLightstyle::KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iFade"))
 	{
-		m_iFade = Q_atoi( pkvd->szValue );
+		m_iFade = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iWait"))
 	{
-		m_iWait = Q_atoi( pkvd->szValue );
+		m_iWait = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else
@@ -680,38 +680,38 @@ void CDynamicLight::KeyValue(KeyValueData *pkvd)
 {
 	if (FStrEq(pkvd->szKeyName, "brightness"))
 	{
-		m_flBrightness = Q_atof(pkvd->szValue);
+		m_flBrightness = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 		UpdateState();
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iOnStyle"))
 	{
-		m_iOnStyle = Q_atoi(pkvd->szValue);
+		m_iOnStyle = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iOffStyle"))
 	{
-		m_iOffStyle = Q_atoi(pkvd->szValue);
+		m_iOffStyle = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iTurnOnStyle"))
 	{
-		m_iTurnOnStyle = Q_atoi(pkvd->szValue);
+		m_iTurnOnStyle = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iTurnOffStyle"))
 	{
-		m_iTurnOffStyle = Q_atoi(pkvd->szValue);
+		m_iTurnOffStyle = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iTurnOnTime"))
 	{
-		m_iTurnOnTime = Q_atoi(pkvd->szValue);
+		m_iTurnOnTime = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iTurnOffTime"))
 	{
-		m_iTurnOffTime = Q_atoi(pkvd->szValue);
+		m_iTurnOffTime = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue(pkvd);

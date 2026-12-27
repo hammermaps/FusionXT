@@ -775,7 +775,7 @@ void CKingpin::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "second_chance" ))
 	{
-		m_fSecondChance = Q_atoi( pkvd->szValue ) != 0;
+		m_fSecondChance = Q_atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else

@@ -26,7 +26,7 @@ void CTriggerPlayerFreeze::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "use_type" ))
 	{
-		m_iFreezeType = Q_atoi( pkvd->szValue );
+		m_iFreezeType = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

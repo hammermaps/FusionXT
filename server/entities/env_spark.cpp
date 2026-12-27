@@ -37,7 +37,7 @@ void CEnvSpark::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "MaxDelay" ))
 	{
-		m_flDelay = Q_atof( pkvd->szValue );
+		m_flDelay = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;	
 	}
 	else CBaseEntity :: KeyValue( pkvd );

@@ -40,7 +40,7 @@ void CFuncRotating::KeyValue(KeyValueData* pkvd)
 {
 	if (FStrEq(pkvd->szKeyName, "fanfriction"))
 	{
-		m_flFanFriction = Q_atof(pkvd->szValue) / 100.0f;
+		m_flFanFriction = Q_atof( KeyNumber( pkvd )) / 100.0f;
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "axes"))
@@ -62,12 +62,12 @@ void CFuncRotating::KeyValue(KeyValueData* pkvd)
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iObeyTriggerMode"))
 	{
-		m_iObeyTriggerMode = Q_atoi(pkvd->szValue);
+		m_iObeyTriggerMode = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "volume"))
 	{
-		m_flVolume = bound(0.0f, Q_atof(pkvd->szValue) / 10.0f, 1.0f);
+		m_flVolume = bound(0.0f, Q_atof( KeyNumber( pkvd )) / 10.0f, 1.0f);
 		pkvd->fHandled = TRUE;
 	}
 	else

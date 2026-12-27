@@ -80,7 +80,7 @@ void CPhysEntity::KeyValue( KeyValueData* pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "material"))
 	{
-		int i = atoi( pkvd->szValue);
+		int i = atoi( KeyNumber( pkvd ));
 
 		// 0:glass, 1:metal, 2:flesh, 3:wood
 
@@ -98,19 +98,19 @@ void CPhysEntity::KeyValue( KeyValueData* pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "density") )
 	{
-		m_flDensity = MetricDensityToEngine( atof( pkvd->szValue ) );
+		m_flDensity = MetricDensityToEngine( atof( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "spawnobject"))
 	{
-		int object = atoi( pkvd->szValue );
+		int object = atoi( KeyNumber( pkvd ));
 		if ( object > 0 && object < MAX_SPAWN_OBJECTS )
 			m_iszSpawnObject = MAKE_STRING( CBreakable::pSpawnObjects[object] );
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "explodemagnitude"))
 	{
-		pev->impulse = atoi( pkvd->szValue );
+		pev->impulse = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

@@ -3168,7 +3168,7 @@ void CBaseMonster :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "TriggerCondition") )
 	{
-		m_iTriggerCondition = atoi( pkvd->szValue );
+		m_iTriggerCondition = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (ReadKey( pkvd, "TriggerAltCondition", m_iTriggerAltCondition ) || ReadStringKey( pkvd, "trigger_on_death", m_iszTriggerOnDeath )
@@ -3204,17 +3204,17 @@ void CBaseMonster :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iClass") ) //LRC
 	{
-		m_iClass = atoi( pkvd->szValue );
+		m_iClass = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iPlayerReact") ) //LRC
 	{
-		m_iPlayerReact = atoi( pkvd->szValue );
+		m_iPlayerReact = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "weapons") )
 	{
-		int	weapons = atoi( pkvd->szValue );
+		int	weapons = atoi( KeyNumber( pkvd ));
 
 		if( weapons ) 
 			m_bHaveWeapons = TRUE;
@@ -3813,7 +3813,7 @@ void CMonsterTarget :: KeyValue( KeyValueData* pkvd)
 {
 	if( FStrEq( pkvd->szKeyName, "m_iClass" ))
 	{
-		pev->frags = Q_atoi( pkvd->szValue );
+		pev->frags = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

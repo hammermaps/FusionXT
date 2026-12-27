@@ -57,25 +57,25 @@ END_DATADESC()
 void CFuncVehicle::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "length" ))
-		m_flLength = Q_atof( pkvd->szValue );
+		m_flLength = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "width" ))
-		m_flWidth = Q_atof( pkvd->szValue );
+		m_flWidth = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "height" ))
-		m_flHeight = Q_atof( pkvd->szValue );
+		m_flHeight = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "startspeed" ))
-		m_flStartSpeed = Q_atof( pkvd->szValue );
+		m_flStartSpeed = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "sounds" ))
-		m_iSounds = Q_atoi( pkvd->szValue );
+		m_iSounds = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "volume" ))
-		m_flVolume = Q_atof( pkvd->szValue ) * 0.1f;
+		m_flVolume = Q_atof( KeyNumber( pkvd )) * 0.1f;
 	else if( FStrEq( pkvd->szKeyName, "acceleration" ))
-		m_flAcceleration = Q_atof( pkvd->szValue );
+		m_flAcceleration = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "reverse_speed" ))
-		m_flReverseSpeed = Q_atof( pkvd->szValue );
+		m_flReverseSpeed = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "deceleration" ))
-		m_flDeceleration = Q_atof( pkvd->szValue );
+		m_flDeceleration = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "stop_sound_at_halt" ))
-		m_fStopSoundAtHalt = Q_atoi( pkvd->szValue ) != 0;
+		m_fStopSoundAtHalt = Q_atoi( KeyNumber( pkvd )) != 0;
 	else if( FStrEq( pkvd->szKeyName, "brake_sound" ))
 		m_iszBrakeSound = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "ignition_sound" ))

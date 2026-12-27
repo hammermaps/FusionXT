@@ -73,23 +73,23 @@ void CLocusBeam::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "m_iszEnd" ))
 		m_end = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_iWidth" ))
-		m_width = Q_atoi( pkvd->szValue );
+		m_width = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iDistortion" ))
-		m_distortion = Q_atoi( pkvd->szValue );
+		m_distortion = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_fFrame" ))
-		m_frame = Q_atof( pkvd->szValue );
+		m_frame = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iScrollRate" ))
-		m_scrollRate = Q_atoi( pkvd->szValue );
+		m_scrollRate = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_fDuration" ))
-		m_duration = Q_atof( pkvd->szValue );
+		m_duration = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_fDamage" ))
-		m_damage = Q_atof( pkvd->szValue );
+		m_damage = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iDamageType" ))
-		m_damageType = Q_atoi( pkvd->szValue );
+		m_damageType = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iStartAttachment" ))
-		m_startAttachment = Q_atoi( pkvd->szValue );
+		m_startAttachment = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iEndAttachment" ))
-		m_endAttachment = Q_atoi( pkvd->szValue );
+		m_endAttachment = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

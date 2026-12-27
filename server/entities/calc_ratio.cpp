@@ -45,9 +45,9 @@ void CCalcRatio::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "max_value" ))
 		m_max = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "base_cast_mode" ))
-		m_baseCast = Q_atoi( pkvd->szValue );
+		m_baseCast = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "result_cast_mode" ))
-		m_resultCast = Q_atoi( pkvd->szValue );
+		m_resultCast = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

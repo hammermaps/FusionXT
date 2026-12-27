@@ -22,7 +22,7 @@ void CTriggerDSPZone :: KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "roomtype"))
 	{
-		pev->impulse = atoi(pkvd->szValue);
+		pev->impulse = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

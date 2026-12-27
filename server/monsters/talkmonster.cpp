@@ -1629,12 +1629,12 @@ void CTalkMonster::KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "followage_policy"))
 	{
-		m_iFollowPolicy = atoi(pkvd->szValue);
+		m_iFollowPolicy = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "followfailpolicy"))
 	{
-		m_iFollowFailPolicy = Q_atoi( pkvd->szValue );
+		m_iFollowFailPolicy = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "UseSentence"))
@@ -1654,7 +1654,7 @@ void CTalkMonster::KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "tolerance"))
 	{
-		m_iTolerance = Q_atoi( pkvd->szValue );
+		m_iTolerance = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "SpeakAs")) //LRC

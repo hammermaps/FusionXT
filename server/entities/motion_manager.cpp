@@ -205,11 +205,11 @@ void CMotionManager::KeyValue( KeyValueData *pkvd )
 	if( FStrEq( pkvd->szKeyName, "m_iszPosition" ))
 		m_position = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_iPosMode" ))
-		m_positionMode = Q_atoi( pkvd->szValue );
+		m_positionMode = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "m_iszFacing" ))
 		m_facing = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_iFaceMode" ))
-		m_facingMode = Q_atoi( pkvd->szValue );
+		m_facingMode = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

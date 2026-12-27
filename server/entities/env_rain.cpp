@@ -33,7 +33,7 @@ void CEnvRain::KeyValue( KeyValueData *pkvd )
 
 	if( FStrEq( pkvd->szKeyName, "m_flDistance" ))
 	{
-		pev->frags = Q_atof( pkvd->szValue );
+		pev->frags = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flWetness" ) || FStrEq( pkvd->szKeyName, "m_flSnow" ) || FStrEq( pkvd->szKeyName, "m_flMist" ))
@@ -43,7 +43,7 @@ void CEnvRain::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_iMode" ))
 	{
-		pev->impulse = Q_atoi( pkvd->szValue );
+		pev->impulse = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

@@ -49,13 +49,13 @@ void CTriggerEntityIterator::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "classname_filter" ))
 		m_class = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "status_filter" ))
-		m_status = Q_atoi( pkvd->szValue );
+		m_status = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "triggerstate" ))
-		m_triggerState = Q_atoi( pkvd->szValue );
+		m_triggerState = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "trigger_after_run" ))
 		m_afterRun = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "maximum_runs" ))
-		m_maxRuns = Q_atoi( pkvd->szValue );
+		m_maxRuns = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

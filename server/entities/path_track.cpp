@@ -62,7 +62,7 @@ void CPathTrack::KeyValue(KeyValueData *pkvd)
 	}
 	else if (FStrEq(pkvd->szKeyName, "type"))
 	{
-		m_eOrientationType = Q_atoi(pkvd->szValue);
+		m_eOrientationType = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue(pkvd);

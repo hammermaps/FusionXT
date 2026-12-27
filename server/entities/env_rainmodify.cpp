@@ -31,32 +31,32 @@ void CEnvRainModify :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "m_iDripsPerSecond" ))
 	{
-		pev->impulse = Q_atoi( pkvd->szValue );
+		pev->impulse = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flWindX" ))
 	{
-		pev->fuser1 = Q_atof( pkvd->szValue );
+		pev->fuser1 = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flWindY" ))
 	{
-		pev->fuser2 = Q_atof( pkvd->szValue );
+		pev->fuser2 = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flRandX" ))
 	{
-		pev->fuser3 = Q_atof( pkvd->szValue );
+		pev->fuser3 = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flRandY" ))
 	{
-		pev->fuser4 = Q_atof( pkvd->szValue );
+		pev->fuser4 = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_flTime" ))
 	{
-		pev->dmg = Q_atof( pkvd->szValue );
+		pev->dmg = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else	

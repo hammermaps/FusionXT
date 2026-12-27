@@ -23,7 +23,7 @@ void CGenericMonster::KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "m_bloodColor"))
 	{
-		m_bloodColor = atoi(pkvd->szValue);
+		m_bloodColor = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

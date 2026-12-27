@@ -57,11 +57,11 @@ void CCalcState::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "right_operand" ))
 		m_right = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "operation" ))
-		m_operation = Q_atoi( pkvd->szValue );
+		m_operation = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "left_fallback" ))
-		m_leftFallback = Q_atoi( pkvd->szValue );
+		m_leftFallback = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "right_fallback" ))
-		m_rightFallback = Q_atoi( pkvd->szValue );
+		m_rightFallback = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "fire_when_false" ))
 		m_onFalse = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "fire_when_true" ))

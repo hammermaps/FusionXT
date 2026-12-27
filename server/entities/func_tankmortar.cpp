@@ -21,7 +21,7 @@ void CFuncTankMortar :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "iMagnitude" ))
 	{
-		pev->impulse = Q_atoi( pkvd->szValue );
+		pev->impulse = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

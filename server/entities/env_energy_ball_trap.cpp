@@ -58,9 +58,9 @@ void CEnergyBallTrap::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "radius" ))
-		m_radius = Q_atof( pkvd->szValue );
+		m_radius = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "wait" ))
-		m_respawnTime = Q_atof( pkvd->szValue );
+		m_respawnTime = Q_atof( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

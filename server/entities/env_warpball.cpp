@@ -66,7 +66,7 @@ void CEnvWarpBall :: KeyValue( KeyValueData *pkvd )
 	{
 		if( FStrEq( pkvd->szKeyName, number.key ))
 		{
-			this->*number.field = atof( pkvd->szValue );
+			this->*number.field = atof( KeyNumber( pkvd ));
 			pkvd->fHandled = TRUE;
 			return;
 		}
@@ -74,12 +74,12 @@ void CEnvWarpBall :: KeyValue( KeyValueData *pkvd )
 
 	if( FStrEq( pkvd->szKeyName, "beamcount" ))
 	{
-		m_iBeamCount = atoi( pkvd->szValue );
+		m_iBeamCount = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "aisound" ))
 	{
-		m_iAiSound = atoi( pkvd->szValue );
+		m_iAiSound = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "beamcolor" ))
@@ -99,7 +99,7 @@ void CEnvWarpBall :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "radius"))
 	{
-		pev->button = atoi(pkvd->szValue);
+		pev->button = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "warp_target"))
@@ -109,7 +109,7 @@ void CEnvWarpBall :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "damage_delay"))
 	{
-		pev->frags = atof(pkvd->szValue);
+		pev->frags = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

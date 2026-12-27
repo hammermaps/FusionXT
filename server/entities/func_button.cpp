@@ -83,17 +83,17 @@ void CBaseButton :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "wait_toggle" ))
 	{
-		m_flWaitToggle = Q_atof( pkvd->szValue );
+		m_flWaitToggle = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "directuse" ))
 	{
-		m_iDirectUse = Q_atoi( pkvd->szValue );
+		m_iDirectUse = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "usetype" ))
 	{
-		m_iUseType = Q_atoi( pkvd->szValue );
+		m_iUseType = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "sounds" ))

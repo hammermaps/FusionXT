@@ -113,12 +113,12 @@ void CEnvStatic :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "vlight_cache"))
 	{
-		m_iVertexLightCache = atoi(pkvd->szValue);
+		m_iVertexLightCache = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "flight_cache"))
 	{
-		m_iSurfaceLightCache = atoi(pkvd->szValue);
+		m_iSurfaceLightCache = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

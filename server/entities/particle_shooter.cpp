@@ -67,13 +67,13 @@ void CParticleShooter::KeyValue( KeyValueData *pkvd )
 	{
 		if( FStrEq( pkvd->szKeyName, key.name ))
 		{
-			key.value = Q_atof( pkvd->szValue );
+			key.value = Q_atof( KeyNumber( pkvd ));
 			return;
 		}
 	}
 
 	if( FStrEq( pkvd->szKeyName, "num_particles" ))
-		m_iCount = Q_atoi( pkvd->szValue );
+		m_iCount = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "position" ))
 		m_iszPosition = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "direction" ))

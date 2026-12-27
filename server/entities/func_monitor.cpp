@@ -33,7 +33,7 @@ void CFuncMonitor::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "fov" ))
 	{
-		pev->fuser2 = Q_atof( pkvd->szValue );
+		pev->fuser2 = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else CBaseDelay::KeyValue( pkvd );

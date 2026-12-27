@@ -67,15 +67,15 @@ void CTriggerHurtRemote::KeyValue( KeyValueData *pkvd )
 	if( FStrEq( pkvd->szKeyName, "targetclass" ))
 		m_targetClass = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "delay" ))
-		m_delay = Q_atof( pkvd->szValue );
+		m_delay = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "damagetype" ))
-		m_damageType = Q_atoi( pkvd->szValue );
+		m_damageType = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "gib_policy" ))
-		m_gibPolicy = Q_atoi( pkvd->szValue );
+		m_gibPolicy = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "min_health" ))
-		m_minHealth = Q_atof( pkvd->szValue );
+		m_minHealth = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "armordmg" ))
-		m_armorDamage = Q_atof( pkvd->szValue );
+		m_armorDamage = Q_atof( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

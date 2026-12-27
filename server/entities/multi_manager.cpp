@@ -41,7 +41,7 @@ void CMultiManager :: KeyValue( KeyValueData *pkvd )
 
 	if( FStrEq( pkvd->szKeyName, "delay" ))
 	{
-		m_flDelay = Q_atof( pkvd->szValue );
+		m_flDelay = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "master" ))

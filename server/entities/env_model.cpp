@@ -39,12 +39,12 @@ void CEnvModel::KeyValue(KeyValueData *pkvd)
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iAction_On"))
 	{
-		m_iAction_On = atoi(pkvd->szValue);
+		m_iAction_On = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iAction_Off"))
 	{
-		m_iAction_Off = atoi(pkvd->szValue);
+		m_iAction_Off = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

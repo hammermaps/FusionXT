@@ -38,7 +38,7 @@ void CEnvShooter :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "shootsounds"))
 	{
-		int iNoise = Q_atoi(pkvd->szValue);
+		int iNoise = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 		switch( iNoise )
 		{
@@ -75,12 +75,12 @@ void CEnvShooter :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iPhysics"))
 	{
-		m_iPhysics = Q_atoi(pkvd->szValue);
+		m_iPhysics = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fFriction"))
 	{
-		m_fFriction = Q_atof(pkvd->szValue);
+		m_fFriction = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_vecSize"))
@@ -91,7 +91,7 @@ void CEnvShooter :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "start_gib_body"))
 	{
-		m_iFirstBody = Q_max( Q_atoi(pkvd->szValue), 0 );
+		m_iFirstBody = Q_max( Q_atoi( KeyNumber( pkvd )), 0 );
 		pkvd->fHandled = TRUE;
 	}
 	else

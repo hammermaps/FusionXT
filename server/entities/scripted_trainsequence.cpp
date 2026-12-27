@@ -32,7 +32,7 @@ void CTrainSequence :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "m_iDirection" ))
 	{
-		m_iDirection = Q_atoi( pkvd->szValue );
+		m_iDirection = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_iszEntity" ))

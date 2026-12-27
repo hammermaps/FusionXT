@@ -42,12 +42,12 @@ void CEnvCustomize :: KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "m_iVisible"))
 	{
-		m_iVisible = atoi(pkvd->szValue);
+		m_iVisible = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iSolid"))
 	{
-		m_iSolid = atoi(pkvd->szValue);
+		m_iSolid = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iszModel"))
@@ -57,67 +57,67 @@ void CEnvCustomize :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_voicePitch"))
 	{
-		m_voicePitch = atoi(pkvd->szValue);
+		m_voicePitch = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iPrisoner"))
 	{
-		m_iPrisoner = atoi(pkvd->szValue);
+		m_iPrisoner = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iMonsterClip"))
 	{
-		m_iMonsterClip = atoi(pkvd->szValue);
+		m_iMonsterClip = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iClass"))
 	{
-		m_iClass = atoi(pkvd->szValue);
+		m_iClass = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iPlayerReact"))
 	{
-		m_iPlayerReact = atoi(pkvd->szValue);
+		m_iPlayerReact = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iProvoked"))
 	{
-		m_iProvoked = atoi(pkvd->szValue);
+		m_iProvoked = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_bloodColor") || FStrEq(pkvd->szKeyName, "m_iBloodColor"))
 	{
-		m_iBloodColor = atoi(pkvd->szValue);
+		m_iBloodColor = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fFramerate"))
 	{
-		m_fFramerate = atof(pkvd->szValue);
+		m_fFramerate = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fController0"))
 	{
-		m_fController0 = atof(pkvd->szValue);
+		m_fController0 = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fController1"))
 	{
-		m_fController1 = atof(pkvd->szValue);
+		m_fController1 = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fController2"))
 	{
-		m_fController2 = atof(pkvd->szValue);
+		m_fController2 = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fController3"))
 	{
-		m_fController3 = atof(pkvd->szValue);
+		m_fController3 = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iReflection"))
 	{
-		m_iReflection = atoi(pkvd->szValue);
+		m_iReflection = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

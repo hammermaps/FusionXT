@@ -147,17 +147,17 @@ void COp4Mortar::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "mortar_velocity" ))
-		m_velocity = atoi( pkvd->szValue );
+		m_velocity = atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "h_min" ))
-		m_minYaw = atoi( pkvd->szValue );
+		m_minYaw = atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "h_max" ))
-		m_maxYaw = atoi( pkvd->szValue );
+		m_maxYaw = atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "mindist" ))
-		m_minRange = atof( pkvd->szValue );
+		m_minRange = atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "maxdist" ))
-		m_maxRange = atof( pkvd->szValue );
+		m_maxRange = atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "firedelay" ))
-		m_fireDelay = atof( pkvd->szValue );
+		m_fireDelay = atof( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;
@@ -396,7 +396,7 @@ void COp4MortarController::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "mortar_axis" ))
 	{
-		m_axis = atoi( pkvd->szValue );
+		m_axis = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

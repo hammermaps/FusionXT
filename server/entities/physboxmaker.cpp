@@ -32,12 +32,12 @@ void CPhysBoxMaker :: KeyValue( KeyValueData *pkvd )
 {
 	if ( FStrEq(pkvd->szKeyName, "boxcount") )
 	{
-		m_cNumBoxes = atoi(pkvd->szValue);
+		m_cNumBoxes = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "m_imaxliveboxes") )
 	{
-		m_iMaxLiveBoxes = Q_atoi(pkvd->szValue);
+		m_iMaxLiveBoxes = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

@@ -98,22 +98,22 @@ void CCineMonster :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fMoveTo"))
 	{
-		m_fMoveTo = atoi( pkvd->szValue );
+		m_fMoveTo = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_flRepeat"))
 	{
-		m_flRepeat = atof( pkvd->szValue );
+		m_flRepeat = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_flRadius"))
 	{
-		m_flRadius = atof( pkvd->szValue );
+		m_flRadius = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iFinishSchedule"))
 	{
-		m_iFinishSchedule = atoi( pkvd->szValue );
+		m_iFinishSchedule = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iszFireOnBegin"))
@@ -143,87 +143,87 @@ void CCineMonster :: KeyValue( KeyValueData *pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_targetActivator"))
 	{
-		m_targetActivator = atoi( pkvd->szValue );
+		m_targetActivator = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fTurnType"))
 	{
-		m_fTurnType = atoi( pkvd->szValue );
+		m_fTurnType = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fAction"))
 	{
-		m_fAction = atoi( pkvd->szValue );
+		m_fAction = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "moveto_radius"))
 	{
-		m_flMoveToRadius = atof( pkvd->szValue );
+		m_flMoveToRadius = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_requiredFollowerState"))
 	{
-		m_requiredFollowerState = atoi( pkvd->szValue );
+		m_requiredFollowerState = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "required_state"))
 	{
-		m_requiredState = atoi( pkvd->szValue );
+		m_requiredState = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_applySearchRadius"))
 	{
-		m_applySearchRadius = atoi( pkvd->szValue );
+		m_applySearchRadius = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_maxMoveFailAttempts"))
 	{
-		m_maxMoveFailAttempts = atoi( pkvd->szValue );
+		m_maxMoveFailAttempts = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iRepeats"))
 	{
-		m_iRepeats = atoi( pkvd->szValue );
+		m_iRepeats = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_fRepeatFrame"))
 	{
-		m_fRepeatFrame = atof( pkvd->szValue );
+		m_fRepeatFrame = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iPriority"))
 	{
-		m_iPriority = atoi( pkvd->szValue );
+		m_iPriority = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_interruptionPolicy"))
 	{
-		m_interruptionPolicy = atoi( pkvd->szValue );
+		m_interruptionPolicy = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_searchPolicy"))
 	{
-		m_searchPolicy = atoi( pkvd->szValue );
+		m_searchPolicy = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_takeDamagePolicy"))
 	{
-		m_takeDamagePolicy = atoi( pkvd->szValue );
+		m_takeDamagePolicy = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "initial_search_delay"))
 	{
-		m_initialSearchDelay = atof( pkvd->szValue );
+		m_initialSearchDelay = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "search_delay"))
 	{
-		m_searchDelay = atof( pkvd->szValue );
+		m_searchDelay = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_playFramerate"))
 	{
-		m_playFramerate = atof( pkvd->szValue );
+		m_playFramerate = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

@@ -23,7 +23,7 @@ void CRenderFxManager :: KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "m_fScale"))
 	{
-		pev->scale = atof(pkvd->szValue);
+		pev->scale = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

@@ -89,24 +89,24 @@ void CBaseTurret::KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "maxsleep"))
 	{
-		m_flMaxWait = Q_atof(pkvd->szValue);
+		m_flMaxWait = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "orientation"))
 	{
-		m_iOrientation = Q_atoi(pkvd->szValue);
+		m_iOrientation = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 
 	}
 	else if (FStrEq(pkvd->szKeyName, "searchspeed"))
 	{
-		m_iSearchSpeed = Q_atoi(pkvd->szValue);
+		m_iSearchSpeed = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 
 	}
 	else if (FStrEq(pkvd->szKeyName, "turnrate"))
 	{
-		m_iBaseTurnRate = Q_atoi(pkvd->szValue);
+		m_iBaseTurnRate = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "style") ||

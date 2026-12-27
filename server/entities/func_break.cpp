@@ -83,7 +83,7 @@ void CBreakable::KeyValue( KeyValueData* pkvd )
 	// UNDONE_WC: explicitly ignoring these fields, but they shouldn't be in the map file!
 	if( FStrEq( pkvd->szKeyName, "respawn" ))
 	{
-		m_flRespawn = Q_atof( pkvd->szValue );
+		m_flRespawn = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "explosion"))
@@ -99,7 +99,7 @@ void CBreakable::KeyValue( KeyValueData* pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "material"))
 	{
-		int i = atoi( pkvd->szValue);
+		int i = atoi( KeyNumber( pkvd ));
 
 		// 0:glass, 1:metal, 2:flesh, 3:wood
 
@@ -115,7 +115,7 @@ void CBreakable::KeyValue( KeyValueData* pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "shards"))
 	{
-//		m_iShards = atof(pkvd->szValue);
+//		m_iShards = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "gibmodel") )
@@ -125,14 +125,14 @@ void CBreakable::KeyValue( KeyValueData* pkvd )
 	}
 	else if (FStrEq(pkvd->szKeyName, "spawnobject") )
 	{
-		int object = atoi( pkvd->szValue );
+		int object = atoi( KeyNumber( pkvd ));
 		if ( object > 0 && object < ARRAYSIZE(pSpawnObjects) )
 			m_iszSpawnObject = MAKE_STRING( pSpawnObjects[object] );
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "explodemagnitude") )
 	{
-		ExplosionSetMagnitude( atoi( pkvd->szValue ) );
+		ExplosionSetMagnitude( atoi( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "spawnobject_name" ))
@@ -142,12 +142,12 @@ void CBreakable::KeyValue( KeyValueData* pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_iGibs" ))
 	{
-		m_iGibs = Q_atoi( pkvd->szValue );
+		m_iGibs = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "gibscale" ))
 	{
-		m_flGibScale = Q_atof( pkvd->szValue );
+		m_flGibScale = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "whenhit" ))
@@ -157,22 +157,22 @@ void CBreakable::KeyValue( KeyValueData* pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "target_activator" ))
 	{
-		m_iTargetActivator = Q_atoi( pkvd->szValue );
+		m_iTargetActivator = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "damagetype" ))
 	{
-		m_bitsAcceptedDamage = Q_atoi( pkvd->szValue );
+		m_bitsAcceptedDamage = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "switch_texture_when_damaged" ))
 	{
-		m_fDamagedTexture = Q_atoi( pkvd->szValue ) != 0;
+		m_fDamagedTexture = Q_atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "spark_when_hit" ))
 	{
-		m_fSparkWhenHit = Q_atoi( pkvd->szValue ) != 0;
+		m_fSparkWhenHit = Q_atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "lip") )

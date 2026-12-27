@@ -73,7 +73,7 @@ void CTriggerHevCharge::KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "interval" ))
 	{
-		m_flInterval = Q_atof( pkvd->szValue );
+		m_flInterval = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

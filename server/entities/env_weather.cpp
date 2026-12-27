@@ -47,27 +47,27 @@ void CBaseWeather::KeyValue( KeyValueData *pkvd )
 	pkvd->fHandled = TRUE;
 
 	if( FStrEq( pkvd->szKeyName, "intensity" ))
-		m_iIntensity = Q_atoi( pkvd->szValue );
+		m_iIntensity = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "lightning" ))
-		m_flLightning = Q_atof( pkvd->szValue );
+		m_flLightning = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "update_period" ))
-		m_flUpdatePeriod = Q_atof( pkvd->szValue );
+		m_flUpdatePeriod = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "distance" ))
-		m_iDistance = Q_atoi( pkvd->szValue );
+		m_iDistance = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "min_height" ))
-		m_iMinHeight = Q_atoi( pkvd->szValue );
+		m_iMinHeight = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "max_height" ))
-		m_iMaxHeight = Q_atoi( pkvd->szValue );
+		m_iMaxHeight = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "position" ))
 		m_iszPosition = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "snowflake_min_size" ))
-		m_vecFlakeSize.x = Q_atof( pkvd->szValue );
+		m_vecFlakeSize.x = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "snowflake_max_size" ))
-		m_vecFlakeSize.y = Q_atof( pkvd->szValue );
+		m_vecFlakeSize.y = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "snowflake_min_speed" ) || FStrEq( pkvd->szKeyName, "raindrop_min_speed" ))
-		m_vecSpeed.x = Q_atof( pkvd->szValue );
+		m_vecSpeed.x = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "snowflake_max_speed" ) || FStrEq( pkvd->szKeyName, "raindrop_max_speed" ))
-		m_vecSpeed.y = Q_atof( pkvd->szValue );
+		m_vecSpeed.y = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "splash_rendercolor" ))
 		UTIL_StringToVector( m_vecSplashColor, pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "ripple_rendercolor" ))

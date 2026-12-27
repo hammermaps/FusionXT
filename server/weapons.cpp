@@ -1123,7 +1123,7 @@ void CWeaponBox :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "reflection" ))
 	{
-		switch(Q_atoi(pkvd->szValue))
+		switch(Q_atoi( KeyNumber( pkvd )))
 		{
 		case 1: pev->effects |= EF_NOREFLECT; break;
 		case 2: pev->effects |= EF_REFLECTONLY; break;
@@ -1131,7 +1131,7 @@ void CWeaponBox :: KeyValue( KeyValueData *pkvd )
 	}
 	else if ( m_cAmmoTypes < MAX_AMMO_SLOTS )
 	{
-		PackAmmo( ALLOC_STRING(pkvd->szKeyName), atoi(pkvd->szValue) );
+		PackAmmo( ALLOC_STRING(pkvd->szKeyName), atoi( KeyNumber( pkvd )) );
 		m_cAmmoTypes++;// count this new ammo type.
 
 		pkvd->fHandled = TRUE;

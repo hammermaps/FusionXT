@@ -72,12 +72,12 @@ void CTriggerCamera :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "acceleration" ))
 	{
-		m_acceleration = Q_atof( pkvd->szValue );
+		m_acceleration = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "deceleration" ))
 	{
-		m_deceleration = Q_atof( pkvd->szValue );
+		m_deceleration = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iszViewEntity"))
@@ -87,17 +87,17 @@ void CTriggerCamera :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "turnspeed" ))
 	{
-		m_flTurnSpeed = Q_atof( pkvd->szValue );
+		m_flTurnSpeed = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "stop_by_player_input" ))
 	{
-		m_iStopByInput = Q_atoi( pkvd->szValue );
+		m_iStopByInput = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "movement_continuation" ))
 	{
-		m_iContinuation = Q_atoi( pkvd->szValue );
+		m_iContinuation = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_iszTargetWhenPlayerStartsUsing" ))

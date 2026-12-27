@@ -312,7 +312,7 @@ void CHGrunt::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "standgroundrange" ))
 	{
-		m_flStandGroundRange = Q_atof( pkvd->szValue );
+		m_flStandGroundRange = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

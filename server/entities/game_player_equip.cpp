@@ -38,7 +38,7 @@ void CGamePlayerEquip::KeyValue( KeyValueData *pkvd )
 				UTIL_StripToken( pkvd->szKeyName, tmp );
 
 				m_weaponNames[i] = ALLOC_STRING(tmp);
-				m_weaponCount[i] = atoi(pkvd->szValue);
+				m_weaponCount[i] = atoi( KeyNumber( pkvd ));
 				m_weaponCount[i] = Q_max(1,m_weaponCount[i]);
 				pkvd->fHandled = TRUE;
 				break;

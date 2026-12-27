@@ -57,7 +57,7 @@ void CLocusVariable::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "m_iszFireOnSpawn" ))
 		m_fireOnSpawn = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "m_fDuration" ))
-		m_duration = Q_atof( pkvd->szValue );
+		m_duration = Q_atof( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

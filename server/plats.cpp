@@ -27,27 +27,27 @@ void CBasePlatTrain :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "lip" ))
 	{
-		m_flLip = Q_atof( pkvd->szValue );
+		m_flLip = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "wait" ))
 	{
-		m_flWait = Q_atof( pkvd->szValue );
+		m_flWait = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "height" ))
 	{
-		m_flHeight = Q_atof( pkvd->szValue );
+		m_flHeight = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "width" ))
 	{
-		m_flWidth = Q_atof( pkvd->szValue );
+		m_flWidth = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "rotation" ))
 	{
-		m_vecFinalAngle.x = Q_atof( pkvd->szValue );
+		m_vecFinalAngle.x = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "movesnd" ))
@@ -62,7 +62,7 @@ void CBasePlatTrain :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "volume" ))
 	{
-		m_volume = Q_atof( pkvd->szValue );
+		m_volume = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( m_events.KeyValue( pkvd ))

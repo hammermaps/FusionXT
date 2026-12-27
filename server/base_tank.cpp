@@ -115,59 +115,59 @@ void CBaseTank :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "yawrate" ))
 	{
-		m_yawRate = Q_atof( pkvd->szValue );
+		m_yawRate = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "yawrange" ))
 	{
-		m_yawRange = Q_atof( pkvd->szValue );
+		m_yawRange = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "yawtolerance" ))
 	{
-		m_yawTolerance = Q_atof( pkvd->szValue );
+		m_yawTolerance = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "pitchrange" ))
 	{
-		m_pitchRange = Q_atof( pkvd->szValue );
+		m_pitchRange = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "pitchrate" ))
 	{
-		m_pitchRate = Q_atof( pkvd->szValue );
+		m_pitchRate = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "pitchtolerance" ))
 	{
-		m_pitchTolerance = Q_atof( pkvd->szValue );
+		m_pitchTolerance = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "firerate" ))
 	{
-		m_fireRate = Q_atof( pkvd->szValue );
+		m_fireRate = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "barrel" ))
 	{
-		m_barrelPos.x = Q_atof( pkvd->szValue );
+		m_barrelPos.x = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "barrely" ))
 	{
 		// HACKHACK: matrix uses the left-side hand
 		// but matrices uses the right-side hand
-		m_barrelPos.y = -Q_atof( pkvd->szValue );
+		m_barrelPos.y = -Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "barrelz" ))
 	{
-		m_barrelPos.z = Q_atof( pkvd->szValue );
+		m_barrelPos.z = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "spritescale" ))
 	{
-		m_spriteScale = Q_atof( pkvd->szValue );
+		m_spriteScale = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "spritesmoke" ))
@@ -187,32 +187,32 @@ void CBaseTank :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "persistence" ))
 	{
-		m_persist = Q_atof( pkvd->szValue );
+		m_persist = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "bullet" ))
 	{
-		m_bulletType = (TANKBULLET)Q_atoi( pkvd->szValue );
+		m_bulletType = (TANKBULLET)Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "bullet_damage" )) 
 	{
-		m_iBulletDamage = Q_atoi( pkvd->szValue );
+		m_iBulletDamage = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "firespread" ))
 	{
-		m_spread = Q_atoi( pkvd->szValue );
+		m_spread = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "minRange" ))
 	{
-		m_minRange = Q_atof( pkvd->szValue );
+		m_minRange = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "maxRange" ))
 	{
-		m_maxRange = Q_atof( pkvd->szValue );
+		m_maxRange = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "firemaster" ))
@@ -227,7 +227,7 @@ void CBaseTank :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "m_iClass" ))
 	{
-		m_iTankClass = Q_atoi( pkvd->szValue );
+		m_iTankClass = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( ReadStringKey( pkvd, "master", m_iszMaster ) || ReadKey( pkvd, "bulletCount", m_iBulletCount )

@@ -46,7 +46,7 @@ END_DATADESC()
 
 void CEnvAirDust::KeyValue( KeyValueData *pkvd )
 {
-	const float value = Q_atof( pkvd->szValue );
+	const float value = Q_atof( KeyNumber( pkvd ));
 	pkvd->fHandled = TRUE;
 
 	if( FStrEq( pkvd->szKeyName, "density" ))

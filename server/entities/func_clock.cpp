@@ -34,7 +34,7 @@ void CFuncClock::KeyValue(KeyValueData *pkvd)
 {
 	if (FStrEq(pkvd->szKeyName, "type"))
 	{
-		switch (Q_atoi(pkvd->szValue))
+		switch (Q_atoi( KeyNumber( pkvd )))
 		{
 			case 1:
 				m_iClockType = SECONDS_PER_HOUR;

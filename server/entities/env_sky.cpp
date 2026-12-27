@@ -23,7 +23,7 @@ void CEnvSky :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "fov" ))
 	{
-		SetFovAngle(Q_atof( pkvd->szValue ));
+		SetFovAngle(Q_atof( KeyNumber( pkvd )));
 		pkvd->fHandled = TRUE;
 	}
 	else CPointEntity::KeyValue( pkvd );

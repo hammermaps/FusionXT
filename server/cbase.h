@@ -362,17 +362,17 @@ public:
 		}
 		else if( FStrEq( pkvd->szKeyName, "parentflags" ))
 		{
-			m_iParentFlags = Q_atoi( pkvd->szValue );
+			m_iParentFlags = Q_atoi( KeyNumber( pkvd ));
 			pkvd->fHandled = TRUE;
 		}
 		else if( FStrEq( pkvd->szKeyName, "style" ))
 		{
-			m_iStyle = Q_atoi( pkvd->szValue );
+			m_iStyle = Q_atoi( KeyNumber( pkvd ));
 			pkvd->fHandled = TRUE;
 		}
 		else if( FStrEq( pkvd->szKeyName, "reflection" ))
 		{
-			switch( Q_atoi( pkvd->szValue ))
+			switch( Q_atoi( KeyNumber( pkvd )))
 			{
 			case 1: pev->effects |= EF_NOREFLECT; break;
 			case 2: pev->effects |= EF_REFLECTONLY; break;
@@ -381,7 +381,7 @@ public:
 		}
 		else if( FStrEq(pkvd->szKeyName, "vlight_cache"))
 		{
-			pev->iuser3 = atoi( pkvd->szValue );
+			pev->iuser3 = atoi( KeyNumber( pkvd ));
 			pkvd->fHandled = TRUE;
 		}
 		else pkvd->fHandled = FALSE;

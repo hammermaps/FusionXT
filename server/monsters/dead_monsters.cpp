@@ -301,11 +301,11 @@ void CDeadMonster::KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "gibmodel" ))
 		m_iszGibModel = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "head" ))
-		m_iHead = Q_atoi( pkvd->szValue );
+		m_iHead = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "bloodcolor" ))
-		m_iBlood = Q_atoi( pkvd->szValue );
+		m_iBlood = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "weapons" ))
-		pev->weapons = Q_atoi( pkvd->szValue );	// only for the look, a corpse has nothing to drop
+		pev->weapons = Q_atoi( KeyNumber( pkvd ));	// only for the look, a corpse has nothing to drop
 	else
 	{
 		pkvd->fHandled = FALSE;
@@ -494,7 +494,7 @@ void CDeadTurret::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "orientation" ))
 	{
-		m_iOrientation = Q_atoi( pkvd->szValue );
+		m_iOrientation = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

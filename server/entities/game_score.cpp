@@ -26,7 +26,7 @@ void CGameScore::KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "points"))
 	{
-		SetPoints( atoi(pkvd->szValue) );
+		SetPoints( atoi( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
 	else

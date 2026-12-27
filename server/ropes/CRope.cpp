@@ -68,7 +68,7 @@ void CRope :: KeyValue( KeyValueData* pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "segments" ))
 	{
-		m_iSegments = atoi( pkvd->szValue );
+		m_iSegments = atoi( KeyNumber( pkvd ));
 
 		// the simulation needs two of them
 		m_iSegments = bound( 2, m_iSegments, MAX_SEGMENTS - 1 );
@@ -86,12 +86,12 @@ void CRope :: KeyValue( KeyValueData* pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "physics" ))
 	{
-		m_bUsePhysics = atoi( pkvd->szValue ) != 0;
+		m_bUsePhysics = atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = true;
 	}
 	else if( FStrEq( pkvd->szKeyName, "disable" ))
 	{
-		m_bDisallowPlayerAttachment = atoi( pkvd->szValue ) != 0;
+		m_bDisallowPlayerAttachment = atoi( KeyNumber( pkvd )) != 0;
 		pkvd->fHandled = true;
 	}
 	else

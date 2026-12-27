@@ -43,12 +43,12 @@ public:
 			return;
 		if( FStrEq( pkvd->szKeyName, "success" ))
 		{
-			m_bSuccess = atoi( pkvd->szValue ) != 0;
+			m_bSuccess = atoi( KeyNumber( pkvd )) != 0;
 			pkvd->fHandled = TRUE;
 		}
 		else if( FStrEq( pkvd->szKeyName, "holdtime" ))
 		{
-			m_flHoldTime = atof( pkvd->szValue );
+			m_flHoldTime = atof( KeyNumber( pkvd ));
 			pkvd->fHandled = TRUE;
 		}
 		else if( !strncmp( pkvd->szKeyName, "wounds", 6 ) || !strncmp( pkvd->szKeyName, "kills", 5 ) ||

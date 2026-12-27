@@ -42,12 +42,12 @@ void CFlockingFlyerFlock :: KeyValue( KeyValueData *pkvd )
 {
 	if (FStrEq(pkvd->szKeyName, "iFlockSize"))
 	{
-		m_cFlockSize = atoi(pkvd->szValue);
+		m_cFlockSize = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "flFlockRadius"))
 	{
-		m_flFlockRadius = atof(pkvd->szValue);
+		m_flFlockRadius = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (!ReadKey( pkvd, "flySpeed", m_values.flySpeed ) && !ReadKey( pkvd, "turnRate", m_values.turnRate )

@@ -28,7 +28,7 @@ void CSwitcher :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "mode" ))
 	{
-		pev->button = Q_atoi( pkvd->szValue );
+		pev->button = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else
@@ -40,7 +40,7 @@ void CSwitcher :: KeyValue( KeyValueData *pkvd )
 			char tmp[128];
 			UTIL_StripToken(pkvd->szKeyName, tmp);
 			m_iTargetName[m_cTargets] = ALLOC_STRING(tmp);
-			m_iTargetOrder[m_cTargets] = Q_atoi(pkvd->szValue);
+			m_iTargetOrder[m_cTargets] = Q_atoi( KeyNumber( pkvd ));
 			m_cTargets++;
 			pkvd->fHandled = TRUE;
 		}

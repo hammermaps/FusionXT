@@ -87,18 +87,18 @@ void CDecLED :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "maxframe" ))
 	{
-		pev->frags = Q_atof( pkvd->szValue );
+		pev->frags = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "keyframe" ))
 	{
-		pev->impulse = Q_atoi( pkvd->szValue );
+		pev->impulse = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 		keyframeset = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "type" ))
 	{
-		pev->dmg = Q_atoi( pkvd->szValue );
+		pev->dmg = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

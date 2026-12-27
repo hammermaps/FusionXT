@@ -34,7 +34,7 @@ void CTriggerCleanse::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "timeddmgtype" ))
-		m_damageType = Q_atoi( pkvd->szValue );
+		m_damageType = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

@@ -284,7 +284,7 @@ void CPitdrone::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "initammo" ))
 	{
-		m_iInitialAmmo = Q_atoi( pkvd->szValue );
+		m_iInitialAmmo = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

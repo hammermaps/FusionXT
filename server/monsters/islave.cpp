@@ -661,13 +661,13 @@ void CISlave :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "energy" ))
 	{
-		m_flEnergy = Q_atof( pkvd->szValue );
+		m_flEnergy = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "weapons" ))
 	{
 		// not an inventory of weapons here: what it can call to its side
-		pev->weapons = Q_atoi( pkvd->szValue );
+		pev->weapons = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

@@ -47,7 +47,7 @@ void CCalcVecFromNums::KeyValue( KeyValueData *pkvd )
 	if( FStrEq( pkvd->szKeyName, "base_vector" ))
 		m_base = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "vector_type" ))
-		m_vectorType = Q_atoi( pkvd->szValue );
+		m_vectorType = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "x_value" ))
 		m_x = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "y_value" ))

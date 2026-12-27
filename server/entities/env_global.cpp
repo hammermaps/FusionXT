@@ -27,12 +27,12 @@ void CEnvGlobal :: KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "triggermode" ))
 	{
-		m_triggermode = Q_atoi( pkvd->szValue );
+		m_triggermode = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "initialstate" ))
 	{
-		m_initialstate = Q_atoi( pkvd->szValue );
+		m_initialstate = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "globalstate" ))

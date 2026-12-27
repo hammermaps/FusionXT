@@ -48,52 +48,52 @@ void CEnvPostFxController::KeyValue(KeyValueData *pkvd)
 {
 	if (FStrEq(pkvd->szKeyName, "brightness"))
 	{
-		m_flBrightness = atof(pkvd->szValue);
+		m_flBrightness = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "saturation"))
 	{
-		m_flSaturation = atof(pkvd->szValue);
+		m_flSaturation = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "contrast"))
 	{
-		m_flContrast = atof(pkvd->szValue);
+		m_flContrast = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "red_level"))
 	{
-		m_flRedLevel = atof(pkvd->szValue);
+		m_flRedLevel = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "green_level"))
 	{
-		m_flGreenLevel = atof(pkvd->szValue);
+		m_flGreenLevel = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "blue_level"))
 	{
-		m_flBlueLevel = atof(pkvd->szValue);
+		m_flBlueLevel = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "vignette_scale"))
 	{
-		m_flVignetteScale = atof(pkvd->szValue);
+		m_flVignetteScale = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "film_grain_scale"))
 	{
-		m_flFilmGrainScale = atof(pkvd->szValue);
+		m_flFilmGrainScale = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "color_accent_scale"))
 	{
-		m_flColorAccentScale = atof(pkvd->szValue);
+		m_flColorAccentScale = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "fade_in_time"))
 	{
-		m_flFadeInTime = atof(pkvd->szValue);
+		m_flFadeInTime = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else {

@@ -37,7 +37,7 @@ void CTriggerChangeClass::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "classify" ))
-		m_class = Q_atoi( pkvd->szValue );
+		m_class = Q_atoi( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

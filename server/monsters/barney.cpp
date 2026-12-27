@@ -363,7 +363,7 @@ void CBarney::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "bodystate" ))
 	{
-		m_iGunStart = Q_atoi( pkvd->szValue );
+		m_iGunStart = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

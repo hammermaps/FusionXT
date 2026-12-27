@@ -90,7 +90,7 @@ void CFuncTrackChange :: KeyValue( KeyValueData *pkvd )
 	}
 	else if( FStrEq( pkvd->szKeyName, "radius" ))
 	{
-		m_flRadius = Q_atof( pkvd->szValue );
+		m_flRadius = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else

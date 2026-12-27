@@ -111,7 +111,7 @@ void CEnvEnergyWave::KeyValue( KeyValueData *pkvd )
 	// "style" is also the light style of CBaseEntity, which this entity has no use for
 	if( FStrEq( pkvd->szKeyName, "style" ) || FStrEq( pkvd->szKeyName, "shape" ))
 	{
-		( pkvd->szKeyName[1] == 't' ? m_iStyle : m_iShape ) = Q_atoi( pkvd->szValue );
+		( pkvd->szKeyName[1] == 't' ? m_iStyle : m_iShape ) = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 		return;
 	}
@@ -127,7 +127,7 @@ void CEnvEnergyWave::KeyValue( KeyValueData *pkvd )
 	{
 		if( FStrEq( pkvd->szKeyName, key.name ))
 		{
-			key.value = Q_atof( pkvd->szValue );
+			key.value = Q_atof( KeyNumber( pkvd ));
 			pkvd->fHandled = TRUE;
 			return;
 		}

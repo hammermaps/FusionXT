@@ -79,12 +79,12 @@ void COtis::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "head" ))
 	{
-		m_iHead = Q_atoi( pkvd->szValue );
+		m_iHead = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "bodystate" ))
 	{
-		m_iGunState = Q_atoi( pkvd->szValue );
+		m_iGunState = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

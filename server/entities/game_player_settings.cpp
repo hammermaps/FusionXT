@@ -133,7 +133,7 @@ void CGamePlayerSettings::KeyValue( KeyValueData *pkvd )
 		if( !FStringNull( m_iszNames[i] ))
 			continue;
 		m_iszNames[i] = ALLOC_STRING( isWeapon ? name : ammo );
-		m_iValues[i] = Q_atoi( pkvd->szValue );
+		m_iValues[i] = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 		return;
 	}

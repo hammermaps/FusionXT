@@ -351,7 +351,7 @@ void CEnvThunderbolt::KeyValue( KeyValueData *pkvd )
 	{
 		if( FStrEq( pkvd->szKeyName, key.name ))
 		{
-			key.value = Q_atof( pkvd->szValue );
+			key.value = Q_atof( KeyNumber( pkvd ));
 			pkvd->fHandled = TRUE;
 			return;
 		}

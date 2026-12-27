@@ -32,7 +32,7 @@ void CEnvSplash::KeyValue( KeyValueData *pkvd )
 {
 	if( FStrEq( pkvd->szKeyName, "count" ))
 	{
-		m_iCount = Q_atoi( pkvd->szValue );
+		m_iCount = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else BaseClass::KeyValue( pkvd );

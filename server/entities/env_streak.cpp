@@ -43,17 +43,17 @@ void CEnvStreak::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "count" ))
-		m_iCount = Q_atoi( pkvd->szValue );
+		m_iCount = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "randomness" ))
-		m_iRandomness = Q_atoi( pkvd->szValue );
+		m_iRandomness = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "tracer_color" ))
-		m_iColor = Q_atoi( pkvd->szValue );
+		m_iColor = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "pt_type" ))
-		m_iType = Q_atoi( pkvd->szValue );
+		m_iType = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "minlife" ))
-		m_flMinLife = Q_atof( pkvd->szValue );
+		m_flMinLife = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "maxlife" ))
-		m_flMaxLife = Q_atof( pkvd->szValue );
+		m_flMaxLife = Q_atof( KeyNumber( pkvd ));
 	else
 	{
 		pkvd->fHandled = FALSE;

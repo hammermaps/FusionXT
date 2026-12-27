@@ -35,9 +35,9 @@ void CTriggerSkillTest::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "testtype" ))
-		pev->impulse = Q_atoi( pkvd->szValue );
+		pev->impulse = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "comparand" ))
-		pev->button = Q_atoi( pkvd->szValue );
+		pev->button = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "target_on_fail" ))
 		pev->message = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "trigger_on_easy" ))

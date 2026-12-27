@@ -60,7 +60,7 @@ void CEnvShockwave::KeyValue( KeyValueData *pkvd )
 	{
 		if( FStrEq( pkvd->szKeyName, key.name ))
 		{
-			key.value = Q_atoi( pkvd->szValue );
+			key.value = Q_atoi( KeyNumber( pkvd ));
 			return;
 		}
 	}
@@ -72,7 +72,7 @@ void CEnvShockwave::KeyValue( KeyValueData *pkvd )
 	}
 	if( FStrEq( pkvd->szKeyName, "pressure" ))
 	{
-		m_flPressure = Q_atof( pkvd->szValue );
+		m_flPressure = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 		return;
 	}

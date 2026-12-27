@@ -176,23 +176,23 @@ void CWeaponCycler::KeyValue( KeyValueData *pkvd )
 	CCyclerWeaponContext *pContext = m_pWeaponContext->As<CCyclerWeaponContext>();
 	if (FStrEq(pkvd->szKeyName, "deploy"))
 	{
-		pev->impulse = atoi(pkvd->szValue);
+		pev->impulse = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "holster"))
 	{
-		pev->button = atoi(pkvd->szValue);
+		pev->button = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "primary"))
 	{
-		pev->sequence = atoi(pkvd->szValue);
+		pev->sequence = atoi( KeyNumber( pkvd ));
 		pContext->m_bActiveAnims.primary = strlen(pkvd->szKeyName) > 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "secondary"))
 	{
-		pev->team = atoi(pkvd->szValue);
+		pev->team = atoi( KeyNumber( pkvd ));
 		pContext->m_bActiveAnims.secondary = strlen(pkvd->szKeyName) > 0;
 		pkvd->fHandled = TRUE;
 	}

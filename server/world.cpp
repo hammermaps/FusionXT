@@ -889,7 +889,7 @@ void CWorld :: KeyValue( KeyValueData *pkvd )
 {
 	if ( FStrEq(pkvd->szKeyName, "startsuit") )
 	{
-		if( atoi( pkvd->szValue ))
+		if( atoi( KeyNumber( pkvd )))
 			pev->spawnflags |= SF_WORLD_STARTSUIT;
 		pkvd->fHandled = TRUE;
 	}
@@ -901,18 +901,18 @@ void CWorld :: KeyValue( KeyValueData *pkvd )
 	}
 	else if ( FStrEq(pkvd->szKeyName, "sounds") )
 	{
-		gpGlobals->cdAudioTrack = atoi(pkvd->szValue);
+		gpGlobals->cdAudioTrack = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "WaveHeight") )
 	{
 		// Sent over net now.
-		pev->scale = atof(pkvd->szValue) * (1.0/8.0);
+		pev->scale = atof( KeyNumber( pkvd )) * (1.0/8.0);
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "MaxRange") )
 	{
-		pev->speed = atof(pkvd->szValue);
+		pev->speed = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "chaptertitle") )
@@ -937,27 +937,27 @@ void CWorld :: KeyValue( KeyValueData *pkvd )
 	{
 		// UNDONE: This is a gross hack!!! The CVAR is NOT sent over the client/sever link
 		// but it will work for single player
-		int flag = atoi(pkvd->szValue);
+		int flag = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 		if ( flag )
 			pev->spawnflags |= SF_WORLD_DARK;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "freeroam") )
 	{
-		if ( atoi(pkvd->szValue) )
+		if ( atoi( KeyNumber( pkvd )) )
 			pev->spawnflags |= SF_WORLD_FREEROAM;
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "newunit") )
 	{
 		// Single player only.  Clear save directory if set
-		if ( atoi(pkvd->szValue) )
+		if ( atoi( KeyNumber( pkvd )) )
 			CVAR_SET_FLOAT( "sv_newunit", 1 );
 		pkvd->fHandled = TRUE;
 	}
 	else if ( FStrEq(pkvd->szKeyName, "gametitle") )
 	{
-		if ( atoi(pkvd->szValue) )
+		if ( atoi( KeyNumber( pkvd )) )
 			pev->spawnflags |= SF_WORLD_TITLE;
 
 		pkvd->fHandled = TRUE;
@@ -969,7 +969,7 @@ void CWorld :: KeyValue( KeyValueData *pkvd )
 	}
 	else if ( FStrEq(pkvd->szKeyName, "defaultteam") )
 	{
-		if ( atoi(pkvd->szValue) )
+		if ( atoi( KeyNumber( pkvd )) )
 		{
 			pev->spawnflags |= SF_WORLD_FORCETEAM;
 		}

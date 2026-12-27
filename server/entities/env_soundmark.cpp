@@ -41,11 +41,11 @@ void CEnvSoundMark::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 	if( FStrEq( pkvd->szKeyName, "type" ))
-		m_type = atoi( pkvd->szValue );
+		m_type = atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "radius" ))
-		m_radius = atoi( pkvd->szValue );
+		m_radius = atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "duration" ))
-		m_duration = atof( pkvd->szValue );
+		m_duration = atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "position" ))
 		m_position = ALLOC_STRING( pkvd->szValue );
 	else

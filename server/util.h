@@ -408,6 +408,8 @@ extern float		UTIL_AngleDistance( float next, float cur );
 extern CBaseEntity*		UTIL_FindClientInPVS( edict_t *pEdict );
 
 extern char		*UTIL_VarArgs( char *format, ... ) PRINTF_CHECK( 1 );
+// the value of a map key which is read as number, warns about one which is none
+const char *KeyNumber( const KeyValueData *pkvd );
 extern BOOL		UTIL_IsValidEntity( edict_t *pent );
 extern BOOL		UTIL_TeamsMatch( const char *pTeamName1, const char *pTeamName2 );
 extern BOOL		UTIL_IsFacing( entvars_t *pevTest, const Vector &reference ); //LRC

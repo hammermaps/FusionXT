@@ -30,7 +30,7 @@ bool mover_events_t::KeyValue( const KeyValueData *pkvd )
 		}
 		if( FStrEq( pkvd->szKeyName + length, "_triggerstate" ))
 		{
-			state[i] = Q_atoi( pkvd->szValue );
+			state[i] = Q_atoi( KeyNumber( pkvd ));
 			return true;
 		}
 	}
@@ -53,9 +53,9 @@ bool lock_sound_keys_t::KeyValue( const KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "unlocked_sound" ))
 		unlockedSound = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "locked_sentence" ))
-		lockedSentence = Q_atoi( pkvd->szValue );
+		lockedSentence = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "unlocked_sentence" ))
-		unlockedSentence = Q_atoi( pkvd->szValue );
+		unlockedSentence = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "locked_sound_override" ))
 		lockedSoundFile = ALLOC_STRING( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "unlocked_sound_override" ))

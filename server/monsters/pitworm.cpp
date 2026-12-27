@@ -824,7 +824,7 @@ public:
 	{
 		if( FStrEq( pkvd->szKeyName, "m_flVelocity" ))
 		{
-			pev->speed = Q_atof( pkvd->szValue );
+			pev->speed = Q_atof( KeyNumber( pkvd ));
 			pkvd->fHandled = TRUE;
 		}
 		else

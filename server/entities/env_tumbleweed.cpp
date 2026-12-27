@@ -200,7 +200,7 @@ void CEnvTumbleweed::KeyValue( KeyValueData *pkvd )
 	float *number = nullptr;
 	if( FStrEq( pkvd->szKeyName, "count" ))
 	{
-		m_iCount = bound( 0, Q_atoi( pkvd->szValue ), MAX_WEEDS );
+		m_iCount = bound( 0, Q_atoi( KeyNumber( pkvd )), MAX_WEEDS );
 		pkvd->fHandled = TRUE;
 		return;
 	}
@@ -217,7 +217,7 @@ void CEnvTumbleweed::KeyValue( KeyValueData *pkvd )
 		BaseClass::KeyValue( pkvd );
 		return;
 	}
-	*number = Q_atof( pkvd->szValue );
+	*number = Q_atof( KeyNumber( pkvd ));
 	pkvd->fHandled = TRUE;
 }
 
