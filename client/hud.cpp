@@ -3,6 +3,7 @@
 //=======================================================================
 
 #include "hud.h"
+#include "hud_sprites.h"
 #include "entity_debug.h"
 #include "captions.h"
 #include "hud_notes.h"
@@ -111,7 +112,7 @@ void CHud :: VidInit( void )
 	if( !m_pSpriteList )
 	{
 		// we need to load the hud.txt, and all sprites within
-		m_pSpriteList = SPR_GetList( "sprites/hud.txt", &m_iSpriteCountAllRes );
+		m_pSpriteList = HudSprites_Get( "hud", &m_iSpriteCountAllRes );
 
 		if( m_pSpriteList )
 		{
@@ -151,7 +152,7 @@ void CHud :: VidInit( void )
 		}
 		else
 		{
-			ALERT( at_warning, "hud.txt couldn't load\n");
+			ALERT( at_warning, "sprites/hud.json couldn't load\n");
 			m_pCvarDraw->value = 0;
 			return;
 		}

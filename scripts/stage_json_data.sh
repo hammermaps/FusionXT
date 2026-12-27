@@ -21,3 +21,10 @@ convert()
 
 convert materials sound/materials
 convert sentences sound/sentences
+
+# the sprite lists of the HUD and of the weapons
+while IFS= read -r list; do
+	convert hud_sprites "sprites/$list"
+done < <(for dir in "$MOD/primext/sprites" "$MOD/valve/sprites"; do
+	[ -d "$dir" ] && find "$dir" -maxdepth 1 -type f \( -name 'hud.txt' -o -name 'weapon_*.txt' \) -printf '%f\n'
+done | sed 's/\.txt$//' | sort -u)

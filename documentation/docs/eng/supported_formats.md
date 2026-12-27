@@ -202,3 +202,18 @@ For limits and format additions in the local implementation plans, see `plans/do
 ```
 
 Names which end in a number and follow each other are a group. There is no limit of 4096 sentences or 64 per group; the game and the engine read the same file, and up to 65536 sentences can be sent to the client. `scripts/stage_mod.sh` converts the lists of Half-Life and of the mods; a single file is converted with `scripts/txt_to_json.py sentences sentences.txt sentences.json`.
+
+## HUD sprite lists
+
+`sprites/hud.json` and `sprites/weapon_<name>.json` replace the `.txt` lists of Half-Life. For each resolution they name the pictures: sprite in `sprites/` (without `.spr`), then x, y, width and height in it.
+
+```json
+{
+	"640": {
+		"weapon": [ "640hudof03", 0, 90, 170, 45 ],
+		"crosshair": [ "crosshairs", 24, 0, 24, 24 ]
+	}
+}
+```
+
+The lists of Half-Life and of mods are converted while staging (`scripts/stage_json_data.sh`); one file by hand: `python3 scripts/txt_to_json.py hud_sprites weapon_x.txt weapon_x.json`.

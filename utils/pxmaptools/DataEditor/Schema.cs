@@ -96,11 +96,15 @@ public sealed class Schema(JsonObject node, JsonObject root)
 	public IEnumerable<string> Properties => node["properties"] is JsonObject p ? p.Select(e => e.Key) : [];
 
 	/// <summary>True if the object may have keys which the schema does not name.</summary>
-	public bool Open => node["additionalProperties"] is not JsonValue v || v.GetValue<bool>();
+	public bool Open => node["patternProperties"] != null || node["additionalProperties"] is not JsonValue v || v.GetValue<bool>();
 
-	public Schema Property(string name) => node["properties"] is JsonObject p && p.ContainsKey(name) ? Resolve(p[name]) : Resolve(node["additionalProperties"] as JsonObject);
+	JsonObject? Pattern(string name) => (node["patternProperties"] as JsonObject)?.FirstOrDefault(e => System.Text.RegularExpressions.Regex.IsMatch(name, e.Key)).Value as JsonObject;
 
-	public Schema Items => Resolve(node["items"]);
+	public Schema Property(string name) => node["properties"] is JsonObject p && p.ContainsKey(name) ? Resolve(p[name]) : Resolve(Pattern(name) ?? node["additionalProperties"] as JsonObject);
+
+	/// <summary>Rules of one entry of a list; "items" may name them for every place.</summary>
+	public Schema Item(int index) => node["items"] is JsonArray places
+		? Resolve(index < places.Count ? places[index] as JsonObject : null) : Resolve(node["items"] as JsonObject);
 
 	static string TypeOf(JsonNode? v) => v switch
 	{
@@ -136,7 +140,8 @@ public sealed class Schema(JsonObject node, JsonObject root)
 					Error($"\"{required}\" is missing");
 			foreach (var (key, child) in o)
 			{
-				if (!Open && !Properties.Contains(key))
+				bool refused = node["additionalProperties"] is JsonValue no && !no.GetValue<bool>();
+				if (refused && !Properties.Contains(key) && Pattern(key) == null)
 					Error($"\"{key}\" is unknown");
 				else
 					Property(key).Validate(child, path.Length == 0 ? key : $"{path}.{key}", errors);
@@ -148,7 +153,7 @@ public sealed class Schema(JsonObject node, JsonObject root)
 			if (node["minItems"] is { } least && a.Count < (int)least)
 				Error($"fewer than {least} entries");
 			for (int i = 0; i < a.Count; i++)
-				Items.Validate(a[i], $"{path}[{i}]", errors);
+				Item(i).Validate(a[i], $"{path}[{i}]", errors);
 			break;
 		default:
 			if (type == "string")

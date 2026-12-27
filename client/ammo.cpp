@@ -19,6 +19,7 @@
 //
 
 #include "hud.h"
+#include "hud_sprites.h"
 #include "weapon_templates.h"
 #include "utils.h"
 #include "parsemsg.h"
@@ -66,8 +67,7 @@ void WeaponsResource :: LoadWeaponSprites( WEAPON *pWeapon )
 	pWeapon->hAmmo = 0;
 	pWeapon->hAmmo2 = 0;
 	
-	Q_snprintf( sz, sizeof( sz ), "sprites/%s.txt", pWeapon->szName );
-	client_sprite_t *pList = SPR_GetList( sz, &i );
+	client_sprite_t *pList = HudSprites_Get( pWeapon->szName, &i );
 
 	if( !pList ) return;
 

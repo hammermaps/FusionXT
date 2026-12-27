@@ -158,6 +158,16 @@ def foliage(text):
 	return result
 
 
+def hud_sprites(text):
+	"""count, then per sprite: name, resolution, picture, x, y, width, height"""
+	words = [word for _, word in words_of(text)]
+	result = {}
+	for at in range(1, min(len(words) - 6, int(words[0]) * 7 if words else 0), 7):
+		name, resolution, picture, *rect = words[at:at + 7]
+		result.setdefault(resolution, {}).setdefault(name, [picture] + [int(v) for v in rect])
+	return result
+
+
 def sentence_entries(text):
 	"""(name, words) of the lines which are sentences"""
 	for line in text.splitlines():
@@ -173,7 +183,7 @@ def sentences(text):
 	return {'sentences': result}
 
 
-CONVERTERS = {'sentences': sentences, 'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
+CONVERTERS = {'hud_sprites': hud_sprites, 'sentences': sentences, 'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
 
 
 def append_sentences(target, source, label, prefixes):

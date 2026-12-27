@@ -122,7 +122,8 @@ public sealed class FormView : ScrollViewer
 			button.Click += (_, _) =>
 			{
 				var array = node.AsArray();
-				array.Add(New(schema.Items, array.Count > 0 && array[^1] is JsonObject ? "object" : Start(schema.Items)));
+				var rules = schema.Item(array.Count);
+				array.Add(New(rules, array.Count > 0 && array[^1] is JsonObject ? "object" : Start(rules)));
 				filter.Text = "";
 				changed();
 				Fill();
@@ -142,7 +143,7 @@ public sealed class FormView : ScrollViewer
 	{
 		bool array = parent is JsonArray;
 		var value = array ? parent.AsArray()[int.Parse(key)] : parent[key];
-		var rules = array ? schema.Items : schema.Property(key);
+		var rules = array ? schema.Item(int.Parse(key)) : schema.Property(key);
 		var label = new TextBlock { Text = array ? $"{int.Parse(key) + 1}." : key, Width = array ? 36 : 200, VerticalAlignment = VerticalAlignment.Center };
 		if (!array && !schema.Open && !schema.Properties.Contains(key))
 			label.Foreground = Brushes.OrangeRed;

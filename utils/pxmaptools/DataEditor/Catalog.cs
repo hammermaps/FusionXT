@@ -27,6 +27,8 @@ public static class Catalog
 		new("templates/objecthint.json", "marks on usable things", Source("object_hint_set.cpp", "SCHEMA")),
 		new("templates/player.json", "what a player starts with", Source("player_templates.cpp", "SCHEMA")),
 		new("templates/weapons.json", "templates of weapons, see weapon_templates.md", () => Schema.Any),
+		new("sprites/hud.json", "pictures of the HUD: name, picture and rectangle per resolution", Source("hud_sprite_set.cpp", "HUD_SPRITE_SCHEMA")),
+		new("sprites/weapon_*.json", "HUD pictures of a weapon: icons, crosshair, ammunition", Source("hud_sprite_set.cpp", "HUD_SPRITE_SCHEMA")),
 		new("sprites/hud_inventory.json", "inventory on the screen", Source("hud_config.cpp", "INVENTORY_SCHEMA")),
 		new("journal.json", "objectives and notes of the journal", Source("hud_config.cpp", "JOURNAL_SCHEMA")),
 		new("messages.json", "texts of the message window", Source("hud_config.cpp", "MESSAGES_SCHEMA")),
