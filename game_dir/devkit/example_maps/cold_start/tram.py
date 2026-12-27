@@ -3,9 +3,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The tram station of the facility, a map of its own which serves as a picture behind the camera.
 
-tram.py out.map
+tram.py out.map [--model models/local/tram_monorail.mdl]
 
-A wrecked car hangs over the track pit, the tunnel behind it glows red. The player only watches.
+The car of the monorail hangs over the pit from its rail, the tunnel behind it glows red. The player only watches. With
+--model a model of your own takes the place of the built car: its floor 50 units below the origin, the top of its
+hangers 130 above it (scripts/stage_monorail.sh).
 """
 import math
 import random
@@ -57,53 +59,33 @@ def tunnel():
 	s.detail(s.box(EAST - 40, -270, 270, EAST, 290, TOP, "CS_CONCWALL"))
 
 
-def track():
-	"""Rails in the pit, the middle part has broken and tilted."""
-	brushes = []
-	for x in range(-540, 1660, 64):
-		if -60 < x < 560:
-			continue
-		brushes.append(s.box(x, -90, DEEP, x + 26, 110, DEEP + 14, "CS_PLANKS"))
-	for y in (-54, 74):
-		brushes += [s.rod((-560, y, DEEP + 22), (-60, y, DEEP + 22), 9, "CS_METAL", 0.5, 14), s.rod((580, y, DEEP + 22), (1660, y, DEEP + 22), 9, "CS_METAL", 0.5, 14)]
-	s.detail(*brushes, zhlt_noclip=1)
+def rail(z):
+	"""The rail of the monorail below the ceiling, with a yoke on both sides every few steps."""
+	cy = (PIT_Y0 + PIT_Y1) / 2
+	x0, x1 = -600, 1662
+	s.detail(s.box(x0, cy - 14, z, x1, cy + 14, z + 4, "CS_METAL", 0.5), s.box(x0, cy - 5, z + 4, x1, cy + 5, z + 21, "CS_RUST"),
+		s.box(x0, cy - 14, z + 21, x1, cy + 14, z + 27, "CS_METAL", 0.5))
+	for x, top in [(x, TOP - 44 if any(g <= x <= g + 44 for g in (-380, 80, 520)) else TOP) for x in (-560, -360, -160, 100, 300, 540, 760)] + [(924, 238), (1108, 238), (1308, 238), (1508, 238)]:
+		parts = [s.box(x - 8, cy - 96, z + 27, x + 8, cy + 96, z + 39, "CS_METAL", 0.5)]
+		for q in (-1, 1):
+			y = cy + q * 86
+			parts += [s.box(x - 6, y - 6, z + 39, x + 6, y + 6, top, "CS_RUST"), s.box(x - 16, y - 16, top - 6, x + 16, y + 16, top, "CS_METAL", 0.5),
+				s.rod((x, y, min(z + 96, top - 8)), (x, cy + q * 30, z + 39), 6, "CS_RUST")]
+		s.detail(*parts, zhlt_noclip=1)
 
-	def slab(a, b, width, roll):
-		"""Part of the deck with its two rails, from a to b, rolled sideways."""
-		d = s.unit(s.sub(b, a))
-		side = s.unit(s.cross((0, 0, 1), d))
-		up = s.cross(d, side)
-		r = math.radians(roll)
-		side2 = tuple(p * math.cos(r) + q * math.sin(r) for p, q in zip(side, up))
-		up2 = s.cross(d, side2)
-		at = lambda p, q, h: s.add(s.add(p, side2, q), up2, h)
-		s.detail(s.hull([at(p, q, h) for p in (a, b) for q in (-width, width) for h in (-18, 0)], "CS_METAL", 0.5))
-		for q in (-width * 0.55, width * 0.55):
-			s.detail(s.rod(at(a, q, 6), at(b, q, 6), 8, "CS_METAL", 0.5, 12), zhlt_noclip=1)
-		for q in (-width + 9, width - 9):
-			s.detail(s.rod(at(a, q, 1), at(b, q, 1), 16, "CS_YELLOW", 0.5, 3), zhlt_noclip=1)
-			long = math.dist(a, b)
-			for i in range(int(long // 34)):
-				s.detail(s.rod(at(s.add(a, d, i * 34 + 6), q - 8, 3), at(s.add(a, d, i * 34 + 22), q + 8, 3), 8, "CS_CABLE", 0.5, 2), zhlt_noclip=1)
 
-	slab((-260, 40, -4), (120, -40, DEEP + 40), 62, 16)
-	slab((0, 70, 2), (330, 60, -34), 52, -8)
-	slab((300, 40, -30), (620, 20, DEEP + 30), 58, 12)
-	# broken concrete in the pit
+def debris():
+	"""Broken concrete in the pit."""
 	for x, y, size in ((-80, -60, 60), (140, 80, 74), (250, -80, 46), (330, 20, 90), (460, 70, 54), (520, -70, 70), (-200, 90, 40), (700, 40, 36)):
 		pts = [(x + rnd.uniform(-1, 1) * size, y + rnd.uniform(-0.7, 0.7) * size, DEEP + rnd.uniform(-4, size * 0.9)) for _ in range(9)]
 		s.detail(s.hull([(px, min(max(py, PIT_Y0 + 2), PIT_Y1 - 2), max(pz, DEEP)) for px, py, pz in pts], "CS_CONCWALL", 1))
 
 
 def car():
-	"""The wrecked car, tilted over the edge of the pit."""
-	origin = (20, 190, 26)
-	yaw, roll, pitch = math.radians(-7), math.radians(-5), math.radians(2)
+	"""The car built of brushes, hanging from the rail."""
+	origin = (20, (PIT_Y0 + PIT_Y1) / 2, -4)
 
 	def place(x, y, z):
-		y, z = y * math.cos(roll) - z * math.sin(roll), y * math.sin(roll) + z * math.cos(roll)
-		x, z = x * math.cos(pitch) - z * math.sin(pitch), x * math.sin(pitch) + z * math.cos(pitch)
-		x, y = x * math.cos(yaw) - y * math.sin(yaw), x * math.sin(yaw) + y * math.cos(yaw)
 		return (origin[0] + x, origin[1] + y, origin[2] + z)
 
 	def part(x0, y0, z0, x1, y1, z1, texture, scale=0.5, fit=False):
@@ -134,6 +116,11 @@ def car():
 		part(x, -34, 154, x + 56, -18, 160, "CS_LAMPWHITE", fit=True)
 		part(x, 30, 154, x + 56, 46, 160, "CS_LAMPWARM", fit=True)
 		s.light(*place(x + 28, 0, 130), "255 240 200", 14)
+	# hangers up to the rail
+	for x in (-120, 110):
+		part(x, -34, 176, x + 18, -24, 204, "CS_METAL")
+		part(x, 24, 176, x + 18, 34, 204, "CS_METAL")
+		part(x, -34, 196, x + 18, 34, 204, "CS_METAL")
 	# seats
 	for y0, y1, back in ((-68, -40, -68), (40, 68, 58)):
 		part(-180, y0, 14, 195, y1, 40, "CS_BLUE")
@@ -194,7 +181,7 @@ def alive():
 
 
 def life():
-	s.point("monster_barnacle", 420, -10, TOP - 2)
+	s.point("monster_barnacle", 420, -110, TOP - 2)
 	s.point("monster_generic", 430, -230, 4, model="models/construction.mdl", angles="0 20 0", sequencename="idle")
 	s.spot(456, -218, 52, "255 245 220", 420, yaw=22, pitch=-4, inner=10, outer=22)
 	s.glow(452, -221, 50, "255 244 220", 0.2, 200)
@@ -212,13 +199,27 @@ def camera():
 	s.point("env_airdust", 0, 0, 200, density=0.35, windspeed=0, angles="0 0 0", motesize=1.0, rendercolor="170 150 130")
 
 
+def monorail(model):
+	"""The car as a model, lit by the lamps of the hall and its own."""
+	x, y, z = 20, (PIT_Y0 + PIT_Y1) / 2, 40
+	s.point("env_static", x, y, z, model=model, angles="0 0 0")
+	for dx in (-150, -50, 50, 150):
+		s.light(x + dx, y, z + 62, "255 236 196", 16)
+
+
 def main():
 	# brushes of the shell are sized for this map, no terrain is involved
 	s.BRIGHT = 30
 	shell()
 	tunnel()
-	track()
-	car()
+	model = sys.argv[3] if sys.argv[2:3] == ["--model"] else ""
+	if model:
+		monorail(model)
+		rail(z=40 + 130)
+	else:
+		car()
+		rail(z=200)
+	debris()
 	furniture()
 	fill()
 	alive()

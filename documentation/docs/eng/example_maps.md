@@ -33,8 +33,10 @@ portal, follows the stairs and the corridor to the generator room and the store 
 ground dynamic lights ([env_dynlight](./entities/env_dynlight.md)) flicker and pulse, two of them turn as warning beacons.
 
 ## tram_station
-A wrecked tram in its station below the facility: a car hangs over the broken track, the tunnel behind it glows red. The camera
-drifts on its own, the map is one of the pictures behind the main menu. `tram.py` next to the other scripts of cold_start writes it.
+A tram station below the facility: the car of the monorail hangs from its rail over the pit, yokes on both sides carry the rail
+from the ceiling, the tunnel behind it glows red. The camera
+drifts on its own, the map is one of the pictures behind the main menu. `tram.py` next to the other scripts of cold_start writes it; `--model` puts a model of your own in place of the built car. A
+model source can be made from a group of the Red Faction level editor with `scripts/asset_tools/rfg2smd.py`.
 
 ## map2mdl
 `shed.map` is a small building. `map2mdl_test.map` places it twice: once made of brushes and as a [model](./tools/pxmap2mdl.md), also turned and at half size. Convert the building first, then compile the test map:
