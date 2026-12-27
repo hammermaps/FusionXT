@@ -32,7 +32,6 @@ GNU General Public License for more details.
 
 static const char *MATERIALS_DEF = "scripts/materials.def";
 static const char *MATERIALS_JSON = "features/materials.json";
-static const char *TEXTURE_TYPES = "sound/materials.txt";
 static const char *TEXTURE_LIST = "sound/materials.json";
 
 // filled once, the strings of com_matdef point into the set
@@ -193,8 +192,8 @@ void COM_DumpMatdefs(const char *filter)
 		for (int i = 0; i < mat.num_impact_sounds; i++)
 			ALERT(at_console, "    impact %s\n", mat.impact_sounds[i]);
 	}
-	ALERT(at_console, "%d materials, %d textures in %s and %s, %d errors\n", (int)com_matdef.size(),
-		com_materialset ? (int)com_materialset->TextureCount() : 0, TEXTURE_TYPES, TEXTURE_LIST, (int)com_matdeferrors.Messages().size());
+	ALERT(at_console, "%d materials, %d textures in %s, %d errors\n", (int)com_matdef.size(),
+		com_materialset ? (int)com_materialset->TextureCount() : 0, TEXTURE_LIST, (int)com_matdeferrors.Messages().size());
 }
 
 static bool COM_ReadTextFile(const char *path, std::string &text)
@@ -246,8 +245,6 @@ void COM_InitMatdef()
 		com_matdeferrors.Add(MATERIALS_DEF, 0, "cannot open the file, using built-in materials");
 	if (COM_ReadTextFile(MATERIALS_JSON, text))
 		com_materialset->ReadJson(text, MATERIALS_JSON, com_matdeferrors);
-	if (COM_ReadTextFile(TEXTURE_TYPES, text))
-		com_materialset->ReadTextureTypes(text);
 	if (COM_ReadTextFile(TEXTURE_LIST, text))
 		com_materialset->ReadTextureList(text, TEXTURE_LIST, com_matdeferrors);
 	com_materialset->Finish();
@@ -314,7 +311,7 @@ matdesc_t *COM_DefaultMatdesc()
 // index of the matdef for a texture that has no material in *.mat, -1 if it is unknown
 static int COM_TextureType(const char *texName)
 {
-	// names of model textures have a path, sound/materials.txt is only for the world
+	// names of model textures have a path, sound/materials.json is only for the world
 	if (!com_materialset || Q_strchr(texName, '/'))
 		return -1;
 	return com_materialset->FindTexture(texName);

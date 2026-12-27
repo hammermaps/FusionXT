@@ -1,6 +1,6 @@
 // materials specification
 //
-// "type": letter of the material in sound/materials.txt
+// "type": letter of the material in sound/materials.json
 // "base": copy of a material above
 // sounds that do not exist are skipped, "step_sound" lists right and left foot in turns
 

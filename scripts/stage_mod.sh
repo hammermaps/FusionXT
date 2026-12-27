@@ -307,5 +307,6 @@ MOD="$MOD" "$ROOT/scripts/stage_bshift.sh"
 MOD="$MOD" "$ROOT/scripts/stage_extra_mods.sh"
 MOD="$MOD" "$ROOT/scripts/stage_spirit.sh"
 MOD="$MOD" "$ROOT/scripts/build_weather_demo.sh"
+MOD="$MOD" "$ROOT/scripts/stage_json_data.sh"
 
 echo "Staged into $MOD"

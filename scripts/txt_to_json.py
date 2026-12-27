@@ -13,7 +13,9 @@ def materials(text):
 	for line in text.splitlines():
 		words = line.split('//')[0].split()
 		if len(words) >= 2 and len(words[0]) == 1:
-			groups.setdefault(words[0].upper(), []).append(words[1])
+			# these lists know 12 characters only, "*" keeps longer texture names matching
+			name = words[1][:12]
+			groups.setdefault(words[0].upper(), []).append(name + '*' if len(name) == 12 else name)
 	return {'textures': groups}
 
 

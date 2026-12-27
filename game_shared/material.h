@@ -40,7 +40,7 @@ struct matdef_t
 	float		impact_attenuation;
 	float		crowbar_volume;		// how loud the crowbar itself is on this surface
 	bool		impact_sparks;
-	char		types[8];			// letters in sound/materials.txt
+	char		types[8];			// letters of the material in lists of textures
 };
 
 // materials that the game needs itself, they always exist

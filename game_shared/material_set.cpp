@@ -208,7 +208,7 @@ namespace
 		return result;
 	}
 
-	// Lists of textures have the names without prefixes. Those of sound/materials.txt have 12 characters only.
+	// Lists of textures have the names without prefixes.
 	std::string TextureKey( std::string_view name, size_t length = std::string_view::npos )
 	{
 		if( name.size() > 2 && ( name[0] == '-' || name[0] == '+' ))
@@ -260,7 +260,7 @@ int CMaterialSet::FindTexture( std::string_view textureName ) const
 	if( m_textures.empty( ))
 		return -1;
 	const auto entry = m_textures.find( TextureKey( textureName, 12 ));
-	return entry != m_textures.end() ? FindType( entry->second ) : -1;
+	return entry != m_textures.end() ? Find( entry->second ) : -1;
 }
 
 // { "textures": { "metal": [ "DUCT_FLR01", ... ], "V": [ ... ] } }, a material by its name or letter
@@ -294,7 +294,12 @@ bool CMaterialSet::ReadTextureList( std::string_view text, std::string_view file
 			continue;
 		}
 		for( const auto &texture : group.value.GetArray( ))
-			m_fullTextures[TextureKey( texture.GetString( ))] = m_materials[index].name;
+		{
+			std::string_view name = texture.GetString();
+			if( name.size() > 1 && name.back() == '*' )
+				m_textures[TextureKey( name.substr( 0, name.size() - 1 ), 12 )] = m_materials[index].name;
+			else m_fullTextures[TextureKey( name )] = m_materials[index].name;
+		}
 	}
 	return true;
 }
@@ -551,37 +556,6 @@ bool CMaterialSet::ReadJson( std::string_view text, std::string_view fileName, c
 	if( step >= 0 )
 		m_defaultStep = step;
 	return true;
-}
-
-// "M DUCT_FLR01", one per line
-void CMaterialSet::ReadTextureTypes( std::string_view text )
-{
-	size_t start = 0;
-	while( start < text.size( ))
-	{
-		size_t end = text.find( '\n', start );
-		if( end == std::string_view::npos )
-			end = text.size();
-		std::string_view line = text.substr( start, end - start );
-		start = end + 1;
-
-		line = line.substr( 0, line.find( "//" ));
-		const auto word = [&line]()
-		{
-			size_t a = 0;
-			while( a < line.size() && isspace( (unsigned char)line[a] )) a++;
-			size_t b = a;
-			while( b < line.size() && !isspace( (unsigned char)line[b] )) b++;
-			const std::string_view result = line.substr( a, b - a );
-			line.remove_prefix( b );
-			return result;
-		};
-
-		const std::string_view type = word();
-		const std::string_view name = word();
-		if( type.size() == 1 && !name.empty( ))
-			m_textures[TextureKey( name, 12 )] = (char)toupper( (unsigned char)type[0] );
-	}
 }
 
 void CMaterialSet::Finish()

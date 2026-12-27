@@ -728,7 +728,7 @@ void CWorld :: Precache( void )
 
 	SENTENCEG_Init();
 
-// init texture type array from materials.txt
+// init texture type array from sound/materials.json
 
 	TEXTURETYPE_Init();
 

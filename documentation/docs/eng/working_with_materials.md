@@ -50,7 +50,7 @@ This file lists all physical materials. Each entry connects a surface type to so
 | `step_sound` | Sound files played when walking on this surface. The right and the left foot take turns: right, left, right, left, ... | 16 |
 | `step_volume` | Volume when walking and when running (default `"0.2" "0.5"`) | 2 |
 | `step_time` | Milliseconds between two steps when walking and when running (default `"400" "300"`) | 2 |
-| `type` | Letters of this material in `sound/materials.txt`, see below | 7 |
+| `type` | Letters of this material in `sound/materials.json`, see below | 7 |
 | `base` | Copies all values from a material further up in the file. Must be the first property | 1 |
 
 All values of a property must be on the same line. You can add any number of custom materials — just add a new block with a unique name, then bind it to textures via `.mat` files.
@@ -68,14 +68,11 @@ Sounds that do not exist are skipped. If none of a list exists, the material kee
 
 If no `"default"` block exists in the file, a built-in fallback with concrete sounds is used. Four materials are used by the game itself and have built-in values as well: `slosh` (shallow water), `wade` (deeper water), `ladder` and `flesh` (hits on characters).
 
-### Texture list of Half-Life (`sound/materials.txt`)
+### Texture list (`sound/materials.json`)
 
-Textures without a material in a `.mat` file are looked up in `sound/materials.txt`, the list that Half-Life and most mods use: a letter and the name of the texture in each line. The number of lines is not limited. The letter belongs to the material with the same `type`: `C` default, `M` metal, `D` dirt, `V` vent, `G` grate, `T` kafel (tile), `S` shlak, `W` wood, `P` electronic, `Y` glass, `F` flesh, `N` and `O` snow. Prefixes like `+0`, `-0`, `{` and `!` are ignored, and only the first 12 characters count.
-
-### Texture list as JSON (`sound/materials.json`)
-
-The same list with whole names, one array for each material. The key is the name of a material or its letter.
-Comments and trailing commas are allowed, mistakes are reported in the console.
+Textures without a material in a `.mat` file are looked up in `sound/materials.json`: one array of texture names for
+each material. The key is the name of a material or its letter: `C` default, `M` metal, `D` dirt, `V` vent, `G`
+grate, `T` kafel (tile), `S` shlak, `W` wood, `P` electronic, `Y` glass, `F` flesh, `N` and `O` snow.
 
 ```json
 {
@@ -86,18 +83,13 @@ Comments and trailing commas are allowed, mistakes are reported in the console.
 }
 ```
 
-Both files are read; where they name the same texture, the JSON file wins. New content should use the JSON file, the
-text file stays for the data of Half-Life and its mods. `scripts/txt_to_json.py materials <materials.txt>` converts one.
+Prefixes like `+0`, `-0`, `{` and `!` are ignored. A name which ends in `*` stands for all textures with the same
+first 12 characters; the lists of Half-Life know no more. Comments and trailing commas are allowed, mistakes are
+reported in the console.
 
-### Materials of halflife-featureful (`features/materials.json`)
-
-This optional file has the format of [halflife-featureful](https://github.com/FreeSlave/halflife-featureful) and changes or adds materials by their letter. It is read after `materials.def`. The values for wall puffs, particle colors, `allow_weapon_sparks` and `skip_some_steps` are accepted, but have no effect, because PrimeXT draws impacts with its own particles.
-
-### Finding mistakes
-
-The console command `dump_materials` prints all physical materials with their values, `dump_materials snow` only those that begin with `snow`. Mistakes in the files are printed to the console with file and line when the game starts, and the host sees a message after loading a map.
-
----
+Half-Life and its mods have the list as `sound/materials.txt`, which the game does not read.
+`scripts/stage_json_data.sh` converts it when the game is staged, by hand:
+`scripts/txt_to_json.py materials <materials.txt> sound/materials.json`.
 
 ## Visual Materials (`scripts/*.mat`)
 

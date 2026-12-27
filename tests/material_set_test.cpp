@@ -81,30 +81,27 @@ namespace
 		config::ErrorList errors;
 		assert( set.ReadDefinitions( "\"metal\" { \"type\" \"M\" }", "test", errors ));
 
-		std::string list = "// comment\r\nM DUCT_FLR01\r\n m  lowercase // comment\nC\n\nXY BAD\nS !WATER\n";
-		for( int i = 0; i < 5000; i++ )
-			list += "M TEX" + std::to_string( i ) + "\n";
-		set.ReadTextureTypes( list );
-		assert( set.TextureCount() == 5003 );
+		assert( set.ReadTextureList( R"({ "textures": { "M": [ "DUCT_FLR01", "lowercase", "ABCDEFGHIJKL*" ], "slosh": [ "!WATER" ] } })", "list", errors ));
+		set.Finish();
+		assert( errors.Messages().empty() && set.TextureCount() == 4 );
 		assert( set.FindTexture( "duct_flr01" ) == set.Find( "metal" ) && set.FindTexture( "+0DUCT_FLR01" ) == set.Find( "metal" ));
 		assert( set.FindTexture( "{LOWERCASE" ) == set.Find( "metal" ) && set.FindTexture( "!WATER" ) == set.Find( "slosh" ));
-		assert( set.FindTexture( "TEX4999" ) == set.Find( "metal" ) && set.FindTexture( "TEX5000" ) == -1 && set.FindTexture( "" ) == -1 );
-		set.ReadTextureTypes( "M ABCDEFGHIJKLMNO" );
-		assert( set.FindTexture( "ABCDEFGHIJKLXYZ" ) == set.Find( "metal" ));	// 12 characters count
+		assert( set.FindTexture( "ABCDEFGHIJKLXYZ" ) == set.Find( "metal" ));	// "*": 12 characters count
+		assert( set.FindTexture( "DUCT_FLR01_LONG" ) == -1 && set.FindTexture( "" ) == -1 );
 	}
 
-	// names of the JSON list count in full and win over the text file
+	// whole names win over the shortened ones
 	void TestTextureList()
 	{
 		config::ErrorList errors;
 		CMaterialSet set;
 		assert( set.ReadDefinitions( "\"metal\" { \"type\" \"M\" } \"wood\" { \"type\" \"W\" }", "test", errors ));
-		set.ReadTextureTypes( "M ABCDEFGHIJKLMNO\nD DIRT1" );
+		assert( set.ReadTextureList( R"({ "textures": { "M": [ "ABCDEFGHIJKL*" ] } })", "list", errors ));
 		assert( set.ReadTextureList( R"({ "textures": { "metal": [ "ABCDEFGHIJKLMNOPQR_WOOD", "dirt1" ], "W": [ "ABCDEFGHIJKLMNOPQR_PLANK" ] } })", "list", errors ));
 		set.Finish();
 		assert( errors.Messages().empty( ));
 		assert( set.FindTexture( "abcdefghijklmnopqr_wood" ) == set.Find( "metal" ) && set.FindTexture( "{ABCDEFGHIJKLMNOPQR_PLANK" ) == set.FindType( 'W' ));
-		assert( set.FindTexture( "ABCDEFGHIJKLXYZ" ) == set.Find( "metal" ));	// still the text file
+		assert( set.FindTexture( "ABCDEFGHIJKLXYZ" ) == set.Find( "metal" ));	// still the shortened name
 		assert( set.FindTexture( "DIRT1" ) == set.Find( "metal" ));
 		assert( !set.ReadTextureList( R"({ "textures": [] })", "list", errors ));
 		errors.Clear();
