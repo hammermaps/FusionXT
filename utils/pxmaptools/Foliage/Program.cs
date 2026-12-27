@@ -75,7 +75,7 @@ return problems.Count > 0 ? 1 : 0;
 
 static string? FindGameDir()
 {
-	foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+	foreach (string start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
 	{
 		for (var folder = new DirectoryInfo(start); folder != null; folder = folder.Parent)
 		{
