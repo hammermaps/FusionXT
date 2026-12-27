@@ -191,6 +191,10 @@ static const corpse_type_t g_corpses[] =
 		false, NULL, NULL, 0, DressGuard },
 	{ "monster_barniel_dead", "models/barniel.mdl", CLASS_PLAYER_ALLY, BLOOD_COLOR_RED, POSES_GUARD, false, NULL, NULL, 0, DressGuard },
 	{ "monster_kate_dead", "models/kate.mdl", CLASS_PLAYER_ALLY, BLOOD_COLOR_RED, POSES_GUARD, false, NULL, NULL, 0, DressGuard },
+	{ "monster_gordon_dead", "models/freeman.mdl", CLASS_PLAYER_ALLY, BLOOD_COLOR_RED, POSES_GUARD },
+	{ "monster_hevbarn_dead", "models/hev_barney.mdl", CLASS_PLAYER_ALLY, BLOOD_COLOR_RED, POSES_GUARD },
+	{ "monster_adrian_dead", "models/adrian.mdl", CLASS_PLAYER_ALLY, BLOOD_COLOR_RED, POSES_GUARD },
+	{ "monster_worker_dead", "models/gus.mdl", CLASS_HUMAN_PASSIVE, BLOOD_COLOR_RED, { "lying_on_back", "lying_on_stomach", "dead_sitting" }},
 	{ "monster_drillsergeant_dead", "models/drill.mdl", CLASS_PLAYER_ALLY, BLOOD_COLOR_RED, { "dead_on_side", "dead_on_stomach" }},
 	{ "monster_scientist_dead", "models/scientist.mdl", CLASS_HUMAN_PASSIVE, BLOOD_COLOR_RED,
 		{ "lying_on_back", "lying_on_stomach", "dead_sitting", "dead_hang", "dead_table1", "dead_table2", "dead_table3" },
@@ -237,6 +241,10 @@ LINK_ENTITY_TO_CLASS( monster_otis_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_barniel_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_kate_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_drillsergeant_dead, CDeadMonster );
+LINK_ENTITY_TO_CLASS( monster_gordon_dead, CDeadMonster );
+LINK_ENTITY_TO_CLASS( monster_hevbarn_dead, CDeadMonster );
+LINK_ENTITY_TO_CLASS( monster_adrian_dead, CDeadMonster );
+LINK_ENTITY_TO_CLASS( monster_worker_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_scientist_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_cleansuit_scientist_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_hevsuit_dead, CDeadMonster );

@@ -262,7 +262,7 @@ void CISlave :: AlertSound( void )
 {
 	if ( m_hEnemy != NULL )
 	{
-		EmitSoundScript( "Vortigaunt.Alert", GetVoice() );
+		EmitSoundScript( Voice( "Vortigaunt.Alert" ), GetVoice() );
 
 		CallForHelp( "monster_alien_slave", 512, m_hEnemy, m_vecEnemyLKP );
 	}
@@ -275,7 +275,7 @@ void CISlave :: IdleSound( void )
 {
 	if (RANDOM_LONG( 0, 2 ) == 0)
 	{
-		EmitSoundScript( "Vortigaunt.Idle", GetVoice() );
+		EmitSoundScript( Voice( "Vortigaunt.Idle" ), GetVoice() );
 	}
 
 #if 0
@@ -311,7 +311,7 @@ void CISlave :: PainSound( void )
 {
 	if (RANDOM_LONG( 0, 2 ) == 0)
 	{
-		EmitSoundScript( "Vortigaunt.Pain", GetVoice() );
+		EmitSoundScript( Voice( "Vortigaunt.Pain" ), GetVoice() );
 	}
 }
 
@@ -321,7 +321,7 @@ void CISlave :: PainSound( void )
 
 void CISlave :: DeathSound( void )
 {
-	EmitSoundScript( "Vortigaunt.Die", GetVoice() );
+	EmitSoundScript( Voice( "Vortigaunt.Die" ), GetVoice() );
 }
 
 
@@ -388,13 +388,13 @@ void CISlave :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			if( CanBoostClaws( ))
 				Claw( GetSkillValue( "islave_boosted_dmg_claw" ), DMG_SLASH | DMG_SHOCK, m_iClawStrike );
 			else
-				Claw( GetSkillValue( "islave_dmg_claw" ), DMG_SLASH, 0 );
+				Claw( ClawDamage(), DMG_SLASH, 0 );
 		}
 		break;
 
 		case ISLAVE_AE_CLAWRAKE:
 		{
-			Claw( GetSkillValue( "islave_dmg_clawrake" ), DMG_SLASH, 0 );
+			Claw( ClawRakeDamage(), DMG_SLASH, 0 );
 		}
 		break;
 
@@ -429,7 +429,7 @@ void CISlave :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 			sound_modifier_t rising;
 			rising.pitchShift = m_iBeams * 10;
-			EmitSoundScript( "Vortigaunt.ZapPowerup", rising );
+			EmitSoundScript( Voice( "Vortigaunt.ZapPowerup" ), rising );
 			pev->skin = m_iBeams / 2;
 		}
 		break;
@@ -458,7 +458,7 @@ void CISlave :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 				WackBeam( -1, pFriend );
 				WackBeam( 1, pFriend );
-				EmitSoundScript( "Vortigaunt.ZapShoot" );
+				EmitSoundScript( Voice( "Vortigaunt.ZapShoot" ) );
 				break;
 			}
 			if( WantsCoilAttack( ))
@@ -474,7 +474,7 @@ void CISlave :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			ZapBeam( -1 );
 			ZapBeam( 1 );
 
-			EmitSoundScript( "Vortigaunt.ZapShoot" );
+			EmitSoundScript( Voice( "Vortigaunt.ZapShoot" ) );
 			// STOP_SOUND( ENT(pev), CHAN_WEAPON, "debris/zap4.wav" );
 			ApplyMultiDamage(pev, pev);
 
@@ -634,14 +634,14 @@ void CISlave :: Spawn()
 	if (pev->model)
 		SET_MODEL(ENT(pev), STRING(pev->model)); //LRC
 	else
-		SET_MODEL(ENT(pev), "models/islave.mdl");
+		SET_MODEL(ENT(pev), DefaultModel( ));
 	UTIL_SetSize(pev, VEC_HUMAN_HULL_MIN, VEC_HUMAN_HULL_MAX);
 
 	pev->solid			= SOLID_SLIDEBOX;
 	pev->movetype		= MOVETYPE_STEP;
 	m_bloodColor		= BLOOD_COLOR_GREEN;
 	pev->effects		= 0;
-	if (!pev->health) pev->health	= GetSkillValue( "islave_health" );
+	if (!pev->health) pev->health	= DefaultHealth();
 	pev->view_ofs		= Vector ( 0, 0, 64 );// position of the eyes relative to monster's origin.
 	m_flFieldOfView		= VIEW_FIELD_WIDE; // NOTE: we need a wide field of view so npc will notice player and say hello
 	m_MonsterState		= MONSTERSTATE_NONE;
@@ -751,7 +751,7 @@ void CISlave :: Precache()
 	if (pev->model)
 		PRECACHE_MODEL((char*)STRING(pev->model)); //LRC
 	else
-		PRECACHE_MODEL("models/islave.mdl");
+		PRECACHE_MODEL( DefaultModel( ));
 	PRECACHE_MODEL("sprites/lgtning.spr");
 	PRECACHE_SOUND("debris/zap1.wav");
 	PRECACHE_SOUND("weapons/electro4.wav");
@@ -1169,7 +1169,7 @@ void CISlave :: ZapBeam( int side )
 	pEntity = CBaseEntity::Instance(tr.pHit);
 	if (pEntity != NULL && pEntity->pev->takedamage)
 	{
-		pEntity->TraceAttack( pev, GetSkillValue( "islave_dmg_zap" ), vecAim.Normalize(), &tr, DMG_SHOCK );
+		pEntity->TraceAttack( pev, ZapDamage(), vecAim.Normalize(), &tr, DMG_SHOCK );
 
 		if( FBitSet( pEntity->pev->flags, FL_CLIENT | FL_MONSTER ) && pEntity->IsAlive( ))
 		{
@@ -1263,9 +1263,9 @@ CBaseEntity *CISlave :: Claw( float damage, int damageType, int strike )
 			pHurt->pev->punchangle.z = -18;
 			pHurt->pev->punchangle.x = 5;
 		}
-		EmitSoundScript( "Vortigaunt.AttackHit", GetVoice() );
+		EmitSoundScript( Voice( "Vortigaunt.AttackHit" ), GetVoice() );
 	}
-	else EmitSoundScript( "Vortigaunt.AttackMiss", GetVoice() );
+	else EmitSoundScript( Voice( "Vortigaunt.AttackMiss" ), GetVoice() );
 
 	return pHurt;
 }
@@ -1301,7 +1301,7 @@ void CISlave :: CoilAttack( void )
 	SendVisualWave( GetAbsOrigin() + Vector( 0, 0, 16 ), ISLAVE_COIL_RADIUS * 5.0f, &visual );
 	SendVisualWave( GetAbsOrigin() + Vector( 0, 0, 48 ), ISLAVE_COIL_RADIUS * 2.0f, &visual );
 	UTIL_ScreenShake( GetAbsOrigin(), 3.0f, 40.0f, 1.0f, ISLAVE_COIL_RADIUS );
-	EmitSoundScript( "Vortigaunt.Electro" );
+	EmitSoundScript( Voice( "Vortigaunt.Electro" ) );
 
 	const Vector center = Center();
 	const float damage = GetSkillValue( "islave_dmg_coil" );

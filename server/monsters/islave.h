@@ -76,13 +76,21 @@ public:
 	CUSTOM_SCHEDULES;
 	DECLARE_DATADESC();
 
-	CBeam *CreateBeam( const struct visual_default_t &standard, const struct visual_default_t &colour );
+	virtual CBeam *CreateBeam( const struct visual_default_t &standard, const struct visual_default_t &colour );
 	void ClearBeams( );
 	void ArmBeam( int side );
 	void WackBeam( int side, CBaseEntity *pEntity );
 	void ZapBeam( int side );
 	void BeamGlow( void );
 	void KeyValue( KeyValueData *pkvd );
+
+	// what a creature of another kind with the same attacks differs in
+	virtual const char *DefaultModel( void ) { return "models/islave.mdl"; }
+	virtual float DefaultHealth( void ) { return GetSkillValue( "islave_health" ); }
+	virtual float ClawDamage( void ) { return GetSkillValue( "islave_dmg_claw" ); }
+	virtual float ClawRakeDamage( void ) { return GetSkillValue( "islave_dmg_clawrake" ); }
+	virtual float ZapDamage( void ) { return GetSkillValue( "islave_dmg_zap" ); }
+	virtual const char *Voice( const char *standard ) { return standard; }	// name of the sound script
 
 	// energy from zapping pays for healing and reviving others of its kind, as in featureful
 	float MaxEnergy( void ) const { return pev->max_health; }

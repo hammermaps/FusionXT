@@ -1,0 +1,257 @@
+{
+"classname" "worldspawn"
+"wad" "develops.wad;zhlt.wad"
+"skyname" "desert"
+{
+( 1024 1024 0 ) ( 1024 -1024 0 ) ( -1024 -1024 0 ) DEV_128_GR_128X [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1024 -1024 -16 ) ( 1024 -1024 -16 ) ( 1024 1024 -16 ) DEV_128_GR_128X [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( 1024 -1024 0 ) ( 1024 -1024 -16 ) ( -1024 -1024 -16 ) DEV_128_GR_128X [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1024 1024 0 ) ( 1024 1024 -16 ) ( 1024 -1024 -16 ) DEV_128_GR_128X [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 1024 0 ) ( -1024 1024 -16 ) ( 1024 1024 -16 ) DEV_128_GR_128X [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 -1024 0 ) ( -1024 -1024 -16 ) ( -1024 1024 -16 ) DEV_128_GR_128X [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( 1024 1024 784 ) ( 1024 -1024 784 ) ( -1024 -1024 784 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1024 -1024 768 ) ( 1024 -1024 768 ) ( 1024 1024 768 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( 1024 -1024 784 ) ( 1024 -1024 768 ) ( -1024 -1024 768 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1024 1024 784 ) ( 1024 1024 768 ) ( 1024 -1024 768 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 1024 784 ) ( -1024 1024 768 ) ( 1024 1024 768 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 -1024 784 ) ( -1024 -1024 768 ) ( -1024 1024 768 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( -1024 1024 768 ) ( -1024 -1024 768 ) ( -1040 -1024 768 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1040 -1024 0 ) ( -1024 -1024 0 ) ( -1024 1024 0 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1024 -1024 768 ) ( -1024 -1024 0 ) ( -1040 -1024 0 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 1024 768 ) ( -1024 1024 0 ) ( -1024 -1024 0 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1040 1024 768 ) ( -1040 1024 0 ) ( -1024 1024 0 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1040 -1024 768 ) ( -1040 -1024 0 ) ( -1040 1024 0 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( 1040 1024 768 ) ( 1040 -1024 768 ) ( 1024 -1024 768 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( 1024 -1024 0 ) ( 1040 -1024 0 ) ( 1040 1024 0 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( 1040 -1024 768 ) ( 1040 -1024 0 ) ( 1024 -1024 0 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1040 1024 768 ) ( 1040 1024 0 ) ( 1040 -1024 0 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1024 1024 768 ) ( 1024 1024 0 ) ( 1040 1024 0 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1024 -1024 768 ) ( 1024 -1024 0 ) ( 1024 1024 0 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( 1024 -1024 768 ) ( 1024 -1040 768 ) ( -1024 -1040 768 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1024 -1040 0 ) ( 1024 -1040 0 ) ( 1024 -1024 0 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( 1024 -1040 768 ) ( 1024 -1040 0 ) ( -1024 -1040 0 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1024 -1024 768 ) ( 1024 -1024 0 ) ( 1024 -1040 0 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 -1024 768 ) ( -1024 -1024 0 ) ( 1024 -1024 0 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 -1040 768 ) ( -1024 -1040 0 ) ( -1024 -1024 0 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( 1024 1040 768 ) ( 1024 1024 768 ) ( -1024 1024 768 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1024 1024 0 ) ( 1024 1024 0 ) ( 1024 1040 0 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( 1024 1024 768 ) ( 1024 1024 0 ) ( -1024 1024 0 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1024 1040 768 ) ( 1024 1040 0 ) ( 1024 1024 0 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 1040 768 ) ( -1024 1040 0 ) ( 1024 1040 0 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1024 1024 768 ) ( -1024 1024 0 ) ( -1024 1040 0 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+}
+{
+"classname" "info_player_start"
+"origin" "0 -700 40"
+"angle" "90"
+}
+{
+"classname" "light_environment"
+"origin" "0 0 700"
+"angles" "0 60 0"
+"pitch" "-50"
+"_light" "255 240 220 120"
+"_diffuse_light" "150 170 200 80"
+}
+{
+"classname" "monstermaker"
+"origin" "-210 -300 8"
+"targetname" "people"
+"monstertype" "monster_gordon"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "-70 -300 8"
+"targetname" "people"
+"monstertype" "monster_hevbarn"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "70 -300 8"
+"targetname" "people"
+"monstertype" "monster_adrian"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "210 -300 8"
+"targetname" "people"
+"monstertype" "monster_worker"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "-210 -160 8"
+"targetname" "corpses"
+"monstertype" "monster_gordon_dead"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "-70 -160 8"
+"targetname" "corpses"
+"monstertype" "monster_hevbarn_dead"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "70 -160 8"
+"targetname" "corpses"
+"monstertype" "monster_adrian_dead"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "210 -160 8"
+"targetname" "corpses"
+"monstertype" "monster_worker_dead"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "-210 300 8"
+"targetname" "zombies"
+"monstertype" "monster_zombie"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "-70 300 8"
+"targetname" "zombies"
+"monstertype" "monster_zombie_barney"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "70 300 8"
+"targetname" "zombies"
+"monstertype" "monster_zombie_soldier"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "210 300 8"
+"targetname" "zombies"
+"monstertype" "monster_zbarney"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "-220 520 8"
+"targetname" "aliens"
+"monstertype" "monster_alien_slave"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "0 520 8"
+"targetname" "aliens"
+"monstertype" "monster_exp_alien_slave"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "monstermaker"
+"origin" "220 520 8"
+"targetname" "aliens"
+"monstertype" "monster_alien_panther"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
+"classname" "path_corner"
+"origin" "-600 700 320"
+"targetname" "fly1"
+"target" "fly2"
+"spawnflags" "0"
+}
+{
+"classname" "path_corner"
+"origin" "0 0 260"
+"targetname" "fly2"
+"target" "fly3"
+"spawnflags" "8"
+}
+{
+"classname" "path_corner"
+"origin" "600 700 320"
+"targetname" "fly3"
+"target" "fly4"
+"spawnflags" "0"
+}
+{
+"classname" "path_corner"
+"origin" "0 900 320"
+"targetname" "fly4"
+"target" "fly1"
+"spawnflags" "0"
+}
+{
+"classname" "monster_alienflyer"
+"origin" "-600 700 320"
+"targetname" "flyer"
+"target" "fly2"
+"spawnflags" "64"
+"death_target" "flyerdown"
+}
+{
+"classname" "env_lensflare"
+"origin" "0 900 400"
+"targetname" "flyerdown"
+}

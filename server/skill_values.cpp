@@ -81,6 +81,26 @@ static const skill_default_t g_skillDefaults[] =
 	{ "islave_arm_boost", { 0, 0, 0 } },		// charged claws of the leader and of those with energy
 	{ "islave_boosted_dmg_claw", { 12, 15, 15 } },
 	{ "vortigaunt_armor_charge", { 15, 15, 15 } },	// for the suit of a friendly player, 0: never
+	// Azure Sheep
+	{ "zbarney_health", { 50, 50, 100 } },
+	{ "zbarney_dmg_one_slash", { 10, 20, 20 } },
+	{ "zbarney_dmg_both_slash", { 25, 40, 40 } },
+	{ "gordon_health", { 100, 100, 100 } },
+	{ "hevbarn_health", { 100, 100, 100 } },
+	{ "adrian_health", { 100, 100, 100 } },
+	{ "adrian_kick", { 5, 5, 5 } },
+	{ "worker_health", { 20, 20, 20 } },
+	{ "panther_health", { 800, 800, 1000 } },
+	{ "panther_dmg_claw", { 16, 20, 20 } },
+	{ "panther_dmg_clawrake", { 25, 25, 25 } },
+	{ "panther_dmg_zap", { 40, 40, 45 } },
+	{ "exp_slave_health", { 30, 30, 60 } },
+	{ "exp_slave_dmg_claw", { 8, 10, 10 } },
+	{ "exp_slave_dmg_clawrake", { 25, 25, 25 } },
+	{ "exp_slave_dmg_zap", { 10, 10, 15 } },
+	// Half-Life: Decay
+	{ "flyer_health", { 1500, 1500, 1500 } },
+	{ "flyer_dmg_beam", { 40, 50, 60 } },
 	{ "zombie_barney_health", { 50, 50, 100 } },
 	{ "zombie_barney_dmg_one_slash", { 10, 20, 20 } },
 	{ "zombie_barney_dmg_both_slash", { 25, 40, 40 } },

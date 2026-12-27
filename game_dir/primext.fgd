@@ -9991,3 +9991,23 @@
 		1 : "To the sides"
 	]
 ]
+@PointClass base(Monster, TalkMonster, Sequence) size(-16 -16 0, 16 16 72) studio("models/freeman.mdl") = monster_gordon : "Freeman (Azure Sheep)" []
+@PointClass base(Monster, TalkMonster, Sequence) size(-16 -16 0, 16 16 72) studio("models/hev_barney.mdl") = monster_hevbarn : "Guard in HEV suit (Azure Sheep)" []
+@PointClass base(Monster, TalkMonster, Sequence) size(-16 -16 0, 16 16 72) studio("models/adrian.mdl") = monster_adrian : "Adrian Shephard (Azure Sheep)" []
+@PointClass base(Monster, TalkMonster, Sequence) size(-16 -16 0, 16 16 72) studio("models/gus.mdl") = monster_worker : "Construction worker (Azure Sheep)" []
+@PointClass base(DeadMonster) size(-16 -16 0, 16 16 72) studio("models/freeman.mdl") = monster_gordon_dead : "Dead Freeman" []
+@PointClass base(DeadMonster) size(-16 -16 0, 16 16 72) studio("models/hev_barney.mdl") = monster_hevbarn_dead : "Dead guard in HEV suit" []
+@PointClass base(DeadMonster) size(-16 -16 0, 16 16 72) studio("models/adrian.mdl") = monster_adrian_dead : "Dead Adrian Shephard" []
+@PointClass base(DeadMonster) size(-16 -16 0, 16 16 72) studio("models/gus.mdl") = monster_worker_dead : "Dead construction worker" []
+@PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/zbarney.mdl") = monster_zbarney : "Zombie guard (Azure Sheep)" []
+@PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/sslave.mdl") = monster_exp_alien_slave : "Experimental Vortigaunt (Azure Sheep)" []
+@PointClass base(Monster, Sequence) size(-36 -36 0, 36 36 66) studio("models/panther.mdl") = monster_alien_panther : "Panther (Azure Sheep)" []
+@PointClass base(Monster) size(-32 -32 -64, 32 32 0) studio("models/flyer.mdl") = monster_alienflyer : "Alien flyer (Decay)"
+[
+	target(target_destination) : "First path_corner (spawnflags 8/16: attack there)"
+	death_target(target_destination) : "Fire on death"
+	spawnflags(flags) =
+	[
+		64 : "Wait for trigger" : 0
+	]
+]

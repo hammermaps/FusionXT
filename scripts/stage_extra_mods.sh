@@ -29,14 +29,17 @@ MODS = (
 		'models/barniel*.mdl', 'models/kate*.mdl',
 		# the weapons of Azure Sheep
 		'models/[vpw]_9mmberetta*.mdl', 'models/[vpw]_9mmm41a*.mdl', 'models/[vpw]_poolstick*.mdl',
+		# the figures of Azure Sheep
+		'models/freeman*.mdl', 'models/hev_barney*.mdl', 'models/adrian*.mdl', 'models/gus*.mdl', 'models/panther*.mdl',
+		'models/sslave*.mdl', 'models/zbarney*.mdl', 'sound/gordon/*.wav', 'sound/panther/*.wav',
 		'sound/armor/pickup.wav', 'models/spforce*.mdl', 'models/terror*.mdl', 'sound/spforce/*.wav',
 		'models/[vpw]_toad*.mdl', 'models/toad_nest*.mdl',
 		'sound/toad/*.wav', 'sound/weapons/beretta_fire*.wav', 'sound/weapons/m41a*.wav', 'sound/weapons/pstk_*.wav',
 		'sprites/weapon_beretta.txt', 'sprites/weapon_9mmm41a.txt', 'sprites/weapon_poolstick.txt',
 		'sprites/weapon_toad.txt', 'sprites/ammo.spr', 'sprites/w_9mmhg.spr',
-		'sprites/handgun_xhair.spr', 'sprites/crosshairsas.spr', 'sprites/640hudas*.spr', 'sprites/320hudas*.spr'), (b'BN_', b'KA_')),
+		'sprites/handgun_xhair.spr', 'sprites/crosshairsas.spr', 'sprites/640hudas*.spr', 'sprites/320hudas*.spr'), (b'BN_', b'KA_', b'GO_')),
 	('decay/decay', ('sound/keller/*.wav', 'sound/wheelchair/*.wav', 'sound/rosenberg/*.wav',
-		'models/collar_test*.mdl', 'models/focus_emitter*.mdl',
+		'models/collar_test*.mdl', 'models/focus_emitter*.mdl', 'models/flyer*.mdl',
 		'models/wheelchair_sci*.mdl', 'models/scientist_rosenberg*.mdl'), (b'DK_', b'RO_')),
 )
 
