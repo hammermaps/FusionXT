@@ -39,6 +39,7 @@ extern engine_studio_api_t IEngineStudio;
 #define FOLIAGE_LOD_DIST	12.0f	// the flat image starts at this many radii of the plant
 #define FOLIAGE_VANISH_DIST	250.0f	// and at this distance the plant is only a few pixels high and goes away
 #define FOLIAGE_SMALL_SIZE	48.0f	// r_foliage_density thins out models up to this radius
+#define FOLIAGE_BEND_SIZE	64.0f	// plants up to this radius are pushed aside
 #define FOLIAGE_SHADOW_SIZE	16.0f	// flowers and grass with a smaller radius don't cast shadows
 #define FOLIAGE_LOD_BLEND	0.15f	// share of a level where it changes to the next one
 #define FOLIAGE_MAX_LODS	4		// meshes of one model, the flat image comes on top
@@ -76,6 +77,7 @@ struct foliage_instance_t
 
 struct foliage_mesh_t
 {
+	bool		bends = false;
 	TextureHandle	diffuse;
 	TextureHandle	normals;		// flat image only
 	uint32_t		firstIndex = 0;
@@ -529,6 +531,12 @@ static std::unique_ptr<foliage_model_t> R_LoadFoliageModel( const char *name )
 	model->center = ( mins + maxs ) * 0.5f;
 	for( const foliage_vert_t &vert : verts )
 		model->radius = Q_max( model->radius, ( vert.position - model->center ).Length( ));
+	// bushes and smaller give way to those who walk through them
+	for( auto &lod : model->lods )
+	{
+		for( foliage_mesh_t &mesh : lod )
+			mesh.bends = model->radius <= FOLIAGE_BEND_SIZE;
+	}
 
 	// leave a border around the images, the mipmaps mix the neighbors
 	side *= 1.05f;
@@ -977,6 +985,9 @@ static word R_FoliageShader( foliage_mesh_t &mesh, bool impostor, bool fade, int
 		GL_AddShaderDirective( options, "FOLIAGE_IMPOSTOR" );
 	if( fade )
 		GL_AddShaderDirective( options, "FOLIAGE_FADE" );
+	// plants which one walks through give way, trees don't
+	if( mesh.bends && !impostor )
+		GL_AddShaderDirective( options, "FOLIAGE_BENDS" );
 
 	switch( pass )
 	{

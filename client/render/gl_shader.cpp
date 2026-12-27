@@ -301,6 +301,7 @@ static uniformTable_t glsl_uniformTable[] =
 { "u_RefractScale",		UT_REFRACTSCALE,		0 },
 { "u_ReflectScale",		UT_REFLECTSCALE,		0 },
 { "u_SwayHeight",		UT_SWAYHEIGHT,			0 },
+{ "u_Pushers",		UT_PUSHERS,		0 },
 { "u_AberrationScale",	UT_ABERRATIONSCALE,		0 },
 { "u_BoxMins",		UT_BOXMINS,		0 },
 { "u_BoxMaxs",		UT_BOXMAXS,		0 },

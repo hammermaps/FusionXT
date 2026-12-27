@@ -26,6 +26,10 @@ attribute vec4	attr_LightNums1;	// per instance: cosine and sine of the yaw, fad
 uniform vec3	u_ViewOrigin;
 uniform float	u_RealTime;
 
+#if defined( FOLIAGE_BENDS ) && !defined( FOLIAGE_SHADOW )
+#include "pushers.h"
+#endif
+
 vec3 FoliageRotate( const in vec3 v )
 {
 	return vec3( v.x * attr_LightNums1.x - v.y * attr_LightNums1.y, v.x * attr_LightNums1.y + v.y * attr_LightNums1.x, v.z );
@@ -55,7 +59,11 @@ vec3 FoliagePosition( out vec2 texCoord )
 	vec2 sway = sin( vec2( 1.3, 1.1 ) * u_RealTime + attr_LightNums1.w + vec2( 0.0, 1.7 ));
 	position.xy += sway * 0.01 * max( attr_Position.z, 0.0 );
 #endif
-	return position * attr_LightNums0.w + attr_LightNums0.xyz;
+	position = position * attr_LightNums0.w + attr_LightNums0.xyz;
+#if defined( FOLIAGE_BENDS ) && !defined( FOLIAGE_SHADOW )
+	position += PushPlant( position, clamp( attr_Position.z * attr_LightNums0.w, 0.0, 32.0 ));
+#endif
+	return position;
 }
 #endif//GLSL_SHADER_VERTEX
 

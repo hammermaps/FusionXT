@@ -16,6 +16,7 @@ GNU General Public License for more details.
 #include "const.h"
 #include "mathlib.h"
 #include "grassdata.h"
+#include "pushers.h"
 #if defined( APPLY_WEATHER )
 #include "weather_surface.h"
 #endif
@@ -84,6 +85,8 @@ void main( void )
 	}
 
 	vec4 worldpos = u_ModelMatrix * position;
+	if( bool( vertexID == 1 || vertexID == 2 ))
+		worldpos.xyz += PushPlant( worldpos.xyz, min( attr_Position.w * scale, 32.0 ));
 	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
 	var_TexDiffuse = GetTexCoordsForVertex( vertexNum );
 	gl_ClipVertex = gl_ModelViewMatrix * worldpos;

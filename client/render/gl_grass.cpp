@@ -17,6 +17,7 @@ GNU General Public License for more details.
 #include "gl_local.h"
 #include "gl_world.h"
 #include "gl_grass.h"
+#include "gl_pushers.h"
 #include "gl_gpu_timer.h"
 #include "gl_shader.h"
 #include "gl_cvars.h"
@@ -820,6 +821,9 @@ bool R_SetSceneUniform( uniform_t *u )
 		break;
 	case UT_LIGHTSTYLEVALUES:
 		u->SetValue( &tr.lightstyle[0], MAX_LIGHTSTYLES );
+		break;
+	case UT_PUSHERS:
+		u->SetValue( R_GetPushers(), MAX_PUSHERS );
 		break;
 	case UT_REALTIME:
 		u->SetValue( (float)tr.time );
