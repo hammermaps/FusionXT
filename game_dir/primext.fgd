@@ -678,6 +678,7 @@
 	]
 	delay(string) : "Delay before fire" : "0"
 	gibmodel(studio) : "Gib Model" : ""
+	respawn(string) : "Come back after (seconds)" : "" : "Empty or 0: broken for good"
 	spawnobject(choices) : "Spawn On Break" : 0 =
 	[
 		0: "Nothing"

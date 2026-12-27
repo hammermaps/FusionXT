@@ -45,3 +45,13 @@ A brush entity representing a destructible object.
 - **`Only explosions`** - Nothing else breaks it. Not for `func_pushable`
 - **`Not solid`** - Can be walked through
 - **`Smoking gibs`**, **`Transparent gibs`**
+
+## Coming back
+
+With `respawn <seconds>` a broken object is not removed. It is invisible and passable, its state is DEAD, and after
+the time it is back with full health, without bullet holes, at its place. It waits as long as a living player or
+monster stands there. Firing it with "on" brings it back at once (if the place is free). Each time it breaks it
+throws its pieces, fires its target and drops its `spawnobject` again. A saved game keeps all of this.
+
+Entities parented to it stay where they are while it is broken. A breakable made by a `pushablemaker` counts as
+gone for the maker each time it breaks.

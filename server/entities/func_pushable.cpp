@@ -21,6 +21,7 @@
 */
 #include "func_pushable.h"
 #include "entity_sounds.h"
+#include "player.h"
 
 extern cvar_t g_physics_pushables;
 
@@ -29,6 +30,8 @@ constexpr float k_PushableDensity = MetricDensityToEngine( 500.0f );
 
 BEGIN_DATADESC( CPushable )
 	DEFINE_FIELD( m_maxSpeed, FIELD_FLOAT ),
+	DEFINE_FIELD( m_vecSpawnOrigin, FIELD_VECTOR ),
+	DEFINE_FIELD( m_vecSpawnAngles, FIELD_VECTOR ),
 	DEFINE_FIELD( m_soundTime, FIELD_TIME ),
 	DEFINE_FIELD( m_fPhysics, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flDensity, FIELD_FLOAT ),
@@ -67,6 +70,9 @@ void CPushable :: Spawn( void )
 	origin.z += 1; // Pick up off of the floor
 	UTIL_SetOrigin( this, origin );
 
+	m_vecSpawnOrigin = origin;
+	m_vecSpawnAngles = GetLocalAngles();
+
 	if( SpawnBody( ))
 		return;
 
@@ -75,6 +81,58 @@ void CPushable :: Spawn( void )
 	m_soundTime = 0;
 
 	m_pUserData = WorldPhysic->CreateKinematicBodyFromEntity( this );
+}
+
+
+void CPushable::MakeSolid( void )
+{
+	pev->takedamage = FBitSet( pev->spawnflags, SF_BREAK_TRIGGER_ONLY ) ? DAMAGE_NO : DAMAGE_YES;
+	pev->movetype = MOVETYPE_PUSHSTEP;
+	pev->solid = FBitSet( pev->spawnflags, SF_PUSH_BSPCOLLISION ) ? SOLID_BSP : SOLID_BBOX;
+	SetBits( pev->flags, FL_FLOAT );
+	RelinkEntity( TRUE );
+
+	if( !SpawnBody( ))
+		m_pUserData = WorldPhysic->CreateKinematicBodyFromEntity( this );
+}
+
+void CPushable::Vanish( void )
+{
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBasePlayer *pPlayer = static_cast<CBasePlayer *>( UTIL_PlayerByIndex( i ));
+		if( pPlayer && pPlayer->m_pHoldableItem == this )
+			pPlayer->DropHoldableItem();
+	}
+
+	SetAbsVelocity( g_vecZero );
+	SetAbsAvelocity( g_vecZero );
+	pev->movetype = MOVETYPE_NONE;
+	BaseClass::Vanish();
+}
+
+void CPushable::Reappear( void )
+{
+	if( m_hParent == NULL )
+	{
+		SetLocalAngles( m_vecSpawnAngles );
+		UTIL_SetOrigin( this, m_vecSpawnOrigin );
+	}
+	ClearGroundEntity();
+	BaseClass::Reappear();
+}
+
+// where it will be, not where it broke
+void CPushable::RespawnBox( Vector &mins, Vector &maxs )
+{
+	if( m_hParent != NULL )
+	{
+		BaseClass::RespawnBox( mins, maxs );
+		return;
+	}
+
+	mins = m_vecSpawnOrigin + pev->mins;
+	maxs = m_vecSpawnOrigin + pev->maxs;
 }
 
 

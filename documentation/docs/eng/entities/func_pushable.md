@@ -26,3 +26,8 @@ A brush entity that the player pushes by walking against it and pulls with the U
 - `sv_physics_pushables 1` turns every pushable with an origin brush into a PhysX body, to try it out on a map. The setting isn't saved.
 
 The map `push_test.map` in the example maps shows both kinds.
+
+## Coming back
+
+A breakable pushable (flag 128) takes `respawn <seconds>` as [func_breakable](func_breakable.md) does. It comes back
+where it started, not where it broke; a PhysX body is made anew. A player who holds it lets go when it breaks.

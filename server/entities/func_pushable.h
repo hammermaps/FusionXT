@@ -39,7 +39,7 @@ public:
 	virtual float GetDensity( void ) const { return m_flDensity; }
 
 	virtual int ObjectCaps( void );
-	STATE GetState( void ) { return FBitSet( pev->spawnflags, SF_PUSH_LOCKED ) ? STATE_OFF : STATE_ON; }
+	STATE GetState( void ) { return pev->deadflag == DEAD_DEAD ? STATE_DEAD : FBitSet( pev->spawnflags, SF_PUSH_LOCKED ) ? STATE_OFF : STATE_ON; }
 
 	inline float MaxSpeed( void ) { return m_maxSpeed; }
 	
@@ -49,6 +49,14 @@ public:
 	
 	DECLARE_DATADESC();
 
+protected:
+	void	MakeSolid( void ) override;
+	void	Vanish( void ) override;
+	void	Reappear( void ) override;
+	void	RespawnBox( Vector &mins, Vector &maxs ) override;
+
+public:
+	Vector	m_vecSpawnOrigin, m_vecSpawnAngles;	// to come back with "respawn"
 	float	m_maxSpeed;
 	float	m_soundTime;
 	BOOL	m_fPhysics;	// simulated by PhysX: tilts, stacks and falls from edges

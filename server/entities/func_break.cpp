@@ -81,7 +81,12 @@ const char *CBreakable::pSpawnObjects[MAX_SPAWN_OBJECTS] =
 void CBreakable::KeyValue( KeyValueData* pkvd )
 {
 	// UNDONE_WC: explicitly ignoring these fields, but they shouldn't be in the map file!
-	if (FStrEq(pkvd->szKeyName, "explosion"))
+	if( FStrEq( pkvd->szKeyName, "respawn" ))
+	{
+		m_flRespawn = Q_atof( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "explosion"))
 	{
 		if (!stricmp(pkvd->szValue, "directed") || !strcmp(pkvd->szValue, "1"))
 			m_Explosion = expDirected;
@@ -197,7 +202,10 @@ BEGIN_DATADESC( CBreakable )
 	DEFINE_KEYFIELD( m_bitsAcceptedDamage, FIELD_INTEGER, "damagetype" ),
 	DEFINE_KEYFIELD( m_fDamagedTexture, FIELD_BOOLEAN, "switch_texture_when_damaged" ),
 	DEFINE_KEYFIELD( m_fSparkWhenHit, FIELD_BOOLEAN, "spark_when_hit" ),
+	DEFINE_KEYFIELD( m_flRespawn, FIELD_FLOAT, "respawn" ),
+	DEFINE_FIELD( m_flSpawnHealth, FIELD_FLOAT ),
 	DEFINE_FUNCTION( BreakTouch ),
+	DEFINE_FUNCTION( RespawnThink ),
 	DEFINE_FUNCTION( Die ),
 END_DATADESC()
 
@@ -205,17 +213,13 @@ void CBreakable::Spawn( void )
 {
 	Precache( );    
 
-	if( FBitSet( pev->spawnflags, SF_BREAK_TRIGGER_ONLY ) )
-		pev->takedamage	= DAMAGE_NO;
-	else
-		pev->takedamage	= DAMAGE_YES;
-  
 	const bool passable = FBitSet( pev->spawnflags, SF_BREAK_NOT_SOLID ) && !IsPushable();
 
 	pev->solid = passable ? SOLID_NOT : SOLID_BSP;
 	pev->movetype = MOVETYPE_PUSH;
 	if( pev->max_health <= 0.0f )
 		pev->max_health = pev->health;
+	m_flSpawnHealth = pev->health;
 
 	SET_MODEL( edict(), GetModel() );//set size and link into world.
 
@@ -232,19 +236,86 @@ void CBreakable::Spawn( void )
 		pev->playerclass = 1;
 	}
 
-	SetTouch( &CBreakable::BreakTouch );
-	if ( FBitSet( pev->spawnflags, SF_BREAK_TRIGGER_ONLY ) )		// Only break on trigger
-		SetTouch( NULL );
-
 	// Flag unbreakable glass as "worldbrush" so it will block ALL tracelines
 	if ( !IsBreakable() && pev->rendermode != kRenderNormal )
 		pev->flags |= FL_WORLDBRUSH;
 
-	if( IsPushable() || passable ) return;
+	if( IsPushable( ))
+	{
+		// the pushable makes its own body and movement
+		pev->takedamage = FBitSet( pev->spawnflags, SF_BREAK_TRIGGER_ONLY ) ? DAMAGE_NO : DAMAGE_YES;
+		return;
+	}
+
+	MakeSolid();
+}
+
+void CBreakable::MakeSolid( void )
+{
+	const bool passable = FBitSet( pev->spawnflags, SF_BREAK_NOT_SOLID );
+	const bool triggerOnly = FBitSet( pev->spawnflags, SF_BREAK_TRIGGER_ONLY );
+
+	pev->takedamage = triggerOnly ? DAMAGE_NO : DAMAGE_YES;
+	pev->solid = passable ? SOLID_NOT : SOLID_BSP;
+
+	if( triggerOnly )
+		SetTouch( NULL );
+	else SetTouch( &CBreakable::BreakTouch );
+
+	if( passable )
+		return;
 
 	if( m_hParent )
 		m_pUserData = WorldPhysic->CreateKinematicBodyFromEntity( this );
 	else m_pUserData = WorldPhysic->CreateStaticBodyFromEntity( this );
+}
+
+void CBreakable::Vanish( void )
+{
+	SetTouch( NULL );
+	pev->solid = SOLID_NOT;
+	pev->effects |= EF_NODRAW;
+	m_iActorType = ACTOR_INVALID;	// a saved game must not bring the body back
+	RelinkEntity();
+}
+
+void CBreakable::Reappear( void )
+{
+	pev->health = m_flSpawnHealth;
+	pev->deadflag = DEAD_NO;
+	pev->effects &= ~EF_NODRAW;
+	m_hKiller = NULL;
+
+	// the holes belong to the broken one
+	MESSAGE_BEGIN( MSG_ALL, gmsgKillDecals );
+		WRITE_ENTITY( entindex( ));
+	MESSAGE_END();
+
+	MakeSolid();
+	UpdateDamagedTexture();
+	RelinkEntity( TRUE );
+}
+
+void CBreakable::RespawnThink( void )
+{
+	Vector mins, maxs;
+	RespawnBox( mins, maxs );
+
+	// standing next to it is fine
+	CBaseEntity *list[32];
+	const int count = UTIL_EntitiesInBox( list, ARRAYSIZE( list ), mins + Vector( 2, 2, 2 ), maxs - Vector( 2, 2, 2 ), FL_MONSTER | FL_CLIENT );
+
+	for( int i = 0; i < count; i++ )
+	{
+		if( list[i] != this && list[i]->IsAlive( ))
+		{
+			SetNextThink( 1.0f );
+			return;
+		}
+	}
+
+	SetThink( NULL );
+	Reappear();
 }
 
 const char *CBreakable::pSoundsWood[] = 
@@ -570,6 +641,17 @@ void CBreakable::BreakTouch( CBaseEntity *pOther )
 // Break when triggered
 void CBreakable::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
+	if( pev->deadflag == DEAD_DEAD )
+	{
+		// "on" brings it back before its time
+		if( m_flRespawn > 0.0f && useType == USE_ON )
+		{
+			SetThink( &CBreakable::RespawnThink );
+			SetNextThink( 0.01f );
+		}
+		return;
+	}
+
 	if ( IsBreakable() )
 	{
 		Vector angles = GetLocalAngles();
@@ -807,6 +889,10 @@ void CBreakable::Die( void )
 	CBaseEntity *pEntity = NULL;
 	int gibFlags = GibFlags( m_Material );
 
+	// its own targets may fire it again
+	if( pev->deadflag == DEAD_DEAD )
+		return;
+
 	if( FBitSet( pev->spawnflags, SF_BREAK_SMOKE_TRAILS ))
 		gibFlags |= BREAK_SMOKE;
 	if( FBitSet( pev->spawnflags, SF_BREAK_TRANSPARENT_GIBS ))
@@ -866,7 +952,8 @@ void CBreakable::Die( void )
 	}
 
 	// Don't fire something that could fire myself
-	pev->targetname = 0;
+	if( m_flRespawn <= 0.0f )
+		pev->targetname = 0;
 
 	pev->solid = SOLID_NOT;
 	// Fire targets on break
@@ -877,8 +964,17 @@ void CBreakable::Die( void )
 		pActivator = m_hKiller;
 	SUB_UseTargets( pActivator, USE_TOGGLE, 0 );
 
-	SetThink( &CBaseEntity::SUB_Remove );
-	SetNextThink( 0.1 );
+	if( m_flRespawn > 0.0f )
+	{
+		Vanish();
+		SetThink( &CBreakable::RespawnThink );
+		SetNextThink( m_flRespawn );
+	}
+	else
+	{
+		SetThink( &CBaseEntity::SUB_Remove );
+		SetNextThink( 0.1 );
+	}
 
 	if ( m_iszSpawnObject )
 		CBaseEntity::Create( (char *)STRING(m_iszSpawnObject), VecBModelOrigin(pev), GetAbsAngles(), edict() );

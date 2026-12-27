@@ -72,7 +72,9 @@ public:
 	const char *DamageDecal( int bitsDamageType );
 
 	void Die( void );
-	virtual int ObjectCaps( void ) { return (CBaseEntity :: ObjectCaps() & ~FCAP_ACROSS_TRANSITION); }
+	// a broken one with "respawn" is not there, it can't be used either
+	virtual int ObjectCaps( void ) { return pev->deadflag == DEAD_DEAD ? 0 : (CBaseEntity :: ObjectCaps() & ~FCAP_ACROSS_TRANSITION); }
+	void RespawnThink( void );
 
 	inline BOOL Explodable( void ) { return ExplosionMagnitude() > 0; }
 	inline int ExplosionMagnitude( void ) { return pev->impulse; }
@@ -114,7 +116,16 @@ public:
 	int	m_bitsAcceptedDamage;	// 0 = every type
 	BOOL	m_fDamagedTexture;	// alternate texture with half of the health or less
 	BOOL	m_fSparkWhenHit;
+	float	m_flRespawn;	// seconds until it comes back, 0: it is removed
+
+protected:
+	virtual void MakeSolid( void );	// the state of the spawned entity
+	virtual void Vanish( void );	// broken, but it comes back
+	virtual void Reappear( void );
+	virtual void RespawnBox( Vector &mins, Vector &maxs ) { mins = pev->absmin; maxs = pev->absmax; }
 
 private:
+	float	m_flSpawnHealth;
+
 	void UpdateDamagedTexture( void );
 };
