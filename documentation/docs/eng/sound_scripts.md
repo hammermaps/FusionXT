@@ -24,7 +24,7 @@ Every value is optional. What the file does not set keeps its default.
 
 | Key | Values |
 | --- | --- |
-| `waves` | Up to 10 files below `sound/`, one is picked at random. A name without `/` and `.` is a group of `sentences.txt` (`"SLV_IDLE"`), a name with `!` is a single sentence (`"!HG_ALERT0"`). An empty list silences the sound. |
+| `waves` | Up to 10 files below `sound/`, one is picked at random. A name without `/` and `.` is a group of `sentences.json` (`"SLV_IDLE"`), a name with `!` is a single sentence (`"!HG_ALERT0"`). An empty list silences the sound. |
 | `channel` | `auto`, `weapon`, `voice`, `item`, `body` or `static`. A new sound on the same channel of an entity stops the old one. |
 | `volume` | 0 to 1 |
 | `attenuation` | How fast the sound gets quieter with the distance: `none` (heard everywhere), `norm`, `static`, `idle` (heard only nearby), or a number from 0 to 4 |

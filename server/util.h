@@ -584,16 +584,8 @@ extern DLL_GLOBAL int		g_iXashEngineBuildNumber;	// may be 0 for old versions or
 // Sound Utilities
 
 // sentence groups
-#define CBSENTENCENAME_MAX		32
-#define CVOXFILESENTENCEMAX		4096		// max number of sentences in game. NOTE: this must match
-						// MAX_SENTENCES in engine\vox.h!!!
-
-extern char gszallsentencenames[CVOXFILESENTENCEMAX][CBSENTENCENAME_MAX];
-extern int gcallsentences;
-
-int USENTENCEG_Pick(int isentenceg, char *szfound);
-int USENTENCEG_PickSequential(int isentenceg, char *szfound, int ipick, int freset);
-void USENTENCEG_InitLRU(unsigned char *plru, int count);
+// name of the sentence with this number, see sound/sentences.json
+const char *SENTENCEG_Name( int index );
 
 void SENTENCEG_Init();
 void SENTENCEG_Stop(edict_t *entity, int isentenceg, int ipick);

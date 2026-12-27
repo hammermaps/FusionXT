@@ -20,3 +20,4 @@ convert()
 }
 
 convert materials sound/materials
+convert sentences sound/sentences

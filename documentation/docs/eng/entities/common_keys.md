@@ -324,8 +324,8 @@ Includes [Recharger](#recharger), [Angles](#angles), [Reflection](#reflection).
 | --- | --- | --- | --- |
 | `locked_sound_override` | sound | Locked sound file. Instead of the number |  |
 | `unlocked_sound_override` | sound | Unlocked sound file. Instead of the number |  |
-| `locked_sentence_override` | string | Locked sentence group. Name of a group in sentences.txt |  |
-| `unlocked_sentence_override` | string | Unlocked sentence group. Name of a group in sentences.txt |  |
+| `locked_sentence_override` | string | Locked sentence group. Name of a group in sentences.json |  |
+| `unlocked_sentence_override` | string | Unlocked sentence group. Name of a group in sentences.json |  |
 
 ## Monster
 

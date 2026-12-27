@@ -302,6 +302,8 @@ done
 MOD="$MOD" "$ROOT/scripts/stage_featureful.sh"
 
 # Data of Half-Life: Opposing Force for tests, only if the game is installed.
+# the following stages append the sentences of the other games
+MOD="$MOD" "$ROOT/scripts/stage_json_data.sh"
 MOD="$MOD" "$ROOT/scripts/stage_opfor.sh"
 MOD="$MOD" "$ROOT/scripts/stage_bshift.sh"
 MOD="$MOD" "$ROOT/scripts/stage_extra_mods.sh"

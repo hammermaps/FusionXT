@@ -44,22 +44,7 @@ while IFS= read -r -d '' file; do
 done < <(cd "$SRC" && find models sound sprites -type f -iregex '.*\.\(mdl\|wav\|spr\)' -print0)
 # Sentences: what the own file doesn't know at all is appended (Rosenberg ...). Groups are
 # only taken as a whole, the ones which exist already stay as they are.
-if [ -f "$SRC/sound/sentences.txt" ] && [ -f "$MOD/primext/sound/sentences.txt" ]; then
-	python3 -I - "$SRC/sound/sentences.txt" "$MOD/primext/sound/sentences.txt" <<'PY'
-import re, sys
-
-def entries(path):
-	for line in open(path, 'rb').read().splitlines():
-		words = line.split()
-		if words and not words[0].startswith(b'//'):
-			yield re.sub(rb'\d+$', b'', words[0]).upper(), line
-
-known = {group for group, line in entries(sys.argv[2])}
-new = [line for group, line in entries(sys.argv[1]) if group not in known]
-if new:
-	with open(sys.argv[2], 'ab') as out:
-		out.write(b'\n// appended by stage_bshift.sh from Blue Shift\n' + b'\n'.join(new) + b'\n')
-print(f'Blue Shift: {len(new)} sentences appended')
-PY
+if [ -f "$SRC/sound/sentences.txt" ] && [ -f "$MOD/primext/sound/sentences.json" ]; then
+	python3 -I "$ROOT/scripts/txt_to_json.py" append-sentences "$MOD/primext/sound/sentences.json" "$SRC/sound/sentences.txt" "Blue Shift"
 fi
 echo "Blue Shift: $copied files copied, $kept already there (from $SRC)"

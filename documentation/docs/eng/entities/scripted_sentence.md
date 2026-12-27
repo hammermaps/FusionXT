@@ -1,6 +1,6 @@
 ﻿# scripted_sentence
 
-This entity makes a monster speak a sentence. Available sentences are listed in `sound\sentences.txt`.
+This entity makes a monster speak a sentence. Available sentences are listed in `sound/sentences.json`.
 
 ## Properties
 

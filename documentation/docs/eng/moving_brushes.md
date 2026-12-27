@@ -36,7 +36,7 @@ Dead bodies never stop a moving brush.
 - **`noise1`**, **`noise2`**, **`noise3`** (doors) - Files for the movement, the stop and the stop of the way back. They have priority over `movesnd`, `stopsnd` and `returnstopsnd`
 - **`noise`** (buttons) - File instead of `sounds`
 - **`locked_sound_override`**, **`unlocked_sound_override`** - Files instead of the numbers
-- **`locked_sentence_override`**, **`unlocked_sentence_override`** - Groups of `sentences.txt` instead of the numbers
+- **`locked_sentence_override`**, **`unlocked_sentence_override`** - Groups of `sentences.json` instead of the numbers
 
 ## Doors
 

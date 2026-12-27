@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Converts text data of Half-Life and its mods into the JSON files of PrimeXT.
 
-  txt_to_json.py <materials|liquids|grass|decals|particles|landscapes|foliage> <file.txt> [file.json]
+  txt_to_json.py <materials|liquids|grass|decals|particles|landscapes|foliage|sentences> <file.txt> [file.json]
+  txt_to_json.py append-sentences <sentences.json> <file.txt> <label> [group prefix ...]
 """
 import json
 import re
@@ -157,10 +158,46 @@ def foliage(text):
 	return result
 
 
-CONVERTERS = {'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
+def sentence_entries(text):
+	"""(name, words) of the lines which are sentences"""
+	for line in text.splitlines():
+		words = line.split('//')[0].split(None, 1)
+		if len(words) == 2 and words[0][0].isalpha():
+			yield words[0], words[1].strip().replace('\\', '/').replace('"', '')
+
+
+def sentences(text):
+	result = {}
+	for name, words in sentence_entries(text):
+		result.setdefault(name, words)	# the first one of a name is found
+	return {'sentences': result}
+
+
+CONVERTERS = {'sentences': sentences, 'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
+
+
+def append_sentences(target, source, label, prefixes):
+	"""Adds the groups of a mod which the file doesn't know at all, as a whole."""
+	with open(target, encoding='utf-8') as file:
+		known = json.loads(''.join(l for l in file if not l.lstrip().startswith('//')))['sentences']
+	groups = {re.sub(r'\d+$', '', name).upper() for name in known}
+	with open(source, encoding='latin-1') as file:
+		new = {}
+		for name, words in sentence_entries(file.read()):
+			group = re.sub(r'\d+$', '', name).upper()
+			if group not in groups and (not prefixes or group.startswith(tuple(prefixes))) and name not in known:
+				new.setdefault(name, words)
+	if new:
+		known.update(new)
+		with open(target, 'w', encoding='utf-8') as file:
+			file.write(json.dumps({'sentences': known}, indent='\t', ensure_ascii=False) + '\n')
+	print(f'{label}: {len(new)} sentences appended')
 
 
 def main():
+	if len(sys.argv) >= 5 and sys.argv[1] == 'append-sentences':
+		append_sentences(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:])
+		return
 	if len(sys.argv) not in (3, 4) or sys.argv[1] not in CONVERTERS:
 		sys.exit(__doc__)
 	with open(sys.argv[2], encoding='latin-1') as source:

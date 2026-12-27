@@ -17,7 +17,7 @@ ba 0 115 255
 
 ## Texts
 
-Each line of `sound/captions.txt` has the name of the sentence from `sound/sentences.txt`, the speaker and the text:
+Each line of `sound/captions.txt` has the name of the sentence from `sound/sentences.json`, the speaker and the text:
 
 ```
 // comment

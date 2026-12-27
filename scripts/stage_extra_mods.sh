@@ -18,10 +18,10 @@ if [ ! -d "$MOD/primext" ]; then
 	exit 1
 fi
 
-python3 -I - "$ROOT/external" "$MOD" <<'PY'
-import fnmatch, os, re, struct, sys
+python3 -I - "$ROOT/external" "$MOD" "$ROOT/scripts/txt_to_json.py" <<'PY'
+import fnmatch, os, re, struct, subprocess, sys, tempfile
 
-external, mod = sys.argv[1:]
+external, mod = sys.argv[1:3]
 MODS = (
 	# folder, wanted files (small letters), sentence groups
 	('asheep', ('sound/barniel/*.wav', 'sound/kate/*.wav', 'sound/common/kick.wav', 'sound/common/punch.wav',
@@ -69,13 +69,8 @@ def files(root):
 			found[os.path.relpath(path, root).replace(os.sep, '/').lower()] = lambda path=path: open(path, 'rb').read()
 	return found
 
-def entries(data):
-	for line in data.splitlines():
-		words = line.split()
-		if words and not words[0].startswith(b'//'):
-			yield re.sub(rb'\d+$', b'', words[0]).upper(), line
-
-sentences = os.path.join(mod, 'primext/sound/sentences.txt')
+converter = sys.argv[3]
+sentences = os.path.join(mod, 'primext/sound/sentences.json')
 for folder, wanted, groups in MODS:
 	root = os.path.join(external, folder)
 	if not os.path.isdir(root):
@@ -93,15 +88,11 @@ for folder, wanted, groups in MODS:
 		with open(target, 'wb') as out:
 			out.write(read())
 		copied += 1
-	added = 0
 	if 'sound/sentences.txt' in source and os.path.isfile(sentences):
-		known = {group for group, line in entries(open(sentences, 'rb').read())}
-		new = [line for group, line in entries(source['sound/sentences.txt']())
-			if group.startswith(groups) and group not in known]
-		if new:
-			with open(sentences, 'ab') as out:
-				out.write(b'\n// appended by stage_extra_mods.sh from ' + folder.encode() + b'\n' + b'\n'.join(new) + b'\n')
-		added = len(new)
+		with tempfile.NamedTemporaryFile(suffix='.txt') as out:
+			out.write(source['sound/sentences.txt']())
+			out.flush()
+			subprocess.run([sys.executable, '-I', converter, 'append-sentences', sentences, out.name, folder, *[g.decode() for g in groups]], check=True)
 	# display sheets named like ours but with other pictures get a name of their own, the texts of the weapons follow
 	renamed = 0
 	prefix = 'as' if folder == 'asheep' else 'dc'
@@ -122,5 +113,5 @@ for folder, wanted, groups in MODS:
 			with open(target, 'wb') as out:
 				out.write(text)
 			renamed += 1
-	print(f'{folder}: {copied} files copied, {added} sentences appended, {renamed} display texts adjusted')
+	print(f'{folder}: {copied} files copied, {renamed} display texts adjusted')
 PY

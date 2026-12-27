@@ -2558,9 +2558,8 @@ void CBasePlayer::CheckSuitUpdate()
 			{
 				// play sentence number
 
-				char sentence[CBSENTENCENAME_MAX+1];
-				strcpy(sentence, "!");
-				strcat(sentence, gszallsentencenames[isentence]);
+				char sentence[64];
+				Q_snprintf( sentence, sizeof( sentence ), "!%s", SENTENCEG_Name( isentence ));
 				EMIT_SOUND_SUIT(ENT(pev), sentence);
 			}
 			else

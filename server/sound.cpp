@@ -27,6 +27,9 @@
 #include "gamerules.h"
 #include "material.h"
 #include "user_messages.h"
+#include "sentence_set.h"
+#include <string>
+#include <vector>
 
 
 // ==================== GENERIC AMBIENT SOUND ======================================
@@ -1216,52 +1219,39 @@ void CTriggerSound :: Spawn( void )
 
 // ==================== SENTENCE GROUPS, UTILITY FUNCTIONS  ======================================
 
-#define CSENTENCE_LRU_MAX	64		// max number of elements per sentence group
-
 // group of related sentences
-
-typedef struct sentenceg
+struct SENTENCEG
 {
-	char szgroupname[CBSENTENCENAME_MAX];
+	std::string name;
 	int count;
-	unsigned char rgblru[CSENTENCE_LRU_MAX];
+	std::vector<int> lru;	// -1: was taken
+};
 
-} SENTENCEG;
-
-#define CSENTENCEG_MAX	4096		// max number of sentence groups
-// globals
-
-SENTENCEG rgsentenceg[CSENTENCEG_MAX];
+static std::vector<SENTENCEG> rgsentenceg;
+static std::vector<std::string> g_sentenceNames;	// the place is the number of the sentence
 int fSentencesInit = FALSE;
 
-char gszallsentencenames[CVOXFILESENTENCEMAX][CBSENTENCENAME_MAX];
-int gcallsentences = 0;
+const char *SENTENCEG_Name( int index )
+{
+	return ( index >= 0 && index < (int)g_sentenceNames.size( )) ? g_sentenceNames[index].c_str() : "";
+}
+
+static SENTENCEG *SENTENCEG_Group( int isentenceg )
+{
+	if( !fSentencesInit || isentenceg < 0 || isentenceg >= (int)rgsentenceg.size( ))
+		return NULL;
+	return &rgsentenceg[isentenceg];
+}
 
 // randomize list of sentence name indices
-
-void USENTENCEG_InitLRU(unsigned char *plru, int count)
+void USENTENCEG_InitLRU( std::vector<int> &lru, int count )
 {
-	int i, j, k;
-	unsigned char temp;
-	
-	if (!fSentencesInit)
-		return;
+	lru.resize( count );
+	for( int i = 0; i < count; i++ )
+		lru[i] = i;
 
-	if (count > CSENTENCE_LRU_MAX)
-		count = CSENTENCE_LRU_MAX;
-
-	for (i = 0; i < count; i++)
-		plru[i] = (unsigned char) i;
-
-	// randomize array
-	for (i = 0; i < (count * 4); i++)
-	{
-		j = RANDOM_LONG(0,count-1);
-		k = RANDOM_LONG(0,count-1);
-		temp = plru[j];
-		plru[j] = plru[k];
-		plru[k] = temp;
-	}
+	for( int i = 0; i < count * 4; i++ )
+		std::swap( lru[RANDOM_LONG( 0, count - 1 )], lru[RANDOM_LONG( 0, count - 1 )] );
 }
 
 // ignore lru. pick next sentence from sentence group. Go in order until we hit the last sentence, 
@@ -1270,41 +1260,17 @@ void USENTENCEG_InitLRU(unsigned char *plru, int count)
 // ipick 'next' is returned.  
 // return of -1 indicates an error.
 
-int USENTENCEG_PickSequential(int isentenceg, char *szfound, int ipick, int freset)
+int USENTENCEG_PickSequential(int isentenceg, char *szfound, int size, int ipick, int freset)
 {
-	char *szgroupname;
-	unsigned char count;
-	char sznum[8];
-	
-	if (!fSentencesInit)
+	const SENTENCEG *group = SENTENCEG_Group( isentenceg );
+	if( !group || group->count == 0 )
 		return -1;
 
-	if (isentenceg < 0)
-		return -1;
-
-	szgroupname = rgsentenceg[isentenceg].szgroupname;
-	count = rgsentenceg[isentenceg].count;
-	
-	if (count == 0)
-		return -1;
-
+	const int count = group->count;
 	if (ipick >= count)
 		ipick = count-1;
 
-	strcpy(szfound, "!");
-	strcat(szfound, szgroupname);
-	sprintf(sznum, "%d", ipick);
-	strcat(szfound, sznum);
-	
-	if (ipick >= count)
-	{
-		if (freset)
-			// reset at end of list
-			return 0;
-		else
-			return count;
-	}
-
+	Q_snprintf( szfound, size, "!%s%d", group->name.c_str(), ipick );
 	return ipick + 1;
 }
 
@@ -1318,97 +1284,27 @@ int USENTENCEG_PickSequential(int isentenceg, char *szfound, int ipick, int fres
 // actually the size of the list.  Returns ipick, the ordinal
 // of the picked sentence within the group.
 
-int USENTENCEG_Pick(int isentenceg, char *szfound)
+int USENTENCEG_Pick(int isentenceg, char *szfound, int size)
 {
-	char *szgroupname;
-	unsigned char *plru;
-	unsigned char i;
-	unsigned char count;
-	char sznum[8];
-	unsigned char ipick;
-	int ffound = FALSE;
-	
-	if (!fSentencesInit)
+	SENTENCEG *group = SENTENCEG_Group( isentenceg );
+	if( !group || group->count == 0 )
 		return -1;
 
-	if (isentenceg < 0)
-		return -1;
-
-	szgroupname = rgsentenceg[isentenceg].szgroupname;
-	count = rgsentenceg[isentenceg].count;
-	plru = rgsentenceg[isentenceg].rgblru;
-
-	while (!ffound)
+	// the second round takes from a new list
+	for( int round = 0; round < 2; round++ )
 	{
-		for (i = 0; i < count; i++)
-			if (plru[i] != 0xFF)
-			{
-				ipick = plru[i];
-				plru[i] = 0xFF;
-				ffound = TRUE;
-				break;
-			}
-
-		if (!ffound)
-			USENTENCEG_InitLRU(plru, count);
-		else
+		for( int &entry : group->lru )
 		{
-			strcpy(szfound, "!");
-			strcat(szfound, szgroupname);
-			sprintf(sznum, "%d", ipick);
-			strcat(szfound, sznum);
+			if( entry < 0 )
+				continue;
+			const int ipick = entry;
+			entry = -1;
+			Q_snprintf( szfound, size, "!%s%d", group->name.c_str(), ipick );
 			return ipick;
 		}
+		USENTENCEG_InitLRU( group->lru, group->count );
 	}
 	return -1;
-}
-
-static char *memfgets(byte *pMemFile, int fileSize, int &filePos, char *pBuffer, int bufferSize)
-{
-	// Bullet-proofing
-	if (!pMemFile || !pBuffer)
-		return NULL;
-
-	if (filePos >= fileSize)
-		return NULL;
-
-	int i = filePos;
-	int last = fileSize;
-
-	// fgets always NULL terminates, so only read bufferSize-1 characters
-	if (last - filePos > (bufferSize - 1))
-		last = filePos + (bufferSize - 1);
-
-	int stop = 0;
-
-	// Stop at the next newline (inclusive) or end of buffer
-	while (i < last && !stop)
-	{
-		if (pMemFile[i] == '\n')
-			stop = 1;
-		i++;
-	}
-
-
-	// If we actually advanced the pointer, copy it over
-	if (i != filePos)
-	{
-		// We read in size bytes
-		int size = i - filePos;
-		// copy it out
-		memcpy(pBuffer, pMemFile + filePos, sizeof(byte) * size);
-
-		// If the buffer isn't full, terminate (this is always true)
-		if (size < bufferSize)
-			pBuffer[size] = 0;
-
-		// Update file pointer
-		filePos = i;
-		return pBuffer;
-	}
-
-	// No data read, bail
-	return NULL;
 }
 
 // ===================== SENTENCE GROUPS, MAIN ROUTINES ========================
@@ -1418,21 +1314,14 @@ static char *memfgets(byte *pMemFile, int fileSize, int &filePos, char *pBuffer,
 
 int SENTENCEG_GetIndex(const char *szgroupname)
 {
-	int i;
-
 	if (!fSentencesInit || !szgroupname)
 		return -1;
 
-	// search rgsentenceg for match on szgroupname
-
-	i = 0;
-	while (rgsentenceg[i].count)
+	for( size_t i = 0; i < rgsentenceg.size(); i++ )
 	{
-		if (!strcmp(szgroupname, rgsentenceg[i].szgroupname))
+		if( rgsentenceg[i].name == szgroupname )
 			return i;
-	i++;
 	}
-
 	return -1;
 }
 
@@ -1452,8 +1341,8 @@ int SENTENCEG_PlayRndI(edict_t *entity, int isentenceg,
 
 	name[0] = 0;
 
-	ipick = USENTENCEG_Pick(isentenceg, name);
-	if (ipick > 0 && name)
+	ipick = USENTENCEG_Pick(isentenceg, name, sizeof( name ));
+	if (ipick >= 0 && name[0])
 		EMIT_SOUND_DYN(entity, CHAN_VOICE, name, volume, attenuation, flags, pitch);
 	return ipick;
 }
@@ -1479,7 +1368,7 @@ int SENTENCEG_PlayRndSz(edict_t *entity, const char *szgroupname,
 		return -1;
 	}
 
-	ipick = USENTENCEG_Pick(isentenceg, name);
+	ipick = USENTENCEG_Pick(isentenceg, name, sizeof( name ));
 	if (ipick >= 0 && name[0])
 		EMIT_SOUND_DYN(entity, CHAN_VOICE, name, volume, attenuation, flags, pitch);
 
@@ -1504,7 +1393,7 @@ int SENTENCEG_PlaySequentialSz(edict_t *entity, const char *szgroupname,
 	if (isentenceg < 0)
 		return -1;
 
-	ipicknext = USENTENCEG_PickSequential(isentenceg, name, ipick, freset);
+	ipicknext = USENTENCEG_PickSequential(isentenceg, name, sizeof( name ), ipick, freset);
 	if (ipicknext >= 0 && name[0])
 		EMIT_SOUND_DYN(entity, CHAN_VOICE, name, volume, attenuation, flags, pitch);
 	return ipicknext;
@@ -1516,159 +1405,60 @@ int SENTENCEG_PlaySequentialSz(edict_t *entity, const char *szgroupname,
 
 void SENTENCEG_Stop(edict_t *entity, int isentenceg, int ipick)
 {
+	const SENTENCEG *group = SENTENCEG_Group( isentenceg );
+	if( !group || ipick < 0 )
+		return;
+
 	char buffer[64];
-	char sznum[8];
-	
-	if (!fSentencesInit)
-		return;
-
-	if (isentenceg < 0 || ipick < 0)
-		return;
-	
-	strcpy(buffer, "!");
-	strcat(buffer, rgsentenceg[isentenceg].szgroupname);
-	sprintf(sznum, "%d", ipick);
-	strcat(buffer, sznum);
-
+	Q_snprintf( buffer, sizeof( buffer ), "!%s%d", group->name.c_str(), ipick );
 	STOP_SOUND(entity, CHAN_VOICE, buffer);
 }
 
-// open sentences.txt, scan for groups, build rgsentenceg
-// Should be called from world spawn, only works on the
+// reads sound/sentences.json; should be called from world spawn, only works on the
 // first call and is ignored subsequently.
-
 void SENTENCEG_Init()
 {
-	char buffer[512];
-	char szgroup[64];
-	int i, j;
-	int isentencegs;
-
 	if (fSentencesInit)
 		return;
 
-	memset(gszallsentencenames, 0, CVOXFILESENTENCEMAX * CBSENTENCENAME_MAX);
-	gcallsentences = 0;
+	rgsentenceg.clear();
+	g_sentenceNames.clear();
 
-	memset(rgsentenceg, 0, CSENTENCEG_MAX * sizeof(SENTENCEG));
-	memset(buffer, 0, 512);
-	memset(szgroup, 0, 64);
-	isentencegs = -1;
-
-	
-	int filePos = 0, fileSize;
-	byte *pMemFile = g_engfuncs.pfnLoadFileForMe( "sound/sentences.txt", &fileSize );
+	int fileSize = 0;
+	byte *pMemFile = g_engfuncs.pfnLoadFileForMe( "sound/sentences.json", &fileSize );
 	if ( !pMemFile )
 		return;
 
-	// for each line in the file...
-	while ( memfgets(pMemFile, fileSize, filePos, buffer, 511) != NULL )
-	{
-		// skip whitespace
-		i = 0;
-		while(buffer[i] && buffer[i] == ' ')
-			i++;
-		
-		if (!buffer[i])
-			continue;
-
-		if (buffer[i] == '/' || !isalpha(buffer[i]))
-			continue;
-
-		// get sentence name
-		j = i;
-		while (buffer[j] && buffer[j] != ' ')
-			j++;
-
-		if (!buffer[j])
-			continue;
-
-		if (gcallsentences >= CVOXFILESENTENCEMAX)
-		{
-			ALERT (at_error, "Too many sentences in sentences.txt!\n");
-			break;
-		}
-
-		// null-terminate name and save in sentences array
-		buffer[j] = 0;
-		const char *pString = buffer + i;
-
-		if ( strlen( pString ) >= CBSENTENCENAME_MAX )
-			ALERT( at_warning, "Sentence %s longer than %d letters\n", pString, CBSENTENCENAME_MAX-1 );
-
-		strcpy( gszallsentencenames[gcallsentences++], pString );
-
-		j--;
-		if (j <= i)
-			continue;
-		if (!isdigit(buffer[j]))
-			continue;
-
-		// cut out suffix numbers
-		while (j > i && isdigit(buffer[j]))
-			j--;
-
-		if (j <= i)
-			continue;
-
-		buffer[j+1] = 0;
-		
-		// if new name doesn't match previous group name, 
-		// make a new group.
-
-		if (strcmp(szgroup, &(buffer[i])))
-		{
-			// name doesn't match with prev name,
-			// copy name into group, init count to 1
-			isentencegs++;
-			if (isentencegs >= CSENTENCEG_MAX)
-			{
-				ALERT (at_error, "Too many sentence groups in sentences.txt!\n");
-				break;
-			}
-
-			strcpy(rgsentenceg[isentencegs].szgroupname, &(buffer[i]));
-			rgsentenceg[isentencegs].count = 1;
-
-			strcpy(szgroup, &(buffer[i]));
-
-			continue;
-		}
-		else
-		{
-			//name matches with previous, increment group count
-			if (isentencegs >= 0)
-				rgsentenceg[isentencegs].count++;
-		}
-	}
-
+	sentence_set_t set;
+	config::ErrorList errors;
+	ReadSentences( std::string_view( (const char *)pMemFile, fileSize ), "sound/sentences.json", set, errors );
 	g_engfuncs.pfnFreeFile( pMemFile );
-	
+	for( const std::string &message : errors.Messages( ))
+		ALERT( at_error, "%s\n", message.c_str( ));
+
+	g_sentenceNames = set.names;
+	for( const sentence_set_t::group_t &source : set.groups )
+	{
+		SENTENCEG group = { source.name, source.count, {} };
+		rgsentenceg.push_back( group );
+	}
 	fSentencesInit = TRUE;
 
-	// init lru lists
-
-	i = 0;
-
-	while (rgsentenceg[i].count && i < CSENTENCEG_MAX)
-	{
-		USENTENCEG_InitLRU(&(rgsentenceg[i].rgblru[0]), rgsentenceg[i].count);
-		i++;
-	}
-
+	for( SENTENCEG &group : rgsentenceg )
+		USENTENCEG_InitLRU( group.lru, group.count );
 }
 
 // convert sentence (sample) name to !sentencenum, return !sentencenum
 
 int SENTENCEG_Lookup(const char *sample, char *sentencenum)
 {
-	char sznum[8];
+	char sznum[16];
 
 	int i;
 	// this is a sentence name; lookup sentence number
 	// and give to engine as string.
-	for (i = 0; i < gcallsentences; i++)
-		if (!stricmp(gszallsentencenames[i], sample+1))
+	for (i = 0; i < (int)g_sentenceNames.size(); i++)
+		if (!stricmp(g_sentenceNames[i].c_str(), sample+1))
 		{
 			if (sentencenum)
 			{
@@ -1695,7 +1485,7 @@ void EMIT_SOUND_DYN(edict_t *entity, int channel, const char *sample, float volu
 			EMIT_SOUND_DYN2(entity, channel, name, volume, attenuation, flags, pitch);
 		}
 		else
-			ALERT( at_aiconsole, "Unable to find %s in sentences.txt\n", sample );
+			ALERT( at_aiconsole, "Unable to find %s in sentences.json\n", sample );
 	}
 	else
 		EMIT_SOUND_DYN2(entity, channel, EntityTemplates_Sound(CBaseEntity::Instance(entity), sample), volume, attenuation, flags, pitch);

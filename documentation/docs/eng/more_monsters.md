@@ -23,7 +23,7 @@ These monsters come from halflife-featureful. Their models and sounds are not pa
 
 ## Robo Grunt
 
-`monster_robogrunt` fights like a human grunt, with the sentences `RB_*` of `sentences.txt`. Its armour takes four fifths of the damage of bullets, claws and clubs; energy beams, explosions, mortars, shocks, frost, acid and crushing hurt fully. It does not bleed, throws sparks when badly damaged and blows up after its death. `monster_robogrunt_repel` comes down on a rope.
+`monster_robogrunt` fights like a human grunt, with the sentences `RB_*` of `sentences.json`. Its armour takes four fifths of the damage of bullets, claws and clubs; energy beams, explosions, mortars, shocks, frost, acid and crushing hurt fully. It does not bleed, throws sparks when badly damaged and blows up after its death. `monster_robogrunt_repel` comes down on a rope.
 
 ## Heavy Weapons Grunt
 
