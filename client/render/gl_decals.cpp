@@ -24,6 +24,7 @@
 #include "brush_material.h"
 #include "world_scene.h"
 #include "gl_pxwm.h"
+#include "json_file.h"
 
 #define MAX_CLIPVERTS		64	// don't change this
 #define MAX_GROUPENTRIES		512
@@ -158,7 +159,7 @@ DecalGroupEntry *DecalGroup :: GetEntry( int num )
 	return &pEntryArray[num];
 }
 
-// Classic decals have no entry in decalinfo.txt. '{name' is a texture of decals.wad and
+// Classic decals have no entry in decalinfo.json. '{name' is a texture of decals.wad and
 // '#logo<n>' the spray of player n, which the engine has loaded for TE_PLAYERDECAL.
 static DecalGroup *R_CreateClassicDecal( const char *name )
 {
@@ -2683,108 +2684,75 @@ void DecalsInit( void )
 
 	ALERT( at_aiconsole, "Loading decals\n" );
 
-	char *pfile = (char *)gEngfuncs.COM_LoadFile( "gfx/decals/decalinfo.txt", 5, NULL );
+	static const char *schema = R"({
+		"type": "object",
+		"properties": {
+			"decals": { "type": "object", "additionalProperties": { "type": "array", "items": {
+				"type": "object",
+				"properties": {
+					"texture": { "type": "string", "minLength": 1, "maxLength": 15 },
+					"width": { "type": "number" }, "height": { "type": "number" }, "overlay": { "type": "number" },
+					"solid": { "type": "boolean" }
+				},
+				"required": [ "texture", "width", "height", "overlay" ],
+				"additionalProperties": false
+			} } }
+		},
+		"required": [ "decals" ]
+	})";
 
-	if( !pfile )
+	rapidjson::Document document;
+	if( !R_LoadJsonFile( "gfx/decals/decalinfo.json", schema, document ))
 	{
-		ALERT( at_error, "Cannot open file \"gfx/decals/decalinfo.txt\"\n" );
+		ALERT( at_error, "Cannot load \"gfx/decals/decalinfo.json\"\n" );
 		return;
 	}
 
 	ALERT( at_aiconsole, "Decal vertex cache %s, index cache %s\n", Q_memprint( sizeof( g_decalVertexCache )), Q_memprint( sizeof( g_decalIndexCache )));
 
-	char *ptext = pfile;
 	int counter = 0;
 
-	while( 1 )
+	for( const auto &group : document["decals"].GetObject( ))
 	{
-		// store position where group names recorded
-		char *groupnames = ptext;
-
-		// loop until we'll find decal names
-		char path[256], token[256];
-		int numgroups = 0;
-
-		while( 1 )
-		{
-			ptext = COM_ParseFile( ptext, token );
-			if( !ptext ) goto getout;
-
-			if( token[0] == '{' && !token[1] )
-				break;
-			numgroups++;
-		}
-
 		DecalGroupEntry	tempentries[MAX_GROUPENTRIES];
 		int		numtemp = 0;
 
-		while( 1 )
+		for( const auto &source : group.value.GetArray( ))
 		{
-			char sz_xsize[64];
-			char sz_ysize[64];
-			char sz_overlay[64];
-
-			ptext = COM_ParseFile( ptext, token );
-			if( !ptext ) goto getout;
-			if( token[0] == '}' )
-				break;
-
+			const char *texture = source["texture"].GetString();
 			if( numtemp >= MAX_GROUPENTRIES )
 			{
-				ALERT( at_error, "Too many decals in group (%d max) - skipping %s\n", MAX_GROUPENTRIES, token );
+				ALERT( at_error, "Too many decals in group (%d max) - skipping %s\n", MAX_GROUPENTRIES, texture );
 				continue;
 			}
 
-			ptext = COM_ParseFile( ptext, sz_xsize );
-			if( !ptext ) goto getout;
-			ptext = COM_ParseFile( ptext, sz_ysize );
-			if( !ptext ) goto getout;
-			ptext = COM_ParseFile( ptext, sz_overlay );
-			if( !ptext ) goto getout;
-
-			if( Q_strlen( token ) > 16 )
-			{
-				ALERT( at_error, "%s - got too large token when parsing decal info file\n", token );
-				continue;
-			}
-
-			if( token[0] == '$' )
-			{
-				Q_strncpy( token, token + 1, sizeof( token ));
-				tempentries[numtemp].has_alpha = true;// force solid
-			}
-			else tempentries[numtemp].has_alpha = false;
-			Q_strncpy( tempentries[numtemp].m_DecalName, token, sizeof( tempentries[numtemp].m_DecalName ));
-			tempentries[numtemp].xsize = Q_atof( sz_xsize ) / 2.0f;
-			tempentries[numtemp].ysize = Q_atof( sz_ysize ) / 2.0f;
-			tempentries[numtemp].overlay = Q_atof( sz_overlay ) * 2.0f;
-			Q_snprintf( path, sizeof( path ), "decals/%s", token );
-			tempentries[numtemp].matdesc = CL_FindMaterial( path ); // get description for decal texture
-			tempentries[numtemp].m_init = false; // need to preload
-			tempentries[numtemp].gl_normalmap_id = tr.normalmapTexture;
-			tempentries[numtemp].gl_specular_id = tr.blackTexture;
-			tempentries[numtemp].gl_heightmap_id = tr.whiteTexture;
-			tempentries[numtemp].gl_diffuse_id = TextureHandle::Null(); // assume no texture
+			char path[256];
+			DecalGroupEntry &entry = tempentries[numtemp];
+			entry.has_alpha = source.HasMember( "solid" ) && source["solid"].GetBool();
+			Q_strncpy( entry.m_DecalName, texture, sizeof( entry.m_DecalName ));
+			entry.xsize = source["width"].GetFloat() / 2.0f;
+			entry.ysize = source["height"].GetFloat() / 2.0f;
+			entry.overlay = source["overlay"].GetFloat() * 2.0f;
+			Q_snprintf( path, sizeof( path ), "decals/%s", texture );
+			entry.matdesc = CL_FindMaterial( path ); // get description for decal texture
+			entry.m_init = false; // need to preload
+			entry.gl_normalmap_id = tr.normalmapTexture;
+			entry.gl_specular_id = tr.blackTexture;
+			entry.gl_heightmap_id = tr.whiteTexture;
+			entry.gl_diffuse_id = TextureHandle::Null(); // assume no texture
 			numtemp++;
 		}
 
-		// get back to group names
-		for( int i = 0; i < numgroups; i++ )
+		if( !numtemp )
 		{
-			groupnames = COM_ParseFile( groupnames, token );
-			if( !numtemp )
-			{
-				ALERT( at_warning, "got empty decal group: %s\n", token );
-				continue;
-			}
-
-			new DecalGroup( token, numtemp, tempentries );
-			counter++;
+			ALERT( at_warning, "got empty decal group: %s\n", group.name.GetString( ));
+			continue;
 		}
+
+		new DecalGroup( group.name.GetString(), numtemp, tempentries );
+		counter++;
 	}
 
-getout:
-	gEngfuncs.COM_FreeFile( pfile );
 	ALERT( at_console, "%d decal groups created\n", counter );
 }
 

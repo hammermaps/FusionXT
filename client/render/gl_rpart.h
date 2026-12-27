@@ -19,6 +19,7 @@ GNU General Public License for more details.
 
 #include "randomrange.h"
 #include "texture_handle.h"
+#include <rapidjson/document.h>
 
 #define MAX_PARTICLES		8192
 #define MAX_PARTINFOS		256	// various types of part-system
@@ -124,9 +125,7 @@ public:
 	CQuakePart	*AllocParticle( void );
 	bool		AddParticle(CQuakePart *src, TextureHandle texture, int flags = 0);
 	void		ParsePartInfos( const char *filename );
-	bool		ParsePartInfo( CQuakePartInfo *info, char *&pfile );
-	bool		ParseRandomVector( char *&pfile, RandomRange out[3] );
-	int		ParseParticleFlags( char *pfile );
+	void		ParsePartInfo( CQuakePartInfo *info, const rapidjson::Value &effect );
 	CQuakePartInfo	*FindPartInfo( const char *name );
 	void		CreateEffect( const char *name, const Vector &origin, const Vector &normal );
 

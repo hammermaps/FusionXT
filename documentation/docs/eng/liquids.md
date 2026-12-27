@@ -9,7 +9,7 @@ Water, slime and lava have a colour. It tints the ground seen through the surfac
 The colour comes from the first of these:
 
 1. The key `rendercolor` of the `func_water` entity, if it is not `0 0 0`. `renderamt` is the density of the fog under water then.
-2. A line in `scripts/liquid_colors.txt`.
+2. An entry in `scripts/liquid_colors.json`.
 3. The WAD texture, as in Half-Life: the fourth colour of its palette, and the fifth gives the density. Textures without a palette have no colour.
 
 ## The list

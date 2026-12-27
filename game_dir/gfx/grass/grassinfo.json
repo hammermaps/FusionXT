@@ -1,0 +1,29 @@
+// grass on textures. density and scales of the clumps, "seed" for another spread
+{
+	"grass": [
+		{
+			"texture": "devgrass",
+			"image": "gfx/grass/devgrass1.tga",
+			"density": 3.5,
+			"minScale": 0.6,
+			"maxScale": 1.8,
+			"seed": 5
+		},
+		{
+			"texture": "devgrass",
+			"image": "gfx/grass/devgrass2.tga",
+			"density": 3,
+			"minScale": 0.6,
+			"maxScale": 1.5,
+			"seed": 8
+		},
+		{
+			"texture": "devgrass",
+			"image": "gfx/grass/devgrass3.tga",
+			"density": 4,
+			"minScale": 0.6,
+			"maxScale": 1.7,
+			"seed": 90
+		}
+	]
+}

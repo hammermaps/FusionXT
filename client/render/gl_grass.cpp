@@ -29,6 +29,7 @@ GNU General Public License for more details.
 #include "world_scene.h"
 #include "gl_pxwm.h"
 #include "gl_pxwm_light.h"
+#include "json_file.h"
 #include <algorithm>
 #include <chrono>
 #include <map>
@@ -2007,82 +2008,46 @@ parse grass definitions and load textures
 void R_GrassInit( void )
 {
 	static int random_seed = 1; // starts from 1
-
-	char *afile = (char *)gEngfuncs.COM_LoadFile( "gfx/grass/grassinfo.txt", 5, NULL );
-	if( !afile ) ALERT( at_error, "couldn't load grassinfo.txt\n" );
+	static const char *schema = R"({
+		"type": "object",
+		"properties": {
+			"grass": { "type": "array", "items": {
+				"type": "object",
+				"properties": {
+					"texture": { "type": "string" }, "image": { "type": "string" },
+					"density": { "type": "number" }, "minScale": { "type": "number" }, "maxScale": { "type": "number" },
+					"seed": { "type": "integer" }
+				},
+				"required": [ "texture", "image", "density", "minScale", "maxScale" ],
+				"additionalProperties": false
+			} }
+		},
+		"required": [ "grass" ]
+	})";
 
 	// remove grass description from the pervious map
 	grassInfo.Purge();
 
 	memset( grasstexs, 0, sizeof( grasstexs ));
-	
-	if( afile )
+
+	rapidjson::Document document;
+	if( !R_LoadJsonFile( "gfx/grass/grassinfo.json", schema, document ))
+		return;
+
+	for( const auto &source : document["grass"].GetArray( ))
 	{
 		grassentry_t entry;
-		char *pfile = afile;
-		int parse_line = 1;
-		char token[1024];
+		Q_strncpy( entry.name, source["texture"].GetString(), sizeof( entry.name ));
 
-		while(( pfile = COM_ParseFile( pfile, token )) != NULL )
-		{
-			Q_strncpy( entry.name, token, sizeof( entry.name ));
+		if( R_GrassTextureForName( source["image"].GetString(), &entry.texture ))
+			break;
 
-			pfile = COM_ParseLine( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "R_GrassInit: missed grass texture path at line %i\n", parse_line );
-				parse_line++;
-				continue;
-			}
+		entry.density = bound( 0.1f, source["density"].GetFloat(), 512.0f );
+		entry.min = bound( 0.01f, source["minScale"].GetFloat(), 100.0f );
+		entry.max = bound( entry.min, source["maxScale"].GetFloat(), 100.0f );
+		entry.seed = source.HasMember( "seed" ) ? Q_max( 1, source["seed"].GetInt( )) : random_seed++;
 
-			if( R_GrassTextureForName( token, &entry.texture ))
-				break;
-
-			pfile = COM_ParseLine( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "R_GrassInit: missed grass density at line %i\n", parse_line );
-				parse_line++;
-				continue;
-			}
-			entry.density = Q_atof( token );
-			entry.density = bound( 0.1f, entry.density, 512.0f );
-
-			pfile = COM_ParseLine( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "R_GrassInit: missed grass min scale at line %i\n", parse_line );
-				parse_line++;
-				continue;
-			}
-			entry.min = Q_atof( token );
-			entry.min = bound( 0.01f, entry.min, 100.0f );
-
-			pfile = COM_ParseLine( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "R_GrassInit: missed grass max scale at line %i\n", parse_line );
-				parse_line++;
-				continue;
-			}
-			entry.max = Q_atof( token );
-			entry.max = bound( entry.min, entry.max, 100.0f );
-			if( entry.min > entry.max ) entry.min = entry.max;
-
-			pfile = COM_ParseLine( pfile, token );
-			if( pfile )
-			{
-				// seed is optional
-				entry.seed = Q_atoi( token );
-				entry.seed = Q_max( 1, entry.seed );
-			}
-			else entry.seed = random_seed++;
-
-			grassInfo.AddToTail( entry );
-			parse_line++;
-		}
-
-		gEngfuncs.COM_FreeFile( afile );
+		grassInfo.AddToTail( entry );
 	}
 }
 

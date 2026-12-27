@@ -20,6 +20,7 @@ contract. Format checks stay in the loaders.
 #include "world_scene.h"
 #include "gl_weather_surface.h"
 #include "worldformat/pxwm.h"
+#include "json_file.h"
 
 #include <cmath>
 #include <cstring>
@@ -1223,14 +1224,31 @@ BSP30 loader applies while building world materials)
 =================
 World_OverrideLiquidColor
 
-scripts/liquid_colors.txt: <texture> <red> <green> <blue> <density> [map]
-a line for the loaded map is stronger than one for all maps
+scripts/liquid_colors.json, an entry for the loaded map is stronger than one for all maps
 =================
 */
 void World_OverrideLiquidColor( const char *texture, byte *color )
 {
-	char *file = (char *)gEngfuncs.COM_LoadFile( "scripts/liquid_colors.txt", 5, nullptr );
-	if( !file )
+	static const char *schema = R"({
+		"type": "object",
+		"properties": {
+			"liquids": { "type": "array", "items": {
+				"type": "object",
+				"properties": {
+					"texture": { "type": "string" },
+					"color": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "integer" } },
+					"density": { "type": "integer" },
+					"map": { "type": "string" }
+				},
+				"required": [ "texture", "color", "density" ],
+				"additionalProperties": false
+			} }
+		},
+		"required": [ "liquids" ]
+	})";
+
+	rapidjson::Document document;
+	if( !R_LoadJsonFile( "scripts/liquid_colors.json", schema, document ))
 		return;
 
 	char map[64] = {};
@@ -1238,28 +1256,17 @@ void World_OverrideLiquidColor( const char *texture, byte *color )
 		COM_FileBase( worldmodel->name, map );
 
 	bool found_for_map = false;
-	for( const char *line = file; *line; )
+	for( const auto &entry : document["liquids"].GetArray( ))
 	{
-		const size_t length = strcspn( line, "\n" );
-		char text[256] = {};
-		Q_strncpy( text, line, Q_min( length + 1, sizeof( text )));
-		line += length + ( line[length] ? 1 : 0 );
-
-		if( char *comment = strstr( text, "//" ))
-			*comment = '\0';
-
-		char name[64] = {}, only_map[64] = {};
-		int values[4];
-		if( sscanf( text, "%63s %d %d %d %d %63s", name, &values[0], &values[1], &values[2], &values[3], only_map ) < 5 )
-			continue;
-		if( Q_stricmp( name, texture ) || ( only_map[0] ? Q_stricmp( only_map, map ) != 0 : found_for_map ))
+		const char *only_map = entry.HasMember( "map" ) ? entry["map"].GetString() : "";
+		if( Q_stricmp( entry["texture"].GetString(), texture ) || ( only_map[0] ? Q_stricmp( only_map, map ) != 0 : found_for_map ))
 			continue;
 
 		found_for_map = only_map[0] != 0;
-		for( int i = 0; i < 4; i++ )
-			color[i] = byte( bound( 0, values[i], 255 ));
+		for( int i = 0; i < 3; i++ )
+			color[i] = byte( bound( 0, entry["color"][i].GetInt(), 255 ));
+		color[3] = byte( bound( 0, entry["density"].GetInt(), 255 ));
 	}
-	gEngfuncs.COM_FreeFile( file );
 }
 
 void World_ApplyMaterialDesc( material_t *mat, const matdesc_t *desc )

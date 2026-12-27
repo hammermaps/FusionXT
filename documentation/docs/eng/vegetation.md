@@ -9,7 +9,7 @@ Trees, bushes, flowers and tall grass are placed in two ways:
 - single plants with the entity [env_foliage](./entities/env_foliage.md), in BSP and PXWM maps
 - whole areas with profiles that scatter plants over a texture, in PXWM maps only
 
-The short grass of `scripts/grassinfo.txt` is a separate system and can be combined with both.
+The short grass of `gfx/grass/grassinfo.json` is a separate system and can be combined with both.
 
 ## Profiles
 

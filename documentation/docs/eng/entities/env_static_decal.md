@@ -2,7 +2,7 @@
 Point entity for placing HD decals from the `gfx\decals` folder (an alternative to the obsolete Half-Life 1 decals).
 
 ## Properties
-- **`Decal group name`** - Decal name from `decalinfo.txt` in the `gfx\decals` folder
+- **`Decal group name`** - Decal name from `decalinfo.json` in the `gfx\decals` folder
 - **`Direction`** - Direction along one of the axes (automatic direction detection works well by default)
 
 ## Usage example

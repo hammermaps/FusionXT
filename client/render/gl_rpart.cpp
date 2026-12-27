@@ -24,6 +24,7 @@ GNU General Public License for more details.
 #include "event_api.h"
 #include "triangleapi.h"
 #include "gl_sprite.h"
+#include "json_file.h"
 
 CQuakePartSystem	g_pParticles;
 
@@ -350,61 +351,65 @@ void CQuakePartSystem :: Clear( void )
 	m_hSmoke = LOAD_TEXTURE( "gfx/particles/smoke", NULL, 0, TF_CLAMP );
 	m_hWaterSplash = LOAD_TEXTURE( "gfx/particles/splash1", NULL, 0, TF_CLAMP );
 
-	ParsePartInfos( "gfx/particles/effects.txt" );
+	ParsePartInfos( "gfx/particles/effects.json" );
 }
 
 void CQuakePartSystem :: ParsePartInfos( const char *filename )
 {
 	// we parse our effects each call of VidInit because we need to keep textures and sprites an actual
+	static const char *schema = R"({
+		"type": "object",
+		"definitions": {
+			"value": { "type": [ "string", "number" ] },
+			"vector": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/definitions/value" } }
+		},
+		"properties": {
+			"effects": { "type": "object", "additionalProperties": {
+				"type": "object",
+				"properties": {
+					"texture": { "type": "string" },
+					"offset": { "$ref": "#/definitions/vector" }, "velocity": { "$ref": "#/definitions/vector" },
+					"accel": { "$ref": "#/definitions/vector" }, "color": { "$ref": "#/definitions/vector" },
+					"colorVelocity": { "$ref": "#/definitions/vector" },
+					"alpha": { "$ref": "#/definitions/value" }, "alphaVelocity": { "$ref": "#/definitions/value" },
+					"radius": { "$ref": "#/definitions/value" }, "radiusVelocity": { "$ref": "#/definitions/value" },
+					"length": { "$ref": "#/definitions/value" }, "lengthVelocity": { "$ref": "#/definitions/value" },
+					"rotation": { "$ref": "#/definitions/value" }, "bounceFactor": { "$ref": "#/definitions/value" },
+					"frame": { "$ref": "#/definitions/value" }, "count": { "$ref": "#/definitions/value" },
+					"flags": { "type": "array", "items": { "type": "string" } },
+					"useNormal": { "enum": [ "ignore", "ofs", "dir", "ofs+dir", "dir+ofs" ] }
+				},
+				"additionalProperties": false
+			} }
+		},
+		"required": [ "effects" ]
+	})";
 
 	ALERT( at_aiconsole, "loading %s\n", filename );
 
-	char *afile = (char *)gEngfuncs.COM_LoadFile( (char *)filename, 5, NULL );
-
-	if( !afile )
+	rapidjson::Document document;
+	if( !R_LoadJsonFile( filename, schema, document ))
 	{
-		ALERT( at_error, "Cannot open file %s\n", filename );
+		ALERT( at_error, "Cannot load %s\n", filename );
 		return;
 	}
 
-	char *pfile = afile;
-	char token[256];
 	m_iNumPartInfo = 0;
-
 	memset( &m_pPartInfo, 0, sizeof( m_pPartInfo ));
 
-	while( pfile != NULL )
+	for( const auto &effect : document["effects"].GetObject( ))
 	{
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile ) break;
-
 		if( m_iNumPartInfo >= MAX_PARTINFOS )
 		{
 			ALERT ( at_error, "particle effects info limit exceeded %d > %d\n", m_iNumPartInfo, MAX_PARTINFOS );
 			break;
 		}
 
-		CQuakePartInfo *pCur = &m_pPartInfo[m_iNumPartInfo];
-
-		// read the effect name
-		Q_strncpy( pCur->m_szName, token, sizeof( pCur->m_szName ));
-
-		// read opening brace
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile ) break;
-
-		if( token[0] != '{' )
-		{
-			ALERT( at_error, "found %s when expecting {\n", token );
-			break;
-		}
-
-		if( !ParsePartInfo( pCur, pfile ))
-			break; // something bad happens
-
+		CQuakePartInfo *pCur = &m_pPartInfo[m_iNumPartInfo++];
+		Q_strncpy( pCur->m_szName, effect.name.GetString(), sizeof( pCur->m_szName ));
+		ParsePartInfo( pCur, effect.value );
 	}
 
-	gEngfuncs.COM_FreeFile( afile );
 	ALERT( at_aiconsole, "%d effects parsed\n", m_iNumPartInfo );
 }
 
@@ -508,89 +513,74 @@ void CQuakePartSystem :: CreateEffect( const char *name, const Vector &origin, c
 	}
 }
 
-bool CQuakePartSystem :: ParseRandomVector( char *&pfile, RandomRange out[3] )
+// a number, or a text "a..b" for a random number of that range
+static RandomRange ReadRange( const rapidjson::Value &value )
 {
-	char token[256];
-
-	int i;
-	for( i = 0; i < 3 && pfile != NULL; i++ )
-	{
-		pfile = COM_ParseLine( pfile, token );
-		out[i] = RandomRange( token );
-	}
-
-	return (i == 3) ? true : false;
+	if( value.IsNumber( ))
+		return RandomRange( value.GetFloat( ));
+	char text[64];
+	Q_strncpy( text, value.GetString(), sizeof( text ));
+	return RandomRange( text );
 }
 
-int CQuakePartSystem :: ParseParticleFlags( char *pfile )
+static void ReadRangeVector( const rapidjson::Value &value, RandomRange out[3] )
 {
-	char token[256];
-	int iFlags = 0;
-
-	if( !pfile || !*pfile )
-		return iFlags;
-
-	while( pfile != NULL )
-	{
-		pfile = COM_ParseLine( pfile, token );
-
-		if( !Q_stricmp( token, "Bounce" )) 
-			iFlags |= FPART_BOUNCE;
-		else if( !Q_stricmp( token, "Friction" )) 
-			iFlags |= FPART_FRICTION;
-		else if( !Q_stricmp( token, "Light" )) 
-			iFlags |= FPART_VERTEXLIGHT;
-		else if( !Q_stricmp( token, "Stretch" )) 
-			iFlags |= FPART_STRETCH;
-		else if( !Q_stricmp( token, "Underwater" )) 
-			iFlags |= FPART_UNDERWATER;
-		else if( !Q_stricmp( token, "Instant" )) 
-			iFlags |= FPART_INSTANT;
-		else if( !Q_stricmp( token, "Additive" )) 
-			iFlags |= FPART_ADDITIVE;
-		else if( !Q_stricmp( token, "NotInWater" )) 
-			iFlags |= FPART_NOTWATER;
-		else if( pfile && token[0] != '|' )
-			ALERT( at_warning, "unknown value %s for 'flags'\n", token );
-	}
-
-	return iFlags;
+	for( int i = 0; i < 3; i++ )
+		out[i] = ReadRange( value[i] );
 }
 
-bool CQuakePartSystem :: ParsePartInfo( CQuakePartInfo *info, char *&pfile )
+static int ReadParticleFlags( const rapidjson::Value &list )
 {
-	char token[256];
-
-	while( pfile != NULL )
+	static const struct { const char *name; int flag; } flags[] =
 	{
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile )
-		{
-			ALERT( at_error, "EOF without closing brace\n" );
-			return false;
-		}
+		{ "Bounce", FPART_BOUNCE }, { "Friction", FPART_FRICTION }, { "Light", FPART_VERTEXLIGHT },
+		{ "Stretch", FPART_STRETCH }, { "Underwater", FPART_UNDERWATER }, { "Instant", FPART_INSTANT },
+		{ "Additive", FPART_ADDITIVE }, { "NotInWater", FPART_NOTWATER },
+	};
 
-		// description end goto next material
-		if( token[0] == '}' )
+	int result = 0;
+	for( const auto &word : list.GetArray( ))
+	{
+		bool known = false;
+		for( const auto &entry : flags )
 		{
-			m_iNumPartInfo++;
-			return true;
-		}
-		else if( !Q_stricmp( token, "texture" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
+			if( !Q_stricmp( word.GetString(), entry.name ))
 			{
-				ALERT( at_error, "hit EOF while parsing 'texture'\n" );
-				break;
+				result |= entry.flag;
+				known = true;
 			}
+		}
+		if( !known )
+			ALERT( at_warning, "unknown value %s for 'flags'\n", word.GetString( ));
+	}
+	return result;
+}
 
-			const char *ext = COM_FileExtension( token );
+void CQuakePartSystem :: ParsePartInfo( CQuakePartInfo *info, const rapidjson::Value &effect )
+{
+	static const struct { const char *name; RandomRange CQuakePartInfo::*field; } values[] =
+	{
+		{ "alpha", &CQuakePartInfo::alpha }, { "alphaVelocity", &CQuakePartInfo::alphaVel },
+		{ "radius", &CQuakePartInfo::radius }, { "radiusVelocity", &CQuakePartInfo::radiusVel },
+		{ "length", &CQuakePartInfo::length }, { "lengthVelocity", &CQuakePartInfo::lengthVel },
+		{ "rotation", &CQuakePartInfo::rotation }, { "bounceFactor", &CQuakePartInfo::bounce },
+		{ "frame", &CQuakePartInfo::frame }, { "count", &CQuakePartInfo::count },
+	};
+
+	for( const auto &property : effect.GetObject( ))
+	{
+		const char *key = property.name.GetString();
+		const rapidjson::Value &value = property.value;
+
+		if( !Q_stricmp( key, "texture" ))
+		{
+			const char *name = value.GetString();
+			const char *ext = COM_FileExtension( name );
 
 			if( !Q_stricmp( ext, "tga" ) || !Q_stricmp( ext, "dds" ))
-				info->m_hTexture = LOAD_TEXTURE( token, NULL, 0, TF_CLAMP );
+				info->m_hTexture = LOAD_TEXTURE( name, NULL, 0, TF_CLAMP );
 			else if( !Q_stricmp( ext, "spr" ))
-				info->m_pSprite = (model_t *)gEngfuncs.GetSpritePointer( SPR_Load( token ));
+				info->m_pSprite = (model_t *)gEngfuncs.GetSpritePointer( SPR_Load( name ));
 
 			if( !info->m_hTexture.Initialized() && !info->m_pSprite)
 			{
@@ -598,192 +588,33 @@ bool CQuakePartSystem :: ParsePartInfo( CQuakePartInfo *info, char *&pfile )
 				info->m_hTexture = m_hDefaultParticle;
 			}
 		}
-		else if( !Q_stricmp( token, "offset" ))
+		else if( !Q_stricmp( key, "offset" ))
+			ReadRangeVector( value, info->offset );
+		else if( !Q_stricmp( key, "velocity" ))
+			ReadRangeVector( value, info->velocity );
+		else if( !Q_stricmp( key, "accel" ))
+			ReadRangeVector( value, info->accel );
+		else if( !Q_stricmp( key, "color" ))
+			ReadRangeVector( value, info->color );
+		else if( !Q_stricmp( key, "colorVelocity" ))
+			ReadRangeVector( value, info->colorVel );
+		else if( !Q_stricmp( key, "flags" ))
+			info->flags = ReadParticleFlags( value );
+		else if( !Q_stricmp( key, "useNormal" ))
 		{
-			if( !ParseRandomVector( pfile, info->offset ))
+			const char *mode = value.GetString();
+			info->normal = !Q_stricmp( mode, "ignore" ) ? NORMAL_IGNORE : !Q_stricmp( mode, "ofs" ) ? NORMAL_OFFSET :
+				!Q_stricmp( mode, "dir" ) ? NORMAL_DIRECTION : NORMAL_OFS_DIR;
+		}
+		else
+		{
+			for( const auto &entry : values )
 			{
-				ALERT( at_error, "hit EOF while parsing 'offset'\n" );
-				break;
+				if( !Q_stricmp( key, entry.name ))
+					info->*entry.field = ReadRange( value );
 			}
 		}
-		else if( !Q_stricmp( token, "velocity" ))
-		{
-			if( !ParseRandomVector( pfile, info->velocity ))
-			{
-				ALERT( at_error, "hit EOF while parsing 'velocity'\n" );
-				break;
-			}
-		}
-		else if( !Q_stricmp( token, "accel" ))
-		{
-			if( !ParseRandomVector( pfile, info->accel ))
-			{
-				ALERT( at_error, "hit EOF while parsing 'accel'\n" );
-				break;
-			}
-		}
-		else if( !Q_stricmp( token, "color" ))
-		{
-			if( !ParseRandomVector( pfile, info->color ))
-			{
-				ALERT( at_error, "hit EOF while parsing 'color'\n" );
-				break;
-			}
-		}
-		else if( !Q_stricmp( token, "colorVelocity" ))
-		{
-			if( !ParseRandomVector( pfile, info->colorVel ))
-			{
-				ALERT( at_error, "hit EOF while parsing 'colorVelocity'\n" );
-				break;
-			}
-		}
-		else if( !Q_stricmp( token, "alpha" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'alpha'\n" );
-				break;
-			}
-
-			info->alpha = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "alphaVelocity" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'alphaVelocity'\n" );
-				break;
-			}
-
-			info->alphaVel = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "radius" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'radius'\n" );
-				break;
-			}
-
-			info->radius = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "radiusVelocity" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'radiusVelocity'\n" );
-				break;
-			}
-
-			info->radiusVel = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "length" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'length'\n" );
-				break;
-			}
-
-			info->length = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "lengthVelocity" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'lengthVelocity'\n" );
-				break;
-			}
-
-			info->lengthVel = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "rotation" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'rotation'\n" );
-				break;
-			}
-
-			info->rotation = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "bounceFactor" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'bounceFactor'\n" );
-				break;
-			}
-
-			info->bounce = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "frame" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'frame'\n" );
-				break;
-			}
-
-			info->frame = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "count" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'count'\n" );
-				break;
-			}
-
-			info->count = RandomRange( token );
-		}
-		else if( !Q_stricmp( token, "flags" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'flags'\n" );
-				break;
-			}
-
-			info->flags = ParseParticleFlags( token );
-		}
-		else if( !Q_stricmp( token, "useNormal" ))
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
-			{
-				ALERT( at_error, "hit EOF while parsing 'useNormal'\n" );
-				break;
-			}
-
-			if( !Q_stricmp( token, "ignore" ))
-				info->normal = NORMAL_IGNORE;
-			else if( !Q_stricmp( token, "ofs" ))
-				info->normal = NORMAL_OFFSET;
-			else if( !Q_stricmp( token, "dir" ))
-				info->normal = NORMAL_DIRECTION;
-			else if( !Q_stricmp( token, "ofs+dir" ))
-				info->normal = NORMAL_OFS_DIR;				
-			else if( !Q_stricmp( token, "dir+ofs" ))
-				info->normal = NORMAL_OFS_DIR;
-			else ALERT( at_warning, "Unknown 'useNormal' key '%s'\n", token );
-		}
-		else ALERT( at_warning, "Unknown effects token %s\n", token );
 	}
-
-	return true;
 }
 
 void CQuakePartSystem :: FreeParticle( CQuakePart *pCur )

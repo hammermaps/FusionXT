@@ -201,7 +201,7 @@ Malformed or unsupported HDR chunks are rejected and the renderer keeps using th
 | Physical / visual material name buffers | 32 / 64 bytes | `matdef_t::name`, `matdesc_t::name` |
 | Landscape texture layers | 16 | `MAX_LANDSCAPE_LAYERS` |
 
-Map scripts (`.mat`, `materials.def`, `.aur`, `decalinfo.txt`) are described in [Supported Formats](./supported_formats.md#materials-scripts-and-shaders).
+Map scripts (`.mat`, `materials.def`, `.aur`, `decalinfo.json`) are described in [Supported Formats](./supported_formats.md#materials-scripts-and-shaders).
 
 ## Where the limits come from
 

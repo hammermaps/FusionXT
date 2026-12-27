@@ -1,0 +1,14 @@
+// Colours of liquids. Without an entry here a liquid has the colour of its WAD texture (fourth entry of the palette)
+// and its density (fifth entry). The key "rendercolor" of a func_water entity is stronger than both.
+// density: 0 clear, 255 thick. An entry with "map" is only for that map.
+// !c2a54 in of4a4: the pool of the pit worm is waste, the texture of the map alone is brown
+{
+	"liquids": [
+		{
+			"texture": "!c2a54",
+			"color": [ 70, 135, 35 ],
+			"density": 160,
+			"map": "of4a4"
+		}
+	]
+}

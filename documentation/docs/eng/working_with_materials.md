@@ -40,7 +40,7 @@ This file lists all physical materials. Each entry connects a surface type to so
 
 | Property | What it does | Max count |
 |----------|-------------|-----------|
-| `impact_decal` | Decal group name (defined in `gfx/decals/decalinfo.txt`) | 1 |
+| `impact_decal` | Decal group name (defined in `gfx/decals/decalinfo.json`) | 1 |
 | `impact_parts` | Particle effects spawned on impact | 16 |
 | `impact_sound` | Sound files played when something hits this surface (path relative to `sound/`) | 16 |
 | `impact_volume` | Volume of the impact sound, 0–1 (default 1) | 1 |
