@@ -37,3 +37,15 @@ Difference to Azure Sheep: the pool cue has the blow of the crowbar, without its
 | `monster_spforce_dead`, `monster_terror_dead` | Bodies |
 
 Sounds: `SpForce.Pain`, `SpForce.Die`, `SpForce.Reload`, `SpForce.M41A`, `SpForce.Beretta`, `SpForce.GrenadeLaunch`. The terrorists have no voice.
+
+## Map entities
+
+| Entity | What it does |
+| --- | --- |
+| `trigger_die` | Kills the monsters called `monstername` |
+| `trigger_katehealth` | Gives the companion `katename` its full health, once |
+| `item_armor` | A vest: 15 armor for a player with neither suit nor armor |
+| `monster_bodypart`, `monster_garbage` | Pieces of bodies and litter. They fall to the floor and tumble when hit; the key `body` chooses the piece |
+| `env_spawnereffect` | Flash, beams and light of an arriving alien. `spawntype` 0 green, 1 red |
+
+Not taken over: `trigger_loadhazard` (always changes to the training map, use `trigger_changelevel`), and `item_vest` and `ammo_flare`, which some maps place but the mod has no code for.

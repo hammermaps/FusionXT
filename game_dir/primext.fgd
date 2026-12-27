@@ -8331,6 +8331,24 @@
 		8 : "Beretta" : 0
 	]
 ]
+// Azure Sheep
+@PointClass base(Targetname) = trigger_die : "Kill a monster (Azure Sheep)" [ monstername(target_destination) : "Monster to kill" ]
+@PointClass base(Targetname) = trigger_katehealth : "Heal a companion (Azure Sheep)" [ katename(target_destination) : "Companion" ]
+@PointClass base(Targetname, Target) size(-16 -16 0, 16 16 16) studio("models/w_suit.mdl") = item_armor : "Vest, 15 armor without the suit (Azure Sheep)" []
+@PointClass base(Targetname) size(-8 -8 0, 8 8 8) studio("models/hgibs.mdl") = monster_bodypart : "Piece of a body (Azure Sheep)" [ body(integer) : "0 any, 1 human, 2 soldier" : 0 ]
+@PointClass base(Targetname) size(-8 -8 0, 8 8 8) studio("models/can.mdl") = monster_garbage : "Litter (Azure Sheep)"
+[
+	body(integer) : "0 any, 1 paper, 2 food or can, 3 magazine, 4 can, 5-11 one part, 12-17 soda can" : 0
+]
+@PointClass base(Targetname) size(-8 -8 -8, 8 8 8) = env_spawnereffect : "Arrival of an alien (Azure Sheep)"
+[
+	spawntype(choices) : "Colour" : 0 = [ 0 : "green"  1 : "red" ]
+	beamcount(integer) : "Beams" : 16
+	spritescale(string) : "Sprite scale" : "1"
+	spawnvol(string) : "Volume" : "0.8"
+	lightrad(integer) : "Light radius / 10" : 24
+]
+
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/terror.mdl") = monster_human_terror : "Terrorist (Azure Sheep)" []
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/massn.mdl") = monster_male_assassin : "Male Assassin"
 [

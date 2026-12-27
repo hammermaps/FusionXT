@@ -29,7 +29,7 @@ MODS = (
 		'models/barniel*.mdl', 'models/kate*.mdl',
 		# the weapons of Azure Sheep
 		'models/[vpw]_9mmberetta*.mdl', 'models/[vpw]_9mmm41a*.mdl', 'models/[vpw]_poolstick*.mdl',
-		'models/spforce*.mdl', 'models/terror*.mdl', 'sound/spforce/*.wav',
+		'sound/armor/pickup.wav', 'models/spforce*.mdl', 'models/terror*.mdl', 'sound/spforce/*.wav',
 		'models/[vpw]_toad*.mdl', 'models/toad_nest*.mdl',
 		'sound/toad/*.wav', 'sound/weapons/beretta_fire*.wav', 'sound/weapons/m41a*.wav', 'sound/weapons/pstk_*.wav',
 		'sprites/weapon_beretta.txt', 'sprites/weapon_9mmm41a.txt', 'sprites/weapon_poolstick.txt',
