@@ -28,3 +28,23 @@ while IFS= read -r list; do
 done < <(for dir in "$MOD/primext/sprites" "$MOD/valve/sprites"; do
 	[ -d "$dir" ] && find "$dir" -maxdepth 1 -type f \( -name 'hud.txt' -o -name 'weapon_*.txt' \) -printf '%f\n'
 done | sed 's/\.txt$//' | sort -u)
+
+# the captions; the colors of the speakers were a file of their own
+SOUND="$MOD/primext/sound"
+for own in "$SOUND"/captions.txt "$SOUND"/captions_*.txt; do
+	[ -f "$own" ] && [ "$(basename "$own")" != captions_profiles.txt ] || continue
+	target="${own%.txt}.json"
+	if [ ! -f "$target" ]; then
+		source="$(mktemp)"
+		if [ "$(basename "$own")" = captions.txt ] && [ -f "$SOUND/captions_profiles.txt" ]; then
+			cat "$SOUND/captions_profiles.txt" > "$source"
+			echo >> "$source"
+		fi
+		cat "$own" >> "$source"
+		python3 -I "$ROOT/scripts/txt_to_json.py" captions "$source" "$target"
+		rm -f "$source"
+		echo "converted ${own#"$MOD"/} to ${target#"$MOD"/}"
+	fi
+	rm -f "$own"
+done
+rm -f "$SOUND/captions_profiles.txt"

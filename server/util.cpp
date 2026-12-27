@@ -1019,7 +1019,7 @@ void UTIL_MakeInvVectors( const Vector &vec, globalvars_t *pgv )
 
 
 // Sends the name of a sentence or sound to all players who can hear it. The client shows
-// a subtitle, if sound/captions.txt has an entry for this name.
+// a subtitle, if sound/captions.json has an entry for this name.
 void UTIL_ShowCaption( CBaseEntity *entity, const char *name, float attenuation )
 {
 	if( !entity || !name || !*name || !gmsgCaption )

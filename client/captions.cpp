@@ -4,7 +4,7 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 
 The server sends the name of every sentence that a player can hear (UTIL_ShowCaption),
-only names with an entry in sound/captions.txt are shown.
+only names with an entry in sound/captions.json are shown.
 */
 
 #include "hud.h"
@@ -38,18 +38,16 @@ static void LoadCaptions( void )
 	std::string text;
 
 	g_captions.Clear();
-	if( HudText_ReadFile( "sound/captions_profiles.txt", text ))
-		g_captions.ReadProfiles( text, "sound/captions_profiles.txt", errors );
-	if( HudText_ReadFile( "sound/captions.txt", text ))
-		g_captions.ReadCaptions( text, "sound/captions.txt", errors );
+	if( HudText_ReadFile( "sound/captions.json", text ))
+		g_captions.Read( text, "sound/captions.json", errors );
 
 	// a translation may contain only a part of the captions
 	const char *language = gEngfuncs.pfnGetCvarString( "ui_language" );
 	if( language && *language )
 	{
-		const std::string path = std::string( "sound/captions_" ) + language + ".txt";
+		const std::string path = std::string( "sound/captions_" ) + language + ".json";
 		if( HudText_ReadFile( path, text ))
-			g_captions.ReadCaptions( text, path, errors );
+			g_captions.Read( text, path, errors );
 	}
 
 	for( const std::string &message : errors.Messages( ))

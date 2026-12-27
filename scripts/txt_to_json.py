@@ -168,6 +168,33 @@ def hud_sprites(text):
 	return result
 
 
+def captions(text):
+	"""profiles "sc r g b" and captions "NAME !duration ^delay sc Text" """
+	profiles, entries = {}, {}
+	for line in text.splitlines():
+		words = line.split()
+		if not words or words[0].startswith('/'):
+			continue
+		if re.fullmatch('[a-z]{2}', words[0]):
+			if len(words) >= 4:
+				profiles[words[0]] = [int(v) for v in words[1:4]]
+			continue
+		name, rest = words[0], line.split(None, 1)[1] if len(words) > 1 else ''
+		entry = {}
+		while True:
+			word, _, tail = rest.strip().partition(' ')
+			if not word or not (word[0].isdigit() or len(word) > 1 and word[0] in '!^'):
+				break
+			value = float(word.lstrip('!^'))
+			entry['duration' if word[0] == '!' else 'delay'] = int(value) if value == int(value) else value
+			rest = tail
+		if re.fullmatch('[a-z]{2}', word):
+			entries[name] = {'speaker': word, 'text': tail.strip(), **entry}
+	result = {'profiles': profiles} if profiles else {}
+	result['captions'] = entries
+	return result
+
+
 def sentence_entries(text):
 	"""(name, words) of the lines which are sentences"""
 	for line in text.splitlines():
@@ -183,7 +210,7 @@ def sentences(text):
 	return {'sentences': result}
 
 
-CONVERTERS = {'hud_sprites': hud_sprites, 'sentences': sentences, 'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
+CONVERTERS = {'captions': captions, 'hud_sprites': hud_sprites, 'sentences': sentences, 'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
 
 
 def append_sentences(target, source, label, prefixes):
@@ -210,7 +237,9 @@ def main():
 		return
 	if len(sys.argv) not in (3, 4) or sys.argv[1] not in CONVERTERS:
 		sys.exit(__doc__)
-	with open(sys.argv[2], encoding='latin-1') as source:
+	# the captions are UTF-8, the other files of the game are not
+	encoding = 'utf-8-sig' if sys.argv[1] == 'captions' else 'latin-1'
+	with open(sys.argv[2], encoding=encoding, errors='replace') as source:
 		result = CONVERTERS[sys.argv[1]](source.read())
 	text = json.dumps(result, indent='\t', ensure_ascii=False) + '\n'
 	# arrays of numbers and names stay on one line

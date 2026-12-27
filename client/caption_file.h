@@ -1,5 +1,5 @@
 /*
-caption_file.h - subtitles of sentences and sounds, read from text files (format of halflife-featureful)
+caption_file.h - subtitles of sentences and sounds, sound/captions.json
 Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -27,8 +27,9 @@ class CCaptionFile
 {
 public:
 	void Clear();
-	void ReadProfiles( std::string_view text, std::string_view fileName, config::ErrorList &errors );	// "sc 225 225 225"
-	void ReadCaptions( std::string_view text, std::string_view fileName, config::ErrorList &errors );	// "NAME !duration ^delay sc Text", replaces older ones
+	// { "profiles": { "sc": [r, g, b] }, "captions": { "NAME": { "speaker": "sc", "text": "...", "duration": 5, "delay": 1 } } }
+	// adds to what has been read, a caption with the same name is replaced
+	void Read( std::string_view text, std::string_view fileName, config::ErrorList &errors );
 	const caption_t *Find( std::string_view name ) const;	// ignores the case
 	size_t Count() const { return m_captions.size(); }
 
