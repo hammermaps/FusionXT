@@ -169,7 +169,11 @@ def run(name, map_name, steps, args, pictures=True):
 		game.close()
 		for path in saved:
 			os.replace(path + '.game_test', path)
-	return game.text()
+	text = game.text()
+	# also one while the game is closed: the steps have all passed by then
+	if 'Crash: signal' in text:
+		raise TestError('the game crashed, see %s.log' % prefix)
+	return text
 
 
 def check(args):

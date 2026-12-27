@@ -52,7 +52,7 @@ LINK_ENTITY_TO_CLASS( monster_vortigaunt, CISlave );
 
 BEGIN_DATADESC( CISlave )
 	DEFINE_FIELD( m_iBravery, FIELD_INTEGER ),
-	DEFINE_AUTO_ARRAY( m_pBeam, FIELD_CLASSPTR ),
+	DEFINE_AUTO_ARRAY( m_pBeam, FIELD_EHANDLE ),
 	DEFINE_FIELD( m_iBeams, FIELD_INTEGER ),
 	DEFINE_FIELD( m_flNextAttack, FIELD_TIME ),
 	DEFINE_FIELD( m_voicePitch, FIELD_INTEGER ),
@@ -1107,7 +1107,7 @@ void CISlave :: BeamGlow( )
 
 	for (int i = 0; i < m_iBeams; i++)
 	{
-		if (m_pBeam[i]->GetBrightness() != 255) 
+		if (m_pBeam[i] && m_pBeam[i]->GetBrightness() != 255) 
 		{
 			m_pBeam[i]->SetBrightness( b );
 		}

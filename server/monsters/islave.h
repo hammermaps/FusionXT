@@ -44,6 +44,19 @@
 #define		ISLAVE_HEADCRABS	4
 #define		ISLAVE_COIL_RADIUS	196.0f
 
+// A beam which is forgotten when it is gone. At the end of a map the beams can be freed
+// before their owner, a pointer would then lead into freed memory.
+class CBeamHandle
+{
+public:
+	CBeamHandle &operator=( CBeam *pBeam ) { m_hBeam = pBeam; return *this; }
+	operator CBeam *() { return static_cast<CBeam *>( (CBaseEntity *)m_hBeam ); }
+	CBeam *operator->() { return *this; }
+
+private:
+	EHANDLE m_hBeam;
+};
+
 class CISlave : public CSquadMonster
 {
 	DECLARE_CLASS( CISlave, CSquadMonster );
@@ -130,7 +143,7 @@ public:
 	int	m_iClawStrike;
 
 	int	m_iBravery;
-	CBeam	*m_pBeam[ISLAVE_MAX_BEAMS];
+	CBeamHandle	m_pBeam[ISLAVE_MAX_BEAMS];
 	int	m_iBeams;
 	float	m_flNextAttack;
 	int	m_voicePitch;
