@@ -389,7 +389,33 @@ def continuation(s):
 		s.ceiling_lamp(x, y, top, 70)
 
 
+def dynamic(s, x, y, z, color, radius, brightness=1.0, style=0, shadow=True):
+	"""Light computed every frame: it flickers or pulses and the people in it cast shadows."""
+	s.point("env_dynlight", x, y, z, rendercolor=color, renderamt=radius, brightness=brightness, style=style, scale=0,
+		spawnflags=0 if shadow else 2)
+
+
+def beacon(s, x, y, z, name, color="255 40 20", radius=520, speed=130):
+	"""Rotating warning light below a ceiling at z."""
+	s.detail(s.box(x - 9, y - 9, z - 4, x + 9, y + 9, z, "CS_METAL", 0.5))
+	s.entities.append(s.entity("func_rotating", [s.box(x - 5, y - 5, z - 15, x + 5, y + 5, z - 4, "CS_LAMPRED", fit=True),
+		s.box(x - 4, y - 4, z - 14, x + 4, y + 4, z - 6, "ORIGIN")], targetname=name, speed=speed, spawnflags=1 | 64))
+	s.point("env_dynlight", x, y, z - 18, parent=name, rendercolor=color, renderamt=radius, brightness=2.0, scale=80, angles="12 0 0")
+
+
+def lights(s):
+	"""The living light of the station."""
+	dynamic(s, 1610, PY, 190, "255 190 110", 340, 0.8, 10)			# the loose lamp over the portal
+	dynamic(s, 2016, PY - 350, -20, "255 200 130", 300, 1.0, 10, False)	# stairwell
+	dynamic(s, 2016, -2208, CEILING - 30, "255 205 140", 340, 0.9, 10)	# flicker at the foot of the corridor
+	dynamic(s, 1584, -2585, FLOOR + 86, "90 180 255", 330, 1.3, 5)		# the generator runs
+	dynamic(s, 1430, -2208, CEILING - 24, "255 50 30", 280, 1.2, 2, False)	# alarm at the far end
+	beacon(s, 1730, -2430, -32, "beacon_generator", "255 150 30", 460, 110)
+	beacon(s, 2980, -2208, -64, "beacon_gate")
+
+
 def build(s):
+	lights(s)
 	portal(s)
 	vestibule(s)
 	stairwell(s)

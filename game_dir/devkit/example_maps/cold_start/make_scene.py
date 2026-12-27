@@ -551,6 +551,42 @@ def cascade():
 ROUND = 100
 
 
+def flight():
+	"""The camera of the menu: a wide circle around the crater, then down into the station and back to the start."""
+	views = {"crater": (800, 800, ground(800, 800) + 320), "portal": (2100, PY, 60), "stairs": (2016, -1850, -215),
+		"corridor": (1200, -2208, -190), "generator": (1584, -2680, -180), "store": (3040, -2208, -185)}
+	for name, pos in views.items():
+		point("info_target", *pos, targetname=f"view_{name}")
+		point("trigger_changetarget", pos[0], pos[1], pos[2] + 24, targetname=f"look_{name}", target="menu_cam",
+			m_iszNewTarget=f"view_{name}")
+
+	# position, speed on the way there, what happens on arrival
+	path = [(-1900, -1750, 700, 200, None), (-900, -1500, 640, 170, None), (100, -1250, 620, 170, None), (1300, -900, 760, 170, None),
+		(2000, 100, 860, 170, None), (1700, 1700, 900, 170, None), (400, 2100, 880, 170, None), (-900, 1500, 840, 170, None),
+		(-1700, 300, 780, 170, None), (-1500, -900, 620, 170, "look_portal"),
+		# down to the bunker and in
+		(150, -1350, 360, 170, None), (1100, -1070, 130, 120, None), (1500, PY, 80, 90, None), (1900, PY, 80, 80, "look_stairs"),
+		(2016, -1070, 76, 70, None), (2016, -1620, -178, 80, "look_corridor"), (2016, -2150, -180, 75, None),
+		(1900, -2208, -180, 60, None), (1680, -2208, -180, 55, None), (1584, -2270, -178, 45, "look_generator"),
+		(1584, -2430, -164, 34, None), (1584, -2260, -178, 40, "look_store"), (1720, -2208, -180, 55, None),
+		(2420, -2208, -180, 80, None), (2780, -2208, -172, 55, "menu_leave")]
+	point("trigger_camera", *path[0][:3], targetname="menu_cam", target="view_crater", moveto="menu_path0", wait=-1,
+		spawnflags=4 | 8 | 256 | 512 | 16384 | 32768, turnspeed=90, acceleration=80, deceleration=80, movement_continuation=1)
+	for number, (cx, cy, cz, speed, message) in enumerate(path):
+		keys = dict(targetname=f"menu_path{number}", speed=speed)
+		if number + 1 < len(path):
+			keys["target"] = f"menu_path{number + 1}"
+		if message:
+			keys["message"] = message
+		point("path_corner", cx, cy, cz, **keys)
+
+	# at the end of the store hall: black, the camera starts again where it began
+	point("env_fade", 0, 0, 1080, targetname="menu_black", duration=1.5, holdtime=1.5, renderamt=255, rendercolor="0 0 0", spawnflags=0)
+	point("env_fade", 0, 0, 1100, targetname="menu_bright", duration=2, holdtime=0.3, renderamt=255, rendercolor="0 0 0", spawnflags=1)
+	point("multi_manager", 0, 0, 1120, targetname="menu_leave", **{"menu_black": 0, "menu_cam#off": 2, "look_crater": 2.1,
+		"menu_cam#on": 2.2, "menu_bright": 2.6})
+
+
 def menu():
 	"""The live background of the main menu: an endless flight over the site while the weather changes and the
 	experiment goes wrong once a round. Used instead of cascade()."""
@@ -559,14 +595,7 @@ def menu():
 		core=420, dust=1, shake=0, blind=0, pressure=0)
 	point("info_target", x, y, ground(x, y) + 320, targetname="menu_view")
 
-	# a wide circle around the crater, above everything which stands there
-	path = ((-1900, -1750, 700), (-900, -1500, 640), (100, -1250, 620), (1300, -900, 760), (2000, 100, 860),
-		(1700, 1700, 900), (400, 2100, 880), (-900, 1500, 840), (-1700, 300, 780), (-2200, -900, 720))
-	point("trigger_camera", *path[0], targetname="menu_cam", target="menu_view", moveto="menu_path0", wait=-1,
-		spawnflags=4 | 8 | 256 | 512 | 16384 | 32768, turnspeed=40, acceleration=80, deceleration=80)
-	for number, (cx, cy, cz) in enumerate(path):
-		point("path_corner", cx, cy, cz, targetname=f"menu_path{number}", target=f"menu_path{(number + 1) % len(path)}",
-			speed=120)
+	flight()
 
 	point("env_rain", 0, 0, 900, m_iMode=0, m_flDistance=900)
 	point("env_rainmodify", 0, 0, 920, targetname="menu_rain", m_iDripsPerSecond=900, m_flWindX=120, m_flRandX=60,

@@ -184,6 +184,15 @@ def fill():
 		s.light(x, y, z, color, amount)
 
 
+def alive():
+	"""Dynamic light: the red alarm in the tunnel, a failing lamp, beacons."""
+	bunker.dynamic(s, 1150, 10, 150, "255 36 20", 620, 1.4, 2)
+	bunker.dynamic(s, 380, -320, 250, "225 235 210", 420, 0.9, 10)
+	bunker.dynamic(s, -40, 30, 150, "120 190 255", 260, 1.0, 6, False)		# sparks under the car
+	bunker.beacon(s, 700, 250, 268, "beacon_north", "255 150 30", 700)
+	bunker.beacon(s, -300, -300, 300, "beacon_south", "255 150 30", 700, 100)
+
+
 def life():
 	s.point("monster_barnacle", 420, -10, TOP - 2)
 	s.point("monster_generic", 430, -230, 4, model="models/construction.mdl", angles="0 20 0", sequencename="idle")
@@ -212,6 +221,7 @@ def main():
 	car()
 	furniture()
 	fill()
+	alive()
 	life()
 	camera()
 	keys = dict(wad="coldstart.wad;zhlt.wad;develops.wad", message="Sector C Tram", maxrange=8192, fog="30 18 16 4", mapversion=220, _format="pxwm")

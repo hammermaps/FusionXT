@@ -27,6 +27,11 @@ started by the name `cascade` (console: `entity_fire cascade`); a map can fire t
 
 To change the landscape, edit `terrain.json`, `make_scene.py`, `pit.py` (the pit) or `bunker.py` (entrance and rooms) in `example_maps/cold_start/` and run `build.sh` there; this needs the repository.
 
+## menu_background
+The same site without a player, as the picture behind the main menu. The camera circles the pit, flies down through the bunker
+portal, follows the stairs and the corridor to the generator room and the store hall, fades to black and starts again. Below the
+ground dynamic lights ([env_dynlight](./entities/env_dynlight.md)) flicker and pulse, two of them turn as warning beacons.
+
 ## tram_station
 A wrecked tram in its station below the facility: a car hangs over the broken track, the tunnel behind it glows red. The camera
 drifts on its own, the map is one of the pictures behind the main menu. `tram.py` next to the other scripts of cold_start writes it.
