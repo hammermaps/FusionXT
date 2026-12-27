@@ -31,7 +31,8 @@ while IFS= read -r -d '' file; do
 		CREDITS.txt) target="featureful_credits.txt" ;;
 		*) target="$file" ;;
 	esac
-	if [ -e "$MOD/primext/$target" ]; then
+	# the engine does not tell upper from lower case, Splash.bmp would compete with our splash.bmp
+	if [ -e "$MOD/primext/$target" ] || [ -n "$(find "$MOD/primext/$(dirname "$target")" -maxdepth 1 -iname "$(basename "$target")" -print -quit 2>/dev/null)" ]; then
 		kept=$((kept + 1))
 		continue
 	fi
