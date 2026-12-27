@@ -4,12 +4,11 @@
   "version-string": "latest",
   "builtin-baseline": "42b4d1e6837c17c1208345c539dc3589fa184084",
   "dependencies": [
-    { "name": "fmt", "version>=": "10.1.0" },
+    { "name": "fmt", "version>=": "12.2.1" },
     { "name": "lz4", "version>=": "1.12.0" }
   ],
   "overrides": [
-    { "name": "physx", "version": "4.1.2#6" },
-    { "name": "fmt", "version": "10.1.0" }
+    { "name": "physx", "version": "4.1.2#6" }
   ],
   "features": {
     "client": {
