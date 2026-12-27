@@ -14,7 +14,7 @@ or "three crates are in place". It looks ten times a second, the first time half
 | `offtarget` | fired with "off" when it becomes false |
 | `changetarget` | fired each time the number changes |
 | `uptarget`, `downtarget` | fired when the number rises / falls |
-| `master` | while locked nothing is counted or fired |
+| `master` | while locked nothing is counted or fired and the state stays as it was; on unlocking, what has changed fires |
 
 ## Flags
 
@@ -22,7 +22,7 @@ or "three crates are in place". It looks ten times a second, the first time half
 | --- | --- |
 | 1 | fire for the state which is found at the start; without it only later changes fire |
 | 2 | count only the living: corpses and destroyed things are left out |
-| 4 | start off; firing the entity turns it on and off |
+| 4 | start off; firing the entity turns it on and off. Turned on, it fires at once if the condition holds already |
 
 Its state is ON while the condition is true, so `multi_watcher` and `env_state` can read it. As a value it gives the
 number, for `calc_ratio` and others.

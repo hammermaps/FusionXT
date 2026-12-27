@@ -156,7 +156,13 @@ void CWatcherCount::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 		DontThink();
 		m_bOn = m_bStarted = false;
 	}
-	else SetNextThink( 0.1f );
+	else
+	{
+		// like multi_watcher: a condition which holds already fires at once
+		m_iCount = Count();
+		m_bStarted = true;
+		SetNextThink( 0.1f );
+	}
 }
 
 int CWatcherCount::Count( void ) const
@@ -207,8 +213,19 @@ void CWatcherCount::Think( void )
 {
 	SetNextThink( 0.1f );
 
-	if( FStringNull( m_iszWatch ) || IsLockedByMaster( ))
+	if( FStringNull( m_iszWatch ))
 		return;
+
+	if( IsLockedByMaster( ))
+	{
+		// locked from the start: what holds on unlocking counts as a change and fires
+		if( !m_bStarted )
+		{
+			m_iCount = Count();
+			m_bStarted = true;
+		}
+		return;
+	}
 
 	const int count = Count();
 	const bool on = Matches( count );
