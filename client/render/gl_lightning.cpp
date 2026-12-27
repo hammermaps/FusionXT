@@ -208,7 +208,7 @@ namespace
 				const float rim = ( 1.0f - facing ) * ( 1.0f - facing );
 				if( inside )
 					std::swap( points[1], points[3] );
-				AddPoints( points, PARTICLE_PLAIN, age, 0.0f, 24.0f, Vector4D( 0.92f, 0.95f, 1.0f, ( 0.035f + 0.3f * rim ) * fade ), kRenderTransAdd );
+				AddPoints( points, PARTICLE_PLAIN, age, 0.0f, 24.0f, Vector4D( 0.92f, 0.95f, 1.0f, ( 0.008f + 0.085f * rim ) * fade ), kRenderTransAdd );
 			}
 		}
 	}

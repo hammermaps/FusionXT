@@ -162,10 +162,11 @@ static void Electrocute( const Vector &spot, float energy, const lightning_hit_t
 	}
 }
 
-// the wave along the ground of a huge one
+// The wave along the ground of a huge one: who is inside of its dome is thrown out,
+// the harder the closer to the spot.
 static void Shockwave( const Vector &spot, float energy )
 {
-	const float reach = 200.0f * energy;
+	const float reach = 200.0f * energy;	// the radius of the dome, see gl_lightning.cpp
 
 	CBaseEntity *pOther = NULL;
 	while(( pOther = UTIL_FindEntityInSphere( pOther, spot, reach )) != NULL )
@@ -175,8 +176,12 @@ static void Shockwave( const Vector &spot, float energy )
 		Vector away = pOther->Center() - spot;
 		const float part = 1.0f - bound( 0.0f, away.Length() / reach, 1.0f );
 		away.z = 0.0f;
-		pOther->pev->velocity = pOther->pev->velocity + away.Normalize() * ( 450.0f * part ) + Vector( 0.0f, 0.0f, 220.0f * part );
+		if( away.Length() < 1.0f )
+			away = Vector( 1.0f, 0.0f, 0.0f );
+		pOther->pev->velocity = away.Normalize() * ( 500.0f + 500.0f * part ) + Vector( 0.0f, 0.0f, 300.0f + 150.0f * part );
 		pOther->pev->flags &= ~FL_ONGROUND;
+		if( pOther->IsPlayer( ))
+			pOther->pev->punchangle.x = -10.0f - 10.0f * part;
 	}
 
 	UTIL_PressureWave( spot, energy * 0.6f );
