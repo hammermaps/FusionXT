@@ -3,6 +3,55 @@
 // "r_foliage_profile <name>" tries a profile on all assigned textures. Format: game_shared/foliage_profiles.h
 {
 	"profiles": {
+		"water_lilies": [
+			{
+				"model": "models/foliage/water_lily.mdl",
+				"density": 90,
+				"minScale": 0.7,
+				"maxScale": 1.2,
+				"seed": 201,
+				"groups": 600,
+				"floating": true
+			},
+			{
+				"model": "models/foliage/water_lily_pink.mdl",
+				"density": 40,
+				"minScale": 0.7,
+				"maxScale": 1.1,
+				"seed": 202,
+				"groups": 500,
+				"floating": true
+			},
+			{
+				"model": "models/foliage/water_leaves.mdl",
+				"density": 100,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 203,
+				"groups": 500,
+				"floating": true
+			}
+		],
+		"duckweed": [
+			{
+				"model": "models/foliage/duckweed.mdl",
+				"density": 420,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 204,
+				"groups": 450,
+				"floating": true
+			}
+		],
+		"pond": [
+			{
+				"include": "water_lilies"
+			},
+			{
+				"include": "duckweed",
+				"factor": 0.4
+			}
+		],
 		"grass": [
 			{
 				"model": "models/foliage/grass_tall.mdl",

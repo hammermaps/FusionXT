@@ -72,7 +72,7 @@ public sealed class ProfileFile
 	}
 }
 
-public record struct Plant(string Model, float Density, float MinScale, float MaxScale, int Seed, float Groups);
+public record struct Plant(string Model, float Density, float MinScale, float MaxScale, int Seed, float Groups, bool Floating = false);
 
 /// <summary>All files with profiles of a game folder.</summary>
 public sealed class Library
@@ -156,7 +156,8 @@ public sealed class Library
 					continue;
 				float min = Number(entry, "minScale", 1);
 				plants.Add(new Plant(model.GetValue<string>(), factor * Number(entry, "density", 1), min,
-					Number(entry, "maxScale", min), (int)Number(entry, "seed", ++count), Number(entry, "groups", 0)));
+					Number(entry, "maxScale", min), (int)Number(entry, "seed", ++count), Number(entry, "groups", 0),
+					entry["floating"] is JsonValue on && on.TryGetValue(out bool floats) && floats));
 			}
 		}
 		Add(profile, 1, 0);

@@ -78,6 +78,7 @@ public static class Templates
 			spec.Materials = [M("ls_sand", 0, below: -60), M("ls_rock", 34), M("ls_grass")];
 			Water(-90);
 			Grow("ls_grass", "park", 0.25f);
+			Grow(Assets.Water, "pond", 1);
 			project.Start = [0, -1900, 90];
 			break;
 		case "island":

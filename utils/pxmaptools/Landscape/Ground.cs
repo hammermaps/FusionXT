@@ -45,9 +45,17 @@ public sealed class Ground
 		foreach (var growth in project.Vegetation.Where(g => g.Profile != "none"))
 		{
 			var area = Triangles.Where(t => t.Texture.Equals(growth.Texture, StringComparison.OrdinalIgnoreCase) && t.Slope <= 45).ToList();
-			double size = area.Sum(t => Vector3.Cross(t.B - t.A, t.C - t.A).Length() * 0.5);
+			// on the water texture only floating plants grow, on the open part of its surface
+			var surface = new List<Triangle>();
+			if (project.Terrain.Water is { } lake && lake.Texture.Equals(growth.Texture, StringComparison.OrdinalIgnoreCase))
+				surface = Triangles.Where(t => MathF.Max(t.A.Z, MathF.Max(t.B.Z, t.C.Z)) < lake.Level - 12)
+					.Select(t => t with { A = t.A with { Z = lake.Level }, B = t.B with { Z = lake.Level }, C = t.C with { Z = lake.Level } }).ToList();
 			foreach (var plant in library.Resolve(file, growth.Profile))
-				jobs.Add((growth, plant, area, size * plant.Density * growth.Factor / (1024 * 1024)));
+			{
+				var where = plant.Floating ? surface : area;
+				double size = where.Sum(t => Vector3.Cross(t.B - t.A, t.C - t.A).Length() * 0.5);
+				jobs.Add((growth, plant, where, size * plant.Density * growth.Factor / (1024 * 1024)));
+			}
 		}
 		total = (int)Math.Min(jobs.Sum(j => j.expected), 200000);
 		float share = total > limit ? limit / (float)total : 1;
@@ -68,7 +76,7 @@ public sealed class Ground
 						(u, v) = (1 - u, 1 - v);
 					var origin = t.A + (t.B - t.A) * u + (t.C - t.A) * v;
 					float scale = plant.MinScale + (plant.MaxScale - plant.MinScale) * random.NextSingle();
-					if (origin.Z > water)
+					if (plant.Floating || origin.Z > water)
 						found.Add(new Instance(model, origin, random.NextSingle() * MathF.Tau, scale));
 				}
 			}

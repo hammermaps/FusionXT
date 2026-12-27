@@ -21,6 +21,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // A preset is a file of the same format in scripts/foliage/, it is read last. "use" gives its
 // profile to all textures which grow something. "preset" in the file of a map picks one.
 //
+// "floating": the plant lies on water instead of growing on solid ground.
+//
 // density: plants per 1024 x 1024 units, groups: size of the groups in units, 0 is an even spread
 // Keeps bushes and trees from growing into each other: plants whose model reaches further than
 // MIN_REACH from its origin keep a distance. utils/pxmaptools/Foliage/Scene.cs does the same.
@@ -88,6 +90,7 @@ public:
 		float		maxScale = 1.0f;
 		int		seed = 1;
 		float		groups = 0.0f;	// units, 0 is an even spread
+		bool		floating = false;
 	};
 
 	struct texture_t
@@ -114,7 +117,7 @@ public:
 					"properties": {
 						"model": { "type": "string" }, "include": { "type": "string" }, "factor": { "type": "number" },
 						"density": { "type": "number" }, "minScale": { "type": "number" }, "maxScale": { "type": "number" },
-						"seed": { "type": "integer" }, "groups": { "type": "number" }
+						"seed": { "type": "integer" }, "groups": { "type": "number" }, "floating": { "type": "boolean" }
 					},
 					"additionalProperties": false
 				} } },
@@ -160,6 +163,7 @@ public:
 						plant.maxScale = Number( source, "maxScale", plant.minScale );
 						plant.seed = source.HasMember( "seed" ) ? source["seed"].GetInt() : int( plants.size() + 1 );
 						plant.groups = Number( source, "groups", 0.0f );
+						plant.floating = source.HasMember( "floating" ) && source["floating"].GetBool();
 					}
 					else
 					{

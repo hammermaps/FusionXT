@@ -31,7 +31,7 @@ The left view shows the map from above, the right one the landscape in 3D (left 
 The panel on the right holds the numbers of the selected feature and the list of all features, which are applied from top to bottom. Features for the whole map (noise, ridges, several peaks, border, terraces, smoothing, erosion, a gray picture as heights) are added below the list. Erosion fills hollows with what it takes from the slopes, so a lake belongs behind it.
 
 Below that:
-- **Map**: size (4096 to 16384 units; features are scaled with it), size of the cells, sky (day, dusk, overcast), haze and water.
+- **Map**: size (4096 to 16384 units; features are scaled with it), size of the cells, sky (day, dusk, overcast), haze and water. With water, "water plants" lets [water lilies or duckweed](../vegetation.md#water-plants) float on it.
 - **Ground**: which texture is where, by slope and height, and the vegetation profile and density of each texture.
 - **Loose rocks**: their number.
 

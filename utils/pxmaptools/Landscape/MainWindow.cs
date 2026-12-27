@@ -316,7 +316,15 @@ public sealed class MainWindow : Window
 		water.IsCheckedChanged += (_, _) => Change(() => project.Terrain.Water = water.IsChecked == true ? new WaterLevel { Texture = Assets.Water, Level = MathF.Round((ground?.Low ?? 0) + 120) } : null, true);
 		panel.Children.Add(water);
 		if (spec.Water != null)
+		{
 			panel.Children.Add(Number("water level", spec.Water.Level, 16, v => project.Terrain.Water!.Level = v));
+			string texture = spec.Water.Texture;
+			var lilies = project.Vegetation.FirstOrDefault(g => g.Texture.Equals(texture, StringComparison.OrdinalIgnoreCase));
+			var floating = new[] { "none" }.Concat(library.Visible(library.Files[0]).Keys.Where(k => library.Resolve(library.Files[0], k) is { Count: > 0 } all && all.All(p => p.Floating)));
+			panel.Children.Add(Choice("water plants", floating, lilies?.Profile ?? "none", v => Grow(texture, v), true));
+			if (lilies != null)
+				panel.Children.Add(Number("density", lilies.Factor, 0.1f, v => project.Vegetation.First(g => g.Texture.Equals(texture, StringComparison.OrdinalIgnoreCase)).Factor = v, 0.05f, 4));
+		}
 		(plants.Parent as Panel)?.Children.Remove(plants);
 		panel.Children.Add(plants);
 

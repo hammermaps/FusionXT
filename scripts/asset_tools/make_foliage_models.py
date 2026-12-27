@@ -660,6 +660,11 @@ def plants():
     yield "bush_lilac", blossom_bush, 2, foliage(48, (88, 128, 58), blossom=(170, 134, 214), blossoms=70, shape="round"), None
     yield "bush_dry", bush_small, 2, lambda p: twigs(p, 49, (158, 130, 94)), None
     yield "juniper", juniper, 2, lambda p: needles(p, 50, (84, 116, 92)), None
+    green = lambda p: pad_texture(p, 70, (62, 118, 52))
+    yield "water_lily", lambda lod: lily(lod), 2, green, lambda p: petal_texture(p, (244, 242, 236), (238, 190, 40))
+    yield "water_lily_pink", lambda lod: lily(lod, 8, 3), 2, green, lambda p: petal_texture(p, (232, 132, 176), (244, 206, 60))
+    yield "water_leaves", lambda lod: lily(lod, 12, 5, 9.0, False), 2, lambda p: pad_texture(p, 71, (84, 132, 48)), None
+    yield "duckweed", duckweed, 2, lambda p: duckweed_texture(p, 72, (112, 160, 46)), None
     yield "fern", fern, 2, lambda p: frond(p, 14, (92, 148, 58)), None
     yield "clover", patch(30), 2, lambda p: clover(p, 51, (80, 142, 50), (236, 232, 238)), None
     yield "grass_tall", tuft(34, 34), 2, grass(15, (120, 158, 64), count=62), None
@@ -689,6 +694,89 @@ def plants():
         yield f"flower_{name}", tuft(width, height), 2, lambda p, a=(60 + n, color, middle, count), k=kwargs: flowers(p, *a, **k), None
 
 
+def pad_texture(path, seed, hue, blossom=None):
+    """A round leaf with its notch, seen from above; the blossom gets the right half."""
+    rnd = random.Random(seed)
+    img = Image.new("RGB", (512, 512), MASK)
+    draw = ImageDraw.Draw(img)
+    draw.pieslice((12, 12, 500, 500), 14, 346, fill=tone(hue, 0.82))
+    draw.pieslice((34, 34, 478, 478), 16, 344, fill=tone(hue, 1.0))
+    for n in range(11):
+        a = math.radians(34 + n * 29 + rnd.uniform(-5, 5))
+        draw.line((256, 256, 256 + math.cos(a) * 216, 256 + math.sin(a) * 216), fill=tone(hue, 1.25), width=5)
+    for _ in range(260):
+        x, y = rnd.uniform(60, 450), rnd.uniform(60, 450)
+        if img.getpixel((int(x), int(y))) != MASK:
+            r = rnd.uniform(2, 7)
+            draw.ellipse((x - r, y - r, x + r, y + r), fill=tone(hue, rnd.uniform(0.75, 1.15)))
+    save_masked(img, 256, path)
+
+
+def petal_texture(path, color, middle):
+    img = Image.new("RGB", (256, 256), MASK)
+    draw = ImageDraw.Draw(img)
+    for ring, count, length in ((0, 11, 122), (1, 8, 88), (2, 6, 54)):
+        for n in range(count):
+            a = n / count * math.tau + ring * 0.4
+            side = 0.62 * math.tau / count
+            tip = (128 + math.cos(a) * length, 128 + math.sin(a) * length)
+            corners = [(128, 128),
+                       (128 + math.cos(a - side) * length * 0.7, 128 + math.sin(a - side) * length * 0.7), tip,
+                       (128 + math.cos(a + side) * length * 0.7, 128 + math.sin(a + side) * length * 0.7)]
+            draw.polygon(corners, fill=tone(color, 0.8 + ring * 0.12), outline=tone(color, 0.62))
+    draw.ellipse((108, 108, 148, 148), fill=middle)
+    save_masked(img, 128, path)
+
+
+def flat(mesh, x, y, z, radius, turn, texture="leaves.bmp"):
+    """A leaf which lies on the water."""
+    c, s = math.cos(turn) * radius, math.sin(turn) * radius
+    corners = [(x - c + s, y - s - c, z), (x + c + s, y + s - c, z), (x + c - s, y + s + c, z), (x - c - s, y - s + c, z)]
+    mesh.quad(texture, corners, [(0.0, 0.0, 1.0)] * 4, [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)])
+
+
+def lily(lod, seed=5, pads=4, radius=13.0, flower=True):
+    rnd = random.Random(seed)
+    mesh = Mesh()
+    for i in range(pads):
+        a = i * 2.399963
+        out = 0.0 if i == 0 else radius * rnd.uniform(1.6, 2.2)
+        # a little above the water and each on its own height, else they flicker
+        flat(mesh, math.cos(a) * out, math.sin(a) * out, 0.5 + i * 0.12, radius * (1.0 if i == 0 else rnd.uniform(0.6, 0.95)), rnd.uniform(0, math.tau))
+    if flower:
+        # an open cup of petals in the middle
+        petals_of, height = (6, 3)[lod], 6.5
+        for n in range(petals_of):
+            a = n / petals_of * math.pi
+            right = (math.cos(a) * 6.0, math.sin(a) * 6.0)
+            corners = [(-right[0], -right[1], 1.0), (right[0], right[1], 1.0), (right[0] * 1.3, right[1] * 1.3, height), (-right[0] * 1.3, -right[1] * 1.3, height)]
+            mesh.quad("bark.bmp", corners, [(0.0, 0.0, 1.0)] * 4, [(0.1, 0.5), (0.9, 0.5), (1.0, 0.0), (0.0, 0.0)])
+        flat(mesh, 0.0, 0.0, 2.5, 7.5, 0.3, "bark.bmp")
+    return mesh
+
+
+def duckweed(lod, seed=9):
+    """Many tiny leaves in one picture; it covers the water like a carpet."""
+    rnd = random.Random(seed)
+    mesh = Mesh()
+    for i in range((5, 3)[lod]):
+        a = i * 2.399963
+        out = 0.0 if i == 0 else rnd.uniform(14, 30)
+        flat(mesh, math.cos(a) * out, math.sin(a) * out, 0.3 + i * 0.08, rnd.uniform(11, 17) * (1.0, 1.25)[lod], rnd.uniform(0, math.tau))
+    return mesh
+
+
+def duckweed_texture(path, seed, hue):
+    rnd = random.Random(seed)
+    img = Image.new("RGB", (256, 256), MASK)
+    draw = ImageDraw.Draw(img)
+    for _ in range(150):
+        a, out = rnd.uniform(0, math.tau), 112 * math.sqrt(rnd.random())
+        x, y, r = 128 + math.cos(a) * out, 128 + math.sin(a) * out, rnd.uniform(6, 11)
+        draw.ellipse((x - r, y - r * 0.8, x + r, y + r * 0.8), fill=tone(hue, rnd.uniform(0.75, 1.2)), outline=tone(hue, 0.6))
+    save_masked(img, 128, path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tools", type=Path, required=True, help="folder with pxstudiomdl")
@@ -705,6 +793,8 @@ def main():
             if bark_texture:
                 bark_texture(tmp / "bark.bmp")
             masked = '$texrendermode "leaves.bmp" "masked"' if leaf_texture else ""
+            if name.startswith("water_lily"):
+                masked += '\n$texrendermode "bark.bmp" "masked"'    # the petals
             counts = []
             for lod in range(lods):
                 mesh = build(lod)

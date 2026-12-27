@@ -43,4 +43,11 @@ vec3 PushPlant( const in vec3 position, float bend )
 	return vec3( push * bend * 0.8, -bend * amount * 0.45 );
 }
 
+// Offset of a leaf which floats on water: it is pushed aside and dips a little.
+vec3 PushFloating( const in vec3 position )
+{
+	vec3 offset = PushPlant( position, 1.0 );
+	return vec3( offset.xy * 24.0, offset.z * 3.0 );
+}
+
 #endif//PUSHERS_H

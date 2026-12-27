@@ -78,6 +78,7 @@ struct foliage_instance_t
 struct foliage_mesh_t
 {
 	bool		bends = false;
+	bool		floats = false;	// lies on water
 	TextureHandle	diffuse;
 	TextureHandle	normals;		// flat image only
 	uint32_t		firstIndex = 0;
@@ -90,6 +91,7 @@ struct foliage_mesh_t
 struct foliage_model_t
 {
 	std::string	name;
+	bool		floats = false;	// lies on water
 	float		radius = 0.0f;	// around the center
 	float		reach = 1.0f;	// horizontal, from the origin
 	Vector		center;
@@ -472,7 +474,7 @@ static void R_FreeFoliageModel( foliage_model_t &model )
 	}
 }
 
-static std::unique_ptr<foliage_model_t> R_LoadFoliageModel( const char *name )
+static std::unique_ptr<foliage_model_t> R_LoadFoliageModel( const char *name, bool floats )
 {
 	int index = 0;
 	model_t *mod = gEngfuncs.CL_LoadModel( name, &index );
@@ -536,7 +538,10 @@ static std::unique_ptr<foliage_model_t> R_LoadFoliageModel( const char *name )
 	for( auto &lod : model->lods )
 	{
 		for( foliage_mesh_t &mesh : lod )
-			mesh.bends = model->radius <= FOLIAGE_BEND_SIZE;
+		{
+			mesh.floats = floats;
+			mesh.bends = !floats && model->radius <= FOLIAGE_BEND_SIZE;
+		}
 	}
 
 	model->reach = side;
@@ -577,6 +582,11 @@ static std::unique_ptr<foliage_model_t> R_LoadFoliageModel( const char *name )
 	pglBindVertexArray( GL_FALSE );
 	pglBindBufferARB( GL_ARRAY_BUFFER_ARB, 0 );
 
+	model->floats = floats;
+	// no flat image of floating plants: leaves which lie flat would vanish in it
+	if( floats )
+		return model;
+
 	if( R_CaptureFoliage( *model, model->lods[0], side, bottom, top ))
 	{
 		quad.diffuse = model->impostor[0];
@@ -589,19 +599,20 @@ static std::unique_ptr<foliage_model_t> R_LoadFoliageModel( const char *name )
 }
 
 // returns the number of the model or -1
-static int R_FindFoliageModel( const char *name, std::map<std::string, int> &known )
+static int R_FindFoliageModel( const char *name, std::map<std::string, int> &known, bool floats = false )
 {
-	const auto it = known.find( name );
+	const std::string key = floats ? std::string( name ) + "~" : std::string( name );
+	const auto it = known.find( key );
 	if( it != known.end( ))
 		return it->second;
 
 	int num = -1;
-	if( auto model = R_LoadFoliageModel( name ))
+	if( auto model = R_LoadFoliageModel( name, floats ))
 	{
 		num = g_foliage.models.size();
 		g_foliage.models.push_back( std::move( model ));
 	}
-	known[name] = num;
+	known[key] = num;
 	return num;
 }
 
@@ -682,6 +693,16 @@ static float R_FoliageNoise( float x, float y, uint32_t seed )
 	const float low = corner( 0, 0 ) + ( corner( 1, 0 ) - corner( 0, 0 )) * u;
 	const float high = corner( 0, 1 ) + ( corner( 1, 1 ) - corner( 0, 1 )) * u;
 	return low + ( high - low ) * v;
+}
+
+// false at the shore: the water surface goes on below the ground
+static bool R_FoliageOpenWater( const Vector &origin )
+{
+	Vector start = origin + Vector( 0.0f, 0.0f, 16.0f ), end = origin - Vector( 0.0f, 0.0f, 12.0f );
+	pmtrace_t trace;
+	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
+	gEngfuncs.pEventAPI->EV_PlayerTrace( start, end, PM_STUDIO_IGNORE, -1, &trace );
+	return !trace.startsolid && trace.fraction >= 1.0f;
 }
 
 // plants on all PXWM surfaces with a certain texture
@@ -768,9 +789,9 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 		float open = 0.0f;	// part of a plant that is left over from the last triangles
 		for( const world_scene_surface_t &surface : scene->surfaces )
 		{
-			if( surface.is_liquid || surface.submodel > 0 || Q_stricmp( surface.texture_name.c_str(), job.texture.c_str( )))
+			if( surface.is_liquid != entry.floating || surface.submodel > 0 || Q_stricmp( surface.texture_name.c_str(), job.texture.c_str( )))
 				continue;
-			if( num < 0 && ( num = R_FindFoliageModel( entry.model.c_str(), known )) < 0 )
+			if( num < 0 && ( num = R_FindFoliageModel( entry.model.c_str(), known, entry.floating )) < 0 )
 				break;
 
 			for( uint32_t k = surface.first_index; k + 2 < surface.first_index + surface.index_count; k += 3 )
@@ -793,7 +814,9 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 					const Vector origin = v0 + e1 * u + e2 * v;
 					if( entry.groups > 0.0f && R_FoliageNoise( origin.x / entry.groups, origin.y / entry.groups, groups ) < 0.6f )
 						continue;
-					foliage_request_t plant = { (uint16_t)num, false, true, origin, R_FoliageRandom( seed ) * 360.0f, 0.0f };
+					if( entry.floating && !R_FoliageOpenWater( origin ))
+						continue;
+					foliage_request_t plant = { (uint16_t)num, entry.floating, true, origin, R_FoliageRandom( seed ) * 360.0f, 0.0f };
 					plant.scale = bound( 0.01f, entry.minScale + ( entry.maxScale - entry.minScale ) * R_FoliageRandom( seed ), 16.0f );
 					plants.push_back( plant );
 				}
@@ -827,7 +850,9 @@ static void R_ReadFoliageLight( void )
 	{
 		foliage_instance_t &out = plant.instance;
 		mstudiolight_t light;
-		R_LightForStudio( out.origin + Vector( 0.0f, 0.0f, 8.0f ), &light, false );
+		// the water surface has no lightmap: start the search below it
+		const float height = g_foliage.models[plant.model]->floats ? -16.0f : 8.0f;
+		R_LightForStudio( out.origin + Vector( 0.0f, 0.0f, height ), &light, false );
 
 		const float ambient = light.ambientlight / 255.0f;
 		const Vector side = ( light.ambient[0] + light.ambient[1] + light.ambient[2] + light.ambient[3] ) * 0.25f;
@@ -1040,6 +1065,8 @@ static word R_FoliageShader( foliage_mesh_t &mesh, bool impostor, bool fade, int
 	// plants which one walks through give way, trees don't
 	if( mesh.bends && !impostor )
 		GL_AddShaderDirective( options, "FOLIAGE_BENDS" );
+	if( mesh.floats )
+		GL_AddShaderDirective( options, "FOLIAGE_FLOATS" );
 
 	switch( pass )
 	{

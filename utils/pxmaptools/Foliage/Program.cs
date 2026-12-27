@@ -59,6 +59,7 @@ foreach (string problem in problems)
 	Console.Error.WriteLine(problem);
 
 var renderer = new Renderer();
+renderer.Water = model == null && library.Resolve(source, profile ?? (source.Use.Length > 0 ? source.Use : "meadow")) is { Count: > 0 } all && all.All(p => p.Floating);
 var watch = System.Diagnostics.Stopwatch.StartNew();
 renderer.Render(1280, 720, camera, instances, model != null ? MathF.Max(64, camera.Distance) : patch);
 Console.WriteLine($"{instances.Count} plants, {instances.Sum(p => p.Model.Triangles)} triangles, {watch.ElapsedMilliseconds} ms");

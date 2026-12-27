@@ -17,6 +17,8 @@ public sealed class Renderer
 
 	/// <summary>Distance at which the haze starts and the distance over which it grows.</summary>
 	public float FogStart = 1500, FogRange = 5000;
+	/// <summary>The ground square is water, for plants which float.</summary>
+	public bool Water;
 	public Vector3 Horizon = new(0xA8, 0xBE, 0xCE), Zenith = new(0x4A, 0x7C, 0xC4);
 
 	public int Width { get; private set; }
@@ -76,7 +78,7 @@ public sealed class Renderer
 			{
 				for (int x = 0; x < tiles; x++)
 				{
-					uint color = ((x + y) & 1) != 0 ? 0xFF3C5A2Au : 0xFF385426u;
+					uint color = ((x + y) & 1) != 0 ? Water ? 0xFF1E5068u : 0xFF3C5A2Au : Water ? 0xFF1C4C63u : 0xFF385426u;
 					var a = new Vector3(x * step - ground / 2, y * step - ground / 2, 0);
 					for (int half = 0; half < 2; half++)
 					{

@@ -28,6 +28,17 @@ A profile is a mix of plants. `scripts/foliage.json` contains these profiles. It
 | `shrubland`, `steppe` | bushes and dry grass |
 | `swamp`, `riverside` | reed, pampas grass and willows |
 
+## Water plants
+A plant with `"floating": true` lies on water instead of growing on solid ground. It drifts a little around its place, turns to and fro, rides on the waves and is pushed aside by whoever swims through it. It casts no flat image in the distance and keeps only to open water, not under the banks.
+
+Give the texture of the water a profile. The delivered ones are `water_lilies`, `duckweed` and `pond` (both together):
+
+```json
+{ "textures": { "!ls_water": { "profile": "pond" } } }
+```
+
+The models `water_lily`, `water_lily_pink`, `water_leaves` and `duckweed` are in `models/foliage/`. In [pxlandscape](tools/pxlandscape.md) "water plants" below the water level chooses them; the lake valley template has them.
+
 ## Spacing
 Bushes and trees (models which reach further than 28 units from their origin) keep a distance from each other, so that they don't grow into one another; their crowns may overlap a little. `density` is therefore an upper limit for them: once an area is full, more does not add plants. Grass and flowers have no such limit.
 

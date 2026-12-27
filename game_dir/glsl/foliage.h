@@ -26,7 +26,7 @@ attribute vec4	attr_LightNums1;	// per instance: cosine and sine of the yaw, fad
 uniform vec3	u_ViewOrigin;
 uniform float	u_RealTime;
 
-#if defined( FOLIAGE_BENDS ) && !defined( FOLIAGE_SHADOW )
+#if ( defined( FOLIAGE_BENDS ) || defined( FOLIAGE_FLOATS )) && !defined( FOLIAGE_SHADOW )
 #include "pushers.h"
 #endif
 
@@ -55,6 +55,19 @@ vec3 FoliagePosition( out vec2 texCoord )
 	position = FoliageRotate( attr_Position );
 #endif
 
+#if defined( FOLIAGE_FLOATS )
+	// on water: turns a bit to and fro, drifts around its place and rides on the waves
+	float phase = attr_LightNums1.w * 7.0 + attr_LightNums0.x * 0.013;
+	float turn = 0.12 * sin( 0.31 * u_RealTime + phase );
+	position.xy = vec2( position.x * cos( turn ) - position.y * sin( turn ), position.x * sin( turn ) + position.y * cos( turn ));
+	position = position * attr_LightNums0.w + attr_LightNums0.xyz;
+	position.xy += vec2( sin( 0.23 * u_RealTime + phase ), cos( 0.19 * u_RealTime + phase * 1.7 )) * 6.0;
+	position.z += 0.7 + 0.7 * sin( 1.5 * u_RealTime + dot( attr_LightNums0.xy, vec2( 0.023, 0.019 )));
+#if !defined( FOLIAGE_SHADOW )
+	position += PushFloating( position );
+#endif
+	return position;
+#endif
 #if !defined( FOLIAGE_SHADOW )	// kept shadow maps don't move
 	vec2 sway = sin( vec2( 1.3, 1.1 ) * u_RealTime + attr_LightNums1.w + vec2( 0.0, 1.7 ));
 	position.xy += sway * 0.01 * max( attr_Position.z, 0.0 );

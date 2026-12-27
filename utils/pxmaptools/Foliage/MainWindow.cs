@@ -254,6 +254,7 @@ public sealed class MainWindow : Window
 		var plants = library.Resolve(file, profile, problems);
 		if (problems.Count > 0)
 			status.Text = string.Join(", ", problems.Distinct());
+		preview.Renderer.Water = plants.Count > 0 && plants.All(p => p.Floating);
 		preview.Show(PlantScatter.Square(library, plants, size, (float)factor.Value), size, resetView ? Preview.Overview(size) : null);
 	}
 
@@ -271,6 +272,19 @@ public sealed class MainWindow : Window
 			if (key is "seed" or "groups")
 				entry[key] = (int)wanted;
 			else entry[key] = (double)Math.Round(wanted, 3);
+			Changed();
+		};
+		return box;
+	}
+
+	CheckBox Floating(JsonObject entry)
+	{
+		var box = new CheckBox { IsChecked = entry["floating"] is JsonValue v && v.TryGetValue(out bool on) && on };
+		box.IsCheckedChanged += (_, _) =>
+		{
+			if (box.IsChecked == true)
+				entry["floating"] = true;
+			else entry.Remove("floating");
 			Changed();
 		};
 		return box;
@@ -325,6 +339,7 @@ public sealed class MainWindow : Window
 				panel.Children.Add(Field("max size", Number(entry, "maxScale", min, 0.05f, 0.01f, 16), "largest scale"));
 				panel.Children.Add(Field("groups", Number(entry, "groups", 0, 50, 0, 8192), "size of the groups in units, 0 spreads evenly"));
 				panel.Children.Add(Field("seed", Number(entry, "seed", 1, 1, 0, 100000), "another number, another arrangement"));
+				panel.Children.Add(Field("on water", Floating(entry), "lies on water and drifts with it"));
 			}
 			entries.Children.Add(new Border { BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(8), Child = panel });
 		}
