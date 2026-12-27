@@ -6,24 +6,55 @@
 		"grass": [
 			{
 				"model": "models/foliage/grass_tall.mdl",
-				"density": 260,
+				"density": 180,
 				"minScale": 0.7,
 				"maxScale": 1.4,
 				"seed": 10
 			},
 			{
 				"model": "models/foliage/grass_dry.mdl",
-				"density": 260,
+				"density": 140,
 				"minScale": 0.7,
 				"maxScale": 1.3,
 				"seed": 11,
 				"groups": 900
+			},
+			{
+				"model": "models/foliage/grass_short.mdl",
+				"density": 260,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 101
+			},
+			{
+				"model": "models/foliage/grass_seeds.mdl",
+				"density": 40,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 102,
+				"groups": 700
+			},
+			{
+				"model": "models/foliage/grass_blue.mdl",
+				"density": 30,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 103,
+				"groups": 500
+			},
+			{
+				"model": "models/foliage/clover.mdl",
+				"density": 50,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 104,
+				"groups": 500
 			}
 		],
 		"flowers": [
 			{
 				"model": "models/foliage/flower_red.mdl",
-				"density": 220,
+				"density": 130,
 				"minScale": 0.8,
 				"maxScale": 1.3,
 				"seed": 12,
@@ -31,7 +62,7 @@
 			},
 			{
 				"model": "models/foliage/flower_yellow.mdl",
-				"density": 220,
+				"density": 130,
 				"minScale": 0.7,
 				"maxScale": 1.2,
 				"seed": 13,
@@ -39,7 +70,7 @@
 			},
 			{
 				"model": "models/foliage/flower_blue.mdl",
-				"density": 200,
+				"density": 130,
 				"minScale": 0.8,
 				"maxScale": 1.2,
 				"seed": 14,
@@ -47,7 +78,7 @@
 			},
 			{
 				"model": "models/foliage/flower_white.mdl",
-				"density": 260,
+				"density": 130,
 				"minScale": 0.7,
 				"maxScale": 1.2,
 				"seed": 15,
@@ -55,11 +86,58 @@
 			},
 			{
 				"model": "models/foliage/flower_violet.mdl",
-				"density": 200,
+				"density": 130,
 				"minScale": 0.8,
 				"maxScale": 1.3,
 				"seed": 16,
 				"groups": 450
+			},
+			{
+				"model": "models/foliage/flower_daisy.mdl",
+				"density": 110,
+				"minScale": 0.7,
+				"maxScale": 1.2,
+				"seed": 105,
+				"groups": 450
+			},
+			{
+				"model": "models/foliage/flower_poppy.mdl",
+				"density": 60,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 106,
+				"groups": 500
+			},
+			{
+				"model": "models/foliage/flower_cornflower.mdl",
+				"density": 60,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 107,
+				"groups": 450
+			},
+			{
+				"model": "models/foliage/flower_dandelion.mdl",
+				"density": 40,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 108
+			},
+			{
+				"model": "models/foliage/flower_bluebell.mdl",
+				"density": 40,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 109,
+				"groups": 400
+			},
+			{
+				"model": "models/foliage/flower_parsley.mdl",
+				"density": 20,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 110,
+				"groups": 600
 			}
 		],
 		"meadow": [
@@ -147,6 +225,38 @@
 			{
 				"include": "flowers",
 				"factor": 0.2
+			},
+			{
+				"model": "models/foliage/oak.mdl",
+				"density": 5,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 111,
+				"groups": 2000
+			},
+			{
+				"model": "models/foliage/tree_young.mdl",
+				"density": 18,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 112,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/bush_large.mdl",
+				"density": 8,
+				"minScale": 0.7,
+				"maxScale": 1.2,
+				"seed": 113,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/bush_berry.mdl",
+				"density": 10,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 114,
+				"groups": 700
 			}
 		],
 		"autumn_forest": [
@@ -186,6 +296,22 @@
 				"minScale": 0.7,
 				"maxScale": 1.3,
 				"seed": 11
+			},
+			{
+				"model": "models/foliage/oak.mdl",
+				"density": 4,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 111,
+				"groups": 1800
+			},
+			{
+				"model": "models/foliage/bush_dry.mdl",
+				"density": 14,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 115,
+				"groups": 800
 			}
 		],
 		"conifer_forest": [
@@ -218,6 +344,22 @@
 				"maxScale": 1,
 				"seed": 10,
 				"groups": 800
+			},
+			{
+				"model": "models/foliage/pine.mdl",
+				"density": 18,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 116,
+				"groups": 1800
+			},
+			{
+				"model": "models/foliage/juniper.mdl",
+				"density": 12,
+				"minScale": 0.7,
+				"maxScale": 1.4,
+				"seed": 117,
+				"groups": 700
 			}
 		],
 		"swamp": [
@@ -249,6 +391,22 @@
 				"minScale": 0.8,
 				"maxScale": 1.5,
 				"seed": 10
+			},
+			{
+				"model": "models/foliage/willow.mdl",
+				"density": 5,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 118,
+				"groups": 1500
+			},
+			{
+				"model": "models/foliage/pampas.mdl",
+				"density": 30,
+				"minScale": 0.7,
+				"maxScale": 1.2,
+				"seed": 119,
+				"groups": 600
 			}
 		],
 		"steppe": [
@@ -273,6 +431,442 @@
 				"minScale": 0.6,
 				"maxScale": 0.9,
 				"seed": 5
+			},
+			{
+				"model": "models/foliage/bush_dry.mdl",
+				"density": 14,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 115,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/juniper.mdl",
+				"density": 3,
+				"minScale": 0.6,
+				"maxScale": 1.1,
+				"seed": 117,
+				"groups": 1200
+			},
+			{
+				"model": "models/foliage/pampas.mdl",
+				"density": 6,
+				"minScale": 0.7,
+				"maxScale": 1.1,
+				"seed": 119,
+				"groups": 900
+			}
+		],
+		"summer_meadow": [
+			{
+				"include": "grass"
+			},
+			{
+				"model": "models/foliage/grass_seeds.mdl",
+				"density": 90,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 120,
+				"groups": 900
+			},
+			{
+				"include": "flowers",
+				"factor": 0.7
+			},
+			{
+				"model": "models/foliage/clover.mdl",
+				"density": 90,
+				"minScale": 0.8,
+				"maxScale": 1.4,
+				"seed": 121,
+				"groups": 600
+			},
+			{
+				"model": "models/foliage/flower_lupin.mdl",
+				"density": 20,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 122,
+				"groups": 700
+			},
+			{
+				"model": "models/foliage/tree_young.mdl",
+				"density": 1,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 123
+			},
+			{
+				"model": "models/foliage/bush_berry.mdl",
+				"density": 2,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 114,
+				"groups": 900
+			}
+		],
+		"flower_garden": [
+			{
+				"model": "models/foliage/grass_short.mdl",
+				"density": 420,
+				"minScale": 0.7,
+				"maxScale": 1.1,
+				"seed": 101
+			},
+			{
+				"model": "models/foliage/flower_tulip.mdl",
+				"density": 260,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 124,
+				"groups": 350
+			},
+			{
+				"model": "models/foliage/flower_lavender.mdl",
+				"density": 90,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 125,
+				"groups": 450
+			},
+			{
+				"model": "models/foliage/flower_lupin.mdl",
+				"density": 70,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 122,
+				"groups": 400
+			},
+			{
+				"model": "models/foliage/flower_daisy.mdl",
+				"density": 160,
+				"minScale": 0.7,
+				"maxScale": 1.1,
+				"seed": 105,
+				"groups": 300
+			},
+			{
+				"model": "models/foliage/flower_poppy.mdl",
+				"density": 90,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 106,
+				"groups": 350
+			},
+			{
+				"model": "models/foliage/flower_sunflower.mdl",
+				"density": 14,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 126,
+				"groups": 500
+			},
+			{
+				"model": "models/foliage/bush_lilac.mdl",
+				"density": 5,
+				"minScale": 0.7,
+				"maxScale": 1.2,
+				"seed": 127,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/bush_blossom.mdl",
+				"density": 4,
+				"minScale": 0.7,
+				"maxScale": 1.1,
+				"seed": 7,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/cherry.mdl",
+				"density": 2,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 128
+			}
+		],
+		"wheat_field": [
+			{
+				"model": "models/foliage/wheat.mdl",
+				"density": 900,
+				"minScale": 0.8,
+				"maxScale": 1.15,
+				"seed": 129
+			},
+			{
+				"model": "models/foliage/flower_poppy.mdl",
+				"density": 18,
+				"minScale": 0.8,
+				"maxScale": 1.1,
+				"seed": 106,
+				"groups": 400
+			},
+			{
+				"model": "models/foliage/flower_cornflower.mdl",
+				"density": 18,
+				"minScale": 0.8,
+				"maxScale": 1.1,
+				"seed": 107,
+				"groups": 400
+			}
+		],
+		"park": [
+			{
+				"model": "models/foliage/grass_short.mdl",
+				"density": 500,
+				"minScale": 0.7,
+				"maxScale": 1.1,
+				"seed": 101
+			},
+			{
+				"include": "flowers",
+				"factor": 0.15
+			},
+			{
+				"model": "models/foliage/tree.mdl",
+				"density": 2,
+				"minScale": 0.9,
+				"maxScale": 1.3,
+				"seed": 1
+			},
+			{
+				"model": "models/foliage/cherry.mdl",
+				"density": 2,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 128
+			},
+			{
+				"model": "models/foliage/poplar.mdl",
+				"density": 2,
+				"minScale": 0.9,
+				"maxScale": 1.3,
+				"seed": 130
+			},
+			{
+				"model": "models/foliage/willow.mdl",
+				"density": 1,
+				"minScale": 0.9,
+				"maxScale": 1.3,
+				"seed": 118
+			},
+			{
+				"model": "models/foliage/appletree.mdl",
+				"density": 2,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 131
+			},
+			{
+				"model": "models/foliage/bush_lilac.mdl",
+				"density": 4,
+				"minScale": 0.7,
+				"maxScale": 1.1,
+				"seed": 127,
+				"groups": 800
+			}
+		],
+		"oak_forest": [
+			{
+				"model": "models/foliage/oak.mdl",
+				"density": 18,
+				"minScale": 0.8,
+				"maxScale": 1.4,
+				"seed": 111
+			},
+			{
+				"model": "models/foliage/tree.mdl",
+				"density": 6,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 1,
+				"groups": 1500
+			},
+			{
+				"model": "models/foliage/tree_young.mdl",
+				"density": 22,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 112,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/bush_large.mdl",
+				"density": 12,
+				"minScale": 0.6,
+				"maxScale": 1.2,
+				"seed": 113,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/fern.mdl",
+				"density": 80,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 8,
+				"groups": 700
+			},
+			{
+				"model": "models/foliage/flower_bluebell.mdl",
+				"density": 120,
+				"minScale": 0.8,
+				"maxScale": 1.2,
+				"seed": 109,
+				"groups": 500
+			},
+			{
+				"include": "grass",
+				"factor": 0.3
+			}
+		],
+		"pine_forest": [
+			{
+				"model": "models/foliage/pine.mdl",
+				"density": 40,
+				"minScale": 0.8,
+				"maxScale": 1.4,
+				"seed": 116
+			},
+			{
+				"model": "models/foliage/conifer.mdl",
+				"density": 8,
+				"minScale": 0.6,
+				"maxScale": 1.2,
+				"seed": 4,
+				"groups": 1800
+			},
+			{
+				"model": "models/foliage/juniper.mdl",
+				"density": 20,
+				"minScale": 0.6,
+				"maxScale": 1.3,
+				"seed": 117,
+				"groups": 800
+			},
+			{
+				"model": "models/foliage/fern.mdl",
+				"density": 60,
+				"minScale": 0.7,
+				"maxScale": 1.2,
+				"seed": 8,
+				"groups": 700
+			},
+			{
+				"model": "models/foliage/bush_dry.mdl",
+				"density": 8,
+				"minScale": 0.7,
+				"maxScale": 1.2,
+				"seed": 115
+			},
+			{
+				"model": "models/foliage/grass_dry.mdl",
+				"density": 180,
+				"minScale": 0.6,
+				"maxScale": 1,
+				"seed": 11,
+				"groups": 800
+			}
+		],
+		"shrubland": [
+			{
+				"model": "models/foliage/bush_large.mdl",
+				"density": 10,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 113,
+				"groups": 1000
+			},
+			{
+				"model": "models/foliage/bush.mdl",
+				"density": 14,
+				"minScale": 0.6,
+				"maxScale": 1.2,
+				"seed": 6,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/juniper.mdl",
+				"density": 12,
+				"minScale": 0.6,
+				"maxScale": 1.3,
+				"seed": 117,
+				"groups": 800
+			},
+			{
+				"model": "models/foliage/bush_dry.mdl",
+				"density": 16,
+				"minScale": 0.7,
+				"maxScale": 1.3,
+				"seed": 115
+			},
+			{
+				"model": "models/foliage/grass_dry.mdl",
+				"density": 260,
+				"minScale": 0.6,
+				"maxScale": 1.2,
+				"seed": 11
+			},
+			{
+				"model": "models/foliage/grass_blue.mdl",
+				"density": 120,
+				"minScale": 0.7,
+				"maxScale": 1.2,
+				"seed": 103,
+				"groups": 800
+			},
+			{
+				"model": "models/foliage/flower_lavender.mdl",
+				"density": 60,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 125,
+				"groups": 600
+			}
+		],
+		"riverside": [
+			{
+				"model": "models/foliage/willow.mdl",
+				"density": 6,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 118,
+				"groups": 1200
+			},
+			{
+				"model": "models/foliage/poplar.mdl",
+				"density": 5,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 130,
+				"groups": 1200
+			},
+			{
+				"model": "models/foliage/reed.mdl",
+				"density": 260,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 9,
+				"groups": 500
+			},
+			{
+				"model": "models/foliage/pampas.mdl",
+				"density": 40,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 119,
+				"groups": 600
+			},
+			{
+				"include": "grass",
+				"factor": 0.6
+			},
+			{
+				"model": "models/foliage/flower_parsley.mdl",
+				"density": 60,
+				"minScale": 0.8,
+				"maxScale": 1.3,
+				"seed": 110,
+				"groups": 600
 			}
 		]
 	}

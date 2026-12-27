@@ -1,0 +1,286 @@
+{
+"classname" "worldspawn"
+"wad" "develops.wad;zhlt.wad"
+"maxrange" "16384"
+{
+( -1800 -1500 0 ) ( -1800 1500 0 ) ( 1800 1500 0 ) DEV_128_GR_128X [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1800 -1500 -64 ) ( 1800 -1500 -64 ) ( 1800 1500 -64 ) DEV_128_GR_128X [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1800 -1500 -64 ) ( -1800 1500 -64 ) ( -1800 1500 0 ) DEV_128_GR_128X [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1800 -1500 -64 ) ( 1800 -1500 0 ) ( 1800 1500 0 ) DEV_128_GR_128X [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 1500 -64 ) ( 1800 1500 -64 ) ( 1800 1500 0 ) DEV_128_GR_128X [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 -1500 -64 ) ( -1800 -1500 0 ) ( 1800 -1500 0 ) DEV_128_GR_128X [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( -1800 -1500 964 ) ( -1800 1500 964 ) ( 1800 1500 964 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1800 -1500 900 ) ( 1800 -1500 900 ) ( 1800 1500 900 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1800 -1500 900 ) ( -1800 1500 900 ) ( -1800 1500 964 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1800 -1500 900 ) ( 1800 -1500 964 ) ( 1800 1500 964 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 1500 900 ) ( 1800 1500 900 ) ( 1800 1500 964 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 -1500 900 ) ( -1800 -1500 964 ) ( 1800 -1500 964 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( -1864 -1500 900 ) ( -1864 1500 900 ) ( -1800 1500 900 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1864 -1500 0 ) ( -1800 -1500 0 ) ( -1800 1500 0 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1864 -1500 0 ) ( -1864 1500 0 ) ( -1864 1500 900 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 -1500 0 ) ( -1800 -1500 900 ) ( -1800 1500 900 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1864 1500 0 ) ( -1800 1500 0 ) ( -1800 1500 900 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1864 -1500 0 ) ( -1864 -1500 900 ) ( -1800 -1500 900 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( 1800 -1500 900 ) ( 1800 1500 900 ) ( 1864 1500 900 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( 1800 -1500 0 ) ( 1864 -1500 0 ) ( 1864 1500 0 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( 1800 -1500 0 ) ( 1800 1500 0 ) ( 1800 1500 900 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1864 -1500 0 ) ( 1864 -1500 900 ) ( 1864 1500 900 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1800 1500 0 ) ( 1864 1500 0 ) ( 1864 1500 900 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1800 -1500 0 ) ( 1800 -1500 900 ) ( 1864 -1500 900 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( -1800 1500 900 ) ( -1800 1564 900 ) ( 1800 1564 900 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1800 1500 0 ) ( 1800 1500 0 ) ( 1800 1564 0 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1800 1500 0 ) ( -1800 1564 0 ) ( -1800 1564 900 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1800 1500 0 ) ( 1800 1500 900 ) ( 1800 1564 900 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 1564 0 ) ( 1800 1564 0 ) ( 1800 1564 900 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 1500 0 ) ( -1800 1500 900 ) ( 1800 1500 900 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+{
+( -1800 -1564 900 ) ( -1800 -1500 900 ) ( 1800 -1500 900 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1800 -1564 0 ) ( 1800 -1564 0 ) ( 1800 -1500 0 ) SKY [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1
+( -1800 -1564 0 ) ( -1800 -1500 0 ) ( -1800 -1500 900 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( 1800 -1564 0 ) ( 1800 -1564 900 ) ( 1800 -1500 900 ) SKY [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 -1500 0 ) ( 1800 -1500 0 ) ( 1800 -1500 900 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+( -1800 -1564 0 ) ( -1800 -1564 900 ) ( 1800 -1564 900 ) SKY [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 1 1
+}
+}
+{
+"classname" "light_environment"
+"_light" "255 236 212 170"
+"_diffuse_light" "170 196 255 110"
+"angles" "-48 70 0"
+"pitch" "-48"
+"origin" "0 0 600"
+}
+{
+"classname" "info_player_start"
+"origin" "0 -1300 40"
+"angles" "0 90 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/grass_short.mdl"
+"origin" "-279 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/grass_tall.mdl"
+"origin" "-217 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/grass_dry.mdl"
+"origin" "-155 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/grass_blue.mdl"
+"origin" "-93 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/grass_seeds.mdl"
+"origin" "-31 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/wheat.mdl"
+"origin" "31 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/pampas.mdl"
+"origin" "93 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/reed.mdl"
+"origin" "155 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/fern.mdl"
+"origin" "217 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/clover.mdl"
+"origin" "279 -1100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_red.mdl"
+"origin" "-182 -1000 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_yellow.mdl"
+"origin" "-130 -1000 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_blue.mdl"
+"origin" "-78 -1000 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_white.mdl"
+"origin" "-26 -1000 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_violet.mdl"
+"origin" "26 -1000 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_poppy.mdl"
+"origin" "78 -1000 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_tulip.mdl"
+"origin" "130 -1000 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_daisy.mdl"
+"origin" "182 -1000 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_cornflower.mdl"
+"origin" "-174 -910 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_lavender.mdl"
+"origin" "-116 -910 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_lupin.mdl"
+"origin" "-58 -910 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_bluebell.mdl"
+"origin" "0 -910 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_dandelion.mdl"
+"origin" "58 -910 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_parsley.mdl"
+"origin" "116 -910 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/flower_sunflower.mdl"
+"origin" "174 -910 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/bush.mdl"
+"origin" "-450 -620 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/bush_blossom.mdl"
+"origin" "-300 -620 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/bush_large.mdl"
+"origin" "-150 -620 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/bush_berry.mdl"
+"origin" "0 -620 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/bush_lilac.mdl"
+"origin" "150 -620 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/bush_dry.mdl"
+"origin" "300 -620 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/juniper.mdl"
+"origin" "450 -620 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/tree.mdl"
+"origin" "-750 100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/birch.mdl"
+"origin" "-450 100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/autumn.mdl"
+"origin" "-150 100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/oak.mdl"
+"origin" "150 100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/cherry.mdl"
+"origin" "450 100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/appletree.mdl"
+"origin" "750 100 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/conifer.mdl"
+"origin" "-750 750 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/pine.mdl"
+"origin" "-450 750 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/poplar.mdl"
+"origin" "-150 750 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/willow.mdl"
+"origin" "150 750 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/tree_young.mdl"
+"origin" "450 750 0"
+}
+{
+"classname" "env_foliage"
+"model" "models/foliage/deadtree.mdl"
+"origin" "750 750 0"
+}
