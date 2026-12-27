@@ -312,8 +312,6 @@ _Pvt_Extensions
 # QtCreator
 build-*
 
-# Android
-*.apk
 *.config
 *.creator
 *.includes

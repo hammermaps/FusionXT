@@ -69,7 +69,7 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install gcc-multilib g++-multilib cmake
+        sudo apt-get install cmake
         sudo apt-get install qtbase5-dev
 
     - name: Install ninja-build tool

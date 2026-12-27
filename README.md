@@ -95,7 +95,7 @@ cd PrimeXT-GM
 On Linux (Ubuntu, Debian):
 
 ```sh
-sudo apt-get install gcc-multilib g++-multilib cmake ninja-build curl zip unzip pkgconfig qtbase5-dev
+sudo apt-get install g++ cmake ninja-build curl zip unzip pkgconfig qtbase5-dev
 external/vcpkg/bootstrap-vcpkg.sh
 scripts/build_all.sh --release      # game, engine, master server and tools, staged into mod/
 ```

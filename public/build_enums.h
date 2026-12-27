@@ -30,23 +30,17 @@ GNU General Public License for more details.
 #define PLATFORM_WIN32      1
 #define PLATFORM_LINUX      2
 #define PLATFORM_FREEBSD    3
-#define PLATFORM_ANDROID    4
 #define PLATFORM_APPLE      5
 #define PLATFORM_NETBSD     6
 #define PLATFORM_OPENBSD    7
 #define PLATFORM_EMSCRIPTEN 8
-#define PLATFORM_DOS4GW     9
 #define PLATFORM_HAIKU      10
 #define PLATFORM_SERENITY   11
-#define PLATFORM_IRIX       12
 #define PLATFORM_NSWITCH    13
-#define PLATFORM_PSVITA     14
 #define PLATFORM_LINUX_UNKNOWN 15
 
 #if XASH_WIN32
 	#define XASH_PLATFORM PLATFORM_WIN32
-#elif XASH_ANDROID
-	#define XASH_PLATFORM PLATFORM_ANDROID
 #elif XASH_LINUX_UNKNOWN
 	#define XASH_PLATFORM PLATFORM_LINUX_UNKNOWN
 #elif XASH_LINUX
@@ -61,18 +55,12 @@ GNU General Public License for more details.
 	#define XASH_PLATFORM PLATFORM_OPENBSD
 #elif XASH_EMSCRIPTEN
 	#define XASH_PLATFORM PLATFORM_EMSCRIPTEN
-#elif XASH_DOS4GW
-	#define XASH_PLATFORM PLATFORM_DOS4GW
 #elif XASH_HAIKU
 	#define XASH_PLATFORM PLATFORM_HAIKU
 #elif XASH_SERENITY
 	#define XASH_PLATFORM PLATFORM_SERENITY
-#elif XASH_IRIX
-	#define XASH_PLATFORM PLATFORM_IRIX
 #elif XASH_NSWITCH
 	#define XASH_PLATFORM PLATFORM_NSWITCH
-#elif XASH_PSVITA
-	#define XASH_PLATFORM PLATFORM_PSVITA
 #else
 	#error
 #endif
@@ -82,7 +70,6 @@ GNU General Public License for more details.
 //           CPU ARCHITECTURE DEFINES
 //
 //================================================================
-#define ARCHITECTURE_X86     1
 #define ARCHITECTURE_AMD64   2
 #define ARCHITECTURE_ARM     3
 #define ARCHITECTURE_MIPS    4
@@ -92,8 +79,6 @@ GNU General Public License for more details.
 
 #if XASH_AMD64
 	#define XASH_ARCHITECTURE ARCHITECTURE_AMD64
-#elif XASH_X86
-	#define XASH_ARCHITECTURE ARCHITECTURE_X86
 #elif XASH_ARM
 	#define XASH_ARCHITECTURE ARCHITECTURE_ARM
 #elif XASH_MIPS

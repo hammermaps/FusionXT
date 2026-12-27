@@ -29,7 +29,7 @@ if [ ! -d 3rdparty/freetype/freetype/src ] || [ ! -d 3rdparty/mainui/miniutl ]; 
 	git submodule update --init --recursive --depth 1
 fi
 
-waf_args=(-8 --enable-bundled-deps --disable-werror)
+waf_args=(--enable-bundled-deps --disable-werror)
 if [ "$USE_SDL3" = "1" ]; then
 	waf_args+=(--use-sdl3)
 	if [ -f "$SDL3_PREFIX/lib/libSDL3.so" ]; then

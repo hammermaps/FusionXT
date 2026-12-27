@@ -244,10 +244,6 @@ if(ENABLE_PHYSX)
 	)
 endif()
 
-if(XASH_ANDROID)
-	target_link_libraries(${PROJECT_NAME} PRIVATE log)
-endif()
-
 set_target_properties (${PROJECT_NAME} PROPERTIES
 	CXX_STANDARD 17
 	CXX_STANDARD_REQUIRED YES

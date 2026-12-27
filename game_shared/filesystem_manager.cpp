@@ -33,11 +33,7 @@ bool fs::CFilesystemManager::Initialize()
 	assert(m_pFileSystem == nullptr);
 
 	std::string path;
-#if XASH_ANDROID
-	path = fmt::format("{}/lib{}", getenv("XASH3D_ENGLIBDIR"), "filesystem_stdio." OS_LIB_EXT);
-#else
 	path = ("filesystem_stdio." OS_LIB_EXT);
-#endif
 
 	dllhandle_t filesystemModule = LoadLibrary(path.c_str());
 	if (!filesystemModule) {

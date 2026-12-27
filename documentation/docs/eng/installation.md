@@ -15,7 +15,7 @@ Original maps in the format BSP30 get the same dynamic lights as maps built with
 
 ## 1. Engine installation 
 - Select and download [Xash3D FWGS engine build](https://github.com/FWGS/xash3d-fwgs/releases/tag/continuous) for your 
-platform (in case of Windows, use file `xash3d-fwgs-win32-i386.7z` for 32-bit, or file `xash3d-fwgs-win32-amd64.7z` for 64-bit), then unpack all the files from the archive into a some directory. 
+platform (in case of Windows, use file `xash3d-fwgs-win32-amd64.7z`; only 64-bit is supported), then unpack all the files from the archive into a some directory. 
 In next steps, the "engine directory" will mean this exact directory.
 - Copy folder `valve` from your bought [Half-Life 1](https://store.steampowered.com/app/70/HalfLife/) copy to the engine directory.
 - Run `xash3d.exe`/`xash3d.sh`/`xash3d` depending on your platform.

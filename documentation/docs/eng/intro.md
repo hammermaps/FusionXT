@@ -46,7 +46,6 @@ Based on XashXT, and therefore inherits all the functionality from XashXT and Sp
 - Implementing ragdoll physics
 - Implementing vehicles
 - Adding support for OpenAL Soft / Steam Audio
-- Bringing the Android port to a working state
 
 ## Developers and contributors
 - **SNMetamorph** - Lead developer

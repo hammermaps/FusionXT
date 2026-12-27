@@ -109,15 +109,7 @@ static void Sys_StackTrace( PEXCEPTION_POINTERS pInfo )
 
 	ZeroMemory( &stackframe, sizeof( STACKFRAME64 ));
 
-#ifdef _M_IX86
-	image = IMAGE_FILE_MACHINE_I386;
-	stackframe.AddrPC.Offset = context.Eip;
-	stackframe.AddrPC.Mode = AddrModeFlat;
-	stackframe.AddrFrame.Offset = context.Ebp;
-	stackframe.AddrFrame.Mode = AddrModeFlat;
-	stackframe.AddrStack.Offset = context.Esp;
-	stackframe.AddrStack.Mode = AddrModeFlat;
-#elif _M_X64
+#if _M_X64
 	image = IMAGE_FILE_MACHINE_AMD64;
 	stackframe.AddrPC.Offset = context.Rip;
 	stackframe.AddrPC.Mode = AddrModeFlat;
@@ -330,7 +322,7 @@ void CrashHandler::Restore()
 	}
 }
 
-#elif XASH_FREEBSD || XASH_NETBSD || XASH_OPENBSD || XASH_ANDROID || XASH_LINUX
+#elif XASH_FREEBSD || XASH_NETBSD || XASH_OPENBSD || XASH_LINUX
 #include <ucontext.h>
 #include <signal.h>
 #include <sys/mman.h>
@@ -410,32 +402,10 @@ static void Sys_Crash( int signal, siginfo_t *si, void *context)
 		bp = (void**)ucontext->uc_mcontext.gregs[REG_RBP];
 		sp = (void**)ucontext->uc_mcontext.gregs[REG_RSP];
 	#endif
-#elif XASH_X86
-	#if XASH_FREEBSD
-		pc = (void*)ucontext->uc_mcontext.mc_eip;
-		bp = (void**)ucontext->uc_mcontext.mc_ebp;
-		sp = (void**)ucontext->uc_mcontext.mc_esp;
-	#elif XASH_NETBSD
-		pc = (void*)ucontext->uc_mcontext.__gregs[REG_EIP];
-		bp = (void**)ucontext->uc_mcontext.__gregs[REG_EBP];
-		sp = (void**)ucontext->uc_mcontext.__gregs[REG_ESP];
-	#elif XASH_OPENBSD
-		pc = (void*)ucontext->sc_eip;
-		bp = (void**)ucontext->sc_ebp;
-		sp = (void**)ucontext->sc_esp;
-	#else
-		pc = (void*)ucontext->uc_mcontext.gregs[REG_EIP];
-		bp = (void**)ucontext->uc_mcontext.gregs[REG_EBP];
-		sp = (void**)ucontext->uc_mcontext.gregs[REG_ESP];
-	#endif
-#elif XASH_ARM && XASH_64BIT
+#elif XASH_ARM
 	pc = (void*)ucontext->uc_mcontext.pc;
 	bp = (void**)ucontext->uc_mcontext.regs[29];
 	sp = (void**)ucontext->uc_mcontext.sp;
-#elif XASH_ARM
-	pc = (void*)ucontext->uc_mcontext.arm_pc;
-	bp = (void**)ucontext->uc_mcontext.arm_fp;
-	sp = (void**)ucontext->uc_mcontext.arm_sp;
 #endif
 
 	// safe actions first, stack and memory may be corrupted

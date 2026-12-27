@@ -26,8 +26,6 @@ namespace BuildInfo
 	{
 #if XASH_PLATFORM == PLATFORM_WIN32
 		return "win32";
-#elif XASH_PLATFORM == PLATFORM_ANDROID
-		return "android";
 #elif XASH_PLATFORM == PLATFORM_LINUX_UNKNOWN
 		return "linuxunkabi";
 #elif XASH_PLATFORM == PLATFORM_LINUX
@@ -42,18 +40,12 @@ namespace BuildInfo
 		return "openbsd";
 #elif XASH_PLATFORM == PLATFORM_EMSCRIPTEN
 		return "emscripten";
-#elif XASH_PLATFORM == PLATFORM_DOS4GW
-		return "dos4gw";
 #elif XASH_PLATFORM == PLATFORM_HAIKU
 		return "haiku";
 #elif XASH_PLATFORM == PLATFORM_SERENITY
 		return "serenityos";
-#elif XASH_PLATFORM == PLATFORM_IRIX
-		return "irix";
 #elif XASH_PLATFORM == PLATFORM_NSWITCH
 		return "nswitch";
-#elif XASH_PLATFORM == PLATFORM_PSVITA
-		return "psvita";
 #else
 #error "Place your operating system name here! If this is a mistake, try to fix conditions above and report a bug"
 #endif
@@ -66,18 +58,12 @@ namespace BuildInfo
 		constexpr uint32_t arch = XASH_ARCHITECTURE;
 		constexpr uint32_t abi = XASH_ARCHITECTURE_ABI;
 		constexpr uint32_t endianness = XASH_ENDIANNESS;
-#if XASH_64BIT
 		constexpr uint32_t is64 = true;
-#else
-		constexpr uint32_t is64 = false;
-#endif
 
 		switch( arch )
 		{
 		case ARCHITECTURE_AMD64:
 			return "amd64";
-		case ARCHITECTURE_X86:
-			return "i386";
 		case ARCHITECTURE_E2K:
 			return "e2k";
 		case ARCHITECTURE_JS:

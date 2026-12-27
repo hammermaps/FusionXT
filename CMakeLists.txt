@@ -5,7 +5,6 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/")
 cmake_policy(SET CMP0091 NEW)
 
 include(VcpkgIntegration)
-include(VcpkgAndroid)
 
 option(BUILD_CLIENT "Build client library" ON)
 option(BUILD_SERVER "Build server library" ON)
@@ -59,10 +58,8 @@ endif()
 # Documentation: https://github.com/FWGS/xash3d-fwgs/blob/master/Documentation/library-naming.md
 include(LibraryNaming)
 
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-	message(STATUS "Building for 64-bit")
-else()
-	message(STATUS "Building for 32-bit")
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+	message(FATAL_ERROR "Only 64-bit targets are supported")
 endif()
 
 # get current git commit short hash at build time

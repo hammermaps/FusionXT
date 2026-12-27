@@ -664,6 +664,10 @@ Integrationstests ersetzen diese Prüfungen nicht.
 
 ## 13. 64-Bit-Only-Audit
 
+Stand 27.12.2026: Android und 32 Bit sind aus PrimeXT und der Engine entfernt,
+unterstützt sind nur noch 64-Bit-Linux und -Windows. Die folgenden Tabellen
+beschreiben den Stand davor. Offen ist HammerTime (eigenes Submodul).
+
 ### 13.1 Aktuelle 32-Bit-Spuren
 
 | Bereich | Fundstelle | Befund / Entfernungsschritt |

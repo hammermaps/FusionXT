@@ -30,7 +30,7 @@ const FeatureList = [
     description: (
       <>
         You can develop your mod not only for one specific platform.
-        Now available Windows and Linux, in future we plans to support Android also.
+        Available for 64-bit Windows and Linux.
       </>
     ),
   },

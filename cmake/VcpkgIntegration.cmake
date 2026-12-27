@@ -43,18 +43,16 @@ function(get_vcpkg_instance_path RESULT_VAR)
 endfunction()
 
 # allows to transparently pass in custom toolchain file along with vcpkg toolchain
-if(NOT VCPKG_TARGET_ANDROID)
-	set(VCPKG_INSTANCE_PATH "")
-	get_vcpkg_instance_path(VCPKG_INSTANCE_PATH)
+set(VCPKG_INSTANCE_PATH "")
+get_vcpkg_instance_path(VCPKG_INSTANCE_PATH)
 
-	if(CMAKE_TOOLCHAIN_FILE) 
-		if (NOT CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg.cmake$")
-			set(VCPKG_CHAINLOAD_TOOLCHAIN_FILE "${CMAKE_TOOLCHAIN_FILE}")
-			set(CMAKE_TOOLCHAIN_FILE "${VCPKG_INSTANCE_PATH}")
-		endif()
-	else()
+if(CMAKE_TOOLCHAIN_FILE) 
+	if (NOT CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg.cmake$")
+		set(VCPKG_CHAINLOAD_TOOLCHAIN_FILE "${CMAKE_TOOLCHAIN_FILE}")
 		set(CMAKE_TOOLCHAIN_FILE "${VCPKG_INSTANCE_PATH}")
 	endif()
+else()
+	set(CMAKE_TOOLCHAIN_FILE "${VCPKG_INSTANCE_PATH}")
 endif()
 
 # setup directories for overlay triplets and ports
