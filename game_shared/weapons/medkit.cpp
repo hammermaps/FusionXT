@@ -31,33 +31,35 @@
 #include "user_messages.h"
 #endif
 
-const medkit_params_t g_medkitParams = { WEAPON_MEDKIT, 4, "weapon_medkit", "Medicine", MEDICINE_MAX_CARRY, 50,
-	"models/v_medkit.mdl", "models/p_medkit.mdl", "models/w_medkit.mdl", { 0, 1, 2, 3, 4, 5 },
-	"plr_medkitshot", false, false, "Medkit.Heal", "Medkit.HealSelf", "Medkit.Refuse" };
-const medkit_params_t g_kmedkitParams = { WEAPON_KMEDKIT, 7, "weapon_kmedkit", "Medkit", 3, 1,
-	"models/v_kmedkit.mdl", "models/p_kmedkit.mdl", "models/w_kmedkit.mdl", { 0, 2, 3, 4, 5, 6 },
-	"plr_kmedkit", true, true, "KMedkit.Heal", "KMedkit.Report", "KMedkit.Refuse" };
-
-CMedkitWeaponContext::CMedkitWeaponContext( std::unique_ptr<IWeaponLayer> &&layer, const medkit_params_t &params ) :
-	CBaseWeaponContext( std::move( layer )),
-	m_params( params )
+enum medkit_e
 {
-	m_iId = params.id;
+	MEDKIT_IDLE = 0,
+	MEDKIT_LONGIDLE,
+	MEDKIT_LONGUSE,
+	MEDKIT_SHORTUSE,
+	MEDKIT_HOLSTER,
+	MEDKIT_DRAW,
+};
+
+CMedkitWeaponContext::CMedkitWeaponContext( std::unique_ptr<IWeaponLayer> &&layer ) :
+	CBaseWeaponContext( std::move( layer ))
+{
+	m_iId = WEAPON_MEDKIT;
 	m_iClip = -1;
-	m_iDefaultAmmo = params.defaultGive;
+	m_iDefaultAmmo = 50;
 }
 
 int CMedkitWeaponContext::GetItemInfo( ItemInfo *p ) const
 {
-	p->pszName = m_params.name;
-	p->pszAmmo1 = m_params.ammo;
-	p->iMaxAmmo1 = m_params.maxCarry;
+	p->pszName = "weapon_medkit";
+	p->pszAmmo1 = "Medicine";
+	p->iMaxAmmo1 = MEDICINE_MAX_CARRY;
 	p->pszAmmo2 = NULL;
 	p->iMaxAmmo2 = -1;
 	p->iMaxClip = WEAPON_NOCLIP;
 	p->iFlags = 0;
 	p->iSlot = 0;
-	p->iPosition = m_params.position;
+	p->iPosition = 4;
 	p->iId = m_iId;
 	p->iWeight = -1;
 	return 1;
@@ -66,15 +68,15 @@ int CMedkitWeaponContext::GetItemInfo( ItemInfo *p ) const
 bool CMedkitWeaponContext::Deploy()
 {
 	m_iHealing = 0;
-	return DefaultDeploy( const_cast<char *>( m_params.viewModel ), const_cast<char *>( m_params.playerModel ),
-		m_params.anim.draw, const_cast<char *>( "trip" ));
+	return DefaultDeploy( const_cast<char *>( "models/v_medkit.mdl" ), const_cast<char *>( "models/p_medkit.mdl" ),
+		MEDKIT_DRAW, const_cast<char *>( "trip" ));
 }
 
 void CMedkitWeaponContext::Holster()
 {
 	m_iHealing = 0;
 	m_pLayer->SetPlayerNextAttackTime( m_pLayer->GetWeaponTimeBase( UsePredicting( )) + 0.5f );
-	SendWeaponAnim( m_params.anim.holster );
+	SendWeaponAnim( MEDKIT_HOLSTER );
 }
 
 #ifndef CLIENT_DLL
@@ -125,34 +127,14 @@ void CMedkitWeaponContext::Heal()
 		return;
 
 	const int missing = (int)ceilf( patient->pev->max_health - patient->pev->health );
-	const int ammo = m_pLayer->GetPlayerAmmo( m_iPrimaryAmmoType );
-	const int amount = Q_min( Q_min( (int)SkillValue( m_params.skill ), m_params.charges ? ( ammo > 0 ? missing : 0 ) : ammo ), missing );
+	const int amount = Q_min( Q_min( (int)SkillValue( "plr_medkitshot" ), m_pLayer->GetPlayerAmmo( m_iPrimaryAmmoType )), missing );
 	if( amount <= 0 || !patient->TakeHealth( amount, DMG_GENERIC ))
 		return;
 
-	m_pLayer->SetPlayerAmmo( m_iPrimaryAmmoType, ammo - ( m_params.charges ? 1 : amount ));
+	m_pLayer->SetPlayerAmmo( m_iPrimaryAmmoType, m_pLayer->GetPlayerAmmo( m_iPrimaryAmmoType ) - amount );
 	if( !self )
 		player->SetAnimation( PLAYER_ATTACK1 );
-	player->EmitSoundScript( self ? m_params.selfSound : m_params.healSound );
-}
-
-// how the one in front of the player is doing
-void CMedkitWeaponContext::Report()
-{
-	CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
-	UTIL_MakeVectors( player->pev->v_angle );
-	TraceResult tr;
-	UTIL_TraceHull( player->GetGunPosition(), player->GetGunPosition() + gpGlobals->v_forward * 64.0f, dont_ignore_monsters, head_hull, player->edict(), &tr );
-	CBaseEntity *entity = tr.flFraction < 1.0f && !FNullEnt( tr.pHit ) ? CBaseEntity::Instance( tr.pHit ) : nullptr;
-	CBaseMonster *monster = entity ? entity->MyMonsterPointer() : nullptr;
-	if( !monster || !monster->IsAlive() || monster->pev->max_health <= 0 || monster->IRelationship( player ) != R_AL )
-	{
-		player->EmitSoundScript( m_params.refuseSound );
-		return;
-	}
-	Animate( m_params.anim.shortUse );
-	player->EmitSoundScript( m_params.selfSound );
-	UTIL_ShowMessage( UTIL_VarArgs( "Health: %d%%", (int)( monster->pev->health * 100.0f / monster->pev->max_health )), player );
+	player->EmitSoundScript( self ? "Medkit.HealSelf" : "Medkit.Heal" );
 }
 #endif
 
@@ -162,12 +144,12 @@ void CMedkitWeaponContext::PrimaryAttack()
 	const float now = m_pLayer->GetWeaponTimeBase( UsePredicting( ));
 	if( m_pLayer->GetPlayerAmmo( m_iPrimaryAmmoType ) <= 0 || !FindPatient( 32.0f ))
 	{
-		m_pLayer->GetWeaponEntity()->m_pPlayer->EmitSoundScript( m_params.refuseSound );
+		m_pLayer->GetWeaponEntity()->m_pPlayer->EmitSoundScript( "Medkit.Refuse" );
 		m_flNextPrimaryAttack = GetNextPrimaryAttackDelay( 0.8f );
 		return;
 	}
 
-	Animate( m_params.anim.shortUse );
+	Animate( MEDKIT_SHORTUSE );
 	m_iHealing = 1;
 	m_flHealTime = 0.4f;
 	m_flNextPrimaryAttack = GetNextPrimaryAttackDelay( 2.0f );
@@ -181,20 +163,14 @@ void CMedkitWeaponContext::SecondaryAttack()
 #ifndef CLIENT_DLL
 	const float now = m_pLayer->GetWeaponTimeBase( UsePredicting( ));
 	CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
-	if( m_params.reports )
-	{
-		Report();
-		m_flNextSecondaryAttack = now + 2.0f;
-		return;
-	}
 	if( m_pLayer->GetPlayerAmmo( m_iPrimaryAmmoType ) <= 0 || player->pev->health >= player->pev->max_health )
 	{
-		player->EmitSoundScript( m_params.refuseSound );
+		player->EmitSoundScript( "Medkit.Refuse" );
 		m_flNextSecondaryAttack = now + 0.8f;
 		return;
 	}
 
-	Animate( m_params.anim.longUse );
+	Animate( MEDKIT_LONGUSE );
 	m_iHealing = 2;
 	m_flHealTime = 1.0f;
 	m_flNextPrimaryAttack = GetNextPrimaryAttackDelay( 3.0f );
@@ -218,7 +194,7 @@ void CMedkitWeaponContext::WeaponIdle()
 		return;
 
 	const bool longIdle = m_pLayer->GetRandomFloat( m_pLayer->GetRandomSeed(), 0.0f, 1.0f ) < 0.75f;
-	SendWeaponAnim( longIdle ? m_params.anim.longIdle : m_params.anim.idle );
+	SendWeaponAnim( longIdle ? MEDKIT_LONGIDLE : MEDKIT_IDLE );
 	m_flTimeWeaponIdle = m_pLayer->GetWeaponTimeBase( UsePredicting( )) + ( longIdle ? 72.0f : 36.0f ) / 30.0f;
 }
 

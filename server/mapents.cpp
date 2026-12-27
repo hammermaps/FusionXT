@@ -19,8 +19,26 @@ struct CSpawnEntry
 };
 
 // creates an entity by string name, but does not spawn it
+// Azure Sheep has own classes for weapons the game has already, its maps get the usual ones
+static const char *UsualWeapon( const char *className )
+{
+	static const char *const NAMES[][2] =
+	{
+		{ "weapon_barney9mmhg", "weapon_9mmhandgun" }, { "weapon_barney9mmar", "weapon_9mmAR" },
+		{ "weapon_barneyshotgun", "weapon_shotgun" }, { "weapon_barneyhandgrenade", "weapon_handgrenade" },
+		{ "weapon_kmedkit", "weapon_medkit" },
+	};
+	for( const auto &name : NAMES )
+	{
+		if( !Q_stricmp( className, name[0] ))
+			return name[1];
+	}
+	return className;
+}
+
 CBaseEntity *CreateEntityByName( const char *className, entvars_t *pev )
 {
+	className = UsualWeapon( className );
 	// a weapon that is described by a template has another class
 	if( CBaseEntity *weapon = CreateTemplateWeapon( className, pev ))
 		return weapon;

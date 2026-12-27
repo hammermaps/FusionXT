@@ -50,15 +50,10 @@ static const weapon_place_t g_places[] =
 	{ "weapon_blowtorch",	32, 4, 7, false },
 	{ "weapon_tool",		33, 4, 8, false },
 	{ "weapon_grenadelauncher", 34, 3, 8, false },
-	{ "weapon_barney9mmhg",	35, 1, 3, true },
 	{ "weapon_beretta",		36, 1, 8, true },
-	{ "weapon_barney9mmar",	37, 2, 10, true },
-	{ "weapon_barneyshotgun", 38, 2, 11, true },
 	{ "weapon_9mmm41a",		39, 2, 12, true },
-	{ "weapon_barneyhandgrenade", 40, 4, 10, true },
 	{ "weapon_poolstick",	41, 0, 6, true },
 	{ "weapon_toad",		42, 4, 9, false },
-	{ "weapon_kmedkit",		43, 0, 7, false },
 	{ "weapon_melee",		48, 0, 5, true },
 	{ "weapon_pistol",		50, 1, 4, true },
 	{ "weapon_pistol2",		51, 1, 5, true },
@@ -101,7 +96,6 @@ static const struct { const char *name; int maximum; } g_ammo[] =
 	{ "Penguins", PENGUIN_MAX_CARRY },
 	{ "Medicine", 100 },
 	{ "Toads", 12 },
-	{ "Medkit", 3 },
 };
 
 static std::shared_ptr<const CWeaponTemplates> g_templates = std::make_shared<CWeaponTemplates>();

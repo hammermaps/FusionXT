@@ -55,7 +55,6 @@ static const skill_default_t g_skillDefaults[] =
 { "plr_9mmM41A_bullet", { 8, 8, 8 } },
 { "plr_9mmM41A_grenade", { 105, 105, 105 } },
 { "plr_poolstick", { 5, 5, 5 } },
-{ "plr_kmedkit", { 20, 20, 20 } },
 { "toad_health", { 4, 4, 4 } },
 { "toad_dmg_bite", { 16, 16, 16 } },
 { "toad_dmg_pop", { 8, 8, 8 } },
