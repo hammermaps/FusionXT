@@ -26,6 +26,11 @@ Each has a corpse: the class name with `_dead`.
 | `monster_alien_panther` | `panther.mdl` | large, claws and a charged beam, sound scripts `Panther.*` |
 | `monster_exp_alien_slave` | `sslave.mdl` | stronger Vortigaunt with violet beams |
 
+## monster_alien_priest (Decay)
+
+An alien controller (same model, sounds and skill values) with white shots and a green head ball, which homes in on the
+enemy and ends in a small warpball. It needs `sprites/flare6.spr` of Half-Life.
+
 ## monster_alienflyer (Decay)
 
 Flies from `path_corner` to `path_corner`, starting at `target`, and burns what is within 320 units below it. A corner with
@@ -37,4 +42,4 @@ Unlike in Decay it steers directly to its goal and does not use the flight model
 
 ## Test map
 
-`devkit/example_maps/figures_test.map`: trigger `people`, `corpses`, `zombies`, `aliens` and `flyer`.
+`devkit/example_maps/figures_test.map`: trigger `people`, `corpses`, `zombies`, `aliens`, `flyer` and `priest`.

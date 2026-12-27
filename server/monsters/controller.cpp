@@ -32,6 +32,11 @@ static const visual_default_t VISUAL_BALL_LIGHT = visual_default_t( "Controller.
 
 LINK_ENTITY_TO_CLASS( monster_alien_controller, CController );
 
+const visual_default_t &CController::HandBallVisual( void ) const
+{
+	return VISUAL_HAND_BALL;
+}
+
 BEGIN_DATADESC( CController )
 	DEFINE_AUTO_ARRAY( m_pBall, FIELD_CLASSPTR ),
 	DEFINE_AUTO_ARRAY( m_iBall, FIELD_INTEGER ),
@@ -195,7 +200,7 @@ void CController :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			if( light )
 				SendVisualElight( entindex() + 0x10000, g_vecZero, light->radius.min, light );
 
-			CBaseMonster *pBall = (CBaseMonster*)Create( "controller_head_ball", vecStart, GetAbsAngles(), edict() );
+			CBaseMonster *pBall = (CBaseMonster*)Create( (char *)HeadBallClass(), vecStart, GetAbsAngles(), edict() );
 
 			pBall->SetAbsVelocity( Vector( 0, 0, 32 ));
 			pBall->m_hEnemy = InScriptedAction() ? EHANDLE( ScriptAttackTarget( )) : m_hEnemy;
@@ -264,7 +269,8 @@ void CController :: Spawn()
 //=========================================================
 void CController :: Precache()
 {
-	for( const visual_default_t *visual : { &VISUAL_HAND_BALL, &VISUAL_HEAD_OPEN, &VISUAL_HEAD_SHOOT, &VISUAL_BALL_LIGHT } )
+	PrecacheVisual( HandBallVisual( ));
+	for( const visual_default_t *visual : { &VISUAL_HEAD_OPEN, &VISUAL_HEAD_SHOOT, &VISUAL_BALL_LIGHT } )
 		PrecacheVisual( *visual );
 	if (pev->model)
 		PRECACHE_MODEL((char*)STRING(pev->model)); //LRC
@@ -274,8 +280,8 @@ void CController :: Precache()
 
 	PRECACHE_MODEL( "sprites/xspark4.spr");
 
-	UTIL_PrecacheOther( "controller_energy_ball" );
-	UTIL_PrecacheOther( "controller_head_ball" );
+	UTIL_PrecacheOther( EnergyBallClass( ));
+	UTIL_PrecacheOther( HeadBallClass( ));
 
 	PrecacheSoundScript( SOUND_ATTACK );
 	PrecacheSoundScript( SOUND_IDLE );
@@ -556,7 +562,7 @@ void CController :: RunTask ( Task_t *pTask )
 				vecDir = vecDir + Vector( RANDOM_FLOAT( -delta, delta ), RANDOM_FLOAT( -delta, delta ), RANDOM_FLOAT( -delta, delta ) ) * GetSkillValue( "controller_speedball" );
 
 				vecSrc = vecSrc + vecDir * (gpGlobals->time - m_flShootTime);
-				CBaseMonster *pBall = (CBaseMonster*)Create( "controller_energy_ball", vecSrc, GetAbsAngles(), edict() );
+				CBaseMonster *pBall = (CBaseMonster*)Create( (char *)EnergyBallClass(), vecSrc, GetAbsAngles(), edict() );
 				pBall->SetAbsVelocity( vecDir );
 			}
 			m_flShootTime += 0.2;
@@ -753,7 +759,7 @@ void CController :: RunAI( void )
 	{
 		if (m_pBall[i] == NULL)
 		{
-			m_pBall[i] = CreateSpriteFromVisual( GetVisual( VISUAL_HAND_BALL ), GetAbsOrigin( ));
+			m_pBall[i] = CreateSpriteFromVisual( GetVisual( HandBallVisual( )), GetAbsOrigin( ));
 			if( !m_pBall[i] )
 				continue;
 			m_pBall[i]->SetAttachment( edict(), (i + 3) );

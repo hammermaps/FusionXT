@@ -61,6 +61,7 @@ The console command `dump_visuals [beginning of the name]` shows all visuals of 
 | `Garg.` and `BabyGarg.` `Eye`, `FlameWide`, `FlameNarrow` | `monster_gargantua`, `monster_babygarg` |
 | `Houndeye.` `Wave1` (alone), `Wave2`, `Wave3`, `Wave4` (squads of two, three, four) | `monster_houndeye` |
 | `Controller.` `EnergyBall` (in the hands), `HeadOpenLight`, `HeadShootLight`, `EnergyBallLight`, `HeadBall`, `HeadBallBeam`, `HeadBallLight`, `ZapBall` | `monster_alien_controller` |
+| `Priest.` `HandBall`, `HeadBall`, `ZapBall` (the rest as `Controller.`) | `monster_alien_priest` |
 | `Bullsquid.` `Spit`, `ToxicSpit`, `Fleck`, `TinySpit` | `monster_bullchicken` |
 | `Hornet.` `Trail`, `TrailAlt`, `Puff` | `hornet` |
 | `Apache.` and `Osprey.` `FallingSmoke`, `DamageSmoke`, `Fireball`, `BlastCircle`; only the Apache: `CrashSmoke`, `RocketSmoke`, `RocketTrail` | `monster_apache`, `monster_osprey` |

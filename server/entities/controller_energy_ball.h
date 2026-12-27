@@ -27,13 +27,17 @@
 #include	"schedule.h"
 #include	"weapons.h"
 #include	"squadmonster.h"
+#include	"visuals.h"
 
 class CControllerZapBall : public CBaseMonster
 {
 	DECLARE_CLASS( CControllerZapBall, CBaseMonster );
-
+protected:
+	void Precache( void ) override;
+	virtual const visual_default_t &BallVisual( void ) const;
+	virtual void HitSound( const Vector &spot );
+private:
 	void Spawn( void );
-	void Precache( void );
 	void AnimateThink( void );
 	void ExplodeTouch( CBaseEntity *pOther );
 

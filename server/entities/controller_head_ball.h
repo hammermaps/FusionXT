@@ -27,13 +27,17 @@
 #include	"schedule.h"
 #include	"weapons.h"
 #include	"squadmonster.h"
+#include	"visuals.h"
 
 class CControllerHeadBall : public CBaseMonster
 {
 	DECLARE_CLASS( CControllerHeadBall, CBaseMonster );
-
+protected:
+	void Precache( void ) override;
+	virtual const visual_default_t &BallVisual( void ) const;
+	virtual void ImpactEffect( const Vector &spot );	// where it reached its victim
+private:
 	void Spawn( void );
-	void Precache( void );
 	void HuntThink( void );
 	void DieThink( void );
 	void BounceTouch( CBaseEntity *pOther );

@@ -27,6 +27,7 @@
 #include	"schedule.h"
 #include	"weapons.h"
 #include	"squadmonster.h"
+#include	"visuals.h"
 
 //=========================================================
 // Monster's Anim Events Go Here
@@ -85,6 +86,13 @@ public:
 	int TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType );
 	void Killed( entvars_t *pevAttacker, int iGib );
 	void GibMonster( void );
+
+protected:
+	// what another kind of controller shoots and holds in its hands
+	virtual const char *HeadBallClass( void ) const { return "controller_head_ball"; }
+	virtual const char *EnergyBallClass( void ) const { return "controller_energy_ball"; }
+	virtual const visual_default_t &HandBallVisual( void ) const;
+public:
 
 	CSprite *m_pBall[2];	// hand balls
 	int m_iBall[2];			// how bright it should be

@@ -55,6 +55,7 @@ struct monster_hull_t
 static const monster_hull_t MONSTER_HULLS[] =
 {
 	{ "monster_alien_controller", 32, 0, 64 },
+	{ "monster_alien_priest", 32, 0, 64 },
 	{ "monster_alien_grunt", 32, 0, 64 },
 	{ "monster_alien_panther", 36, 0, 66 },
 	{ "monster_alienflyer", 32, -64, 0 },

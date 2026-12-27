@@ -34,6 +34,17 @@ static const visual_default_t VISUAL_BEAM = visual_default_t( "Controller.HeadBa
 // its radius follows the brightness of the ball
 static const visual_default_t VISUAL_LIGHT = visual_default_t( "Controller.HeadBallLight" ).Color( 255, 255, 255 ).Life( 0.2f );
 
+const visual_default_t &CControllerHeadBall::BallVisual( void ) const
+{
+	return VISUAL_BALL;
+}
+
+void CControllerHeadBall::ImpactEffect( const Vector &spot )
+{
+	SendVisualBeamToPoint( this, spot, GetVisual( VISUAL_BEAM ));
+	EmitAmbientSoundScript( spot, "Controller.HeadElectro" );
+}
+
 BEGIN_DATADESC( CControllerHeadBall )
 	DEFINE_FUNCTION( HuntThink ),
 	DEFINE_FUNCTION( DieThink ),
@@ -47,7 +58,7 @@ void CControllerHeadBall :: Spawn( void )
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid = SOLID_BBOX;
 
-	ApplyVisual( this, GetVisual( VISUAL_BALL ));
+	ApplyVisual( this, GetVisual( BallVisual( )));
 
 	UTIL_SetSize( pev, g_vecZero, g_vecZero );
 
@@ -65,7 +76,8 @@ void CControllerHeadBall :: Spawn( void )
 
 void CControllerHeadBall :: Precache( void )
 {
-	for( const visual_default_t *visual : { &VISUAL_BALL, &VISUAL_BEAM, &VISUAL_LIGHT } )
+	PrecacheVisual( BallVisual( ));
+	for( const visual_default_t *visual : { &VISUAL_BEAM, &VISUAL_LIGHT } )
 		PrecacheVisual( *visual );
 	PRECACHE_MODEL("sprites/xspark1.spr");
 
@@ -105,9 +117,7 @@ void CControllerHeadBall :: HuntThink( void  )
 			ApplyMultiDamage( pev, m_hOwner->pev );
 		}
 
-		SendVisualBeamToPoint( this, tr.vecEndPos, GetVisual( VISUAL_BEAM ));
-
-		EmitAmbientSoundScript( tr.vecEndPos, "Controller.HeadElectro" );
+		ImpactEffect( tr.vecEndPos );
 
 		m_flNextAttack = gpGlobals->time + 3.0;
 

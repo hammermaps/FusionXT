@@ -29,6 +29,16 @@ static const sound_script_default_t SOUND_ZAP_ELECTRO = { "Controller.ZapElectro
 static const visual_default_t VISUAL_BALL = visual_default_t( "Controller.ZapBall" ).Model( "sprites/xspark4.spr" )
 	.RenderMode( kRenderTransAdd ).Color( 255, 255, 255 ).Alpha( 255 ).Scale( 0.5f );
 
+const visual_default_t &CControllerZapBall::BallVisual( void ) const
+{
+	return VISUAL_BALL;
+}
+
+void CControllerZapBall::HitSound( const Vector &spot )
+{
+	EmitAmbientSoundScript( spot, "Controller.ZapElectro" );
+}
+
 BEGIN_DATADESC( CControllerZapBall )
 	DEFINE_FUNCTION( AnimateThink ),
 	DEFINE_FUNCTION( ExplodeTouch ),
@@ -41,7 +51,7 @@ void CControllerZapBall :: Spawn( void )
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid = SOLID_BBOX;
 
-	ApplyVisual( this, GetVisual( VISUAL_BALL ));
+	ApplyVisual( this, GetVisual( BallVisual( )));
 
 	UTIL_SetSize( pev, g_vecZero, g_vecZero );
 
@@ -56,7 +66,7 @@ void CControllerZapBall :: Spawn( void )
 
 void CControllerZapBall :: Precache( void )
 {
-	PrecacheVisual( VISUAL_BALL );
+	PrecacheVisual( BallVisual( ));
 	PRECACHE_MODEL("sprites/xspark4.spr");
 
 	PrecacheSoundScript( SOUND_ZAP_ELECTRO );
@@ -96,7 +106,7 @@ void CControllerZapBall::ExplodeTouch( CBaseEntity *pOther )
 		pOther->TraceAttack(pevOwner, gSkillData.controllerDmgBall, GetAbsVelocity().Normalize(), &tr, DMG_ENERGYBEAM ); 
 		ApplyMultiDamage( pevOwner, pevOwner );
 
-		EmitAmbientSoundScript( tr.vecEndPos, "Controller.ZapElectro" );
+		HitSound( tr.vecEndPos );
 
 	}
 

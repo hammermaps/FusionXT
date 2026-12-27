@@ -215,6 +215,16 @@
 "angle" "270"
 }
 {
+"classname" "monstermaker"
+"origin" "0 120 8"
+"targetname" "priest"
+"monstertype" "monster_alien_priest"
+"monstercount" "1"
+"m_imaxlivechildren" "1"
+"delay" "1"
+"angle" "270"
+}
+{
 "classname" "path_corner"
 "origin" "-600 700 320"
 "targetname" "fly1"
