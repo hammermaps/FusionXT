@@ -236,6 +236,7 @@ void main( void )
 	lighting.diffuse = normalize(( lighting.diffuse + 1.0 ) * 0.5 ); // convert range to [0..1]
 #else
 	// apply diffuse & specular lighting
+	lighting.diffuse = SurfaceLight( lighting.diffuse );
 	result.rgb = (result.rgb / M_PI) * lighting.diffuse;
 	result.rgb += lighting.specular;
 #if defined( APPLY_WEATHER ) && !defined( REFLECTION_CUBEMAP )

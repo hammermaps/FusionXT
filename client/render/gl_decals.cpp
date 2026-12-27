@@ -483,6 +483,8 @@ static word R_ShaderDecalForward( brushdecal_t *decal )
 	if( CVAR_TO_BOOL( cv_brdf ))
 		GL_AddShaderDirective( options, "APPLY_PBS" );
 
+	GL_AddVanillaLight( options );
+
 	// NOTE: deluxemap and normalmap are separate because some modes may using
 	// normalmap directly e.g. for mirror distorsion
 	if( es->normals ) GL_AddShaderDirective( options, "HAS_DELUXEMAP" );
@@ -1916,6 +1918,8 @@ static word R_ShaderPxwmDecalForward( brushdecal_t *decal )
 
 	if( CVAR_TO_BOOL( cv_brdf ))
 		GL_AddShaderDirective( options, "APPLY_PBS" );
+
+	GL_AddVanillaLight( options );
 
 	if( ws->has_deluxemap )
 		GL_AddShaderDirective( options, "HAS_DELUXEMAP" );

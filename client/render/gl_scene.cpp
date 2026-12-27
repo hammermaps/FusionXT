@@ -47,6 +47,19 @@ void R_CheckChanges(void)
 	if (GL_UpdateLightmapMode())
 		settings_changed = true;
 
+	// the shaders of original maps are built with these two
+	if( world && FBitSet( world->features, WORLD_VANILLA_BSP ))
+	{
+		static float brightness_old, gamma_old;
+		const float brightness = CVAR_GET_FLOAT( "brightness" ), gamma = CVAR_GET_FLOAT( "gamma" );
+		if( brightness != brightness_old || gamma != gamma_old )
+		{
+			brightness_old = brightness;
+			gamma_old = gamma;
+			settings_changed = true;
+		}
+	}
+
 	if (FBitSet(r_showlightmaps->flags, FCVAR_CHANGED))
 	{
 		float lightmap = bound(0.0f, r_showlightmaps->value, MAX_LIGHTMAPS);

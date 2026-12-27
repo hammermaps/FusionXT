@@ -216,6 +216,7 @@ void main( void )
 	}
 #endif // HDR_VERTEX_LIGHTING
 
+	lighting.diffuse = SurfaceLight( lighting.diffuse );
 	result.rgb = (result.rgb / M_PI) * lighting.diffuse;
 	result.rgb += lighting.specular * ( 1.0 - u_GlossCut ); // apply specular lighting
 #if defined( APPLY_WEATHER )

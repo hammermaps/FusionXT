@@ -130,6 +130,8 @@ world_shader_result_t World_ResolveForwardShader( const world_surface_t &surface
 			using_cubemaps = true;
 		}
 
+		GL_AddVanillaLight( options );
+
 		// NOTE: deluxemap and normalmap are separate because some modes may using
 		// normalmap directly e.g. for mirror distorsion
 		if( surface.has_deluxemap )

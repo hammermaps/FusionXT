@@ -878,6 +878,8 @@ word CStudioModelRenderer :: ShaderDecalForward( studiodecal_t *pDecal, bool ver
 	if (CVAR_TO_BOOL(cv_brdf))
 		GL_AddShaderDirective(options, "APPLY_PBS");
 
+	GL_AddVanillaLight( options );
+
 	// debug visualization
 	if( r_lightmap->value > 0.0f && r_lightmap->value <= 2.0f )
 	{

@@ -130,6 +130,26 @@ vec3 ComputeSpecularIBL(vec3 N, vec3 V, vec3 albedo, vec3 prefilteredSample, Mat
 	return prefilteredSample * (F0 * brdf.x + brdf.y) * mat.specularIntensity;
 }
 
+// Original maps (GoldSrc) store the factor on the texture as it is seen, half of
+// it in the sample, while our compilers store the square root of an amount of
+// light. The light read from such a map is therefore 2 * sample^2. From it the
+// sample goes through the light table of the engine (BuildGammaTable, with
+// "brightness" and "gamma"), then to linear light; the division by pi of the
+// surfaces is undone.
+vec3 SurfaceLight( vec3 light )
+{
+#if defined( VANILLA_LIGHT ) && !defined( LIGHTMAP_DEBUG ) && !defined( LIGHTVEC_DEBUG )
+	vec2 settings = VANILLA_LIGHT;
+	float toe = ( settings.x > 1.0 ) ? 0.05 : 0.125 - settings.x * settings.x * 0.075;
+	vec3 f = pow( sqrt( max( light, vec3( 0.0 )) * 0.5 ), vec3( 2.5 )) * max( settings.x, 1.0 );
+	f = mix(( f - toe ) / ( 1.0 - toe ) * 0.875 + 0.125, f / toe * 0.125, vec3( lessThanEqual( f, vec3( toe ))));
+	vec3 factor = min( pow( f, vec3( 1.0 / settings.y )) * 2.0, vec3( 1.5 ));
+	return M_PI * pow( factor, vec3( 2.2 ));
+#else
+	return light;
+#endif
+}
+
 vec3 ComputeIndirectDiffuse(vec3 N, vec3 V, vec3 albedo, vec3 irradiance, MaterialData mat)
 {
 #if defined( APPLY_PBS ) && !defined( LIGHTMAP_DEBUG ) && !defined( LIGHTVEC_DEBUG )

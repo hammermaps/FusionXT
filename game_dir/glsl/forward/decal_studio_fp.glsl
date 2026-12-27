@@ -137,6 +137,7 @@ void main( void )
 	}
 #endif // HDR_VERTEX_LIGHTING
 #endif // LIGHTVEC_DEBUG
+	lighting.diffuse = SurfaceLight( lighting.diffuse );
 	result.rgb = (result.rgb / M_PI) * lighting.diffuse;
 	result.rgb += lighting.specular; // apply specular lighting
 

@@ -139,6 +139,7 @@ void main( void )
 #endif
 
 #if !defined( APPLY_COLORBLEND )
+	lighting.diffuse = SurfaceLight( lighting.diffuse );
 	result.rgb = (result.rgb / M_PI) * lighting.diffuse;
 #endif // APPLY_COLORBLEND
 	result.rgb += lighting.specular; // apply specular lighting

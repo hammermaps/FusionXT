@@ -975,6 +975,8 @@ word GL_FindUberShader( const char *glname, const char *options = "" );
 word GL_FindShader( const char *glname, const char *vpname, const char *fpname, const char *options = "" );
 void GL_SetShaderDirective( char *options, const char *directive );
 void GL_AddShaderDirective( char *options, const char *directive );
+// lightmaps of original maps are read as GoldSrc does, with "brightness" and "gamma"
+void GL_AddVanillaLight( char *options );
 void GL_AddShaderFeature( word shaderNum, int feature );
 void GL_EncodeNormal( char *options, TextureHandle texture );
 void GL_BindShader( struct glsl_prog_s *shader );

@@ -2890,6 +2890,8 @@ word CStudioModelRenderer :: ShaderSceneForward( mstudiomaterial_t *mat, int lig
 			using_cubemaps = true;
 		}
 
+		GL_AddVanillaLight( options );
+
 		if( lightmode == LIGHTSTATIC_VERTEX )
 			GL_AddShaderDirective( options, "VERTEX_LIGHTING" );
 		else if( lightmode == LIGHTSTATIC_SURFACE )
@@ -3076,6 +3078,8 @@ word CStudioModelRenderer :: ShaderLightForward( CDynLight *dl, mstudiomaterial_
 
 	if( CVAR_TO_BOOL( cv_brdf ))
 		GL_AddShaderDirective( options, "APPLY_PBS" );
+
+	GL_AddVanillaLight( options );
 
 	if( FBitSet( mat->flags, STUDIO_NF_HAS_DETAIL ) && CVAR_TO_BOOL( r_detailtextures ))
 		GL_AddShaderDirective( options, "HAS_DETAIL" );

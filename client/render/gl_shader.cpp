@@ -1488,6 +1488,15 @@ void GL_AddShaderDirective( char *options, const char *directive )
 	Q_strncat( options, va( "#define %s\n", directive ), MAX_OPTIONS_LENGTH );
 }
 
+void GL_AddVanillaLight( char *options )
+{
+	if( !world || !FBitSet( world->features, WORLD_VANILLA_BSP ))
+		return;
+
+	GL_AddShaderDirective( options, va( "VANILLA_LIGHT vec2( %.2f, %.2f )",
+		bound( 0.0f, CVAR_GET_FLOAT( "brightness" ), 3.0f ), bound( 1.8f, CVAR_GET_FLOAT( "gamma" ), 3.0f )));
+}
+
 const char *GL_PretifyListOptions( const char *options, bool newlines )
 {
 	static char output[MAX_OPTIONS_LENGTH];
