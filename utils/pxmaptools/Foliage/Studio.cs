@@ -32,6 +32,9 @@ public sealed class StudioModel
 	public Vector3 Mins = new(float.MaxValue), Maxs = new(float.MinValue);
 	public int Triangles => Meshes.Sum(m => m.Triangles.Count) / 3;
 	public float Height => Maxs.Z;
+	float reach = -1;
+	/// <summary>How far the model reaches from its origin, seen from above.</summary>
+	public float Reach => reach >= 0 ? reach : reach = Meshes.SelectMany(m => m.Triangles).Select(v => new Vector2(v.Position.X, v.Position.Y).Length()).DefaultIfEmpty(0).Max();
 	public float Radius => MathF.Max(MathF.Max(-Mins.X, Maxs.X), MathF.Max(-Mins.Y, Maxs.Y));
 
 	public static StudioModel Load(string path)

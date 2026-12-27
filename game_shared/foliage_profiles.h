@@ -22,6 +22,60 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // profile to all textures which grow something. "preset" in the file of a map picks one.
 //
 // density: plants per 1024 x 1024 units, groups: size of the groups in units, 0 is an even spread
+// Keeps bushes and trees from growing into each other: plants whose model reaches further than
+// MIN_REACH from its origin keep a distance. utils/pxmaptools/Foliage/Scene.cs does the same.
+class CFoliageSpacing
+{
+public:
+	static constexpr float MIN_REACH = 28.0f;	// smaller ones are grass and flowers
+	static constexpr float SHARE = 0.65f;		// crowns may overlap a bit
+
+	// false: there is already a plant, else the place is taken now
+	bool Take( float x, float y, float z, float reach )
+	{
+		if( reach <= MIN_REACH )
+			return true;
+		const float range = ( reach + m_widest ) * SHARE;
+		for( int cx = Cell( x - range ); cx <= Cell( x + range ); cx++ )
+		{
+			for( int cy = Cell( y - range ); cy <= Cell( y + range ); cy++ )
+			{
+				const auto found = m_cells.find( Key( cx, cy ));
+				if( found == m_cells.end( ))
+					continue;
+				for( const place_t &other : found->second )
+				{
+					const float dx = x - other.x, dy = y - other.y, distance = ( reach + other.reach ) * SHARE;
+					// another floor of the map does not count
+					if( dx * dx + dy * dy < distance * distance && z - other.z < 256.0f && other.z - z < 256.0f )
+						return false;
+				}
+			}
+		}
+		Add( x, y, z, reach );
+		return true;
+	}
+
+	// a plant which stands there in any case
+	void Add( float x, float y, float z, float reach )
+	{
+		if( reach <= MIN_REACH )
+			return;
+		m_cells[Key( Cell( x ), Cell( y ))].push_back( { x, y, z, reach } );
+		if( reach > m_widest )
+			m_widest = reach;
+	}
+
+private:
+	struct place_t { float x, y, z, reach; };
+
+	static int Cell( float v ) { return static_cast<int>( v / 256.0f + 4096.0f ); }
+	static long long Key( int x, int y ) { return ( static_cast<long long>( x ) << 32 ) ^ static_cast<unsigned int>( y ); }
+
+	std::map<long long, std::vector<place_t>> m_cells;
+	float m_widest = 0.0f;
+};
+
 class CFoliageProfiles
 {
 public:

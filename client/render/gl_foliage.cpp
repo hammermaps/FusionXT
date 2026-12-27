@@ -91,6 +91,7 @@ struct foliage_model_t
 {
 	std::string	name;
 	float		radius = 0.0f;	// around the center
+	float		reach = 1.0f;	// horizontal, from the origin
 	Vector		center;
 	std::vector<std::vector<foliage_mesh_t>> lods;	// the last one is the flat image
 	uint32_t		vao = 0, vbo = 0, ibo = 0;
@@ -538,6 +539,8 @@ static std::unique_ptr<foliage_model_t> R_LoadFoliageModel( const char *name )
 			mesh.bends = model->radius <= FOLIAGE_BEND_SIZE;
 	}
 
+	model->reach = side;
+
 	// leave a border around the images, the mipmaps mix the neighbors
 	side *= 1.05f;
 	const float border = Q_max( 1.0f, ( maxs.z - mins.z ) * 0.03f );
@@ -754,6 +757,7 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 			jobs.push_back( { texture.name, plant } );
 	}
 
+	const size_t placed = plants.size();	// those of the map stay
 	uint32_t line = 0;
 	for( const job_t &job : jobs )
 	{
@@ -796,6 +800,25 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 			}
 		}
 	}
+
+	// bushes and trees keep apart; who gets a place first is a matter of chance, so that the mix stays
+	CFoliageSpacing spacing;
+	for( size_t i = 0; i < placed; i++ )
+		spacing.Add( plants[i].origin.x, plants[i].origin.y, plants[i].origin.z, g_foliage.models[plants[i].model]->reach * plants[i].scale );
+	std::vector<size_t> order( plants.size() - placed );
+	for( size_t i = 0; i < order.size(); i++ )
+		order[i] = placed + i;
+	std::stable_sort( order.begin(), order.end(), [&plants]( size_t a, size_t b ) { return plants[a].yaw < plants[b].yaw; } );
+	std::vector<bool> keep( plants.size(), true );
+	for( size_t i : order )
+		keep[i] = spacing.Take( plants[i].origin.x, plants[i].origin.y, plants[i].origin.z, g_foliage.models[plants[i].model]->reach * plants[i].scale );
+	size_t count = placed;
+	for( size_t i = placed; i < plants.size(); i++ )
+	{
+		if( keep[i] )
+			plants[count++] = plants[i];
+	}
+	plants.resize( count );
 }
 
 static void R_ReadFoliageLight( void )

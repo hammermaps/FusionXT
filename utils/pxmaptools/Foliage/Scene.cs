@@ -4,8 +4,51 @@ namespace PxFoliage;
 
 public record struct Instance(StudioModel Model, Vector3 Origin, float Yaw, float Scale);
 
+/// <summary>Keeps bushes and trees apart, like CFoliageSpacing in game_shared/foliage_profiles.h.</summary>
+public sealed class Spacing
+{
+	const float MinReach = 28, Share = 0.65f;
+	readonly Dictionary<(int, int), List<(Vector3 at, float reach)>> cells = [];
+	float widest;
+
+	static int Cell(float v) => (int)(v / 256 + 4096);
+
+	/// <summary>False: there is already a plant, else the place is taken now.</summary>
+	public bool Take(Vector3 at, float reach)
+	{
+		if (reach <= MinReach)
+			return true;
+		float range = (reach + widest) * Share;
+		for (int x = Cell(at.X - range); x <= Cell(at.X + range); x++)
+			for (int y = Cell(at.Y - range); y <= Cell(at.Y + range); y++)
+				if (cells.TryGetValue((x, y), out var found))
+					foreach (var (other, size) in found)
+					{
+						float distance = (reach + size) * Share, dx = at.X - other.X, dy = at.Y - other.Y;
+						if (dx * dx + dy * dy < distance * distance && MathF.Abs(at.Z - other.Z) < 256)
+							return false;
+					}
+		var key = (Cell(at.X), Cell(at.Y));
+		if (!cells.TryGetValue(key, out var list))
+			cells[key] = list = [];
+		list.Add((at, reach));
+		widest = MathF.Max(widest, reach);
+		return true;
+	}
+}
+
 public static class PlantScatter
 {
+	/// <summary>Bushes and trees keep apart; the order of the places is by chance, so that the mix stays.</summary>
+	public static List<Instance> Thin(List<Instance> plants)
+	{
+		var spacing = new Spacing();
+		var keep = new bool[plants.Count];
+		foreach (int i in Enumerable.Range(0, plants.Count).OrderBy(i => plants[i].Yaw))
+			keep[i] = spacing.Take(plants[i].Origin, plants[i].Model.Reach * plants[i].Scale);
+		return plants.Where((_, i) => keep[i]).ToList();
+	}
+
 	const float AreaUnit = 1024 * 1024;
 
 	// same generator and noise as client/render/gl_foliage.cpp
@@ -74,6 +117,6 @@ public static class PlantScatter
 				}
 			}
 		}
-		return found;
+		return Thin(found);
 	}
 }

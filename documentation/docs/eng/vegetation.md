@@ -28,6 +28,9 @@ A profile is a mix of plants. `scripts/foliage.json` contains these profiles. It
 | `shrubland`, `steppe` | bushes and dry grass |
 | `swamp`, `riverside` | reed, pampas grass and willows |
 
+## Spacing
+Bushes and trees (models which reach further than 28 units from their origin) keep a distance from each other, so that they don't grow into one another; their crowns may overlap a little. `density` is therefore an upper limit for them: once an area is full, more does not add plants. Grass and flowers have no such limit.
+
 ## Presets
 
 A preset is a mix of plants in its own file, `scripts/foliage/<name>.json`. It has the same format as `scripts/foliage.json` and is read after the other files. `"use"` gives one of its profiles to all textures which grow something; textures with the profile `none` stay free.
