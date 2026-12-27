@@ -6,6 +6,8 @@ Generates landscapes for maps: hills, mountains, craters, roads and rocks. It al
 
 The tool needs the .NET 10 runtime. It is in `sdk/pxmaptools/` next to the game directory, `scripts/build_pxmaptools.sh` builds it from source.
 
+For a graphical editor with preview see [pxlandscape](pxlandscape.md).
+
 ## Usage
 
 ```sh
@@ -46,6 +48,7 @@ A JSON file; comments with `//` are allowed and unknown names are reported as er
 - **`clear`** - Boxes `[x, y, z, x, y, z]` that stay free below the ground, for tunnels and rooms
 - **`cliffTexture`**, **`cliffScale`** - Texture of vertical steps, see `cells`
 - **`sky`** - Walls and ceiling with the sky texture around the area (`texture`, `bottom`, `top`, `wall`)
+- **`water`** - A lake or sea which fills everything below `level`; `texture` must start with `!`
 
 ### Features
 Features are applied one after another. A `path` or `flatten` therefore belongs behind the mountains it cuts through.
@@ -56,6 +59,9 @@ Features are applied one after another. A `path` or `flatten` therefore belongs 
 | `ridges` | Sharp ridges | `height`, `scale`, `octaves` |
 | `mountain` | A single mountain | `at`, `radius`, `height`, `rough`, `scale` |
 | `range` | Mountains along a line | `points`, `width`, `height`, `rough`, `scale` |
+| `peaks` | Several mountains spread over `rect`, or the whole area | `count`, `radius`, `height`, `rough`, `scale` |
+| `volcano` | Cone with a mouth | `at`, `radius`, `height`, `depth` of the mouth, `rough` |
+| `canyon` | Deep cut along a line | `points`, `width`, `depth`, `falloff` of the walls, `rough`; `step` above 0 and `amount` give layered walls |
 | `mesa` | Table mountain with steep walls | `at`, `radius`, `height`, `falloff` |
 | `crater` | Crater with a rim | `at`, `radius`, `depth`, `height` of the rim, `rough` |
 | `border` | Raises the edge of the area, hides the end of the map | `height`, `width`, `rough`, `scale` |

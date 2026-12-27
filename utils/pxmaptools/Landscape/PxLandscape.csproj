@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>pxlandscape</AssemblyName>
+		<RootNamespace>PxLandscape</RootNamespace>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="../Core/PxMapTools.Core.csproj" />
+		<!-- the software renderer and the plants of pxfoliage -->
+		<Compile Include="../Foliage/Renderer.cs" Link="Foliage/Renderer.cs" />
+		<Compile Include="../Foliage/Studio.cs" Link="Foliage/Studio.cs" />
+		<Compile Include="../Foliage/Scene.cs" Link="Foliage/Scene.cs" />
+		<Compile Include="../Foliage/Profiles.cs" Link="Foliage/Profiles.cs" />
+		<Compile Include="../Foliage/Preview.cs" Link="Foliage/Preview.cs" />
+		<PackageReference Include="Avalonia" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+	</ItemGroup>
+</Project>

@@ -162,6 +162,43 @@ public sealed class Terrain
 				float bumps = f.Rough * f.Depth * 0.35f * Noise.Fbm(p.X / f.Scale * 3, p.Y / f.Scale * 3, 0, f.Octaves, seed) * (1 - Noise.Smooth(0.9f, 1.25f, r)) * Noise.Smooth(0.2f, 0.5f, r);
 				return h + bowl + rim + bumps;
 			};
+		case "peaks":
+		{
+			// several mountains spread over a rectangle, or over the whole area
+			float[] area = f.Rect is { Length: 4 } r ? r : [Spec.Min[0], Spec.Min[1], Spec.Min[0] + Spec.Size[0], Spec.Min[1] + Spec.Size[1]];
+			var random = new Random(seed);
+			var peaks = new List<(Vector2 at, float radius, float height)>();
+			for (int i = 0; i < Math.Clamp(f.Count, 1, 200); i++)
+				peaks.Add((new Vector2(float.Lerp(area[0], area[2], random.NextSingle()), float.Lerp(area[1], area[3], random.NextSingle())),
+					radius.X * (0.6f + 0.8f * random.NextSingle()), f.Height * (0.45f + 0.55f * random.NextSingle())));
+			return (p, h) =>
+			{
+				float best = 0;
+				foreach (var (at, size, height) in peaks)
+					best = MathF.Max(best, height * MathF.Pow(MathF.Max(1 - (p - at).Length() / size, 0), 1.35f));
+				return h + best * (1 - f.Rough + f.Rough * 1.6f * Noise.Ridged(p.X / f.Scale, p.Y / f.Scale, f.Octaves, seed));
+			};
+		}
+		case "volcano":
+			return (p, h) =>
+			{
+				float r = Distance(p);
+				float cone = MathF.Pow(MathF.Max(1 - r, 0), 1.2f) * f.Height;
+				float mouth = f.Depth * (1 - Noise.Smooth(0.08f, 0.26f, r));
+				float gullies = f.Rough * f.Height * 0.25f * Noise.Ridged(p.X / f.Scale * 2, p.Y / f.Scale * 2, f.Octaves, seed) * MathF.Max(1 - r, 0);
+				return h + cone - mouth + gullies;
+			};
+		case "canyon":
+			RequirePoints(f, 2);
+			return (p, h) =>
+			{
+				(float distance, float along, _) = Nearest(f.Points, p);
+				float wide = distance / (1 + f.Rough * 0.8f * Noise.Fbm(p.X / f.Scale, p.Y / f.Scale, 0.5f, f.Octaves, seed));
+				float cut = 1 - Noise.Smooth(f.Width / 2, f.Width / 2 + MathF.Max(f.Falloff, 1), wide);
+				// walls in layers
+				float layered = f.Step > 0 ? float.Lerp(cut, (MathF.Floor(cut * 4) + Noise.Smooth(0.5f, 1, cut * 4 % 1)) / 4, f.Amount) : cut;
+				return h - f.Depth * MathF.Min(layered, 1);
+			};
 		case "border":
 			return (p, h) =>
 			{

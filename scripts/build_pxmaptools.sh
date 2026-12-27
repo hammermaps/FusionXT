@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build pxterrain, pxmap2mdl and pxfoliage (utils/pxmaptools, .NET 10) into build/pxmaptools.
+# Build pxterrain, pxmap2mdl, pxfoliage and pxlandscape (utils/pxmaptools, .NET 10) into build/pxmaptools.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,7 +22,7 @@ case "$(uname -s)" in
 	*) RID="${PXMAPTOOLS_RID:-linux-x64}" ;;
 esac
 
-for project in Terrain/PxTerrain.csproj Map2Mdl/PxMap2Mdl.csproj Foliage/PxFoliage.csproj; do
+for project in Terrain/PxTerrain.csproj Map2Mdl/PxMap2Mdl.csproj Foliage/PxFoliage.csproj Landscape/PxLandscape.csproj; do
 	dotnet publish "$project" -c "${PXMAPTOOLS_CONFIG:-Release}" -r "$RID" --self-contained false -p:UseSharedCompilation=false -o "$OUTPUT"
 done
 echo "pxmaptools: $OUTPUT"

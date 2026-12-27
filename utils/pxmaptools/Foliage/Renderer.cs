@@ -15,6 +15,10 @@ public sealed class Renderer
 	const float Near = 4;
 	const float FieldOfView = 60;
 
+	/// <summary>Distance at which the haze starts and the distance over which it grows.</summary>
+	public float FogStart = 1500, FogRange = 5000;
+	public Vector3 Horizon = new(0xA8, 0xBE, 0xCE), Zenith = new(0x4A, 0x7C, 0xC4);
+
 	public int Width { get; private set; }
 	public int Height { get; private set; }
 	public uint[] Pixels { get; private set; } = [];
@@ -172,7 +176,7 @@ public sealed class Renderer
 	void Draw(List<Screen> triangles, Vector3 forward, Vector3 right, Vector3 up, float focal)
 	{
 		int bands = Math.Max(1, Environment.ProcessorCount);
-		var horizon = new Vector3(0xA8, 0xBE, 0xCE);
+		var horizon = Horizon;
 
 		Parallel.For(0, bands, band =>
 		{
@@ -180,7 +184,7 @@ public sealed class Renderer
 			for (int y = top; y <= bottom; y++)
 			{
 				var ray = Vector3.Normalize(forward + up * ((Height / 2f - y) / focal));
-				var sky = Vector3.Lerp(horizon, new Vector3(0x4A, 0x7C, 0xC4), Math.Clamp(ray.Z * 2.5f, 0, 1));
+				var sky = Vector3.Lerp(horizon, Zenith, Math.Clamp(ray.Z * 2.5f, 0, 1));
 				Array.Fill(Pixels, Pack(sky), y * Width, Width);
 				Array.Clear(depth, y * Width, Width);
 			}
@@ -232,7 +236,7 @@ public sealed class Renderer
 				}
 				depth[at] = w;
 				var shaded = new Vector3((color >> 16) & 255, (color >> 8) & 255, color & 255) * s.Light;
-				float fog = Math.Clamp((1 / w - 1500) / 5000, 0, 0.85f);
+				float fog = Math.Clamp((1 / w - FogStart) / FogRange, 0, 0.85f);
 				Pixels[at] = Pack(Vector3.Lerp(shaded, horizon, fog));
 			}
 		}

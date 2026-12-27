@@ -28,6 +28,8 @@ public sealed class TerrainSpec
 	public List<float[]> Clear { get; set; } = [];
 	public List<Scatter> Rocks { get; set; } = [];
 	public SkyBox? Sky { get; set; }
+	/// <summary>A lake or sea: everything below this height is filled.</summary>
+	public WaterLevel? Water { get; set; }
 
 	private static readonly JsonSerializerOptions Options = new()
 	{
@@ -63,7 +65,7 @@ public sealed class TerrainSpec
 
 public sealed class Feature
 {
-	/// <summary>noise, ridges, mountain, mesa, range, crater, border, flatten, path, terrace, smooth, erosion, heightmap</summary>
+	/// <summary>noise, ridges, mountain, peaks, volcano, canyon, mesa, range, crater, border, flatten, path, terrace, smooth, erosion, heightmap</summary>
 	public string Type { get; set; } = "";
 	public float[] At { get; set; } = [0, 0];
 	/// <summary>One number, or two for an ellipse.</summary>
@@ -85,6 +87,8 @@ public sealed class Feature
 	/// <summary>Only cells within x y x y change. The edge of this area becomes a vertical step.</summary>
 	public float[]? Cells { get; set; }
 	public float Step { get; set; } = 64;
+	/// <summary>Number of mountains of "peaks".</summary>
+	public int Count { get; set; } = 6;
 	public int Iterations { get; set; } = 1;
 	public float Amount { get; set; } = 0.5f;
 	public string? File { get; set; }
@@ -115,6 +119,13 @@ public sealed class Scatter
 	/// <summary>Lines without rocks, x y x y distance.</summary>
 	public List<float[]> AvoidLines { get; set; } = [];
 	public int Seed { get; set; }
+}
+
+public sealed class WaterLevel
+{
+	public float Level { get; set; }
+	/// <summary>A texture whose name starts with "!".</summary>
+	public string Texture { get; set; } = "!dev_L_water2";
 }
 
 public sealed class SkyBox

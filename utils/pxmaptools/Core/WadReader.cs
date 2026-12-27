@@ -12,6 +12,8 @@ public sealed class WadReader
 {
 	private readonly Dictionary<string, (byte[] file, int offset, int size)> _entries = new(StringComparer.OrdinalIgnoreCase);
 
+	public IEnumerable<string> Names => _entries.Keys;
+
 	/// <summary>Textures of files that were opened first win.</summary>
 	public void Open(string path)
 	{

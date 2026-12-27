@@ -14,7 +14,7 @@ namespace PxFoliage;
 public sealed class Preview : Border
 {
 	readonly Image image = new() { Stretch = Stretch.Fill };
-	readonly Renderer renderer = new();
+	public readonly Renderer Renderer = new();
 	IReadOnlyList<Instance> instances = [];
 	float ground = 1024;
 	Camera camera = Overview(1024);
@@ -86,7 +86,7 @@ public sealed class Preview : Border
 	protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
 	{
 		base.OnPointerWheelChanged(e);
-		camera.Distance = Math.Clamp(camera.Distance * MathF.Pow(0.87f, (float)e.Delta.Y), 12, 8000);
+		camera.Distance = Math.Clamp(camera.Distance * MathF.Pow(0.87f, (float)e.Delta.Y), 12, 20000);
 		Draw();
 	}
 
@@ -109,8 +109,8 @@ public sealed class Preview : Border
 			var view = camera;
 			float size = ground;
 			var watch = System.Diagnostics.Stopwatch.StartNew();
-			await Task.Run(() => renderer.Render(width, height, view, scene, size));
-			image.Source = ToBitmap(renderer.Pixels, width, height);
+			await Task.Run(() => Renderer.Render(width, height, view, scene, size));
+			image.Source = ToBitmap(Renderer.Pixels, width, height);
 			Report?.Invoke($"{scene.Count} plants, {scene.Sum(p => (long)p.Model.Triangles)} triangles, {watch.ElapsedMilliseconds} ms");
 			await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);	// let the input through
 		}

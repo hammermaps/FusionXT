@@ -143,6 +143,11 @@ public sealed class MapWriter
 		return MathF.Min(a, b);
 	}
 
+	/// <summary>Material of a triangle of the ground with this slope in degrees and middle.</summary>
+	public static Material MaterialFor(TerrainSpec spec, float slope, Vector3 middle) =>
+		spec.Materials.FirstOrDefault(m => slope >= m.Slope[0] && slope <= m.Slope[1] && middle.Z >= m.Height[0] && middle.Z <= m.Height[1]
+			&& (m.Near == null || Vector2.Distance(new Vector2(middle.X, middle.Y), new Vector2(m.Near[0], m.Near[1])) <= m.Near[2])) ?? spec.Materials[^1];
+
 	private void Prism(Terrain terrain, int x, int y, Vector3[] c, int[] tri, float bottom)
 	{
 		TerrainSpec spec = terrain.Spec;
@@ -150,8 +155,7 @@ public sealed class MapWriter
 		Vector3 top = (a + b + d) / 3, inside = top with { Z = (top.Z + bottom) / 2 };
 		Vector3 normal = Vector3.Normalize(Vector3.Cross(b - a, d - a));
 		float slope = MathF.Acos(Math.Clamp(MathF.Abs(normal.Z), 0, 1)) * 180 / MathF.PI;
-		Material material = spec.Materials.FirstOrDefault(m => slope >= m.Slope[0] && slope <= m.Slope[1] && top.Z >= m.Height[0] && top.Z <= m.Height[1]
-			&& (m.Near == null || Vector2.Distance(new Vector2(top.X, top.Y), new Vector2(m.Near[0], m.Near[1])) <= m.Near[2])) ?? spec.Materials[^1];
+		Material material = MaterialFor(spec, slope, top);
 		_text.Append("{\n");
 		Face(a, b, d, inside, material.Texture, material.Scale);
 		Face(a with { Z = bottom }, b with { Z = bottom }, d with { Z = bottom }, inside, Hidden, 1);
@@ -238,6 +242,16 @@ public sealed class MapWriter
 		var rest = new MapWriter();
 		if (spec.Sky != null)
 			world.SkyWalls(spec, spec.Sky);
+		if (spec.Water != null)
+		{
+			float low = float.MaxValue;
+			for (int x = 0; x < terrain.CellsX; x++)
+				for (int y = 0; y < terrain.CellsY; y++)
+					for (int c = 0; c < 4; c++)
+						low = MathF.Min(low, terrain.Corner(x, y, c).Z);
+			if (spec.Water.Level > low + 8)
+				world.Box(new(spec.Min[0], spec.Min[1], low - 32), new(spec.Min[0] + spec.Size[0], spec.Min[1] + spec.Size[1], spec.Water.Level), spec.Water.Texture);
+		}
 		(spec.Entity.Length > 0 ? rest : world).Ground(terrain);
 		if (spec.Rocks.Count > 0)
 		{

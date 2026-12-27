@@ -9,6 +9,11 @@
 			"color": [ 70, 135, 35 ],
 			"density": 160,
 			"map": "of4a4"
+		},
+		{
+			"texture": "!ls_water",
+			"color": [ 28, 82, 104 ],
+			"density": 190
 		}
 	]
 }
