@@ -85,7 +85,7 @@ private:
 
 typedef struct 
 {
-	unsigned short	size;
+	int		size;	// written as 16 bit, see CSave::BufferHeader
 	unsigned short	token;
 	char		*pData;
 } HEADER;

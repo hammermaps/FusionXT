@@ -826,59 +826,29 @@ void CTalkMonster :: TalkInit( void )
 
 	if (m_iszSpeakAs) //LRC: changing voice groups for monsters
 	{
-		char szBuf[64];
-		strcpy(szBuf,STRING(m_iszSpeakAs));
-		strcat(szBuf,"_");
-		char *szAssign = &(szBuf[strlen(szBuf)]);
+		const std::string speaker = std::string( STRING( m_iszSpeakAs )) + "_";
+		const auto group = [&speaker]( const char *name ) { return STRING( ALLOC_STRING(( speaker + name ).c_str( ))); };
 
 		//LRC - this is pretty dodgy; test with save/restore.
-		strcpy(szAssign,"ANSWER");
-		m_szGrp[TLK_ANSWER]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"QUESTION");
-		m_szGrp[TLK_QUESTION]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"IDLE");
-		m_szGrp[TLK_IDLE]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"STARE");
-		m_szGrp[TLK_STARE]  = STRING(ALLOC_STRING(szBuf));
-		if (pev->spawnflags & SF_MONSTER_PREDISASTER) //LRC
-			strcpy(szAssign,"PFOLLOW");
-		else
-			strcpy(szAssign,"OK");
-		m_szGrp[TLK_USE]  = STRING(ALLOC_STRING(szBuf));
-		if (pev->spawnflags & SF_MONSTER_PREDISASTER) //LRC
-			strcpy(szAssign,"PWAIT");
-		else
-			strcpy(szAssign,"WAIT");
-		m_szGrp[TLK_UNUSE]  = STRING(ALLOC_STRING(szBuf));
-		if (pev->spawnflags & SF_MONSTER_PREDISASTER) //LRC
-			strcpy(szAssign,"POK");
-		else
-			strcpy(szAssign,"NOTOK");
-		m_szGrp[TLK_DECLINE]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"STOP");
-		m_szGrp[TLK_STOP]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"NOSHOOT");
-		m_szGrp[TLK_NOSHOOT]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"HELLO");
-		m_szGrp[TLK_HELLO]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"PLHURT1");
-		m_szGrp[TLK_PLHURT1]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"PLHURT2");
-		m_szGrp[TLK_PLHURT2]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"PLHURT3");
-		m_szGrp[TLK_PLHURT3]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"PHELLO");
-		m_szGrp[TLK_PHELLO]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"PIDLE");
-		m_szGrp[TLK_PIDLE]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"PQUESTION");
-		m_szGrp[TLK_PQUESTION]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"SMELL");
-		m_szGrp[TLK_SMELL]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"WOUND");
-		m_szGrp[TLK_WOUND]  = STRING(ALLOC_STRING(szBuf));
-		strcpy(szAssign,"MORTAL");
-		m_szGrp[TLK_MORTAL]  = STRING(ALLOC_STRING(szBuf));
+		m_szGrp[TLK_ANSWER] = group( "ANSWER" );
+		m_szGrp[TLK_QUESTION] = group( "QUESTION" );
+		m_szGrp[TLK_IDLE] = group( "IDLE" );
+		m_szGrp[TLK_STARE] = group( "STARE" );
+		m_szGrp[TLK_USE] = group( FBitSet( pev->spawnflags, SF_MONSTER_PREDISASTER ) ? "PFOLLOW" : "OK" );
+		m_szGrp[TLK_UNUSE] = group( FBitSet( pev->spawnflags, SF_MONSTER_PREDISASTER ) ? "PWAIT" : "WAIT" );
+		m_szGrp[TLK_DECLINE] = group( FBitSet( pev->spawnflags, SF_MONSTER_PREDISASTER ) ? "POK" : "NOTOK" );
+		m_szGrp[TLK_STOP] = group( "STOP" );
+		m_szGrp[TLK_NOSHOOT] = group( "NOSHOOT" );
+		m_szGrp[TLK_HELLO] = group( "HELLO" );
+		m_szGrp[TLK_PLHURT1] = group( "PLHURT1" );
+		m_szGrp[TLK_PLHURT2] = group( "PLHURT2" );
+		m_szGrp[TLK_PLHURT3] = group( "PLHURT3" );
+		m_szGrp[TLK_PHELLO] = group( "PHELLO" );
+		m_szGrp[TLK_PIDLE] = group( "PIDLE" );
+		m_szGrp[TLK_PQUESTION] = group( "PQUESTION" );
+		m_szGrp[TLK_SMELL] = group( "SMELL" );
+		m_szGrp[TLK_WOUND] = group( "WOUND" );
+		m_szGrp[TLK_MORTAL] = group( "MORTAL" );
 	}
 
 	m_voicePitch = 100;

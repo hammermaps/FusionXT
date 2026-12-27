@@ -932,10 +932,13 @@ void CSave :: BufferField( const char *pname, int size, const char *pdata )
 void CSave :: BufferHeader( const char *pname, int size )
 {
 	short	hashvalue = TokenHash( pname );
-	if ( size > 1<<(sizeof(short)*8) )
-		ALERT( at_error, "CSave :: BufferHeader() size parameter exceeds 'short'!" );
-	BufferData( (const char *)&size, sizeof(short) );
+	// The engine reads the header of a save itself and expects 16 bit. A larger field,
+	// which only the game reads, is marked with 0xFFFF and its size follows the name.
+	const unsigned short shortSize = (unsigned short)Q_min( size, 0xFFFF );
+	BufferData( (const char *)&shortSize, sizeof(shortSize) );
 	BufferData( (const char *)&hashvalue, sizeof(short) );
+	if( shortSize == 0xFFFF )
+		BufferData( (const char *)&size, sizeof(size) );
 }
 
 void CSave :: BufferData( const char *pdata, int size )
@@ -1217,8 +1220,10 @@ int CRestore::DoReadAll( void *pLeafObject, DATAMAP *pLeafMap, DATAMAP *pCurMap 
 void CRestore::BufferReadHeader( HEADER *pheader )
 {
 	ASSERT( pheader!=NULL );
-	pheader->size = ReadShort();				// Read field size
+	pheader->size = (unsigned short)ReadShort();				// Read field size
 	pheader->token = ReadShort();				// Read field name token
+	if( pheader->size == 0xFFFF )
+		BufferReadBytes( (char *)&pheader->size, sizeof( pheader->size ));
 	pheader->pData = BufferPointer();			// Field Data is next
 	BufferSkipBytes( pheader->size );			// Advance to next field
 }

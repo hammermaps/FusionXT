@@ -16,6 +16,8 @@
 #include "trigger_changelevel.h"
 #include "gamerules.h"
 #include "fireanddie.h"
+#include <utility>
+#include <vector>
 
 extern DLL_GLOBAL BOOL g_fGameOver;
 
@@ -263,9 +265,6 @@ int CChangeLevel::InTransitionVolume( CBaseEntity *pEntity, char *pVolumeName )
 	return inVolume;
 }
 
-// We can only ever move 512 entities across a transition
-#define MAX_ENTITY 512
-
 // This has grown into a complicated beast
 // Can we make this more elegant?
 // This builds the list of all transitions on this level and which entities are in their PVS's and can / should
@@ -310,9 +309,8 @@ int CChangeLevel::ChangeList( LEVELLIST *pLevelList, int maxList )
 
 		for ( i = 0; i < count; i++ )
 		{
-			int j, entityCount = 0;
-			CBaseEntity *pEntList[ MAX_ENTITY ];
-			int			 entityFlags[ MAX_ENTITY ];
+			// every entity which can go with the player, however many there are
+			std::vector<std::pair<CBaseEntity *, int>> moving;
 
 			// Follow the linked list of entities in the PVS of the transition landmark
 			edict_t *pent = UTIL_EntitiesInPVS( pLevelList[i].pentLandmark );
@@ -337,11 +335,7 @@ int CChangeLevel::ChangeList( LEVELLIST *pLevelList, int maxList )
 						if ( flags )
 						{
 //							ALERT( at_console, "Passed %s %s\n", pEntity->GetClassname(), pEntity->GetGlobalname() );
-							pEntList[ entityCount ] = pEntity;
-							entityFlags[ entityCount ] = flags;
-							entityCount++;
-							if ( entityCount > MAX_ENTITY )
-								ALERT( at_error, "Too many entities across a transition!" );
+							moving.emplace_back( pEntity, flags );
 						}
 //						else
 //							ALERT( at_console, "Failed %s %s\n", pEntity->GetClassname(), pEntity->GetGlobalname() );
@@ -352,24 +346,24 @@ int CChangeLevel::ChangeList( LEVELLIST *pLevelList, int maxList )
 				pent = pent->v.chain;
 			}
 
-			for ( j = 0; j < entityCount; j++ )
+			for ( const auto &[pMoving, flags] : moving )
 			{
 				// Check to make sure the entity isn't screened out by a trigger_transition
-				if ( entityFlags[j] && InTransitionVolume( pEntList[j], pLevelList[i].landmarkName ) )
+				if ( flags && InTransitionVolume( pMoving, pLevelList[i].landmarkName ) )
 				{
 					// do something before changelevel
-					if( entityFlags[j] & FENTTABLE_MOVEABLE && gpGlobals->changelevel )
+					if( flags & FENTTABLE_MOVEABLE && gpGlobals->changelevel )
 					{
-						pEntList[j]->OnChangeLevel();
+						pMoving->OnChangeLevel();
 					}
 
 					// Mark entity table with 1<<i
-					int index = saveHelper.EntityIndex( pEntList[j] );
+					int index = saveHelper.EntityIndex( pMoving );
 					// Flag it with the level number
-					saveHelper.EntityFlagsSet( index, entityFlags[j] | (1<<i) );
+					saveHelper.EntityFlagsSet( index, flags | (1<<i) );
 				}
 //				else
-//					ALERT( at_console, "Screened out %s\n", STRING(pEntList[j]->pev->classname) );
+//					ALERT( at_console, "Screened out %s\n", STRING(pMoving->pev->classname) );
 
 			}
 		}
