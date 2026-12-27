@@ -346,6 +346,9 @@ bool Weather_GetGlobal( weather_state_t &state )
 	memset( &state, 0, sizeof( state ));
 	if( pNewest )
 		pNewest->GetState( state );
+	// with everything off the amount of env_rainmodify counts again
+	else if( UTIL_FindEntityByClassname( NULL, "env_rainmodify" ))
+		return false;
 	return found;
 }
 
