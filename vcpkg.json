@@ -2,13 +2,14 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "primext",
   "version-string": "latest",
-  "builtin-baseline": "962e5e39f8a25f42522f51fffc574e05a3efd26b",
+  "builtin-baseline": "42b4d1e6837c17c1208345c539dc3589fa184084",
   "dependencies": [
     { "name": "fmt", "version>=": "10.1.0" },
-    { "name": "lz4", "version>=": "1.10.0" }
+    { "name": "lz4", "version>=": "1.12.0" }
   ],
   "overrides": [
-    { "name": "physx", "version": "4.1.2#6" }
+    { "name": "physx", "version": "4.1.2#6" },
+    { "name": "fmt", "version": "10.1.0" }
   ],
   "features": {
     "client": {
@@ -25,8 +26,8 @@
       "description": "Build utilities",
       "dependencies": [
         { "name": "cgltf", "version>=": "1.15" },
-        { "name": "miniz", "version>=": "3.0.2" },
-        { "name": "rapidjson", "version>=": "2025-02-26#0" }
+        { "name": "miniz", "version>=": "3.1.2" },
+        { "name": "rapidjson", "version>=": "2025-02-26#1" }
       ]
     },
     "physx": {
