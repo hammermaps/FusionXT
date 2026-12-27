@@ -64,7 +64,9 @@ While it rains, light mist lies on the low ground around the player, not on roof
 
 Settings to try it out (not saved): `r_weather_wet` and `r_weather_snow` from 0 to 1 replace the value of the map, -1 ends it. `r_weather_wet_time` and `r_weather_dry_time` are the seconds until everything is wet or dry. `r_weather_surfaces 0` switches the wet and snowy surfaces off, `r_weather_mist 0` the mist.
 
-The map `weather_test.map` in the example maps shows it.
+The map `weather_test` shows all of it: a row of buttons in front of the start switches clear sky, drizzle, heavy rain with puddles, thunderstorm, snow, wind, fog, single and huge strokes of lightning, a test person and wet or snowy surfaces at once. Standing in front of a button shows what it does. `scripts/build_weather_demo.sh` compiles it into the staged game (`stage_mod.sh` does it too).
+
+While a map has rain or snow of its own with a name, this weather decides. With all of it off, the amount and wind of `env_rainmodify` count again.
 
 ## Keys for rain and snow at a place or in a volume
 
