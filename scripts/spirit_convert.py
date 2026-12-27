@@ -9,7 +9,7 @@ stays unchanged.
  - env_rain (a volume) -> func_rainvolume, the lightning one -> env_thunderbolt
  - rain_settings       -> env_rain, rain_modify -> env_rainmodify
  - player_freeze       -> trigger_playerfreeze
- - env_fog which starts on and fades in -> turned on by a trigger_auto
+ - env_fog of a map with rain_settings -> left out, our rain brings mist outside
  - multi_alias         -> left out, the tank controls take the first gun of the group
  - info_alias/info_group (elevator of spiritdemo): the elevator sets the destination
    and the doors of the called floor with trigger_changevalue instead of an alias
@@ -63,16 +63,6 @@ def watcher(ent):
 	return out
 
 
-def fading_fog(ent, number):
-	# Spirit fades a fog in which is on from the start; here a trigger turns it on
-	keys = dict(ent)
-	name = keys.get("targetname", f"fading_fog_{number}")
-	fog = [(k, v) for k, v in ent if k not in ("targetname", "spawnflags")]
-	fog += [("targetname", name), ("spawnflags", str(int(keys["spawnflags"]) & ~1))]
-	start = entity("trigger_auto", origin=keys.get("origin", SPOT), target=name, delay=0.5, triggerstate=1, spawnflags=1)
-	return [fog, start]
-
-
 def lightning(ent):
 	# a harmless one inside the brush, as in Spirit; the sound is its target
 	keys = dict(ent)
@@ -109,6 +99,8 @@ def convert(entities):
 			members = [k for k, v in ent if k not in ("classname", "targetname", "origin", "angles", "m_iMode")]
 			guns = [m for m in members if "body" in m] or members
 			groups["*" + keys["targetname"]] = guns[-1] if guns else ""
+	# the fog of a rain map would fill its buildings too; the mist of our rain stays outside
+	rainy = any(dict(ent).get("classname") == "rain_settings" for ent in entities)
 	elevator = any(dict(ent).get("classname") == "info_group" for ent in entities)
 
 	for ent in entities:
@@ -121,9 +113,9 @@ def convert(entities):
 		if classname in renamed:
 			out.append([(k, renamed[classname] if k == "classname" else v) for k, v in ent])
 			continue
-		if classname == "env_fog" and int(keys.get("spawnflags", "0")) & 1 and float(keys.get("fadein", "0")) > 0:
-			out += fading_fog(ent, len(out))
-		elif classname == "watcher":
+		if classname == "env_fog" and rainy:
+			continue
+		if classname == "watcher":
 			out.append(watcher(ent))
 		elif classname == "env_rain" and keys.get("texture", "").endswith("lgtning.spr"):
 			out.append(lightning(ent))
