@@ -1,14 +1,33 @@
+<p align="center">
+  <img src="documentation/static/img/fusionxt_banner.png" alt="FusionXT" width="100%">
+</p>
+
 # FusionXT 1.0 Beta
 
-FusionXT (repository PrimeXT-GM) brings several games and SDKs together: PrimeXT 0.8, halflife-featureful 2026-12-26,
-Half-Life Opposing Force Updated 1.0.0, Spirit of Half-Life 1.9, Azure Sheep 1.0 and Half-Life: Decay.
+FusionXT is a game base and toolkit for the [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs) engine which brings
+several Half-Life games and SDKs together in one game library: one build plays their maps, offers their monsters,
+weapons and map entities, and comes with the compilers and editors to make new content. Mappers and modders do not have
+to pick one SDK and give up the features of the others.
 
-PrimeXT-GM is a fork of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), the modernized toolkit for the Xash3D FWGS
-engine with PhysX physics and an improved renderer. PrimeXT is based on XashXT and Spirit of Half-Life. The fork uses its
-own engine branch ([xash3d-fwgs-gm](https://github.com/hammermaps/xash3d-fwgs-gm)) and is a development version: saved
-games, own file formats and the network protocol may change.
+It grew out of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), a modernized toolkit with PhysX physics and an improved
+renderer (which in turn is based on XashXT and Spirit of Half-Life). The repository keeps the name `PrimeXT-GM`, the
+game folder is still `primext`.
 
-## What the fork adds
+| Part | Version | What comes from it |
+| --- | --- | --- |
+| [PrimeXT](https://github.com/SNMetamorph/PrimeXT) | 0.8 | the base: renderer, PhysX, map compilers |
+| [halflife-featureful](https://github.com/FreeSlave/halflife-featureful) | 2026-12-26 | map entities, templates, monsters, sound and weapon systems |
+| [Half-Life Opposing Force Updated](https://github.com/twhl-community/halflife-op4-updated) | 1.0.0 | reference for the monsters and weapons of Opposing Force |
+| [Spirit of Half-Life](https://github.com/sohl-modders/Spirit-of-Half-Life-1.9) | 1.9 | states of entities, map logic and more keys |
+| Azure Sheep | 1.0 | its additional weapons and characters |
+| Half-Life: Decay | | its characters and cooperative rules |
+
+Not every function of these projects is here yet. FusionXT is a development version: saved games, own file formats and
+the network protocol may change. It uses its own engine branch
+([xash3d-fwgs-gm](https://github.com/hammermaps/xash3d-fwgs-gm)). Data of the games (models, sounds, maps) is **not**
+part of the repository, you need your own copies.
+
+## What FusionXT adds to PrimeXT
 
 The full list with a page per topic: [Features](documentation/docs/eng/features.md).
 
@@ -58,7 +77,8 @@ The sources of the test maps are in `game_dir/devkit/example_maps`, some are com
 staging:
 
 ```sh
-cd mod && ./primext_run -game primext +map env_cubemap
+cd mod && ./primext_run -game primext                       # menu
+cd mod && ./primext_run -game primext +map env_cubemap    # a test map
 ```
 
 The game needs the data of Half-Life (folder `valve`). Data of other games and mods is not part of the repository.
@@ -85,7 +105,7 @@ Single parts: `scripts/build_primext.sh`, `build_xash3d.sh`, `build_pxmaptools.s
 which runs much slower.
 
 On Windows open the folder as a CMake project in Visual Studio 2022 and choose a preset of
-[`CMakePresets.json`](CMakePresets.json). The fork is developed on Linux, Windows builds are not tested as often.
+[`CMakePresets.json`](CMakePresets.json). FusionXT is developed on Linux, Windows builds are not tested as often.
 
 ## Documentation
 

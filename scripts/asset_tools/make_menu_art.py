@@ -320,6 +320,35 @@ def panel():
     return image
 
 
+def banner():
+    """emblem, name and the parts of the project side by side, for the README and the documentation"""
+    w, h = 1280, 320
+    image = gradient(w, h, [(0.0, (14, 14, 28)), (0.7, (52, 26, 38)), (1.0, (96, 44, 36))]).convert("RGBA")
+    rng = random.Random(11)
+    draw = ImageDraw.Draw(image, "RGBA")
+    for _ in range(140):
+        x, y = rng.uniform(0, w), rng.uniform(0, h * 0.6)
+        draw.point((x, y), fill=(225, 230, 255, int(rng.uniform(60, 190))))
+    for i in range(1, 8):
+        y = h - 34 + 34 * (i / 7.0) ** 2
+        draw.line([(0, y), (w, y)], fill=(255, 138, 50, 16 + i * 9))
+    for i in range(-16, 17):
+        draw.line([(w / 2 + i * 34, h - 34), (w / 2 + i * 150, h)], fill=(255, 138, 50, 55))
+    image.alpha_composite(emblem(240), (70, 36))
+    name = shadowed(wordmark(120), 4)
+    left = 350
+    if name.width > w - left - 30:
+        name = name.resize((w - left - 30, name.height * (w - left - 30) // name.width), Image.LANCZOS)
+    image.alpha_composite(name, (left, 46))
+    draw = ImageDraw.Draw(image)
+    face = font(27)
+    for line, text in enumerate(("Games and kits of the Half-Life engine family in one place",
+                                 "PrimeXT  \u00b7  featureful  \u00b7  Opposing Force  \u00b7  Spirit  \u00b7  Azure Sheep  \u00b7  Decay")):
+        x = left + (w - left - 30) / 2 - draw.textlength(text, font=face) / 2
+        draw.text((x, 208 + line * 40), text, font=face, fill=(255, 238, 214, 255) if line == 0 else (255, 176, 96, 255))
+    return image.convert("RGB")
+
+
 def main():
     game_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "game_dir")
     shell = os.path.join(game_dir, "gfx", "shell")
@@ -328,6 +357,9 @@ def main():
     splash.save(os.path.join(shell, "splash.bmp"))
     logo().save(os.path.join(shell, "menu_logo.tga"))
     panel().save(os.path.join(shell, "menu_panel.tga"))
+    documentation = os.path.join(game_dir, "..", "documentation", "static", "img")
+    if os.path.isdir(documentation):
+        banner().save(os.path.join(documentation, "fusionxt_banner.png"))
     # behind the console text: the same view, dimmed
     splash.point(lambda v: int(v * 0.38)).save(os.path.join(shell, "conback.bmp"))
 
