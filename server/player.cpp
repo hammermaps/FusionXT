@@ -89,6 +89,7 @@ extern CGraph	WorldGraph;
 
 // Global Savedata for player
 BEGIN_DATADESC( CBasePlayer )
+	DEFINE_FIELD( m_iszStepSet, FIELD_STRING ),
 	DEFINE_FIELD( m_flFlashLightTime, FIELD_TIME ),
 	DEFINE_FIELD( m_iFlashBattery, FIELD_INTEGER ),
 
@@ -1879,9 +1880,17 @@ void CBasePlayer::UpdateWeatherSteps( void )
 	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "wt", va( "%d", kind ));
 }
 
+// steps of another material: a zone of env_footsteps before what a trigger has set
+void CBasePlayer::UpdateStepMaterial( void )
+{
+	const string_t material = m_flStepZoneUntil > gpGlobals->time ? m_iszStepZone : m_iszStepSet;
+	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "sm", material ? STRING( material ) : "" );
+}
+
 void CBasePlayer::PreThink(void)
 {
 	UpdateWeatherSteps();
+	UpdateStepMaterial();
 	int buttonsChanged = (m_afButtonLast ^ pev->button);	// These buttons have changed this frame
 	
 	// Debounced button codes for pressed/released

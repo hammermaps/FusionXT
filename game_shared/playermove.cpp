@@ -138,6 +138,14 @@ static const matdef_t *PM_StepMaterial( int step )
 	case STEP_WADE:	return COM_BuiltinMatdef( MATDEF_WADE );
 	case STEP_LADDER:	return COM_BuiltinMatdef( MATDEF_LADDER );
 	}
+
+	// a zone or the map told by "sm" what the steps sound like, see env_footsteps
+	const char *zone = pmove->PM_Info_ValueForKey( pmove->physinfo, "sm" );
+	if( *zone )
+	{
+		if( const matdef_t *mat = COM_LookupMatdef( zone ))
+			return mat;
+	}
 	return pmove->pMaterial;
 }
 

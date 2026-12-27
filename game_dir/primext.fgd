@@ -2173,6 +2173,11 @@
 	]
 ]
 
+@SolidClass base(Targetname) = env_footsteps : "Steps of another material (zone)"
+[
+	material(string) : "Material of scripts/*.mat" : ""
+]
+
 @PointClass base(Targetname, Target) color(180 200 255) size(16 16 16) = env_thunderbolt : "Stroke of lightning"
 [
 	rate(string) : "Strokes per minute (0 = one for each trigger)" : "0"

@@ -75,6 +75,12 @@ matdef_t *COM_FindMatdef( const char *name )
 	return com_defaultmat;
 }
 
+matdef_t *COM_LookupMatdef( const char *name )
+{
+	const int index = com_materialset ? com_materialset->Find( name ) : -1;
+	return index >= 0 ? &com_matdef[index] : NULL;
+}
+
 /*
 ==================
 GetLayerIndexForPoint

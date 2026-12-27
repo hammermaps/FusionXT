@@ -196,6 +196,11 @@ public:
 	void		ApplyPlayerTemplate( string_t name );
 	void		SendHudColors( void );
 	void		UpdateWeatherSteps( void );
+	void		UpdateStepMaterial( void );
+	// material of the steps, see env_footsteps: set by a trigger, or of the zone the player is in
+	string_t	m_iszStepSet;
+	string_t	m_iszStepZone;
+	float		m_flStepZoneUntil;
 	float		m_flNextWeatherCheck = 0.0f;
 
 	float		m_flMaxArmor;		// 0: that of the game features
