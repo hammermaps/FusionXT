@@ -164,8 +164,9 @@ public:
 
 	void MarkForDeletion( void );
 
-	static float CosLookup( int angle ) { return angle < 0 ? c_fCosTable[angle+360] : c_fCosTable[angle]; }
-	static float SinLookup( int angle ) { return angle < -90 ? c_fCosTable[angle+450] : c_fCosTable[angle+90]; }
+	// any angle in degrees, the table has 360 + 90 entries
+	static float CosLookup( int angle ) { return c_fCosTable[(angle % 360 + 360) % 360]; }
+	static float SinLookup( int angle ) { return c_fCosTable[(angle % 360 + 360) % 360 + 90]; }
 
 	// Pointer to next system for linked list structure	
 	CParticleSystem	*m_pNextSystem;

@@ -59,6 +59,8 @@ private:
 		size_t	m_iLength;		// buffer current size
 	};
 
+	void Grow( State &state, size_t newsize );
+
 	State m_CurrentState;
 	State m_SavedState;
 };

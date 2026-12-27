@@ -30,6 +30,17 @@ CVirtualFS :: CVirtualFS( const byte *file, size_t size )
 	state.m_iOffset = 0;
 }
 
+// a larger buffer, the new part is zero
+void CVirtualFS :: Grow( State &state, size_t newsize )
+{
+	byte *buffer = new byte[newsize];
+	memcpy( buffer, state.m_pBuffer, state.m_iBuffSize );
+	memset( buffer + state.m_iBuffSize, 0, newsize - state.m_iBuffSize );
+	delete [] state.m_pBuffer;
+	state.m_pBuffer = buffer;
+	state.m_iBuffSize = newsize;
+}
+
 CVirtualFS :: ~CVirtualFS()
 {
 	delete [] m_CurrentState.m_pBuffer;
@@ -77,9 +88,7 @@ size_t CVirtualFS :: Write( const void *in, size_t size )
 		if ( state.m_iBuffSize < newsize )
 		{
 			// reallocate buffer now
-			state.m_pBuffer = (byte *)realloc(state.m_pBuffer, newsize );
-			memset(state.m_pBuffer + state.m_iBuffSize, 0, newsize - state.m_iBuffSize );
-			state.m_iBuffSize = newsize; // update buffsize
+			Grow( state, newsize );
 		}
 	}
 
@@ -106,9 +115,7 @@ size_t CVirtualFS :: Insert( const void *in, size_t size )
 		if(state.m_iBuffSize < newsize )
 		{
 			// reallocate buffer now
-			state.m_pBuffer = (byte *)realloc(state.m_pBuffer, newsize );
-			memset(state.m_pBuffer + state.m_iBuffSize, 0, newsize - state.m_iBuffSize );
-			state.m_iBuffSize = newsize; // update buffsize
+			Grow( state, newsize );
 		}
 	}
 
