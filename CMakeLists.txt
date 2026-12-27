@@ -132,6 +132,8 @@ if(NOT MSVC)
 	add_compile_options(-Werror=return-type) # GCC/Clang: a missing return corrupts the stack
 	add_compile_options(-Wno-invalid-offsetof)
 	add_compile_options(-Wno-conversion-null)
+	# print functions are marked with PRINTF_CHECK, a wrong argument crashes or prints nonsense
+	add_compile_options(-Wformat -Wformat-security)
 	# CBaseEntity::operator new and the allocator of the tools zero the memory before
 	# the constructor runs. GCC removes that as a dead store when optimizing.
 	if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")

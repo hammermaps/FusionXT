@@ -15,6 +15,7 @@ GNU General Public License for more details.
 
 #ifndef RENDERER_SHARED_H
 #define RENDERER_SHARED_H
+#include "printf_check.h"
 #include "vector.h"	// must precede engine headers (const.h includes it inside extern "C")
 #include "cdll_int.h"
 
@@ -40,7 +41,7 @@ enum
 extern int developer_level;
 
 // console message with developer level filtering
-void ALERT( ALERT_TYPE level, char *szFmt, ... );
+void ALERT( ALERT_TYPE level, char *szFmt, ... ) PRINTF_CHECK( 2 );
 
 // load sprite with resolution suffix substitution
 SpriteHandle LoadSprite( const char *pszName );

@@ -299,7 +299,7 @@ void KeyDown( kbutton_t *b )
 	}
 	else
 	{
-		ALERT( at_aiconsole, "Three keys down for a button '%c' '%c' '%c'!\n", b->down[0], b->down[1], c );
+		ALERT( at_aiconsole, "Three keys down for a button '%d' '%d' '%s'!\n", b->down[0], b->down[1], c );
 		return;
 	}
 	

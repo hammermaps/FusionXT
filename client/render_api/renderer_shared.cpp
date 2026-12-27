@@ -43,15 +43,15 @@ void ALERT( ALERT_TYPE level, char *szFmt, ... )
 
 	if( level == at_warning )
 	{
-		gEngfuncs.Con_Printf( va( "^3Warning:^7 %s", buffer ));
+		gEngfuncs.Con_Printf( "^3Warning:^7 %s", buffer );
 	}
 	else if( level == at_error  )
 	{
-		gEngfuncs.Con_Printf( va( "^1Error:^7 %s", buffer ));
+		gEngfuncs.Con_Printf( "^1Error:^7 %s", buffer );
 	}
 	else
 	{
-		gEngfuncs.Con_Printf( buffer );
+		gEngfuncs.Con_Printf( "%s", buffer );
 	}
 }
 

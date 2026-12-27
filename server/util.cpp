@@ -143,7 +143,7 @@ void CEntityFactoryDictionary :: ReportEntitySizes()
 {
 	for( int i = m_Factories.First(); i != m_Factories.InvalidIndex(); i = m_Factories.Next( i ))
 	{
-		ALERT( at_console, " %s: %d bytes\n", m_Factories.GetElementName( i ), m_Factories[i]->GetEntitySize());
+		ALERT( at_console, " %s: %zu bytes\n", m_Factories.GetElementName( i ), m_Factories[i]->GetEntitySize());
 	}
 }
 
@@ -302,7 +302,7 @@ void Msg( const char *szText, ... )
 	Q_vsnprintf( value, sizeof( value ), szText, szCommand );
 	va_end( szCommand ); 
  
-	g_engfuncs.pfnAlertMessage( at_console, value );
+	g_engfuncs.pfnAlertMessage( at_console, "%s", value );
 }
 
 edict_t *ENT( CBaseEntity *pEntity )

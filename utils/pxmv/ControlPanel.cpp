@@ -1127,7 +1127,7 @@ ControlPanel::handleEvent (mxEvent *event)
 				int poseparam = cPoseParameter[index]->getSelectedIndex();
 
 				setBlend( poseparam, ((mxSlider *) event->widget)->getValue() );
-				lePoseParameter[index]->setLabel( va("%.1f", ((mxSlider *) event->widget)->getValue()) );
+				lePoseParameter[index]->setLabel( va("%.1f", (float)((mxSlider *) event->widget)->getValue()) );
 
 				// move also sliders with same poseparams
 				for( int i = 0; i < NUM_POSEPARAMETERS; i++ )

@@ -878,7 +878,7 @@ CMeshDesc::LoadStatus CMeshDesc::StudioLoadCache()
 
 	if (!desiredEntry)
 	{
-		ALERT(at_console, "%s doesn't contain required cache entry (body %d / skin %d / geom. type %d)\n", filePath.c_str(), m_iBodyNumber, m_iSkinNumber, m_iGeometryType);
+		ALERT(at_console, "%s doesn't contain required cache entry (body %d / skin %d / geom. type %d)\n", filePath.c_str(), m_iBodyNumber, m_iSkinNumber, (int)m_iGeometryType);
 		return LoadStatus::EntryNotFound;
 	}
 
@@ -1519,7 +1519,7 @@ bool CMeshDesc :: FinishMeshBuild( void )
 	}
 
 	if( buffer != bufend )
-		ALERT( at_error, "FinishMeshBuild: memory representation error! %x != %x\n", buffer, bufend );
+		ALERT( at_error, "FinishMeshBuild: memory representation error! %p != %p\n", buffer, bufend );
 
 	// re-use pointer
 	m_curPlaneElems = m_srcPlaneElems;

@@ -1262,7 +1262,7 @@ void CPhysicPhysX::ToggleCollision(physx::PxRigidActor *pActor, bool enabled)
 	pActor->getShapes(&shapes[0], shapes.size());
 
 	if (TracingStateChanges(pActor)) {
-		ALERT(at_console, "PhysX: ToggleCollision( actor = %x, state = %s )\n", pActor, enabled ? "true" : "false");
+		ALERT(at_console, "PhysX: ToggleCollision( actor = %p, state = %s )\n", pActor, enabled ? "true" : "false");
 	}
 
 	for (PxShape *shape : shapes) 
@@ -2142,7 +2142,7 @@ void CPhysicPhysX :: SetAngles( CBaseEntity *pEntity, const Vector &angles )
 
 	if (TracingStateChanges(pActor)) 
 	{
-		ALERT(at_console, "PhysX: SetAngles( entity = %x, angles = (%.2f, %.2f, %.2f) )\n", 
+		ALERT(at_console, "PhysX: SetAngles( entity = %p, angles = (%.2f, %.2f, %.2f) )\n", 
 			pEntity, angles.x, angles.y, angles.z);
 	}
 
@@ -2161,7 +2161,7 @@ void CPhysicPhysX :: SetOrigin( CBaseEntity *pEntity, const Vector &origin )
 
 	if (TracingStateChanges(pActor)) 
 	{
-		ALERT(at_console, "PhysX: SetOrigin( entity = %x, origin = (%.2f, %.2f, %.2f) )\n", 
+		ALERT(at_console, "PhysX: SetOrigin( entity = %p, origin = (%.2f, %.2f, %.2f) )\n", 
 			pEntity, origin.x, origin.y, origin.z);
 	}
 
@@ -2179,7 +2179,7 @@ void CPhysicPhysX :: SetVelocity( CBaseEntity *pEntity, const Vector &velocity )
 
 	if (TracingStateChanges(pActor)) 
 	{
-		ALERT(at_console, "PhysX: SetVelocity( entity = %x, velocity = (%.2f, %.2f, %.2f) )\n", 
+		ALERT(at_console, "PhysX: SetVelocity( entity = %p, velocity = (%.2f, %.2f, %.2f) )\n", 
 			pEntity, velocity.x, velocity.y, velocity.z);
 	}
 
@@ -2195,7 +2195,7 @@ void CPhysicPhysX :: SetAvelocity( CBaseEntity *pEntity, const Vector &velocity 
 
 	if (TracingStateChanges(pActor)) 
 	{
-		ALERT(at_console, "PhysX: SetAvelocity( entity = %x, velocity = (%.2f, %.2f, %.2f) )\n", 
+		ALERT(at_console, "PhysX: SetAvelocity( entity = %p, velocity = (%.2f, %.2f, %.2f) )\n", 
 			pEntity, velocity.x, velocity.y, velocity.z);
 	}
 
@@ -2211,7 +2211,7 @@ void CPhysicPhysX :: MoveObject( CBaseEntity *pEntity, const Vector &finalPos )
 
 	if (TracingStateChanges(pActor)) 
 	{
-		ALERT(at_console, "PhysX: MoveObject( entity = %x, finalPos = (%.2f, %.2f, %.2f) )\n", 
+		ALERT(at_console, "PhysX: MoveObject( entity = %p, finalPos = (%.2f, %.2f, %.2f) )\n", 
 			pEntity, finalPos.x, finalPos.y, finalPos.z);
 	}
 
@@ -2229,7 +2229,7 @@ void CPhysicPhysX :: RotateObject( CBaseEntity *pEntity, const Vector &finalAngl
 
 	if (TracingStateChanges(pActor)) 
 	{
-		ALERT(at_console, "PhysX: RotateObject( entity = %x, finalAngle = (%.2f, %.2f, %.2f) )\n", 
+		ALERT(at_console, "PhysX: RotateObject( entity = %p, finalAngle = (%.2f, %.2f, %.2f) )\n", 
 			pEntity, finalAngle.x, finalAngle.y, finalAngle.z);
 	}
 
@@ -3040,7 +3040,7 @@ void CPhysicPhysX :: TeleportActor( CBaseEntity *pEntity )
 		return;
 
 	if (TracingStateChanges(pActor)) {
-		ALERT(at_console, "PhysX: TeleportActor( entity = %x )\n", pEntity);
+		ALERT(at_console, "PhysX: TeleportActor( entity = %p )\n", pEntity);
 	}
 
 	PxRigidBody *pRigidBody = pActor->is<PxRigidBody>();
@@ -3065,7 +3065,7 @@ void CPhysicPhysX :: MoveCharacter( CBaseEntity *pEntity )
 	if (TracingStateChanges(pActor)) 
 	{
 		ALERT(at_console, 
-			"PhysX: MoveCharacter( entity = %x, from = (%.2f, %.2f, %.2f), to = (%.2f, %.2f, %.2f) )\n", 
+			"PhysX: MoveCharacter( entity = %p, from = (%.2f, %.2f, %.2f), to = (%.2f, %.2f, %.2f) )\n", 
 			pEntity, 
 			pEntity->m_vecOldPosition.x,
 			pEntity->m_vecOldPosition.y,
@@ -3144,7 +3144,7 @@ void CPhysicPhysX :: EnableCollision( CBaseEntity *pEntity, int fEnable )
 		return;
 
 	if (TracingStateChanges(pActor)) {
-		ALERT(at_console, "PhysX: EnableCollision( entity = %x, state = %s )\n", pEntity, fEnable ? "true" : "false");
+		ALERT(at_console, "PhysX: EnableCollision( entity = %p, state = %s )\n", pEntity, fEnable ? "true" : "false");
 	}
 
 	if (fEnable)
@@ -3170,7 +3170,7 @@ void CPhysicPhysX :: MakeKinematic( CBaseEntity *pEntity, int fEnable )
 		return;
 
 	if (TracingStateChanges(pActor)) {
-		ALERT(at_console, "PhysX: MakeKinematic( entity = %x, state = %s )\n", pEntity, fEnable ? "true" : "false");
+		ALERT(at_console, "PhysX: MakeKinematic( entity = %p, state = %s )\n", pEntity, fEnable ? "true" : "false");
 	}
 
 	if (fEnable)

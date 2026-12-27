@@ -459,7 +459,7 @@ static void CALLBACK GL_DebugOutput(GLenum source, GLenum type, GLuint id, GLenu
 	else {
 		const int lastCharacterIndex = sizeof(string) - 1;
 		string[lastCharacterIndex] = '\0';
-		gEngfuncs.Con_Printf(string);
+		gEngfuncs.Con_Printf("%s", string);
 	}
 }
 

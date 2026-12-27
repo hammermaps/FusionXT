@@ -24,7 +24,7 @@ void AssertHandler::operator()(const char *expr, const char *file, int line, boo
 	std::string fileName = file;
 	fileName.erase(0, fileName.find_last_of("/\\") + 1);
 	std::string messageBuf = fmt::format("PhysX Assert failed: {}({}): {}\n", fileName, line, expr);
-	ALERT(at_error, messageBuf.c_str());
+	ALERT(at_error, "%s", messageBuf.c_str());
 
 #ifdef _DEBUG
 	ignore = true;

@@ -212,7 +212,7 @@ void CEnvModel::SetSequence(void)
 		if (pev->targetname)
 			ALERT(at_error, "env_model %s: unknown sequence \"%s\"\n", STRING(pev->targetname), STRING(iszSequence));
 		else
-			ALERT(at_error, "env_model: unknown sequence \"%s\"\n", STRING(pev->targetname), STRING(iszSequence));
+			ALERT(at_error, "env_model %s: unknown sequence \"%s\"\n", STRING(pev->targetname), STRING(iszSequence));
 		pev->sequence = 0;
 	}
 

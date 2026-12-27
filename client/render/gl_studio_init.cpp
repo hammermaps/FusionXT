@@ -149,7 +149,7 @@ void CBaseBoneSetup :: debugMsg( char *szFmt, ... )
 	Q_vsnprintf( buffer, 2048, szFmt, args );
 	va_end( args );
 
-	gEngfuncs.Con_Printf( buffer );
+	gEngfuncs.Con_Printf( "%s", buffer );
 }
 
 mstudioanim_t *CBaseBoneSetup :: GetAnimSourceData( mstudioseqdesc_t *pseqdesc )
@@ -1195,7 +1195,7 @@ lm_restart:
 				lightmap_restarted = true;
 				goto lm_restart;
 			}
-			Msg( "%s: mesh %d failed to allocate lightmap\n", RI->currentmodel->name, pCurMesh - m_pTempMesh );
+			Msg( "%s: mesh %td failed to allocate lightmap\n", RI->currentmodel->name, pCurMesh - m_pTempMesh );
 		}
 
 		ASSERT( surf->lightmaptexturenum == pCurMesh->lightmapnum );

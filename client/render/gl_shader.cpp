@@ -369,7 +369,7 @@ static char *GL_PrintProgramInfoLog(GLhandleARB program)
 
 	if (length >= maxLength)
 	{
-		ALERT(at_warning, "GL_PrintProgramInfoLog: message exceeds %i symbols\n", sizeof(msg));
+		ALERT(at_warning, "GL_PrintProgramInfoLog: message exceeds %zu symbols\n", sizeof(msg));
 		maxLength -= 1;
 	}
 
@@ -387,7 +387,7 @@ static char *GL_PrintShaderSource( GLhandleARB object )
 
 	if( maxLength >= sizeof( msg ))
 	{
-		ALERT( at_warning, "GL_PrintShaderSource: message exceeds %i symbols\n", sizeof( msg ));
+		ALERT( at_warning, "GL_PrintShaderSource: message exceeds %zu symbols\n", sizeof( msg ));
 		maxLength = sizeof( msg ) - 1;
 	}
 

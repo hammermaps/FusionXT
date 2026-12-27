@@ -33,11 +33,12 @@ int Q_strncmp( const char *s1, const char *s2, int n );
 char *Q_strstr( const char *string, const char *string2 );
 char *Q_stristr( const char *string, const char *string2 );
 int Q_vsnprintf( char *buffer, size_t buffersize, const char *format, va_list args );
-int Q_snprintf( char *buffer, size_t buffersize, const char *format, ... );
-int Q_sprintf( char *buffer, const char *format, ... );
+#include "printf_check.h"
+int Q_snprintf( char *buffer, size_t buffersize, const char *format, ... ) PRINTF_CHECK( 3 );
+int Q_sprintf( char *buffer, const char *format, ... ) PRINTF_CHECK( 2 );
 char *Q_pretifymem( float value, int digitsafterdecimal );
 void _Q_timestring( int seconds, char *msg, size_t size );
-char *va( const char *format, ... );
+char *va( const char *format, ... ) PRINTF_CHECK( 1 );
 const char *UTIL_FileExtension( const char *in );
 bool UTIL_ValidMovieFileExtension( const char *filepath );
 

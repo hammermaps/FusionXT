@@ -480,7 +480,7 @@ void CSave :: Log( DATAMAP *pMap, const char *pName, const char *pFieldName, FIE
 		}
 	}
 
-	ALERT( at_console, szBuf );
+	ALERT( at_console, "%s", szBuf );
 }
 
 void CSave :: WriteData( const char *pname, int size, const char *pdata )

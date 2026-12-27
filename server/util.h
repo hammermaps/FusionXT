@@ -13,6 +13,7 @@
 *
 ****/
 #pragma once
+#include "printf_check.h"
 #include "stringlib.h"
 
 #ifndef ACTIVITY_H
@@ -406,7 +407,7 @@ extern float		UTIL_ApproachAngle( float target, float value, float speed );
 extern float		UTIL_AngleDistance( float next, float cur );
 extern CBaseEntity*		UTIL_FindClientInPVS( edict_t *pEdict );
 
-extern char		*UTIL_VarArgs( char *format, ... );
+extern char		*UTIL_VarArgs( char *format, ... ) PRINTF_CHECK( 1 );
 extern BOOL		UTIL_IsValidEntity( edict_t *pent );
 extern BOOL		UTIL_TeamsMatch( const char *pTeamName1, const char *pTeamName2 );
 extern BOOL		UTIL_IsFacing( entvars_t *pevTest, const Vector &reference ); //LRC
@@ -473,7 +474,7 @@ extern char *UTIL_dtos3( int d );
 extern char *UTIL_dtos4( int d );
 
 // Writes message to console with timestamp and FragLog header.
-extern void			UTIL_LogPrintf( char *fmt, ... );
+extern void			UTIL_LogPrintf( char *fmt, ... ) PRINTF_CHECK( 1 );
 
 // Sorta like FInViewCone, but for nonmonsters. 
 extern float UTIL_DotPoints ( const Vector &vecSrc, const Vector &vecCheck, const Vector &vecDir );

@@ -57,7 +57,7 @@ matdesc_t *TraceMesh :: GetMaterialForFacet( const mfacet_t *facet )
 		char textureName[64];
 		COM_FileBase(m_pModel->name, modelName);
 		COM_FileBase(texture->name, textureName);
-		snprintf(materialName, sizeof(materialName) - 1, "%s/%s", modelName, textureName);
+		Q_snprintf(materialName, sizeof(materialName), "%s/%s", modelName, textureName);
 		return COM_FindMaterial(materialName);
 	}
 	return nullptr;

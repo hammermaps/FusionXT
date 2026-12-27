@@ -77,30 +77,30 @@ void DBG_PrintVertexVBOSizes( void )
 	if( developer_level < at_aiconsole )
 		return;
 
-	ALERT( at_console, "sizeof( bvert_v0_gl21_t ) == %d bytes\n", sizeof( bvert_v0_gl21_t ));
-	ALERT( at_console, "sizeof( bvert_v0_gl30_t ) == %d bytes\n", sizeof( bvert_v0_gl30_t ));
-	ALERT( at_console, "sizeof( gvert_v0_gl21_t ) == %d bytes\n", sizeof( gvert_v0_gl21_t ));
-	ALERT( at_console, "sizeof( gvert_v0_gl30_t ) == %d bytes\n", sizeof( gvert_v0_gl30_t ));
-	ALERT( at_console, "sizeof( gvert_v1_gl21_t ) == %d bytes\n", sizeof( gvert_v1_gl21_t ));
-	ALERT( at_console, "sizeof( gvert_v1_gl30_t ) == %d bytes\n", sizeof( gvert_v1_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v0_gl21_t ) == %d bytes\n", sizeof( svert_v0_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v0_gl30_t ) == %d bytes\n", sizeof( svert_v0_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v1_gl21_t ) == %d bytes\n", sizeof( svert_v1_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v1_gl30_t ) == %d bytes\n", sizeof( svert_v1_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v2_gl21_t ) == %d bytes\n", sizeof( svert_v2_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v2_gl30_t ) == %d bytes\n", sizeof( svert_v2_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v3_gl21_t ) == %d bytes\n", sizeof( svert_v3_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v3_gl30_t ) == %d bytes\n", sizeof( svert_v3_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v4_gl21_t ) == %d bytes\n", sizeof( svert_v4_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v4_gl30_t ) == %d bytes\n", sizeof( svert_v4_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v5_gl21_t ) == %d bytes\n", sizeof( svert_v5_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v5_gl30_t ) == %d bytes\n", sizeof( svert_v5_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v6_gl21_t ) == %d bytes\n", sizeof( svert_v6_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v6_gl30_t ) == %d bytes\n", sizeof( svert_v6_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v7_gl21_t ) == %d bytes\n", sizeof( svert_v7_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v7_gl30_t ) == %d bytes\n", sizeof( svert_v7_gl30_t ));
-	ALERT( at_console, "sizeof( svert_v8_gl21_t ) == %d bytes\n", sizeof( svert_v8_gl21_t ));
-	ALERT( at_console, "sizeof( svert_v8_gl30_t ) == %d bytes\n", sizeof( svert_v8_gl30_t ));
+	ALERT( at_console, "sizeof( bvert_v0_gl21_t ) == %zu bytes\n", sizeof( bvert_v0_gl21_t ));
+	ALERT( at_console, "sizeof( bvert_v0_gl30_t ) == %zu bytes\n", sizeof( bvert_v0_gl30_t ));
+	ALERT( at_console, "sizeof( gvert_v0_gl21_t ) == %zu bytes\n", sizeof( gvert_v0_gl21_t ));
+	ALERT( at_console, "sizeof( gvert_v0_gl30_t ) == %zu bytes\n", sizeof( gvert_v0_gl30_t ));
+	ALERT( at_console, "sizeof( gvert_v1_gl21_t ) == %zu bytes\n", sizeof( gvert_v1_gl21_t ));
+	ALERT( at_console, "sizeof( gvert_v1_gl30_t ) == %zu bytes\n", sizeof( gvert_v1_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v0_gl21_t ) == %zu bytes\n", sizeof( svert_v0_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v0_gl30_t ) == %zu bytes\n", sizeof( svert_v0_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v1_gl21_t ) == %zu bytes\n", sizeof( svert_v1_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v1_gl30_t ) == %zu bytes\n", sizeof( svert_v1_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v2_gl21_t ) == %zu bytes\n", sizeof( svert_v2_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v2_gl30_t ) == %zu bytes\n", sizeof( svert_v2_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v3_gl21_t ) == %zu bytes\n", sizeof( svert_v3_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v3_gl30_t ) == %zu bytes\n", sizeof( svert_v3_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v4_gl21_t ) == %zu bytes\n", sizeof( svert_v4_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v4_gl30_t ) == %zu bytes\n", sizeof( svert_v4_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v5_gl21_t ) == %zu bytes\n", sizeof( svert_v5_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v5_gl30_t ) == %zu bytes\n", sizeof( svert_v5_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v6_gl21_t ) == %zu bytes\n", sizeof( svert_v6_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v6_gl30_t ) == %zu bytes\n", sizeof( svert_v6_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v7_gl21_t ) == %zu bytes\n", sizeof( svert_v7_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v7_gl30_t ) == %zu bytes\n", sizeof( svert_v7_gl30_t ));
+	ALERT( at_console, "sizeof( svert_v8_gl21_t ) == %zu bytes\n", sizeof( svert_v8_gl21_t ));
+	ALERT( at_console, "sizeof( svert_v8_gl30_t ) == %zu bytes\n", sizeof( svert_v8_gl30_t ));
 }
 
 // Build the 8 corners of an axis-aligned cube centered at `pos` with the given

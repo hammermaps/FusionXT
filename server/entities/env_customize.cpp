@@ -168,7 +168,7 @@ void CEnvCustomize :: Use ( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 			pTarget = UTIL_FindEntityByClassname(pTarget, STRING(pev->target));
 		}
 		if (fail && pev->spawnflags & SF_CUSTOM_DEBUG)
-			ALERT(at_console, "DEBUG: env_customize \"%s\" does nothing; can't find any entity with name or class \"%s\".\n", STRING(pev->target));
+			ALERT(at_console, "DEBUG: env_customize \"%s\" does nothing; can't find any entity with name or class \"%s\".\n", STRING(pev->targetname), STRING(pev->target));
 	}
 
 	if (pev->spawnflags & SF_CUSTOM_ONCE)

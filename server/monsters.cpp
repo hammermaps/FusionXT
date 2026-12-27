@@ -1373,7 +1373,7 @@ void CBaseMonster :: SetSequenceByName ( char *szSequence )
 	else
 	{
 		// Not available try to get default anim
-		ALERT ( at_aiconsole, "%s has no sequence named:%f\n", STRING(pev->classname), szSequence );
+		ALERT ( at_aiconsole, "%s has no sequence named:%s\n", STRING(pev->classname), szSequence );
 		pev->sequence		= 0;	// Set to the reset anim (if it's there)
 	}
 }

@@ -68,7 +68,7 @@ void CTriggerCDAudio::PlayCDTrack( int iTrack )
 		char string [ 64 ];
 
 		Str_Printf( string, "cd play %3d\n", iTrack );
-		CLIENT_COMMAND ( pClient, string);
+		CLIENT_COMMAND ( pClient, "%s", string);
 	}
 }
 
