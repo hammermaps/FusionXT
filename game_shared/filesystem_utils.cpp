@@ -169,6 +169,9 @@ bool fs::LoadFileToBuffer(const Path &filePath, std::vector<uint8_t> &dataBuffer
 {
 	const auto fsInterface = g_FileSystemManager.GetInterface();
 	FileHandle_t fileHandle = fsInterface->Open(filePath.string().c_str(), "rb", "GAME");
+	// the game folder first, then the folders it builds on: FileExists looks there, too
+	if (!fileHandle)
+		fileHandle = fsInterface->Open(filePath.string().c_str(), "rb", "BASE");
 	if (fileHandle) 
 	{
 		size_t bufferSize = fsInterface->Size(fileHandle);
