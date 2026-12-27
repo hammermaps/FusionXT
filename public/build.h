@@ -48,32 +48,21 @@ Then you can use another oneliner to query all variables:
 
 #undef XASH_64BIT
 #undef XASH_AMD64
-#undef XASH_APPLE
 #undef XASH_ARM
 #undef XASH_ARM_HARDFP
 #undef XASH_ARMv8
 #undef XASH_BIG_ENDIAN
 #undef XASH_E2K
-#undef XASH_EMSCRIPTEN
-#undef XASH_FREEBSD
-#undef XASH_HAIKU
-#undef XASH_IOS
-#undef XASH_JS
 #undef XASH_LINUX
 #undef XASH_LINUX_UNKNOWN
 #undef XASH_LITTLE_ENDIAN
 #undef XASH_MIPS
-#undef XASH_MOBILE_PLATFORM
-#undef XASH_NETBSD
-#undef XASH_OPENBSD
 #undef XASH_POSIX
 #undef XASH_RISCV
 #undef XASH_RISCV_DOUBLEFP
 #undef XASH_RISCV_SINGLEFP
 #undef XASH_RISCV_SOFTFP
-#undef XASH_SERENITY
 #undef XASH_WIN32
-#undef XASH_NSWITCH
 
 //================================================================
 //
@@ -82,8 +71,6 @@ Then you can use another oneliner to query all variables:
 //================================================================
 #if defined _WIN32
 	#define XASH_WIN32 1
-#elif defined __EMSCRIPTEN__
-	#define XASH_EMSCRIPTEN 1
 #else // POSIX compatible
 	#define XASH_POSIX 1
 	#if defined __linux__
@@ -94,31 +81,9 @@ Then you can use another oneliner to query all variables:
 			#define XASH_LINUX_UNKNOWN 1
 		#endif
 		#define XASH_LINUX 1
-	#elif defined __FreeBSD__
-		#define XASH_FREEBSD 1
-	#elif defined __NetBSD__
-		#define XASH_NETBSD 1
-	#elif defined __OpenBSD__
-		#define XASH_OPENBSD 1
-	#elif defined __HAIKU__
-		#define XASH_HAIKU 1
-	#elif defined __serenity__
-		#define XASH_SERENITY 1
-	#elif defined __APPLE__
-		#include <TargetConditionals.h>
-		#define XASH_APPLE 1
-		#if TARGET_OS_IOS
-			#define XASH_IOS 1
-		#endif // TARGET_OS_IOS
-	#elif defined __SWITCH__
-		#define XASH_NSWITCH 1
 	#else
-		#error
+		#error "only Linux and Windows are supported"
 	#endif
-#endif
-
-#if defined XASH_IOS || defined XASH_NSWITCH
-	#define XASH_MOBILE_PLATFORM 1
 #endif
 
 //================================================================
@@ -162,8 +127,6 @@ Then you can use another oneliner to query all variables:
 	#define XASH_ARM   8
 #elif defined __mips__
 	#define XASH_MIPS 1
-#elif defined __EMSCRIPTEN__
-	#define XASH_JS 1
 #elif defined __e2k__
 	#define XASH_64BIT 1
 	#define XASH_E2K 1

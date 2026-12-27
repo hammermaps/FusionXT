@@ -322,7 +322,7 @@ void CrashHandler::Restore()
 	}
 }
 
-#elif XASH_FREEBSD || XASH_NETBSD || XASH_OPENBSD || XASH_LINUX
+#elif XASH_LINUX
 #include <ucontext.h>
 #include <signal.h>
 #include <sys/mman.h>
@@ -378,30 +378,12 @@ static void Sys_Crash( int signal, siginfo_t *si, void *context)
 	char message[8192];
 	int len, i = 0;
 
-#if XASH_OPENBSD
-	struct sigcontext *ucontext = (struct sigcontext*)context;
-#else
 	ucontext_t *ucontext = (ucontext_t*)context;
-#endif
 
 #if XASH_AMD64
-	#if XASH_FREEBSD
-		pc = (void*)ucontext->uc_mcontext.mc_rip;
-		bp = (void**)ucontext->uc_mcontext.mc_rbp;
-		sp = (void**)ucontext->uc_mcontext.mc_rsp;
-	#elif XASH_NETBSD
-		pc = (void*)ucontext->uc_mcontext.__gregs[REG_RIP];
-		bp = (void**)ucontext->uc_mcontext.__gregs[REG_RBP];
-		sp = (void**)ucontext->uc_mcontext.__gregs[REG_RSP];
-	#elif XASH_OPENBSD
-		pc = (void*)ucontext->sc_rip;
-		bp = (void**)ucontext->sc_rbp;
-		sp = (void**)ucontext->sc_rsp;
-	#else
 		pc = (void*)ucontext->uc_mcontext.gregs[REG_RIP];
 		bp = (void**)ucontext->uc_mcontext.gregs[REG_RBP];
 		sp = (void**)ucontext->uc_mcontext.gregs[REG_RSP];
-	#endif
 #elif XASH_ARM
 	pc = (void*)ucontext->uc_mcontext.pc;
 	bp = (void**)ucontext->uc_mcontext.regs[29];
@@ -412,11 +394,7 @@ static void Sys_Crash( int signal, siginfo_t *si, void *context)
 	len = Q_snprintf( message, sizeof( message ), "PrimeXT (%s, commit %s, architecture %s, platform %s)\n",
 		BuildInfo::GetDate(), BuildInfo::GetCommitHash(), BuildInfo::GetArchitecture(), BuildInfo::GetPlatform());
 
-#if !XASH_FREEBSD && !XASH_NETBSD && !XASH_OPENBSD
 	len += Q_snprintf( message + len, sizeof( message ) - len, "Crash: signal %d, errno %d with code %d at %p %p\n", signal, si->si_errno, si->si_code, si->si_addr, si->si_ptr );
-#else
-	len += Q_snprintf( message + len, sizeof( message ) - len, "Crash: signal %d, errno %d with code %d at %p\n", signal, si->si_errno, si->si_code, si->si_addr );
-#endif
 
 	write( STDERR_FILENO, message, len );
 
