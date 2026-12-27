@@ -32,7 +32,12 @@
 #pragma warning( disable : 4305 )	// disable 'truncation from 'const double' to 'float' warning message
 
 namespace physx {
+#ifdef PRIMEXT_PHYSX5
+	template<class Type> class PxVec3T;
+	typedef PxVec3T<float> PxVec3;
+#else
 	class PxVec3;
+#endif
 };
 class Radian;
 

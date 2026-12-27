@@ -20,7 +20,9 @@ GNU General Public License for more details.
 #include "cbase.h"
 #include "io_streams.h"
 #include "error_stream.h"
+#ifndef PRIMEXT_PHYSX5
 #include "assert_handler.h"
+#endif
 #include "clipfile.h"
 #include "filesystem_utils.h"
 
@@ -32,6 +34,7 @@ GNU General Public License for more details.
 #include <PxConvexMeshDesc.h>
 #include <PxMaterial.h>
 #include <PxCooking.h>
+#include "cooking.h"
 #include <PxTriangle.h>
 #include <map>
 #include <vector>
@@ -199,13 +202,15 @@ private:
 
 	char p_speeds_msg[1024];	// debug message
 
+#ifndef PRIMEXT_PHYSX5
 	AssertHandler m_assertHandler;
+#endif
 	ErrorCallback m_errorCallback;
 	std::unique_ptr<DebugRenderer> m_debugRenderer;
 	std::unique_ptr<EventHandler> m_eventHandler;
 	std::unique_ptr<ContactModifyCallback> m_contactModifyCallback;
 	std::unique_ptr<HoldableItemController> m_holdableController;
-	physx::PxCooking *m_pCooking;
+	CCooking *m_pCooking;
 	physx::PxDefaultAllocator m_Allocator;
 	physx::PxPvd *m_pVisualDebugger;
 };

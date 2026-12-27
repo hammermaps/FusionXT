@@ -149,8 +149,8 @@ mark_as_advanced(PHYSX_INCLUDE_DIR)
 # PhysX has two include directories, but vcpkg merges them together. In case of a manual build,
 # check and compensate for the lack of merging here.
 if(PHYSX_INCLUDE_DIR)
-    if(NOT EXISTS ${PHYSX_INCLUDE_DIR}/foundation/Px.h)
-        find_path(PHYSX_FOUNDATION_INCLUDE_DIR NAMES foundation/Px.h
+    if(NOT EXISTS ${PHYSX_INCLUDE_DIR}/foundation/PxSimpleTypes.h)
+        find_path(PHYSX_FOUNDATION_INCLUDE_DIR NAMES foundation/PxSimpleTypes.h
                   PATHS ${_PHYSX_PREFIX}
                   PATH_SUFFIXES include/physx include
                   NO_CMAKE_PATHS
@@ -280,14 +280,21 @@ find_package_handle_standard_args(PhysX
                                                 PHYSX_PVD_LIBRARY
                                                 PHYSX_INCLUDE_DIR
                                                 PHYSX_FOUNDATION_INCLUDE_DIR
-                                  REASON_FAILURE_MESSAGE "Make sure that PhysX 4.1.x is available"
+                                  REASON_FAILURE_MESSAGE "Make sure that PhysX 4.1.x (or 5.x with ENABLE_PHYSX5) is available"
 )
 
 if(PhysX_FOUND AND NOT TARGET PhysX::PhysX)
     add_library(PhysX::PhysX INTERFACE IMPORTED)
+    set(_PHYSX_PARTS PhysX::Vehicle PhysX::Extensions PhysX::Physics
+        PhysX::PVD PhysX::Cooking PhysX::Common PhysX::Foundation)
+    if(ENABLE_PHYSX5 AND UNIX AND NOT APPLE)
+        # the static libraries of PhysX 5 need each other in both directions
+        string(REPLACE ";" "," _PHYSX_PARTS "${_PHYSX_PARTS}")
+        set(_PHYSX_PARTS "$<LINK_GROUP:RESCAN,${_PHYSX_PARTS}>")
+    endif()
     set_property(
         TARGET PhysX::PhysX APPEND PROPERTY
-        INTERFACE_LINK_LIBRARIES PhysX::Vehicle PhysX::Extensions PhysX::Physics
-                                 PhysX::PVD PhysX::Cooking PhysX::Common PhysX::Foundation
+        INTERFACE_LINK_LIBRARIES "${_PHYSX_PARTS}"
     )
+    unset(_PHYSX_PARTS)
 endif()

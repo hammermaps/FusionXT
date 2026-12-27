@@ -116,7 +116,6 @@ if(ENABLE_PHYSX)
 		"physx/physx_vehicle.cpp"
 		"physx/physx_rope.cpp"
 		"physx/event_handler.cpp"
-		"physx/assert_handler.cpp"
 		"physx/collision_filter_data.cpp"
 		"physx/contact_modify_callback.cpp"
 		"physx/debug_renderer.cpp"
@@ -125,6 +124,10 @@ if(ENABLE_PHYSX)
 		"physx/io_streams.cpp"
 		"physx/error_stream.cpp"
 	)
+	# PhysX 5 has no assert handler anymore
+	if(NOT ENABLE_PHYSX5)
+		list(APPEND SVDLL_SOURCES "physx/assert_handler.cpp")
+	endif()
 endif()
 
 file(GLOB ENTITIES_SOURCES "entities/*.cpp")
@@ -232,7 +235,7 @@ if(ENABLE_PHYSX)
 	target_link_libraries(${PROJECT_NAME} PRIVATE
 		PhysX::PhysX
 	)
-	find_path(PHYSX_HEADERS_DIR "PxPhysicsAPI.h")
+	find_path(PHYSX_HEADERS_DIR "PxPhysicsAPI.h" PATH_SUFFIXES physx)
 	target_include_directories(${PROJECT_NAME} PRIVATE
 		"${PHYSX_HEADERS_DIR}"
 		"${PHYSX_HEADERS_DIR}/cooking"

@@ -5,7 +5,8 @@
   "builtin-baseline": "42b4d1e6837c17c1208345c539dc3589fa184084",
   "dependencies": [
     { "name": "fmt", "version>=": "12.2.1" },
-    { "name": "lz4", "version>=": "1.12.0" }
+    { "name": "lz4", "version>=": "1.12.0" },
+    { "name": "rapidjson", "version>=": "2025-02-26#1" }
   ],
   "overrides": [
     { "name": "physx", "version": "4.1.2#6" }
@@ -25,8 +26,7 @@
       "description": "Build utilities",
       "dependencies": [
         { "name": "cgltf", "version>=": "1.15" },
-        { "name": "miniz", "version>=": "3.1.2" },
-        { "name": "rapidjson", "version>=": "2025-02-26#1" }
+        { "name": "miniz", "version>=": "3.1.2" }
       ]
     },
     "physx": {

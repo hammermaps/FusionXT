@@ -20,7 +20,7 @@ bool DecomposedShape::Triangulate(PxRigidActor *rigidBody)
 {
 	PxShape *pShape;
 	rigidBody->getShapes(&pShape, 1);
-	PxGeometryType::Enum shapeType = pShape->getGeometryType();
+	PxGeometryType::Enum shapeType = pShape->getGeometry().getType();
 
 	if (shapeType == PxGeometryType::eBOX) {
 		DecomposeBox(rigidBody);
@@ -42,7 +42,7 @@ physx::PxGeometryType::Enum DecomposedShape::GetGeometryType(PxRigidActor *rigid
 {
 	PxShape *pShape;
 	rigidBody->getShapes(&pShape, 1);
-	return pShape->getGeometryType();
+	return pShape->getGeometry().getType();
 }
 
 size_t DecomposedShape::GetTrianglesCount() const
@@ -84,12 +84,12 @@ void DecomposedShape::DecomposeBox(physx::PxRigidActor *rigidBody)
 	{
 		PxShape *pBoxShape;
 		rigidBody->getShapes(&pBoxShape, 1, i);
-		if (pBoxShape->getGeometryType() != PxGeometryType::eBOX) {
+		if (pBoxShape->getGeometry().getType() != PxGeometryType::eBOX) {
 			// warn about unsupported shape
 			continue;
 		}
 
-		pBoxShape->getBoxGeometry(box);
+		box = PxGeometryHolder(pBoxShape->getGeometry()).box();
 		m_indexBuffer.reserve(m_indexBuffer.size() + trianglesCount * 3);
 		m_vertexBuffer.reserve(m_vertexBuffer.size() + vertsPerShape);
 
@@ -115,7 +115,7 @@ void DecomposedShape::DecomposeBox(physx::PxRigidActor *rigidBody)
 
 void DecomposedShape::DecomposeConvexMesh(physx::PxRigidActor *rigidBody, physx::PxShape *shape)
 {
-	PxConvexMesh *convexMesh = shape->getGeometry().convexMesh().convexMesh;
+	PxConvexMesh *convexMesh = PxGeometryHolder(shape->getGeometry()).convexMesh().convexMesh;
 	PxU32 nbVerts = convexMesh->getNbVertices();
 	const PxVec3 *convexVerts = convexMesh->getVertices();
 	const PxU8 *indexBuffer = convexMesh->getIndexBuffer();
@@ -159,7 +159,7 @@ void DecomposedShape::DecomposeConvexMesh(physx::PxRigidActor *rigidBody, physx:
 
 void DecomposedShape::DecomposeTriangleMesh(physx::PxRigidActor *rigidBody, physx::PxShape *shape)
 {
-	PxTriangleMesh *mesh = shape->getGeometry().triangleMesh().triangleMesh;
+	PxTriangleMesh *mesh = PxGeometryHolder(shape->getGeometry()).triangleMesh().triangleMesh;
 	const PxU32 nbVerts = mesh->getNbVertices();
 	const PxVec3 *verts = mesh->getVertices();
 	const PxU32 nbTris = mesh->getNbTriangles();

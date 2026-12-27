@@ -41,7 +41,11 @@ public:
 		return PxQueryHitType::eBLOCK;
 	}
 
+#ifdef PRIMEXT_PHYSX5
+	PxQueryHitType::Enum postFilter( const PxFilterData &, const PxQueryHit &, const PxShape *, const PxRigidActor * ) override
+#else
 	PxQueryHitType::Enum postFilter( const PxFilterData &, const PxQueryHit & ) override
+#endif
 	{
 		return PxQueryHitType::eBLOCK;
 	}
