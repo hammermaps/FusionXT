@@ -28,6 +28,25 @@ A profile is a mix of plants. `scripts/foliage.json` contains these profiles. It
 | `shrubland`, `steppe` | bushes and dry grass |
 | `swamp`, `riverside` | reed, pampas grass and willows |
 
+## Presets
+
+A preset is a mix of plants in its own file, `scripts/foliage/<name>.json`. It has the same format as `scripts/foliage.json` and is read after the other files. `"use"` gives one of its profiles to all textures which grow something; textures with the profile `none` stay free.
+
+```json
+{
+	"use": "spring",
+	"profiles": {
+		"spring": [ { "model": "models/foliage/flower_tulip.mdl", "density": 90, "minScale": 0.8, "maxScale": 1.2, "seed": 1 } ]
+	}
+}
+```
+
+- A map picks a preset with `"preset": "<name>"` in `maps/<map>_foliage.json`.
+- `r_foliage_preset <name>` loads another one in the game, `r_foliage_preset ""` returns to the choice of the map. The setting isn't saved.
+- `r_foliage_presets` lists the files.
+
+The examples are `spring`, `autumn` and `drought`. A new file needs a restart of the map, so that the server loads its models.
+
 ## Trying profiles in the game
 
 - `r_foliage_reload` reads both files again. A model that wasn't in the files when the map was loaded needs a restart of the map.

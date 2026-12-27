@@ -682,6 +682,20 @@ static float R_FoliageNoise( float x, float y, uint32_t seed )
 }
 
 // plants on all PXWM surfaces with a certain texture
+static void R_ListFoliagePresets( void )
+{
+	int count = 0;
+	char **files = FS_SEARCH( "scripts/foliage/*.json", &count, 0 );
+
+	ALERT( at_console, "foliage presets:\n" );
+	for( int i = 0; i < count; i++ )
+	{
+		char name[64];
+		COM_FileBase( files[i], name );
+		ALERT( at_console, "  %s\n", name );
+	}
+}
+
 static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<std::string, int> &known )
 {
 	const world_scene_t *scene = Pxwm_IsWorldLoaded() ? Pxwm_GetRenderScene() : nullptr;
@@ -693,14 +707,25 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 	const std::string files[2] = { "scripts/foliage.json", std::string( "maps/" ) + map + "_foliage.json" };
 	CFoliageProfiles profiles;
 	config::ErrorList errors;
-	for( const std::string &name : files )
+	const auto read = [&]( const std::string &name )
 	{
 		int length = 0;
 		char *file = (char *)gEngfuncs.COM_LoadFile( (char *)name.c_str(), 5, &length );
 		if( !file )
-			continue;
+			return false;
 		profiles.Parse( std::string_view( file, length ), name, errors );
 		gEngfuncs.COM_FreeFile( file );
+		return true;
+	};
+	for( const std::string &name : files )
+		read( name );
+
+	// the console wins over the choice of the map
+	const std::string preset = r_foliage_preset->string[0] ? r_foliage_preset->string : profiles.preset;
+	if( !preset.empty() && preset != "none" && !read( "scripts/foliage/" + preset + ".json" ))
+	{
+		ALERT( at_warning, "foliage: preset %s doesn't exist\n", preset.c_str( ));
+		R_ListFoliagePresets();
 	}
 	for( const std::string &message : errors.Messages( ))
 		ALERT( at_warning, "%s\n", message.c_str( ));
@@ -710,7 +735,11 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 	std::vector<job_t> jobs;
 	for( const CFoliageProfiles::texture_t &texture : profiles.textures )
 	{
-		const std::string name = wanted[0] ? wanted : texture.profile;
+		std::string name = texture.profile;
+		if( wanted[0] )
+			name = wanted;
+		else if( !profiles.use.empty() && name != "none" )
+			name = profiles.use;
 		std::vector<CFoliageProfiles::plant_t> found;
 		if( name == "none" )
 			continue;
@@ -1236,9 +1265,10 @@ void R_FoliageCasterBounds( const CFrustum &frustum, bool nocull, std::vector<Ve
 
 void R_FoliageSetupFrame( float fov_x )
 {
-	if( FBitSet( r_foliage_profile->flags, FCVAR_CHANGED ))
+	if( FBitSet( r_foliage_profile->flags, FCVAR_CHANGED ) || FBitSet( r_foliage_preset->flags, FCVAR_CHANGED ))
 	{
 		ClearBits( r_foliage_profile->flags, FCVAR_CHANGED );
+		ClearBits( r_foliage_preset->flags, FCVAR_CHANGED );
 		g_foliage.place = true;
 	}
 	if( g_foliage.place )
@@ -1273,6 +1303,7 @@ void R_FoliageUpdateLight( void )
 void R_FoliageInit( void )
 {
 	ADD_COMMAND( "r_foliage_reload", R_FoliageNewMap );
+	ADD_COMMAND( "r_foliage_presets", R_ListFoliagePresets );
 	if( GL_Support( R_INSTANCED_ARRAYS ))
 		pglGenBuffersARB( 1, &g_foliage.instanceBuffer );
 }

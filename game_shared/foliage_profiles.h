@@ -18,6 +18,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //                                 "seed": 10, "groups": 900 }, { "include": "<profile>", "factor": 0.5 } ] },
 //     "textures": { "<texture>": { "profile": "<name or none>", "factor": 1 } } }
 //
+// A preset is a file of the same format in scripts/foliage/, it is read last. "use" gives its
+// profile to all textures which grow something. "preset" in the file of a map picks one.
+//
 // density: plants per 1024 x 1024 units, groups: size of the groups in units, 0 is an even spread
 class CFoliageProfiles
 {
@@ -41,6 +44,8 @@ public:
 	};
 
 	std::vector<texture_t>	textures;
+	std::string		use;	// profile for all textures, empty: each one has its own
+	std::string		preset;	// name of a file in scripts/foliage/
 
 	// adds the profiles and textures of one file, later ones win; false: the file does not fit the schema
 	bool Parse( std::string_view text, std::string_view fileName, config::ErrorList &errors )
@@ -48,6 +53,8 @@ public:
 		static const char *schema = R"({
 			"type": "object",
 			"properties": {
+				"use": { "type": "string" },
+				"preset": { "type": "string" },
 				"profiles": { "type": "object", "additionalProperties": { "type": "array", "items": {
 					"type": "object",
 					"properties": {
@@ -70,6 +77,11 @@ public:
 		rapidjson::Document document;
 		if( !config::ParseJson( document, text, schema, fileName, errors ))
 			return false;
+
+		if( document.HasMember( "use" ))
+			use = Lower( document["use"].GetString( ));
+		if( document.HasMember( "preset" ))
+			preset = Lower( document["preset"].GetString( ));
 
 		if( document.HasMember( "profiles" ))
 		{

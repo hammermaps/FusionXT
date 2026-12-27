@@ -134,6 +134,7 @@ extern cvar_t *r_model_shadows_dist;
 extern cvar_t *r_foliage_density;
 extern cvar_t *r_plant_push;
 extern cvar_t *r_foliage_profile;
+extern cvar_t *r_foliage_preset;
 extern cvar_t *r_sky_seamless;
 extern cvar_t *r_scissor_glass_debug;
 extern cvar_t *r_scissor_light_debug;

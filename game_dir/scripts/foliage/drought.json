@@ -1,0 +1,40 @@
+// preset "drought": little grows: dry tufts, bare bushes and dead trees
+// load it with "r_foliage_preset drought" or "preset" in maps/<map>_foliage.json
+{
+	"use": "drought",
+	"profiles": {
+		"drought": [
+			{
+				"model": "models/foliage/grass_dry.mdl",
+				"density": 180,
+				"minScale": 0.5,
+				"maxScale": 1.0,
+				"seed": 11,
+				"groups": 700
+			},
+			{
+				"model": "models/foliage/bush_dry.mdl",
+				"density": 12,
+				"minScale": 0.6,
+				"maxScale": 1.2,
+				"seed": 115,
+				"groups": 900
+			},
+			{
+				"model": "models/foliage/deadtree.mdl",
+				"density": 1,
+				"minScale": 0.6,
+				"maxScale": 1.0,
+				"seed": 5
+			},
+			{
+				"model": "models/foliage/juniper.mdl",
+				"density": 2,
+				"minScale": 0.6,
+				"maxScale": 1.0,
+				"seed": 117,
+				"groups": 1500
+			}
+		]
+	}
+}

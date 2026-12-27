@@ -56,26 +56,46 @@ UTIL_PrecacheFoliage
 models that the renderer scatters over textures, see R_ScatterFoliage in gl_foliage.cpp
 ================
 */
+static void ReadFoliageFile( CFoliageProfiles &profiles, const char *name )
+{
+	int length = 0;
+	char *file = (char *)LOAD_FILE( name, &length );
+	if( !file )
+		return;
+	config::ErrorList errors;	// the client reports them
+	profiles.Parse( std::string_view( file, length ), name, errors );
+	FREE_FILE( file );
+}
+
 void UTIL_PrecacheFoliage( void )
 {
-	const std::string names[2] = { "scripts/foliage.json", std::string( "maps/" ) + STRING( gpGlobals->mapname ) + "_foliage.json" };
 	CFoliageProfiles profiles;
+	ReadFoliageFile( profiles, "scripts/foliage.json" );
+	ReadFoliageFile( profiles, UTIL_VarArgs( "maps/%s_foliage.json", STRING( gpGlobals->mapname )));
+	bool grows = !profiles.textures.empty();
+	std::vector<std::string> models = profiles.Models();
 
-	for( const std::string &name : names )
+	// the presets can be changed in the game, their models are needed, too
+	std::vector<std::string> presets;
+	if( g_physfuncs.pfnGetFilesList )
 	{
-		int length = 0;
-		char *file = (char *)LOAD_FILE( name.c_str(), &length );
-		if( !file )
-			continue;
-		config::ErrorList errors;	// the client reports them
-		profiles.Parse( std::string_view( file, length ), name, errors );
-		FREE_FILE( file );
+		int count = 0;
+		char **files = GET_FILES_LIST( "scripts/foliage/*.json", &count, 0 );
+		presets.assign( files, files + count );	// loading a file may change the list
+	}
+	for( const std::string &name : presets )
+	{
+		CFoliageProfiles preset;	// the same profile names mean other plants in each one
+		ReadFoliageFile( preset, name.c_str( ));
+		grows = grows || !preset.textures.empty();
+		for( const std::string &model : preset.Models( ))
+			models.push_back( model );
 	}
 
 	// all of them, so that the profile can be changed in the game
-	if( profiles.textures.empty( ))
+	if( !grows )
 		return;
-	for( const std::string &model : profiles.Models( ))
+	for( const std::string &model : models )
 		PRECACHE_MODEL( STRING( ALLOC_STRING( model.c_str( ))));
 }
 
