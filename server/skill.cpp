@@ -18,6 +18,7 @@
 #include	"extdll.h"
 #include	"util.h"
 #include	"skill.h"
+#include "safe_string.h"
 
 
 skilldata_t	gSkillData;
@@ -33,7 +34,7 @@ float GetSkillCvar( char *pName )
 	float	flValue;
 	char	szBuffer[ 64 ];
 	
-	iCount = sprintf( szBuffer, "%s%d",pName, gSkillData.iSkillLevel );
+	iCount = Str_Printf( szBuffer, "%s%d",pName, gSkillData.iSkillLevel );
 
 	flValue = CVAR_GET_FLOAT ( szBuffer );
 

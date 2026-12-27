@@ -20,6 +20,7 @@ GNU General Public License for more details.
 #include "trace.h"
 #include "meshdesc_factory.h"
 #include "render_api/renderer_public.h"
+#include "safe_string.h"
 
 void DrawQuad( float xmin, float ymin, float xmax, float ymax )
 {
@@ -160,7 +161,7 @@ char *ParseHudSprite( char *pfile, char *psz, client_sprite_t *result )
 			if( !Q_stricmp( token, "file" )) 
 			{                                          
 				pfile = COM_ParseFile( pfile, token );
-				Q_strcpy( tempSprite.szSprite, token );
+				Str_Copy( tempSprite.szSprite, token );
 				void *testSprite;
 
 				if(( testSprite = gEngfuncs.COM_LoadFile( tempSprite.szSprite, 5, NULL )) != NULL )
@@ -182,7 +183,7 @@ char *ParseHudSprite( char *pfile, char *psz, client_sprite_t *result )
 			else if( !Q_stricmp( token, "name" )) 
 			{                                          
 				pfile = COM_ParseFile( pfile, token );
-				Q_strcpy( tempSprite.szName, token );
+				Str_Copy( tempSprite.szName, token );
 			}
 			else if( !Q_stricmp( token, "x" )) 
 			{                                          

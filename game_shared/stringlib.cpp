@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <mathlib.h>
 #include <stringlib.h>
+#include "safe_string.h"
 
 #pragma warning(disable : 4244)	// MIPS
 
@@ -150,7 +151,7 @@ char *copystring( const char *s )
 	if( !s ) return NULL;
 
 	char *b = new char[Q_strlen( s ) + 1];
-	Q_strcpy( b, s );
+	memcpy( b, s, Q_strlen( s ) + 1 );
 
 	return b;
 }

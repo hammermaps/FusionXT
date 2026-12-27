@@ -18,6 +18,7 @@
 #include "fireanddie.h"
 #include <utility>
 #include <vector>
+#include "safe_string.h"
 
 extern DLL_GLOBAL BOOL g_fGameOver;
 
@@ -44,14 +45,14 @@ void CChangeLevel :: KeyValue( KeyValueData *pkvd )
 	{
 		if (strlen(pkvd->szValue) >= cchMapNameMost)
 			ALERT( at_error, "Map name '%s' too long (32 chars)\n", pkvd->szValue );
-		strcpy(m_szMapName, pkvd->szValue);
+		Str_Copy(m_szMapName, pkvd->szValue);
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "landmark"))
 	{
 		if (strlen(pkvd->szValue) >= cchMapNameMost)
 			ALERT( at_error, "Landmark name '%s' too long (32 chars)\n", pkvd->szValue );
-		strcpy(m_szLandmarkName, pkvd->szValue);
+		Str_Copy(m_szLandmarkName, pkvd->szValue);
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "changetarget"))
@@ -174,7 +175,7 @@ void CChangeLevel :: ChangeLevelNow( CBaseEntity *pActivator )
 		}
 	}
 	// This object will get removed in the call to CHANGE_LEVEL, copy the params into "safe" memory
-	strcpy(st_szNextMap, m_szMapName);
+	Str_Copy(st_szNextMap, m_szMapName);
 
 	m_hActivator = pActivator;
 	SUB_UseTargets( pActivator, USE_TOGGLE, 0 );
@@ -184,7 +185,7 @@ void CChangeLevel :: ChangeLevelNow( CBaseEntity *pActivator )
 	pentLandmark = FindLandmark( m_szLandmarkName );
 	if ( !FNullEnt( pentLandmark ) )
 	{
-		strcpy(st_szNextSpot, m_szLandmarkName);
+		Str_Copy(st_szNextSpot, m_szLandmarkName);
 		gpGlobals->vecLandmarkOffset = VARS(pentLandmark)->origin;
 	}
 //	ALERT( at_console, "Level touches %d levels\n", ChangeList( levels, 16 ) );
@@ -217,8 +218,8 @@ int CChangeLevel::AddTransitionToList( LEVELLIST *pLevelList, int listCount, con
 		if ( pLevelList[i].pentLandmark == pentLandmark && strcmp( pLevelList[i].mapName, pMapName ) == 0 )
 			return 0;
 	}
-	strcpy( pLevelList[listCount].mapName, pMapName );
-	strcpy( pLevelList[listCount].landmarkName, pLandmarkName );
+	Str_Copy( pLevelList[listCount].mapName, pMapName );
+	Str_Copy( pLevelList[listCount].landmarkName, pLandmarkName );
 	pLevelList[listCount].pentLandmark = pentLandmark;
 	pLevelList[listCount].vecLandmarkOrigin = VARS(pentLandmark)->origin;
 
@@ -389,12 +390,12 @@ void NextLevel( void )
 	{
 		gpGlobals->mapname = ALLOC_STRING("start");
 		pChange = GetClassPtr( (CChangeLevel *)NULL );
-		strcpy(pChange->m_szMapName, "start");
+		Str_Copy(pChange->m_szMapName, "start");
 	}
 	else
 		pChange = GetClassPtr( (CChangeLevel *)VARS(pent));
 	
-	strcpy(st_szNextMap, pChange->m_szMapName);
+	Str_Copy(st_szNextMap, pChange->m_szMapName);
 	g_fGameOver = TRUE;
 	
 	if (pChange->pev->nextthink < gpGlobals->time)

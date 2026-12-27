@@ -23,6 +23,7 @@ GNU General Public License for more details.
 #include "render_api/renderer_callbacks.h"
 #include "weapon_templates.h"
 #include "render_api/renderer_public.h"
+#include "safe_string.h"
 
 static void RenderClient_GetScreenSize( int *width, int *height )
 {
@@ -124,10 +125,10 @@ static const unsigned char *RenderClient_LoadFile( const char *path, size_t *siz
 		if( len > 4 && !Q_stricmp( path + len - 4, ".bsp" ))
 		{
 			char pxwmPath[MAX_PATH];
-			if( len - 4 < sizeof( pxwmPath ))
+			if( len - 4 + sizeof( ".pxwm" ) <= sizeof( pxwmPath ))
 			{
 				memcpy( pxwmPath, path, len - 4 );
-				Q_strcpy( pxwmPath + len - 4, ".pxwm" );
+				memcpy( pxwmPath + len - 4, ".pxwm", sizeof( ".pxwm" ));
 				buf = gEngfuncs.COM_LoadFile( pxwmPath, 0, &length );
 			}
 		}

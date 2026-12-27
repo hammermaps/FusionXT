@@ -24,6 +24,7 @@
 #include "r_view.h"
 #include "keydefs.h"
 #include <mathlib.h>
+#include "safe_string.h"
 
 #define BUTTON_DOWN		1
 #define IMPULSE_DOWN	2
@@ -177,7 +178,7 @@ int KB_ConvertString( char *in, char **ppout )
 	*pOut = '\0';
 
 	pOut = ( char * )malloc( Q_strlen( sz ) + 1 );
-	Q_strcpy( pOut, sz );
+	memcpy( pOut, sz, Q_strlen( sz ) + 1 );
 	*ppout = pOut;
 
 	return 1;
@@ -224,7 +225,7 @@ void KB_Add( const char *name, kbutton_t *pkb )
 	p = ( kblist_t *)malloc( sizeof( kblist_t ));
 	memset( p, 0, sizeof( *p ));
 
-	Q_strcpy( p->name, name );
+	Str_Copy( p->name, name );
 	p->pkey = pkb;
 
 	p->next = g_kbkeys;

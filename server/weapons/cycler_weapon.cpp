@@ -23,6 +23,7 @@
 #include "cycler_weapon.h"
 #include "server_weapon_layer_impl.h"
 #include <utility>
+#include "safe_string.h"
 
 LINK_ENTITY_TO_CLASS( cycler_weapon, CWeaponCycler );
 LINK_ENTITY_TO_CLASS( weapon_question, CWeaponCycler );	// saverestore issues
@@ -131,11 +132,11 @@ void CWeaponCycler::Spawn()
 		if(( c == 'v' || c == 'p' || c == 'w' ) && basemodel[i+1] == '_' )
 		{
 			basemodel[i] = 'v';
-			strcpy( v_path, basemodel );
+			Str_Copy( v_path, basemodel );
 			basemodel[i] = 'p';
-			strcpy( p_path, basemodel );
+			Str_Copy( p_path, basemodel );
 			basemodel[i] = 'w';
-			strcpy( w_path, basemodel );
+			Str_Copy( w_path, basemodel );
 
 			// create wepon model pathes
 			pContext->m_iPlayerModel = ALLOC_STRING( p_path );

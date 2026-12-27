@@ -21,6 +21,7 @@
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
+#include "safe_string.h"
 
 extern float *GetClientColor( int clientIndex );
 
@@ -297,14 +298,14 @@ void CHudSayText :: EnsureTextFitsInOneLineAndWrapIfHaveTo( int line )
 					int remaininglen = Q_strlen( last_break );
 
 					if(( linelen - remaininglen ) <= MAX_CHARS_PER_LINE )
-						Q_strcat( g_szLineBuffer[j], last_break );
+						Str_Append( g_szLineBuffer[j], last_break );
 				}
 				else
 				{
 					if(( Q_strlen( g_szLineBuffer[j] ) - Q_strlen( last_break ) - 2 ) < MAX_CHARS_PER_LINE )
 					{
-						Q_strcat( g_szLineBuffer[j], " " );
-						Q_strcat( g_szLineBuffer[j], last_break );
+						Str_Append( g_szLineBuffer[j], " " );
+						Str_Append( g_szLineBuffer[j], last_break );
 					}
 				}
 

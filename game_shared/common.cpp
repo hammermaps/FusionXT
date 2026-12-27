@@ -14,6 +14,7 @@ GNU General Public License for more details.
 */
 
 #include "port.h"
+#include "safe_string.h"
 typedef unsigned char byte;
 #include <ctype.h>
 #include <stdio.h>
@@ -82,7 +83,7 @@ void COM_ExtractFilePath( const char *path, char *dest )
 		memcpy( dest, path, src - path );
 		dest[src - path - 1] = 0; // cutoff backslash
 	}
-	else Q_strcpy( dest, "" ); // file without path
+	else dest[0] = 0; // file without path
 }
 
 /*
@@ -120,7 +121,7 @@ void COM_StripExtension( const char *in, char *out, int destsize )
 COM_DefaultExtension
 ==================
 */
-void COM_DefaultExtension( char *path, const char *extension )
+void COM_DefaultExtension( char *path, const char *extension, size_t size )
 {
 	const char *src;
 
@@ -134,7 +135,7 @@ void COM_DefaultExtension( char *path, const char *extension )
 		if( *src == '.' ) return;                 
 		src--;
 	}
-	Q_strcat( path, extension );
+	Q_strncat( path, extension, size );
 }
 
 /*

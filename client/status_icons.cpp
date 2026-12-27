@@ -18,6 +18,7 @@
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
+#include "safe_string.h"
 
 DECLARE_MESSAGE( m_StatusIcons, StatusIcon );
 
@@ -132,7 +133,7 @@ void CHudStatusIcons::EnableIcon( char *pszIconName, byte red, byte green, byte 
 	m_IconList[i].r = red;
 	m_IconList[i].g = green;
 	m_IconList[i].b = blue;
-	Q_strcpy( m_IconList[i].szSpriteName, pszIconName );
+	Str_Copy( m_IconList[i].szSpriteName, pszIconName );
 }
 
 void CHudStatusIcons::DisableIcon( char *pszIconName )

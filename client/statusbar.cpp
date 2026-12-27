@@ -22,6 +22,7 @@
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
+#include "safe_string.h"
 
 DECLARE_MESSAGE( m_StatusBar, StatusText );
 DECLARE_MESSAGE( m_StatusBar, StatusValue );
@@ -147,7 +148,7 @@ void CHudStatusBar :: ParseStatusString( int line_num )
 							}
 							else
 							{
-								Q_strcpy( szRepString, "******" );
+								Str_Copy( szRepString, "******" );
 							}
 							break;
 						case 'i': 

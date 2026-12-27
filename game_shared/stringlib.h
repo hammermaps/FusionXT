@@ -58,7 +58,7 @@ void COM_FileBase( const char *in, char *out );
 void COM_ExtractFilePath( const char *path, char *dest );
 void COM_StripExtension( char *path );
 void COM_StripExtension( const char *in, char *out, int destsize );
-void COM_DefaultExtension( char *path, const char *extension );
+void COM_DefaultExtension( char *path, const char *extension, size_t size );
 void COM_SkipBracedSection( char **program );
 void COM_FixSlashes(char *pname);
 const char *COM_FileExtension( const char *in );

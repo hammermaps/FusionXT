@@ -18,6 +18,7 @@
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
+#include "safe_string.h"
 
 struct DeathNoticeItem
 {
@@ -155,7 +156,7 @@ int CHudDeathNotice :: MsgFunc_DeathMsg( const char *pszName, int iSize, void *p
 
 	char killedwith[32];
 
-	Q_strcpy( killedwith, "d_" );
+	Str_Copy( killedwith, "d_" );
 	Q_strncat( killedwith, READ_STRING(), 32 );
 
 	gHUD.m_Scoreboard.DeathMsg( killer, victim );
@@ -215,7 +216,7 @@ int CHudDeathNotice :: MsgFunc_DeathMsg( const char *pszName, int iSize, void *p
 		rgDeathNoticeList[i].iNonPlayerKill = TRUE;
 
 		// Store the object's name in the Victim slot (skip the d_ bit)
-		Q_strcpy( rgDeathNoticeList[i].szVictim, killedwith+2 );
+		Str_Copy( rgDeathNoticeList[i].szVictim, killedwith+2 );
 	}
 	else
 	{
@@ -276,9 +277,9 @@ int CHudDeathNotice :: MsgFunc_DeathMsg( const char *pszName, int iSize, void *p
 
 			// replace the code names with the 'real' names
 			if( !Q_strcmp( killedwith+2, "egon" ))
-				Q_strcpy( killedwith, "d_gluon gun" );
+				Str_Copy( killedwith, "d_gluon gun" );
 			if( !Q_strcmp( killedwith+2, "gauss" ))
-				Q_strcpy( killedwith, "d_tau cannon" );
+				Str_Copy( killedwith, "d_tau cannon" );
 
 			ConsolePrint( killedwith+2 ); // skip over the "d_" part
 		}

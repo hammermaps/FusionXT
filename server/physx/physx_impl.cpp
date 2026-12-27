@@ -16,6 +16,7 @@ GNU General Public License for more details.
 
 #ifdef USE_PHYSICS_ENGINE
 #include <PxConfig.h>
+#include "safe_string.h"
 #include "physx_impl.h"
 #include "saverestore.h"
 #include "client.h"
@@ -2355,7 +2356,7 @@ int CPhysicPhysX :: FLoadTree( char *szMapName )
 	}
 
 	// save off mapname
-	strcpy(m_szMapName, szMapName);
+	Str_Copy(m_szMapName, szMapName);
 
 	char szHullFilename[MAX_PATH];
 
@@ -2794,7 +2795,7 @@ int CPhysicPhysX :: BuildCollisionTree( char *szMapName )
 	m_pSceneMesh = NULL;
 
 	// save off mapname
-	Q_strcpy( m_szMapName, szMapName );
+	Str_Copy( m_szMapName, szMapName );
 
 	if( m_pWorldModel->type == mod_pxwm )
 		return BuildPxwmCollisionTree( m_pWorldModel, szMapName );

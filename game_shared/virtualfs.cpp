@@ -174,7 +174,10 @@ size_t CVirtualFS :: VPrintf( const char *fmt, va_list ap )
 	while( 1 )
 	{
 		tempbuff = new char[buff_size];
-		len = Q_vsprintf( tempbuff, fmt, ap );
+		va_list copy;
+		va_copy( copy, ap );
+		len = Q_vsnprintf( tempbuff, buff_size, fmt, copy );
+		va_end( copy );
 		if( len >= 0 && len < buff_size )
 			break;
 		delete [] tempbuff;
@@ -196,7 +199,10 @@ size_t CVirtualFS :: IVPrintf( const char *fmt, va_list ap )
 	while( 1 )
 	{
 		tempbuff = new char[buff_size];
-		len = Q_vsprintf( tempbuff, fmt, ap );
+		va_list copy;
+		va_copy( copy, ap );
+		len = Q_vsnprintf( tempbuff, buff_size, fmt, copy );
+		va_end( copy );
 		if( len >= 0 && len < buff_size )
 			break;
 		delete [] tempbuff;

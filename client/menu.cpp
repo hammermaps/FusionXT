@@ -23,6 +23,7 @@
 #include "parsemsg.h"
 #include <string.h>
 #include <stdio.h>
+#include "safe_string.h"
 
 #define MAX_MENU_STRING	512
 char g_szMenuString[MAX_MENU_STRING];
@@ -205,7 +206,7 @@ void CHudMenu::SelectMenuItem(int menu_item)
 	if ((menu_item > 0) && (m_bitsValidSlots & (1 << (menu_item - 1))))
 	{
 		char szbuf[32];
-		sprintf(szbuf, "menuselect %d\n", menu_item);
+		Str_Printf(szbuf, "menuselect %d\n", menu_item);
 		ClientCmd(szbuf);
 
 		// remove the menu

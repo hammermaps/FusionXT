@@ -15,6 +15,7 @@
 
 #include "satchel.h"
 #include <utility>
+#include "safe_string.h"
 
 #ifndef CLIENT_DLL
 #include "monster_satchel.h"
@@ -216,14 +217,14 @@ void CSatchelWeaponContext::WeaponIdle( void )
 		SendWeaponAnim( SATCHEL_FIDGET1 );
 #ifndef CLIENT_DLL
 		// use tripmine animations
-		strcpy( pWeapon->m_pPlayer->m_szAnimExtention, "trip" );
+		Str_Copy( pWeapon->m_pPlayer->m_szAnimExtention, "trip" );
 #endif
 		break;
 	case 1:
 		SendWeaponAnim( SATCHEL_RADIO_FIDGET1 );
 #ifndef CLIENT_DLL
 		// use hivehand animations
-		strcpy( pWeapon->m_pPlayer->m_szAnimExtention, "hive" );
+		Str_Copy( pWeapon->m_pPlayer->m_szAnimExtention, "hive" );
 #endif
 		break;
 	case 2:
@@ -238,7 +239,7 @@ void CSatchelWeaponContext::WeaponIdle( void )
 
 #ifndef CLIENT_DLL
 		// use tripmine animations
-		strcpy( pWeapon->m_pPlayer->m_szAnimExtention, "trip" );
+		Str_Copy( pWeapon->m_pPlayer->m_szAnimExtention, "trip" );
 		pWeapon->m_pPlayer->pev->weaponmodel = MAKE_STRING("models/p_satchel.mdl");
 #endif
 		m_pLayer->SetPlayerViewmodel("models/v_satchel.mdl");

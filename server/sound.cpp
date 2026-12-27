@@ -30,6 +30,7 @@
 #include "sentence_set.h"
 #include <string>
 #include <vector>
+#include "safe_string.h"
 
 
 // ==================== GENERIC AMBIENT SOUND ======================================
@@ -1462,9 +1463,8 @@ int SENTENCEG_Lookup(const char *sample, char *sentencenum)
 		{
 			if (sentencenum)
 			{
-				strcpy(sentencenum, "!");
-				sprintf(sznum, "%d", i);
-				strcat(sentencenum, sznum);
+				Str_Printf(sznum, "%d", i);
+				Q_snprintf( sentencenum, SENTENCE_NAME_SIZE, "!%s", sznum );
 			}
 			return i;
 		}

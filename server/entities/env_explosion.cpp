@@ -21,6 +21,7 @@
 */
 #include "env_explosion.h"
 #include "func_break.h"
+#include "safe_string.h"
 
 BEGIN_DATADESC( CEnvExplosion )
 	DEFINE_FIELD( m_iMagnitude, FIELD_INTEGER ),
@@ -176,7 +177,7 @@ void ExplosionCreate( const Vector &center, const Vector &angles, edict_t *pOwne
 	char			buf[128];
 
 	CBaseEntity *pExplosion = CBaseEntity::Create( "env_explosion", center, angles, pOwner );
-	sprintf( buf, "%3d", magnitude );
+	Str_Printf( buf, "%3d", magnitude );
 	kvd.szKeyName = "iMagnitude";
 	kvd.szValue = buf;
 	pExplosion->KeyValue( &kvd );

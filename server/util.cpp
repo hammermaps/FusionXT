@@ -36,6 +36,7 @@
 #include "utldict.h"
 #include "render_api.h"
 #include "user_messages.h"
+#include "safe_string.h"
 
 //-----------------------------------------------------------------------------
 // Entity creation factory
@@ -397,9 +398,9 @@ DBG_AssertFunction(
 		return;
 	char szOut[512];
 	if (szMessage != NULL)
-		sprintf(szOut, "ASSERT FAILED:\n %s \n(%s@%d)\n%s", szExpr, szFile, szLine, szMessage);
+		Str_Printf(szOut, "ASSERT FAILED:\n %s \n(%s@%d)\n%s", szExpr, szFile, szLine, szMessage);
 	else
-		sprintf(szOut, "ASSERT FAILED:\n %s \n(%s@%d)", szExpr, szFile, szLine);
+		Str_Printf(szOut, "ASSERT FAILED:\n %s \n(%s@%d)", szExpr, szFile, szLine);
 	ALERT(at_console, szOut);
 	}
 #endif	// DEBUG
@@ -498,33 +499,33 @@ STATE GetStateForString( const char *string )
 void PrintStringForDamage( int dmgbits )
 {
 	char szDmgBits[256];
-	Q_strcat( szDmgBits, "DAMAGE: " );
+	Str_Append( szDmgBits, "DAMAGE: " );
 
-	if( dmgbits & DMG_GENERIC ) Q_strcat( szDmgBits, "Generic " );
-	if( dmgbits & DMG_CRUSH ) Q_strcat( szDmgBits, "Crush "  );
-	if( dmgbits & DMG_BULLET ) Q_strcat( szDmgBits, "Bullet "   );
-	if( dmgbits & DMG_SLASH ) Q_strcat( szDmgBits, "Slash " );
-	if( dmgbits & DMG_BURN ) Q_strcat( szDmgBits, "Burn " );
-	if( dmgbits & DMG_FREEZE ) Q_strcat( szDmgBits, "Freeze "  );
-	if( dmgbits & DMG_FALL ) Q_strcat( szDmgBits, "Fall " );
-	if( dmgbits & DMG_BLAST ) Q_strcat( szDmgBits, "Blast "  );
-	if( dmgbits & DMG_CLUB ) Q_strcat( szDmgBits, "Club "   );
-	if( dmgbits & DMG_SHOCK ) Q_strcat( szDmgBits, "Shock " );
-	if( dmgbits & DMG_SONIC ) Q_strcat( szDmgBits, "Sonic " );
-	if( dmgbits & DMG_ENERGYBEAM ) Q_strcat( szDmgBits, "Energy Beam " );
-	if( dmgbits & DMG_NEVERGIB ) Q_strcat( szDmgBits, "Never Gib " );
-	if( dmgbits & DMG_ALWAYSGIB ) Q_strcat( szDmgBits, "Always Gib " );
-	if( dmgbits & DMG_DROWN ) Q_strcat( szDmgBits, "Drown " );
-	if( dmgbits & DMG_PARALYZE ) Q_strcat( szDmgBits, "Paralyze Gas " );
-	if( dmgbits & DMG_NERVEGAS ) Q_strcat( szDmgBits, "Nerve Gas " );
-	if( dmgbits & DMG_POISON ) Q_strcat( szDmgBits, "Poison "  );
-	if( dmgbits & DMG_RADIATION ) Q_strcat( szDmgBits, "Radiation " );
-	if( dmgbits & DMG_DROWNRECOVER ) Q_strcat( szDmgBits, "Drown Recover "  );
-	if( dmgbits & DMG_ACID ) Q_strcat( szDmgBits, "Acid "   );
-	if( dmgbits & DMG_SLOWBURN ) Q_strcat( szDmgBits, "Slow Burn " );
-	if( dmgbits & DMG_SLOWFREEZE ) Q_strcat( szDmgBits, "Slow Freeze " );
-	if( dmgbits & DMG_MORTAR ) Q_strcat( szDmgBits, "Mortar "  );
-	if( dmgbits & DMG_NUCLEAR ) Q_strcat( szDmgBits, "Nuclear Explode " );		
+	if( dmgbits & DMG_GENERIC ) Str_Append( szDmgBits, "Generic " );
+	if( dmgbits & DMG_CRUSH ) Str_Append( szDmgBits, "Crush "  );
+	if( dmgbits & DMG_BULLET ) Str_Append( szDmgBits, "Bullet "   );
+	if( dmgbits & DMG_SLASH ) Str_Append( szDmgBits, "Slash " );
+	if( dmgbits & DMG_BURN ) Str_Append( szDmgBits, "Burn " );
+	if( dmgbits & DMG_FREEZE ) Str_Append( szDmgBits, "Freeze "  );
+	if( dmgbits & DMG_FALL ) Str_Append( szDmgBits, "Fall " );
+	if( dmgbits & DMG_BLAST ) Str_Append( szDmgBits, "Blast "  );
+	if( dmgbits & DMG_CLUB ) Str_Append( szDmgBits, "Club "   );
+	if( dmgbits & DMG_SHOCK ) Str_Append( szDmgBits, "Shock " );
+	if( dmgbits & DMG_SONIC ) Str_Append( szDmgBits, "Sonic " );
+	if( dmgbits & DMG_ENERGYBEAM ) Str_Append( szDmgBits, "Energy Beam " );
+	if( dmgbits & DMG_NEVERGIB ) Str_Append( szDmgBits, "Never Gib " );
+	if( dmgbits & DMG_ALWAYSGIB ) Str_Append( szDmgBits, "Always Gib " );
+	if( dmgbits & DMG_DROWN ) Str_Append( szDmgBits, "Drown " );
+	if( dmgbits & DMG_PARALYZE ) Str_Append( szDmgBits, "Paralyze Gas " );
+	if( dmgbits & DMG_NERVEGAS ) Str_Append( szDmgBits, "Nerve Gas " );
+	if( dmgbits & DMG_POISON ) Str_Append( szDmgBits, "Poison "  );
+	if( dmgbits & DMG_RADIATION ) Str_Append( szDmgBits, "Radiation " );
+	if( dmgbits & DMG_DROWNRECOVER ) Str_Append( szDmgBits, "Drown Recover "  );
+	if( dmgbits & DMG_ACID ) Str_Append( szDmgBits, "Acid "   );
+	if( dmgbits & DMG_SLOWBURN ) Str_Append( szDmgBits, "Slow Burn " );
+	if( dmgbits & DMG_SLOWFREEZE ) Str_Append( szDmgBits, "Slow Freeze " );
+	if( dmgbits & DMG_MORTAR ) Str_Append( szDmgBits, "Mortar "  );
+	if( dmgbits & DMG_NUCLEAR ) Str_Append( szDmgBits, "Nuclear Explode " );		
 
 	Msg( "%s\n", szDmgBits );
 }
@@ -1328,28 +1329,28 @@ void UTIL_SayTextAll( const char *pText, CBaseEntity *pEntity )
 char *UTIL_dtos1( int d )
 {
 	static char buf[8];
-	sprintf( buf, "%d", d );
+	Str_Printf( buf, "%d", d );
 	return buf;
 }
 
 char *UTIL_dtos2( int d )
 {
 	static char buf[8];
-	sprintf( buf, "%d", d );
+	Str_Printf( buf, "%d", d );
 	return buf;
 }
 
 char *UTIL_dtos3( int d )
 {
 	static char buf[8];
-	sprintf( buf, "%d", d );
+	Str_Printf( buf, "%d", d );
 	return buf;
 }
 
 char *UTIL_dtos4( int d )
 {
 	static char buf[8];
-	sprintf( buf, "%d", d );
+	Str_Printf( buf, "%d", d );
 	return buf;
 }
 
@@ -1608,7 +1609,7 @@ char* UTIL_VarArgs( char *format, ... )
 	static char		string[1024];
 	
 	va_start (argptr, format);
-	vsprintf (string, format,argptr);
+	Q_vsnprintf( string, sizeof( string ), format, argptr );
 	va_end (argptr);
 
 	return string;	
@@ -2554,7 +2555,7 @@ void UTIL_LogPrintf( char *fmt, ... )
 	static char		string[1024];
 	
 	va_start ( argptr, fmt );
-	vsprintf ( string, fmt, argptr );
+	Q_vsnprintf( string, sizeof( string ), fmt, argptr );
 	va_end   ( argptr );
 
 	// Print to server console

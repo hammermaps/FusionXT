@@ -26,6 +26,7 @@ GNU General Public License for more details.
 #include "gl_debug.h"
 #include "matrix.h"
 #include <mathlib.h>
+#include "safe_string.h"
 
 void WaterLandingEffect( cl_drip *drip );
 void ParseRainFile( void );
@@ -423,7 +424,7 @@ void ParseRainFile( void )
 	char token[64];
 	char *afile, *pfile;
 
-	Q_strcpy( mapname, gEngfuncs.pfnGetLevelName( ));
+	Str_Copy( mapname, gEngfuncs.pfnGetLevelName( ));
 	if( !Q_strlen( mapname ))
 	{
 		ALERT( at_error, "rain: unable to read map name\n");
@@ -431,7 +432,7 @@ void ParseRainFile( void )
 	}
 
 	COM_StripExtension( mapname );
-	COM_DefaultExtension( mapname, ".pcs" );
+	COM_DefaultExtension( mapname, ".pcs", sizeof( mapname ));
 
 	afile = (char *)gEngfuncs.COM_LoadFile( mapname, 5, NULL);
 	pfile = afile;

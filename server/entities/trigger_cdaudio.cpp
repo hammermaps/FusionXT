@@ -14,6 +14,7 @@
 ****/
 
 #include "trigger_cdaudio.h"
+#include "safe_string.h"
 
 LINK_ENTITY_TO_CLASS( trigger_cdaudio, CTriggerCDAudio );
 
@@ -66,7 +67,7 @@ void CTriggerCDAudio::PlayCDTrack( int iTrack )
 	{
 		char string [ 64 ];
 
-		sprintf( string, "cd play %3d\n", iTrack );
+		Str_Printf( string, "cd play %3d\n", iTrack );
 		CLIENT_COMMAND ( pClient, string);
 	}
 }

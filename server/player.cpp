@@ -52,6 +52,7 @@
 #include "cycler_weapon.h"
 #include "fx_flags.h"
 #include <algorithm>
+#include "safe_string.h"
 
 // #define DUCKFIX
 
@@ -1067,10 +1068,10 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 
 	case ACT_RANGE_ATTACK1:
 		if ( FBitSet( pev->flags, FL_DUCKING ) )	// crouching
-			strcpy( szAnim, "crouch_shoot_" );
+			Str_Copy( szAnim, "crouch_shoot_" );
 		else
-			strcpy( szAnim, "ref_shoot_" );
-		strcat( szAnim, m_szAnimExtention );
+			Str_Copy( szAnim, "ref_shoot_" );
+		Str_Append( szAnim, m_szAnimExtention );
 		animDesired = LookupSequence( szAnim );
 		if (animDesired == -1)
 			animDesired = 0;
@@ -1095,10 +1096,10 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 		if (m_Activity != ACT_RANGE_ATTACK1 || m_fSequenceFinished)
 		{
 			if ( FBitSet( pev->flags, FL_DUCKING ) )	// crouching
-				strcpy( szAnim, "crouch_aim_" );
+				Str_Copy( szAnim, "crouch_aim_" );
 			else
-				strcpy( szAnim, "ref_aim_" );
-			strcat( szAnim, m_szAnimExtention );
+				Str_Copy( szAnim, "ref_aim_" );
+			Str_Append( szAnim, m_szAnimExtention );
 			animDesired = LookupSequence( szAnim );
 			if (animDesired == -1)
 				animDesired = 0;
@@ -1744,8 +1745,8 @@ void CBasePlayer::UpdateStatusBar()
 	char sbuf1[ SBAR_STRING_SIZE ];
 
 	memset( newSBarState, 0, sizeof(newSBarState) );
-	strcpy( sbuf0, m_SbarString0 );
-	strcpy( sbuf1, m_SbarString1 );
+	Str_Copy( sbuf0, m_SbarString0 );
+	Str_Copy( sbuf1, m_SbarString1 );
 
 	// Find an ID Target
 	TraceResult tr;
@@ -1763,7 +1764,7 @@ void CBasePlayer::UpdateStatusBar()
 			if (pEntity && pEntity->Classify() == CLASS_PLAYER)
 			{
 				newSBarState[ SBAR_ID_TARGETNAME ] = ENTINDEX( pEntity->edict() );
-				strcpy( sbuf1, "1 %p1\n2 Health: %i2%%\n3 Armor: %i3%%" );
+				Str_Copy( sbuf1, "1 %p1\n2 Health: %i2%%\n3 Armor: %i3%%" );
 
 				// allies and medics get to see the targets health
 				if ( g_pGameRules->PlayerRelationship( this, pEntity ) == GR_TEAMMATE )
@@ -1793,7 +1794,7 @@ void CBasePlayer::UpdateStatusBar()
 			WRITE_STRING( sbuf0 );
 		MESSAGE_END();
 
-		strcpy( m_SbarString0, sbuf0 );
+		Str_Copy( m_SbarString0, sbuf0 );
 
 		// make sure everything's resent
 		bForceResend = TRUE;
@@ -1806,7 +1807,7 @@ void CBasePlayer::UpdateStatusBar()
 			WRITE_STRING( sbuf1 );
 		MESSAGE_END();
 
-		strcpy( m_SbarString1, sbuf1 );
+		Str_Copy( m_SbarString1, sbuf1 );
 
 		// make sure everything's resent
 		bForceResend = TRUE;

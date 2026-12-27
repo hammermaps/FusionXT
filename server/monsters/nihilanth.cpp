@@ -18,6 +18,7 @@
 #include "entity_sounds.h"
 #include "entity_templates.h"
 #include "visuals.h"
+#include "safe_string.h"
 
 LINK_ENTITY_TO_CLASS( monster_nihilanth, CNihilanth );
 
@@ -131,22 +132,22 @@ void CNihilanth :: Spawn( void )
 	m_iTeleport = 1;
 
 	if (m_szRechargerTarget[0] == '\0')
-		Q_strcpy( m_szRechargerTarget, "n_recharger" );
+		Str_Copy( m_szRechargerTarget, "n_recharger" );
 
 	if (m_szDrawUse[0] == '\0')
-		Q_strcpy( m_szDrawUse, "n_draw" );
+		Str_Copy( m_szDrawUse, "n_draw" );
 
 	if (m_szTeleportUse[0] == '\0')
-		Q_strcpy( m_szTeleportUse, "n_leaving" );
+		Str_Copy( m_szTeleportUse, "n_leaving" );
 
 	if (m_szTeleportTouch[0] == '\0')
-		Q_strcpy( m_szTeleportTouch, "n_teleport" );
+		Str_Copy( m_szTeleportTouch, "n_teleport" );
 
 	if (m_szDeadUse[0] == '\0')
-		Q_strcpy( m_szDeadUse, "n_dead" );
+		Str_Copy( m_szDeadUse, "n_dead" );
 
 	if (m_szDeadTouch[0] == '\0')
-		Q_strcpy( m_szDeadTouch, "n_ending" );
+		Str_Copy( m_szDeadTouch, "n_ending" );
 }
 
 void CNihilanth::Precache( void )
@@ -520,7 +521,7 @@ void CNihilanth :: NextActivity( )
 		CBaseEntity *pRecharger = NULL;
 		float flDist = 8192;
 
-		sprintf(szName, "%s%d", m_szRechargerTarget, m_iLevel );
+		Str_Printf(szName, "%s%d", m_szRechargerTarget, m_iLevel );
 
 		while ((pEnt = UTIL_FindEntityByTargetname( pEnt, szName )) != NULL)
 		{
@@ -564,7 +565,7 @@ void CNihilanth :: NextActivity( )
 			{
 				char szText[128];
 
-				sprintf( szText, "%s%d", m_szDrawUse, m_iLevel );
+				Str_Printf( szText, "%s%d", m_szDrawUse, m_iLevel );
 				UTIL_FireTargets( szText, this, this, USE_ON, 1.0 );
 
 				ALERT( at_console, "fireing %s\n", szText );
@@ -612,10 +613,10 @@ void CNihilanth :: NextActivity( )
 				{
 					char szText[128];
 
-					sprintf( szText, "%s%d", m_szTeleportTouch, m_iTeleport );
+					Str_Printf( szText, "%s%d", m_szTeleportTouch, m_iTeleport );
 					CBaseEntity *pTouch = UTIL_FindEntityByTargetname( NULL, szText );
 
-					sprintf( szText, "%s%d", m_szTeleportUse, m_iTeleport );
+					Str_Printf( szText, "%s%d", m_szTeleportUse, m_iTeleport );
 					CBaseEntity *pTrigger = UTIL_FindEntityByTargetname( NULL, szText );
 
 					if (pTrigger != NULL || pTouch != NULL)
@@ -872,10 +873,10 @@ void CNihilanth :: HandleAnimEvent( MonsterEvent_t *pEvent )
 		{
 			char szText[128];
 
-			sprintf( szText, "%s%d", m_szTeleportTouch, m_iTeleport );
+			Str_Printf( szText, "%s%d", m_szTeleportTouch, m_iTeleport );
 			CBaseEntity *pTouch = UTIL_FindEntityByTargetname( NULL, szText );
 
-			sprintf( szText, "%s%d", m_szTeleportUse, m_iTeleport );
+			Str_Printf( szText, "%s%d", m_szTeleportUse, m_iTeleport );
 			CBaseEntity *pTrigger = UTIL_FindEntityByTargetname( NULL, szText );
 
 			if (pTrigger != NULL || pTouch != NULL)

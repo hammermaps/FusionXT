@@ -324,7 +324,7 @@ int CHud :: MsgFunc_Particle( const char *pszName, int iSize, void *pbuf )
 	char *sz = READ_STRING();
 	int attachment = READ_BYTE();
 
-	COM_DefaultExtension( sz, ".aur" );
+	COM_DefaultExtension( sz, ".aur", sizeof( sz ));
 
 	RendererAPI().CreateAurora( GET_ENTITY( entindex ), sz, attachment, 0.0f );
 

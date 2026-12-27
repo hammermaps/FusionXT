@@ -26,6 +26,7 @@
 #include "ammohistory.h"
 #include "weapon_predicting_context.h"
 #include "fx_flags.h"
+#include "safe_string.h"
 
 int		g_weaponselect = 0;
 WEAPON		*gpActiveSel;	// NULL means off, 1 means just the menu bar, otherwise
@@ -636,7 +637,7 @@ int CHudAmmo::MsgFunc_WeaponList( const char *pszName, int iSize, void *pbuf )
 	
 	WEAPON Weapon;
 
-	Q_strcpy( Weapon.szName, READ_STRING() );
+	Str_Copy( Weapon.szName, READ_STRING() );
 	Weapon.iAmmoType = (int)READ_CHAR();	
 	
 	Weapon.iMax1 = READ_BYTE();
