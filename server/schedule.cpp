@@ -756,8 +756,6 @@ void CBaseMonster :: StartTask ( Task_t *pTask )
 			TaskComplete();
 			break;
 		}
-	case TASK_PLAY_SEQUENCE_FACE_ENEMY:
-	case TASK_PLAY_SEQUENCE_FACE_TARGET:
 	case TASK_REGENERATION:
 		{
 			const char *name = EntityTemplates_RegenerationSequence( this );
@@ -778,6 +776,8 @@ void CBaseMonster :: StartTask ( Task_t *pTask )
 			break;
 		}
 	case TASK_PLAY_SEQUENCE:
+	case TASK_PLAY_SEQUENCE_FACE_ENEMY:
+	case TASK_PLAY_SEQUENCE_FACE_TARGET:
 		{
 			m_IdealActivity = ( Activity )( int )pTask->flData;
 			break;
