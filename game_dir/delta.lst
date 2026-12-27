@@ -25,7 +25,7 @@ clientdata_t none
 
 	DEFINE_DELTA( punchangle[2], DT_SIGNED | DT_FLOAT, 16, 8.0 ),
 	DEFINE_DELTA( flags, DT_INTEGER, 32, 1.0 ), // Cut to 3 bits?
-	DEFINE_DELTA( weaponanim, DT_INTEGER, 8, 1.0 ),
+	DEFINE_DELTA( weaponanim, DT_INTEGER, 16, 1.0 ),
 	DEFINE_DELTA( health, DT_SIGNED | DT_FLOAT, 10, 1.0 ), // Cut # of bits?
 	DEFINE_DELTA( maxspeed, DT_FLOAT, 16, 10.0 ),
 	DEFINE_DELTA( flDuckTime, DT_INTEGER, 10, 1.0 ),
@@ -161,7 +161,7 @@ entity_state_player_t gamedll Player_Encode
 	DEFINE_DELTA( angles[1], DT_ANGLE, 16, 1.0 ),
 	DEFINE_DELTA( origin[1], DT_SIGNED | DT_FLOAT, 24, 128.0 ),
 	DEFINE_DELTA( origin[2], DT_SIGNED | DT_FLOAT, 24, 128.0 ),
-	DEFINE_DELTA( gaitsequence, DT_INTEGER, 8, 1.0 ),
+	DEFINE_DELTA( gaitsequence, DT_INTEGER, 16, 1.0 ),
 	DEFINE_DELTA( sequence, DT_INTEGER, 16, 1.0 ),
 	DEFINE_DELTA( modelindex, DT_INTEGER, 18, 1.0 ),
 	DEFINE_DELTA( movetype, DT_INTEGER, 4, 1.0 ),

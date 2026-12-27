@@ -16,7 +16,7 @@
 #define MAXSTUDIOSRCBONES		512	// bones allowed at source movement
 #define MAXSTUDIOANIMATIONS		16386	// max frames per sequence
 #define MAXSTUDIOANIMFRAMES		16386	// max frames per sequence
-#define MAXSTUDIOSEQUENCES		1024	// total animation sequences
+#define MAXSTUDIOSEQUENCES		4096	// total animation sequences
 #define MAXSTUDIOEVENTS		64	// events per sequence
 #define MAXSTUDIOMESHES		256	// max textures per model
 #define MAXSTUDIOBLENDS		16	// max anim blends

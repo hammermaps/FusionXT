@@ -113,7 +113,7 @@ void CToolWeaponContext::Animate( int anim )
 	CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
 	player->pev->weaponanim = anim;
 	MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, player->pev );
-		WRITE_BYTE( anim );
+		WRITE_SHORT( anim );
 		WRITE_BYTE( 0 );
 	MESSAGE_END();
 }

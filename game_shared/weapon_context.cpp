@@ -279,7 +279,7 @@ void CBaseWeaponContext::SendWeaponAnim( int iAnim, int body )
 		return;
 
 	MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, player->pev );
-		WRITE_BYTE( iAnim );							// sequence number
+		WRITE_SHORT( iAnim );							// sequence number
 		WRITE_BYTE( m_pLayer->GetWeaponBodygroup() );	// weaponmodel bodygroup.
 	MESSAGE_END();
 #endif
