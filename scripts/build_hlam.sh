@@ -66,19 +66,8 @@ case "$HLAM_MAPDECOMPILER" in
 esac
 cmake_args+=("-DHLAM_MAPDECOMPILER=$HLAM_MAPDECOMPILER")
 
-# Vendored MDL tools (tools/mdldec, tools/studiomdl). studiomdl is 1998 code that
-# needs 32 bit builds, so it is only enabled when the compiler can do -m32.
-# HLAM_MDLTOOLS=0 skips them, HLAM_MDLTOOLS=1 forces them.
-HLAM_MDLTOOLS="${HLAM_MDLTOOLS:-auto}"
-if [ "$HLAM_MDLTOOLS" = "auto" ]; then
-	if echo 'int main(void){return 0;}' | ${CC:-cc} -m32 -x c - -o /dev/null >/dev/null 2>&1; then
-		HLAM_MDLTOOLS=ON
-	else
-		HLAM_MDLTOOLS=OFF
-		echo "note: no 32 bit compiler support, building without the MDL tools" >&2
-	fi
-fi
-case "$HLAM_MDLTOOLS" in
+# Vendored MDL tools (tools/mdldec, tools/studiomdl). HLAM_MDLTOOLS=0 skips them.
+case "${HLAM_MDLTOOLS:-1}" in
 	0|off|OFF|false) HLAM_MDLTOOLS=OFF ;;
 	*) HLAM_MDLTOOLS=ON ;;
 esac
