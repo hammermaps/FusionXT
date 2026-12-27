@@ -1,4 +1,7 @@
-# PrimeXT-GM 1.0 Beta
+# FusionXT 1.0 Beta
+
+FusionXT (repository PrimeXT-GM) brings several games and SDKs together: PrimeXT 0.8, halflife-featureful 2026-12-26,
+Half-Life Opposing Force Updated 1.0.0, Spirit of Half-Life 1.9, Azure Sheep 1.0 and Half-Life: Decay.
 
 PrimeXT-GM is a fork of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), the modernized toolkit for the Xash3D FWGS
 engine with PhysX physics and an improved renderer. PrimeXT is based on XashXT and Spirit of Half-Life. The fork uses its

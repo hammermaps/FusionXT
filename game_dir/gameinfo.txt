@@ -3,10 +3,11 @@
 
 basedir		"valve"
 gamedir		"primext"
-title		"PrimeXT"
+title		"FusionXT"
 startmap	"env_cubemap"
 trainmap	"env_sky"
 version		"1.0 Beta"
+components	"PrimeXT 0.8 | featureful 2026-12-26 | Opposing Force Updated 1.0.0 | Spirit 1.9 | Azure Sheep 1.0 | Decay"
 size		116339527
 noskills 	"1"
 render_picbutton_text "1"

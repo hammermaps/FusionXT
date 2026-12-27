@@ -5,7 +5,7 @@ import { themes as prismThemes } from 'prism-react-renderer';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'PrimeXT Documentation',
+  title: 'FusionXT Documentation',
   tagline: 'New stage of Half-Life 1 modding',
   url: 'https://hammermaps.github.io',
   baseUrl: '/PrimeXT-GM/',
@@ -67,9 +67,9 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       navbar: {
-        title: 'PrimeXT',
+        title: 'FusionXT',
         logo: {
-          alt: 'PrimeXT Logo',
+          alt: 'FusionXT Logo',
           src: 'img/logo_256.png',
         },
         items: [

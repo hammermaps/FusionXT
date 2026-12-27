@@ -1,9 +1,9 @@
 ---
 sidebar_position: 2
-description: "Everything PrimeXT-GM adds to PrimeXT, with the page that explains it and a map to try it."
+description: "Everything FusionXT adds to PrimeXT, with the page that explains it and a map to try it."
 ---
 
-# Features of PrimeXT-GM
+# Features of FusionXT
 
 Version 1.0 Beta.
 
@@ -67,3 +67,11 @@ first, see [Compiler options](./compiler_options.md).
 
 The repository also builds HLAM (model, sprite, texture and package editor), HammerTime (map editor) and the XashMS
 master server.
+
+## Main menu and versions
+
+* **Live background.** `scripts/chapterbackgrounds.txt` names maps which run behind the main menu (`.bsp` or `.pxwm`).
+  `menu_background` flies around the Cold Start site while the weather changes. Without the file, `gfx/shell/splash.bmp`
+  is shown.
+* **Version lines.** The key `components` in `gameinfo.txt` adds a line above the version, here the games and kits
+  which the project is made of.

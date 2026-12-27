@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 PrimeXT contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draws the icon and the menu backgrounds of PrimeXT: game.ico, game.tga, splash.bmp and conback.bmp.
+"""Draws the icon and the menu backgrounds of FusionXT: game.ico, game.tga, splash.bmp and conback.bmp.
 
-The emblem is a map brush seen from a corner with an X and the prime mark, the background a red desert at dusk
+The emblem are four blades which melt into an X inside a ring of six parts, the name has its own letters, the background a red desert at dusk
 which stays quiet on the left, where the menu stands. Needs Pillow.
 
     python3 scripts/asset_tools/make_menu_art.py [game_dir]
@@ -80,36 +80,134 @@ def ridge(rng, width, base, height, mesas):
     return line
 
 
+def hexagon(c, r, turn=-90):
+    return [(c + r * math.cos(math.radians(turn + i * 60)), c + r * math.sin(math.radians(turn + i * 60))) for i in range(6)]
+
+
+def lerp(a, b, t):
+    return tuple(a[i] + (b[i] - a[i]) * t for i in range(len(a)))
+
+
 def emblem(size, plate=True):
-    """the cube with X and prime, drawn large and scaled down"""
+    """Fusion: four blades of different colour meet in a glowing core and make an X. The ring around them has six
+    parts, one for each of the games and kits which come together. Drawn large and scaled down."""
     n = size * 4
     image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    c, r = n / 2, n * 0.47
-    points = [(c + r * math.cos(math.radians(a)), c + r * math.sin(math.radians(a))) for a in range(-90, 270, 60)]
-    top, upper_right, lower_right, bottom, lower_left, upper_left = points
-    center = (c, c)
+    c = n / 2
+    small = size < 48
     if plate:
-        # three faces of the brush, lit from above
-        draw.polygon([top, upper_right, center, upper_left], fill=(74, 82, 98, 255))
-        draw.polygon([upper_left, center, bottom, lower_left], fill=(40, 45, 58, 255))
-        draw.polygon([center, upper_right, lower_right, bottom], fill=(27, 31, 42, 255))
-    edge = max(2, int(n * (0.022 if size >= 48 else 0.04)))
-    draw.line(points + [top], fill=ORANGE + (255,), width=edge, joint="curve")
-    if size >= 48:
-        for p in (top, lower_left, lower_right):
-            draw.line([center, p], fill=(255, 138, 36, 90), width=edge // 2)
+        draw.polygon(hexagon(c, n * 0.47), fill=(16, 18, 28, 255))
+        if not small:
+            draw.polygon(hexagon(c, n * 0.37), fill=(27, 31, 45, 255))
 
-    # the X, a little left of the middle to leave room for the prime mark
-    cx, cy, half_w, half_h, bar = c - n * 0.045, c + n * 0.035, n * 0.19, n * 0.235, n * 0.105
-    for sign, color in ((1, ORANGE), (-1, LIGHT)):
-        draw.polygon([(cx - sign * half_w - bar / 2, cy - half_h), (cx - sign * half_w + bar / 2, cy - half_h),
-                      (cx + sign * half_w + bar / 2, cy + half_h), (cx + sign * half_w - bar / 2, cy + half_h)],
-                     fill=color + (255,))
-    px, py = c + n * 0.235, c - n * 0.21
-    draw.polygon([(px - n * 0.012, py - n * 0.02), (px + n * 0.075, py - n * 0.02), (px + n * 0.012, py + n * 0.15),
-                  (px - n * 0.035, py + n * 0.15)], fill=LIGHT + (255,))
+    # the ring, six parts from gold to red with a gap at every corner
+    outer, inner = hexagon(c, n * 0.49), hexagon(c, n * (0.40 if small else 0.43))
+    shades = ((255, 196, 84), (255, 150, 44), (240, 96, 36), (214, 64, 48), (240, 96, 36), (255, 150, 44))
+    gap = 0.0 if small else 0.055
+    for i, color in enumerate(shades):
+        j = (i + 1) % 6
+        draw.polygon([lerp(outer[i], outer[j], gap), lerp(outer[i], outer[j], 1 - gap),
+                      lerp(inner[i], inner[j], 1 - gap), lerp(inner[i], inner[j], gap)], fill=color + (255,))
+
+    # blades: wide and cut off outside, running to a point beyond the middle
+    reach, width = n * (0.27 if small else 0.285), n * (0.085 if small else 0.074)
+    blades = ((-1, -1, (255, 190, 72), (255, 236, 190)), (1, -1, (255, 108, 32), (255, 214, 160)),
+              (1, 1, (222, 62, 46), (255, 184, 140)), (-1, 1, (96, 190, 232), (214, 242, 255)))
+    for dx, dy, dark, bright in blades:
+        ux, uy = dx / math.sqrt(2), dy / math.sqrt(2)
+
+        def at(along, across):
+            return (c + ux * along - uy * across, c + uy * along + ux * across)
+
+        tip, far = at(-n * 0.012, 0), at(reach, 0)
+        draw.polygon([at(reach * 1.04, width), at(reach * 0.20, width * 0.62), tip, far], fill=dark + (255,))
+        draw.polygon([at(reach * 1.04, -width), at(reach * 0.20, -width * 0.62), tip, far], fill=bright + (255,))
+
+    # the core where they melt together
+    if not small:
+        core = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+        r = n * 0.075
+        ImageDraw.Draw(core).ellipse((c - r, c - r, c + r, c + r), fill=(255, 246, 220, 235))
+        image.alpha_composite(core.filter(ImageFilter.GaussianBlur(n * 0.028)))
+        draw = ImageDraw.Draw(image)
+    a, b = n * (0.085 if small else 0.105), n * 0.022
+    draw.polygon([(c, c - a), (c + b, c - b), (c + a, c), (c + b, c + b), (c, c + a), (c - b, c + b),
+                  (c - a, c), (c - b, c - b)], fill=(255, 255, 248, 255))
     return image.resize((size, size), Image.LANCZOS)
+
+
+# Own letters, so that no font is needed: polygons in a box 100 high with strokes of 22 and cut corners.
+S = 22
+LETTERS = {
+    "F": (66, [[(0, 14), (14, 0), (66, 0), (56, S), (S, S), (S, 40), (54, 40), (45, 61), (S, 61), (S, 100), (0, 100)]]),
+    "U": (72, [[(0, 0), (S, 0), (S, 72), (28, 78), (44, 78), (50, 72), (50, 0), (72, 0), (72, 80), (52, 100), (20, 100),
+                (0, 80)]]),
+    "S": (70, [[(16, 0), (70, 0), (62, S), (S + 2, S), (S, S + 4), (S, 36), (S + 4, 40), (54, 40), (70, 56), (70, 84),
+                (54, 100), (0, 100), (8, 78), (46, 78), (48, 75), (48, 65), (44, 61), (16, 61), (0, 45), (0, 16)]]),
+    "I": (S, [[(0, 0), (S, 0), (S, 100), (0, 100)]]),
+    "O": (76, [[(20, 0), (56, 0), (76, 20), (76, 80), (56, 100), (20, 100), (0, 80), (0, 20)],
+               [(28, S), (S, 28), (S, 72), (28, 78), (48, 78), (54, 72), (54, 28), (48, S)]]),
+    "N": (74, [[(0, 0), (24, 0), (52, 58), (52, 0), (74, 0), (74, 100), (50, 100), (S, 42), (S, 100), (0, 100)]]),
+    "X": (84, [[(0, 0), (27, 0), (42, 31), (57, 0), (84, 0), (56, 50), (84, 100), (57, 100), (42, 69), (27, 100),
+                (0, 100), (28, 50)]]),
+    "T": (72, [[(0, 0), (72, 0), (72, 14), (62, S), (47, S), (47, 100), (25, 100), (25, S), (0, S)]]),
+}
+SPACE, SLANT = 11, 0.17
+
+
+def wordmark(height):
+    """FusionXT in the own letters, slanted: the name light, XT in the colours of the ring"""
+    k = height * 4 / 100
+    name = "FUSIONXT"
+    total = sum(LETTERS[ch][0] for ch in name) + SPACE * (len(name) - 1) + 8 + SLANT * 100
+    w, h = int(total * k) + 8, int(100 * k) + 8
+    masks = [Image.new("L", (w, h), 0), Image.new("L", (w, h), 0)]
+    x = 0
+    for index, ch in enumerate(name):
+        part = 1 if index >= 6 else 0
+        if index == 6:
+            x += 8
+        advance, polygons = LETTERS[ch]
+        draw = ImageDraw.Draw(masks[part])
+        for number, polygon in enumerate(polygons):
+            draw.polygon([(4 + (x + px + SLANT * (100 - py)) * k, 4 + py * k) for px, py in polygon],
+                         fill=0 if number else 255)
+        x += advance + SPACE
+    image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for mask, stops in zip(masks, ([(0.0, (255, 255, 255)), (0.55, (255, 236, 208)), (1.0, (222, 190, 170))],
+                                   [(0.0, (255, 214, 96)), (0.5, (255, 130, 36)), (1.0, (214, 62, 44))])):
+        image.paste(gradient(w, h, stops).convert("RGBA"), (0, 0), mask)
+    # a thin cut through all letters, the seam of the fusion
+    alpha = image.getchannel("A")
+    ImageDraw.Draw(alpha).rectangle((0, int(4 + 69 * k), w, int(4 + 72.5 * k)), fill=0)
+    image.putalpha(alpha)
+    return image.resize((w // 4, h // 4), Image.LANCZOS)
+
+
+def shadowed(image, offset):
+    """the image with a soft dark shadow below"""
+    pad = offset * 4
+    result = Image.new("RGBA", (image.width + pad * 2, image.height + pad * 2), (0, 0, 0, 0))
+    dark = Image.new("RGBA", image.size, (10, 4, 10, 255))
+    dark.putalpha(image.getchannel("A").point(lambda v: int(v * 0.75)))
+    result.alpha_composite(dark, (pad + offset // 2, pad + offset))
+    result = result.filter(ImageFilter.GaussianBlur(offset * 0.7))
+    result.alpha_composite(image, (pad, pad))
+    return result
+
+
+def subtitle(image, center, y, size):
+    """version below the name, between two rules"""
+    draw = ImageDraw.Draw(image)
+    text = "1 . 0   B E T A"
+    face = font(size)
+    half = draw.textlength(text, font=face) / 2
+    draw.text((center - half, y), text, font=face, fill=(255, 214, 160, 255))
+    middle, gap, rule = y + size * 0.62, size * 0.7, size * 2.6
+    for sign in (-1, 1):
+        x = center + sign * (half + gap)
+        draw.line([(x, middle), (x + sign * rule, middle)], fill=(255, 138, 36, 190), width=max(1, size // 14))
 
 
 def background():
@@ -181,14 +279,10 @@ def background():
     sky = Image.alpha_composite(sky.convert("RGBA"), halo.filter(ImageFilter.GaussianBlur(26 * SCALE)))
     sky.alpha_composite(mark, at)
 
-    text = ImageDraw.Draw(sky)
-    name_font, sub_font = font(104 * SCALE), font(30 * SCALE)
-    name_width = text.textlength("PrimeXT", font=name_font)
-    x, y = sun[0] - name_width / 2, h * 0.175 + size + 8 * SCALE
-    text.text((x + 3 * SCALE, y + 4 * SCALE), "PrimeXT", font=name_font, fill=(20, 8, 16, 190))
-    text.text((x, y), "PrimeXT", font=name_font, fill=(255, 238, 214, 255))
-    sub = "1 . 0   B E T A"
-    text.text((sun[0] - text.textlength(sub, font=sub_font) / 2, y + 118 * SCALE), sub, font=sub_font, fill=(255, 214, 160, 255))
+    name = shadowed(wordmark(100 * SCALE), 4 * SCALE)
+    y = int(h * 0.175) + size - 6 * SCALE
+    sky.alpha_composite(name, (sun[0] - name.width // 2, y))
+    subtitle(sky, sun[0], y + 138 * SCALE, 30 * SCALE)
 
     # darker towards the left and the corners, a little grain against banding
     image = sky.convert("RGB").resize((WIDTH, HEIGHT), Image.LANCZOS)
@@ -203,12 +297,37 @@ def background():
     return ImageChops.add(image, grain.convert("RGB"), offset=-128)
 
 
+def logo():
+    """emblem and name on a dark box, for the menu over a live background map"""
+    size = 512
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((16, 16, size - 16, size - 16), radius=28, fill=(8, 8, 14, 165), outline=(255, 138, 36, 120), width=2)
+    mark = emblem(240)
+    image.alpha_composite(mark, ((size - 240) // 2, 44))
+    name = shadowed(wordmark(80), 3)
+    if name.width > size - 40:
+        name = name.resize((size - 40, name.height * (size - 40) // name.width), Image.LANCZOS)
+    image.alpha_composite(name, ((size - name.width) // 2, 296))
+    subtitle(image, size / 2, 420, 30)
+    return image
+
+
+def panel():
+    """box with the same frame as the logo, behind the menu items"""
+    image = Image.new("RGBA", (340, 400), (0, 0, 0, 0))
+    ImageDraw.Draw(image).rounded_rectangle((1, 1, 338, 398), radius=18, fill=(8, 8, 14, 165), outline=(255, 138, 36, 120), width=2)
+    return image
+
+
 def main():
     game_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "game_dir")
     shell = os.path.join(game_dir, "gfx", "shell")
 
     splash = background()
     splash.save(os.path.join(shell, "splash.bmp"))
+    logo().save(os.path.join(shell, "menu_logo.tga"))
+    panel().save(os.path.join(shell, "menu_panel.tga"))
     # behind the console text: the same view, dimmed
     splash.point(lambda v: int(v * 0.38)).save(os.path.join(shell, "conback.bmp"))
 
