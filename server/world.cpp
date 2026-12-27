@@ -927,7 +927,8 @@ void CWorld :: KeyValue( KeyValueData *pkvd )
 		pev->impulse = (fog_settings[0]<<24)|(fog_settings[1]<<16)|(fog_settings[2]<<8)|fog_settings[3];
 		pkvd->fHandled = TRUE;
 	}
-	else if ( FStrEq(pkvd->szKeyName, "fog_start") || FStrEq(pkvd->szKeyName, "fog_height") )
+	else if ( FStrEq(pkvd->szKeyName, "fog_start") || FStrEq(pkvd->szKeyName, "fog_height")
+		|| FStrEq(pkvd->szKeyName, "sky_ground") )
 	{
 		// read by the renderer
 		pkvd->fHandled = TRUE;

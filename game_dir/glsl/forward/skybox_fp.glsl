@@ -28,6 +28,7 @@ uniform vec3		u_LightDir;
 uniform vec3		u_LightDiffuse;
 uniform vec3		u_ViewOrigin;
 uniform vec4		u_FogParams;
+uniform float		u_SkyGround;	// height of the eye above the land of the sky, 0 without
 
 // drifting clouds, see gl_sky_clouds.cpp
 uniform sampler2D	u_CloudMap;
@@ -104,7 +105,11 @@ void main()
 
 	if( u_FogRange.y > 0.0 )
 	{
-		diffuse = CalculateSkyFog( diffuse, u_FogParams, -eye );
+		// painted land below the horizon gets the fog of real land at its distance
+		if( u_SkyGround > 0.0 && eye.z > 0.0 )
+			diffuse = CalculateFog( diffuse, u_FogParams, u_SkyGround / max( eye.z, 0.0001 ));
+		else
+			diffuse = CalculateSkyFog( diffuse, u_FogParams, -eye );
 	}
 	else if( bool( u_FogParams.w != 0.0 ))
 	{

@@ -601,6 +601,8 @@ typedef struct
 	float		fogStart;		// distance without fog
 	float		fogHeight;	// the fog on the sky fades out above this height, 0 covers it evenly
 	float		worldFogStart;	// from worldspawn
+	bool		worldHasSkyGround;	// the sky shows land below the horizon, at this height
+	float		worldSkyGround;
 	float		worldSkySun;	// strength of the sun disc and the sun shafts, 0 for skies with a painted sun
 	float		worldFogHeight;
 	float		fogSky;		// part of the fog that covers the sky

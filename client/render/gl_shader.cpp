@@ -261,6 +261,7 @@ static uniformTable_t glsl_uniformTable[] =
 { "u_DetailScale",		UT_DETAILSCALE,		0 },
 { "u_FogParams",		UT_FOGPARAMS,		UFL_GLOBAL_PARM },
 { "u_FogRange",		UT_FOGRANGE,		UFL_GLOBAL_PARM },
+{ "u_SkyGround",		UT_SKYGROUND,		0 },
 { "u_CloudMap",			UT_CLOUDMAP,			UFL_TEXTURE_UNIT },
 { "u_CloudParams",		UT_CLOUDPARAMS,		0 },
 { "u_CloudOffset",		UT_CLOUDOFFSET,		0 },

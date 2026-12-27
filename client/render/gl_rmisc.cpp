@@ -864,6 +864,7 @@ static void R_ReadWorldFog( void )
 
 	tr.worldFogStart = tr.worldFogHeight = 0.0f;
 	tr.worldSkySun = 1.0f;
+	tr.worldHasSkyGround = false;
 	if( !data || ( data = COM_ParseFile( data, key )) == NULL || key[0] != '{' )
 		return;
 
@@ -876,6 +877,11 @@ static void R_ReadWorldFog( void )
 			tr.worldFogStart = Q_max( 0.0f, Q_atof( value ));
 		else if( !Q_strcmp( key, "fog_height" ))
 			tr.worldFogHeight = Q_max( 0.0f, Q_atof( value ));
+		else if( !Q_strcmp( key, "sky_ground" ))
+		{
+			tr.worldSkyGround = Q_atof( value );
+			tr.worldHasSkyGround = true;
+		}
 		else if( !Q_strcmp( key, "sky_sun" ))
 			tr.worldSkySun = bound( 0.0f, Q_atof( value ), 1.0f );
 	}

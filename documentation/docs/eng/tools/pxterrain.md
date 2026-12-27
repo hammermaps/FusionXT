@@ -95,3 +95,15 @@ The optional material file holds `smoothness` and `reliefScale` of every texture
 
 ## Example
 `sdk/example_maps/cold_start` contains a complete landscape with a crater, a base and a tunnel. `build.sh` creates the map, `build.sh all` also the sky and the textures.
+
+## Land below the horizon
+
+`"ground"` in the sky description paints land below the horizon which seems to go on beyond the map:
+
+```json
+"ground": { "color": [86, 44, 34], "shade": [58, 30, 30], "height": 600, "scale": 800 }
+```
+
+`color` and `shade` are the two tones, `height` the height of the eye above this land and `scale` the size of the patches.
+Set the worldspawn key `sky_ground` of the map to the height of that land (in units). The renderer then gives the lower
+half of the sky the same fog as real land at that distance, so the edge of the map does not show as a hard line.

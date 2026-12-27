@@ -581,6 +581,10 @@ static void GL_DrawSkySide( word hProgram, int skyside )
 		case UT_FOGRANGE:
 			u->SetValue( tr.fogStart, tr.fogHeight );
 			break;
+		case UT_SKYGROUND:
+			// height of the eye above the painted land, 0 if the sky has none
+			u->SetValue( tr.worldHasSkyGround ? Q_max( RI->view.origin.z - tr.worldSkyGround, 1.0f ) : 0.0f );
+			break;
 		case UT_CLOUDMAP:
 			u->SetValue( R_SkyCloudsTexture().ToInt( ));
 			break;

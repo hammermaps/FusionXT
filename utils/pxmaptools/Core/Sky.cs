@@ -18,6 +18,18 @@ public sealed class SkySpec
 	public Clouds Clouds { get; set; } = new();
 	/// <summary>Mountains on the horizon, from far to near.</summary>
 	public List<Horizon> Horizon { get; set; } = [];
+	/// <summary>Land below the horizon which seems to go on beyond the map, none if left out.</summary>
+	public SkyGround? Ground { get; set; }
+}
+
+public sealed class SkyGround
+{
+	public float[] Color { get; set; } = [90, 60, 45];
+	/// <summary>Color of the darker patches.</summary>
+	public float[] Shade { get; set; } = [60, 40, 35];
+	/// <summary>Height of the eye above this land in units, gives the size of the patches.</summary>
+	public float Height { get; set; } = 600;
+	public float Scale { get; set; } = 900;
 }
 
 public sealed class Glow
@@ -158,6 +170,16 @@ public static class SkyPainter
 			Vector3 rock = V(h.Color) * MathF.Max(light, 0.2f);
 			float haze = h.HazeAmount * (1 - Noise.Smooth(h.Bottom - 1, h.Bottom + h.Height, elevation));
 			color = Vector3.Lerp(rock, V(h.Haze), Math.Clamp(haze, 0, 1));
+		}
+
+		if (spec.Ground is { } ground && dir.Z < 0)
+		{
+			// a flat plane seen from above, the fine detail fades out towards the horizon
+			float px = dir.X / -dir.Z * ground.Height / ground.Scale, py = dir.Y / -dir.Z * ground.Height / ground.Scale;
+			float detail = Noise.Smooth(3, 14, -elevation);
+			float n = Noise.Fbm(px, py, 0, 3, spec.Seed + 31) + detail * Noise.Fbm(px * 7, py * 7, 3, 4, spec.Seed + 32) * 0.6f;
+			Vector3 land = Vector3.Lerp(V(ground.Color), V(ground.Shade), Noise.Smooth(-0.25f, 0.35f, n));
+			color = Vector3.Lerp(color, land, Noise.Smooth(1.5f, 4.5f, -elevation));
 		}
 		return color;
 	}
