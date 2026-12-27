@@ -610,10 +610,10 @@ public sealed class MainWindow : Window
 			status.Text = $"{path}: {brushes} brushes";
 			if (!compile)
 				return;
-			string? compilers = Export.FindCompilers(gameDir);
+			string? compilers = Compiler.FindCompilers(gameDir);
 			if (compilers == null)
 				status.Text += " – no map compilers found (mod/sdk)";
-			else if (await Export.Compile(compilers, path, text => status.Text = text))
+			else if (await Compiler.Compile(compilers, path, text => status.Text = text))
 				status.Text += $" – play it with: map {copy.Name}";
 		}
 		catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)

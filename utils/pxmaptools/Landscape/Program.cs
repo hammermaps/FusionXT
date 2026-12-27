@@ -59,8 +59,8 @@ try
 		Console.WriteLine($"{path}: {brushes} brushes");
 		if (compile)
 		{
-			string compilers = Export.FindCompilers(gameDir) ?? throw new InvalidDataException("no map compilers found");
-			if (!await Export.Compile(compilers, path, Console.WriteLine))
+			string compilers = Compiler.FindCompilers(gameDir) ?? throw new InvalidDataException("no map compilers found");
+			if (!await Compiler.Compile(compilers, path, Console.WriteLine))
 				return 1;
 		}
 	}
