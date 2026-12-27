@@ -419,6 +419,7 @@ CBaseWeaponContext* CWeaponPredictingContext::GetWeaponContext(uint32_t weaponID
 				break;
 			case WEAPON_PIPEWRENCH:
 			case WEAPON_KNIFE:
+			case WEAPON_VORTI:
 				m_weaponsState[weaponID] = std::make_unique<CMeleeWeaponContext>(std::make_unique<CClientWeaponLayerImpl>(m_playerState), *MeleeParams(weaponID));
 				break;
 			case WEAPON_MINIGUN:

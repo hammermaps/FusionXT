@@ -20,6 +20,7 @@
 
 #define WEAPON_PIPEWRENCH	18
 #define WEAPON_KNIFE		25
+#define WEAPON_VORTI		35
 
 // a weapon that hits once with the primary attack and gets stronger the longer the secondary one is held
 struct melee_params_t
@@ -46,10 +47,13 @@ struct melee_params_t
 	int			numMissSounds;
 	const char	*bigMissSound;	// null: as the others
 	const char	*sounds;		// prefix of the sound scripts HitBody, HitWall, BigHitBody
+	bool		zap;			// the charged attack is a beam instead of a blow
+	bool		leech;			// what the owner takes from the living heals him
 };
 
 extern const melee_params_t g_pipeWrenchParams;
 extern const melee_params_t g_knifeParams;
+extern const melee_params_t g_vortiParams;
 const melee_params_t *MeleeParams( int weaponId );
 
 class CMeleeWeaponContext : public CBaseWeaponContext
@@ -78,6 +82,7 @@ private:
 	void PlaybackEvent( bool big );
 #ifndef CLIENT_DLL
 	bool Hit( bool big, float damage );
+	void Zap( float damage );
 #endif
 
 	int		m_iSwing;

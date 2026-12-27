@@ -31,6 +31,19 @@ public:
 };
 LINK_ENTITY_TO_CLASS( weapon_knife, CKnife );
 
+// the hands of the Vortigaunt of Half-Life: Decay
+class CVortiHands : public CMeleeWeapon
+{
+public:
+	CVortiHands() : CMeleeWeapon( g_vortiParams ) {}
+	void Precache() override
+	{
+		CMeleeWeapon::Precache();
+		PRECACHE_MODEL( "sprites/lgtning.spr" );
+	}
+};
+LINK_ENTITY_TO_CLASS( weapon_vorti, CVortiHands );
+
 BEGIN_DATADESC( CMeleeWeapon )
 	DEFINE_FUNCTION( SwingAgain ),
 	DEFINE_FUNCTION( Smack ),
@@ -47,6 +60,13 @@ static const sound_script_default_t SOUNDS_KNIFE[] =
 	{ "Knife.HitBody", CHAN_ITEM, { "weapons/knife_hit_flesh1.wav", "weapons/knife_hit_flesh2.wav" } },
 	{ "Knife.HitWall", CHAN_ITEM, { "weapons/knife_hit_wall1.wav", "weapons/knife_hit_wall2.wav" }, { 98, 101 } },
 	{ "Knife.BigHitBody", CHAN_ITEM, { "weapons/knife_hit_flesh1.wav", "weapons/knife_hit_flesh2.wav" } },
+};
+
+static const sound_script_default_t SOUNDS_VORTI[] =
+{
+	{ "VortiHands.HitBody", CHAN_ITEM, { "zombie/claw_strike1.wav", "zombie/claw_strike2.wav", "zombie/claw_strike3.wav" } },
+	{ "VortiHands.HitWall", CHAN_ITEM, { "zombie/claw_miss1.wav", "zombie/claw_miss2.wav" }, { 98, 101 } },
+	{ "VortiHands.Charge", CHAN_WEAPON, { "debris/zap1.wav" } },
 };
 
 CMeleeWeapon::CMeleeWeapon( const melee_params_t &params ) :
@@ -72,8 +92,10 @@ void CMeleeWeapon::Precache()
 		PRECACHE_SOUND( m_params.missSounds[i] );
 	if( m_params.bigMissSound )
 		PRECACHE_SOUND( m_params.bigMissSound );
-	for( const sound_script_default_t &sound : m_params.id == WEAPON_KNIFE ? SOUNDS_KNIFE : SOUNDS_WRENCH )
-		PrecacheSoundScript( sound );
+	const sound_script_default_t *sounds = m_params.id == WEAPON_KNIFE ? SOUNDS_KNIFE :
+		m_params.id == WEAPON_VORTI ? SOUNDS_VORTI : SOUNDS_WRENCH;
+	for( int i = 0; i < 3; i++ )
+		PrecacheSoundScript( sounds[i] );
 }
 
 int CMeleeWeapon::AddToPlayer( CBasePlayer *pPlayer )

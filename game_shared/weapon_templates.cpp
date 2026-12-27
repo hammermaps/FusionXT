@@ -41,6 +41,7 @@ static const weapon_place_t g_places[] =
 	{ "weapon_sporelauncher", 23, 3, 5, false },
 	{ "weapon_sniperrifle",	24, 2, 4, false },
 	{ "weapon_knife",		25, 0, 2, false },
+	{ "weapon_vorti",		35, 0, 7, false },
 	{ "weapon_penguin",		26, 4, 4, false },
 	{ "weapon_uzi",			27, 2, 5, true },
 	{ "weapon_minigun",		28, 3, 7, false },

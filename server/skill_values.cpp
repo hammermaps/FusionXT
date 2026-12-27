@@ -42,6 +42,10 @@ static const skill_default_t g_skillDefaults[] =
 	{ "penguin_dmg_pop", { 100, 100, 100 } },
 	{ "penguin_add_dmg_pop", { 100, 100, 100 } },	// after each bite
 	{ "penguin_max_dmg_pop", { 500, 500, 500 } },
+	{ "plr_vorti_claw", { 10, 10, 10 } },
+	{ "plr_vorti_zap_base", { 20, 20, 20 } },	// charged beam
+	{ "plr_vorti_zap_factor", { 13, 13, 13 } },	// more damage for each second
+	{ "plr_vorti_zap_max", { 60, 60, 60 } },
 	{ "plr_knife", { 10, 10, 10 } },
 	{ "plr_knife_stab_base", { 20, 20, 20 } },	// secondary attack
 	{ "plr_knife_stab_factor", { 10, 10, 10 } },	// more damage for each second

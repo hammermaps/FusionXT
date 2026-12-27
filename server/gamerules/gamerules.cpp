@@ -23,6 +23,7 @@
 #include	"weapons.h"
 #include	"gamerules.h"
 #include	"teamplay_gamerules.h"
+#include	"coop_gamerules.h"
 #include	"skill.h"
 #include	"game.h"
 #include "user_messages.h"
@@ -320,6 +321,13 @@ CGameRules *InstallGameRules( void )
 {
 	SERVER_COMMAND( "exec game.cfg\n" );
 	COMMAND_EXECUTE( );
+
+	// the engine clears "deathmatch" for "coop 1"
+	if ( gpGlobals->coop && gpGlobals->maxClients > 1 )
+	{
+		g_teamplay = 0;
+		return new CHalfLifeCoop;
+	}
 
 	if ( !gpGlobals->deathmatch )
 	{

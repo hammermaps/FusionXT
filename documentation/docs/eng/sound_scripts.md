@@ -47,6 +47,7 @@ Sounds in the column "Based on" pass on their changes: `NPC.AttackHit` changes t
 | | `Vortigaunt.AttackHit`, `Vortigaunt.AttackMiss` | `NPC.*` |
 | monster_alien_controller | `Controller.` `Idle`, `Alert`, `Attack`, `Pain`, `Die` | |
 | | `Controller.HeadElectro`, `Controller.ZapElectro` (hits of its balls) | |
+| weapon_vorti | `VortiHands.` `HitBody`, `HitWall`, `Charge` | |
 | monster_alien_priest | `Priest.HeadImpact`, `Priest.ZapHit` (the rest as `Controller.`) | |
 | env_energywave | `EnergyWave.Start`, `EnergyWave.StartHuge`, `EnergyWave.Hit` | |
 | env_extinguisher | `Extinguisher.` `Start`, `Sizzle` | |

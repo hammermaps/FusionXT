@@ -3036,6 +3036,10 @@ edict_t *EntSelectSpawnPoint( CBaseEntity *pPlayer )
 		pSpot = UTIL_FindEntityByClassname( g_pLastSpawn, "info_player_coop");
 		if ( !FNullEnt(pSpot) )
 			goto ReturnSpot;
+		// all used once: from the first one again
+		pSpot = UTIL_FindEntityByClassname( NULL, "info_player_coop");
+		if ( !FNullEnt(pSpot) )
+			goto ReturnSpot;
 		pSpot = UTIL_FindEntityByClassname( g_pLastSpawn, "info_player_start");
 		if ( !FNullEnt(pSpot) ) 
 			goto ReturnSpot;

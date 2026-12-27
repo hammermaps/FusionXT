@@ -184,7 +184,10 @@ def check(args):
 		if args.cases and case['name'] not in args.cases:
 			continue
 		try:
-			text = run(case['name'], case['map'], case['steps'], args, pictures=args.pictures)
+			# a case may need arguments of its own, for example a cooperative game
+			own = argparse.Namespace(**vars(args))
+			own.game_args = ' '.join(filter(None, (args.game_args, case.get('args'))))
+			text = run(case['name'], case['map'], case['steps'], own, pictures=args.pictures)
 			missing = [pattern for pattern in case.get('expect', []) if not re.search(pattern, text)]
 			found = [pattern for pattern in case.get('forbid', []) if re.search(pattern, text)]
 			if missing or found:

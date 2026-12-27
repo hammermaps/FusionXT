@@ -10012,3 +10012,20 @@
 		64 : "Wait for trigger" : 0
 	]
 ]
+@PointClass base(Weapon, Targetname) studio("models/w_slave.mdl") = weapon_vorti : "Hands of the Vortigaunt (Decay)" []
+@SolidClass base(Targetname) = trigger_enddecay : "Mission end (Decay)"
+[
+	message(string) : "Message"
+	success(choices) : "Result" : 0 =
+	[
+		0 : "Failed: the map starts again"
+		1 : "Succeeded"
+	]
+	nextmap(string) : "Next map after a success"
+	holdtime(string) : "Seconds until it goes on"
+	spawnflags(flags) =
+	[
+		1 : "Use only" : 0
+		2 : "Stay after a success" : 0
+	]
+]

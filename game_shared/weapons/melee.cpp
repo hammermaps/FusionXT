@@ -26,6 +26,7 @@
 #include "gamerules.h"
 #include "skill_values.h"
 #include "weapon_melee.h"
+#include "beam.h"
 #endif
 
 enum pwrench_e
@@ -64,7 +65,26 @@ enum knife_e
 	KNIFE_STAB
 };
 
+// v_slave.mdl of Half-Life: Decay
+enum vorti_e
+{
+	VORTI_IDLE1 = 0,
+	VORTI_IDLE2,
+	VORTI_ATTACK1HIT,
+	VORTI_ATTACK1MISS,
+	VORTI_ATTACK2MISS,
+	VORTI_ATTACK2HIT,
+	VORTI_ATTACK3MISS,
+	VORTI_ATTACK3HIT,
+	VORTI_CHARGE,
+	VORTI_CHARGE_LOOP,
+	VORTI_ZAP,
+	VORTI_RETURN
+};
+
 static const float MELEE_RANGE = 32.0f;
+static const float ZAP_RANGE = 4096.0f;
+static const float ZAP_HEAL = 10.0f;
 static const int BODY_HIT_VOLUME = 128;
 static const int WALL_HIT_VOLUME = 512;
 static const float MAX_WIND_TIME = 60.0f;
@@ -152,12 +172,56 @@ static melee_params_t MakeKnife()
 	return p;
 }
 
+static melee_params_t MakeVorti()
+{
+	melee_params_t p = {};
+	p.name = "weapon_vorti";
+	p.id = WEAPON_VORTI;
+	p.position = 7;
+	p.viewModel = "models/v_slave.mdl";
+	p.worldModel = "models/w_slave.mdl";
+	p.playerModel = "models/p_slave.mdl";
+	p.drawAnim = VORTI_RETURN;
+	p.holsterAnim = VORTI_IDLE1;
+	p.idle[0] = { VORTI_IDLE1, 0.6f, 36.0f / 15.0f };
+	p.idle[1] = { VORTI_IDLE2, 0.4f, 61.0f / 15.0f };
+	p.idle[2] = { VORTI_IDLE1, 0.0f, 36.0f / 15.0f };
+	p.missAnims[0] = VORTI_ATTACK1MISS;
+	p.missAnims[1] = VORTI_ATTACK2MISS;
+	p.missAnims[2] = VORTI_ATTACK3MISS;
+	p.hitAnims[0] = VORTI_ATTACK1HIT;
+	p.hitAnims[1] = VORTI_ATTACK2HIT;
+	p.hitAnims[2] = VORTI_ATTACK3HIT;
+	p.numHitAnims = 3;
+	p.cycle = 0.5f;
+	p.hitCycle = 0.25f;
+	p.damage = "plr_vorti_claw";
+	p.nextDamage = 0.5f;
+	p.windAnim = VORTI_CHARGE;
+	p.bigMissAnim = VORTI_ZAP;
+	p.bigHitAnim = -1;
+	p.windTime = 1.25f;
+	p.bigCycle = 1.5f;
+	p.bigDamage = "plr_vorti_zap_base";
+	p.bigDamagePerSecond = "plr_vorti_zap_factor";
+	p.bigDamageMax = "plr_vorti_zap_max";
+	p.missSounds[0] = "zombie/claw_miss1.wav";
+	p.missSounds[1] = "zombie/claw_miss2.wav";
+	p.numMissSounds = 2;
+	p.bigMissSound = "debris/zap4.wav";
+	p.sounds = "VortiHands";
+	p.zap = true;
+	p.leech = true;
+	return p;
+}
+
 const melee_params_t g_pipeWrenchParams = MakePipeWrench();
 const melee_params_t g_knifeParams = MakeKnife();
+const melee_params_t g_vortiParams = MakeVorti();
 
 const melee_params_t *MeleeParams( int weaponId )
 {
-	for( const melee_params_t *params : { &g_pipeWrenchParams, &g_knifeParams } )
+	for( const melee_params_t *params : { &g_pipeWrenchParams, &g_knifeParams, &g_vortiParams } )
 	{
 		if( params->id == weaponId )
 			return params;
@@ -248,6 +312,10 @@ void CMeleeWeaponContext::SecondaryAttack()
 		m_iWinding = 1;
 		m_flWindTime = 0.0f;
 		SendWeaponAnim( m_params.windAnim );
+#ifndef CLIENT_DLL
+		if( m_params.zap )
+			m_pLayer->GetWeaponEntity()->m_pPlayer->EmitSoundScript( "VortiHands.Charge" );
+#endif
 	}
 	m_flTimeWeaponIdle = m_pLayer->GetWeaponTimeBase( UsePredicting( )) + 0.2f;
 	m_flNextPrimaryAttack = m_flNextSecondaryAttack = m_pLayer->GetWeaponTimeBase( UsePredicting( )) + 0.1f;
@@ -293,7 +361,9 @@ void CMeleeWeaponContext::WeaponIdle()
 #ifndef CLIENT_DLL
 		const float damage = SkillValue( m_params.bigDamage ) - m_flWindTime * SkillValue( m_params.bigDamagePerSecond );
 		m_pLayer->GetWeaponEntity()->m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
-		if( Hit( true, Q_min( damage, SkillValue( m_params.bigDamageMax ))))
+		if( m_params.zap )
+			Zap( Q_min( damage, SkillValue( m_params.bigDamageMax )));
+		else if( Hit( true, Q_min( damage, SkillValue( m_params.bigDamageMax ))))
 			m_pLayer->AddPlayerPunchangle( m_params.bigPunch, 0.0f, 0.0f );
 #endif
 		m_flNextPrimaryAttack = GetNextPrimaryAttackDelay( m_params.bigCycle );
@@ -330,6 +400,13 @@ void CMeleeWeaponContext::UpdateTimers( float time )
 }
 
 #ifndef CLIENT_DLL
+// health of a living being, 0 of anything else
+static float LivingHealth( CBaseEntity *entity )
+{
+	const bool living = entity->IsAlive() && ( entity->IsPlayer() || FBitSet( entity->pev->flags, FL_MONSTER ));
+	return living ? entity->pev->health : 0.0f;
+}
+
 bool CMeleeWeaponContext::Hit( bool big, float damage )
 {
 	CMeleeWeapon *weapon = static_cast<CMeleeWeapon *>( m_pLayer->GetWeaponEntity( ));
@@ -364,8 +441,12 @@ bool CMeleeWeaponContext::Hit( bool big, float damage )
 		return true;
 
 	ClearMultiDamage();
+	const float health = LivingHealth( entity );
 	entity->TraceAttack( player->pev, damage, forward, &tr, DMG_CLUB );
 	ApplyMultiDamage( player->pev, player->pev );
+	// only for what was really taken, or a team mate would be a spring of health
+	if( m_params.leech && entity->pev->health < health )
+		player->TakeHealth( Q_min( damage, health - entity->pev->health ), DMG_GENERIC );
 
 	const std::string sounds = m_params.sounds;
 	if( entity->Classify() != CLASS_NONE && entity->Classify() != CLASS_MACHINE )
@@ -384,5 +465,42 @@ bool CMeleeWeaponContext::Hit( bool big, float damage )
 	if( !big || m_params.bigDecal )
 		weapon->DelayDecal( tr );
 	return true;
+}
+void CMeleeWeaponContext::Zap( float damage )
+{
+	CBasePlayer *player = m_pLayer->GetWeaponEntity()->m_pPlayer;
+
+	UTIL_MakeVectors( player->pev->v_angle + player->pev->punchangle );
+	const Vector forward = gpGlobals->v_forward;
+	const Vector start = player->GetGunPosition();
+	TraceResult tr;
+	UTIL_TraceLine( start, start + forward * ZAP_RANGE, dont_ignore_monsters, player->edict(), &tr );
+	player->m_iWeaponVolume = WALL_HIT_VOLUME;
+
+	// from both hands, below the eyes
+	for( int side = -1; side <= 1; side += 2 )
+	{
+		CBeam *pBeam = CBeam::BeamCreate( "sprites/lgtning.spr", 30 );
+		if( !pBeam )
+			continue;
+		pBeam->PointsInit( start + forward * 16.0f + gpGlobals->v_right * ( side * 8.0f ) - gpGlobals->v_up * 8.0f, tr.vecEndPos );
+		pBeam->SetColor( 180, 255, 96 );
+		pBeam->SetNoise( 30 );
+		pBeam->SetBrightness( 255 );
+		pBeam->pev->spawnflags |= SF_BEAM_TEMPORARY;
+		pBeam->SetThink( &CBeam::SUB_Remove );
+		pBeam->pev->nextthink = gpGlobals->time + 0.4f;
+	}
+
+	CBaseEntity *entity = CBaseEntity::Instance( tr.pHit );
+	if( tr.flFraction >= 1.0f || !entity || entity->pev->takedamage == DAMAGE_NO )
+		return;
+
+	const float health = LivingHealth( entity );
+	ClearMultiDamage();
+	entity->TraceAttack( player->pev, damage, forward, &tr, DMG_SHOCK );
+	ApplyMultiDamage( player->pev, player->pev );
+	if( entity->pev->health < health )
+		player->TakeHealth( ZAP_HEAL, DMG_GENERIC );
 }
 #endif

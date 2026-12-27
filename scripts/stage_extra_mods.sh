@@ -40,7 +40,9 @@ MODS = (
 		'sprites/handgun_xhair.spr', 'sprites/crosshairsas.spr', 'sprites/640hudas*.spr', 'sprites/320hudas*.spr'), (b'BN_', b'KA_', b'GO_')),
 	('decay/decay', ('sound/keller/*.wav', 'sound/wheelchair/*.wav', 'sound/rosenberg/*.wav',
 		'models/collar_test*.mdl', 'models/focus_emitter*.mdl', 'models/flyer*.mdl',
-		'models/wheelchair_sci*.mdl', 'models/scientist_rosenberg*.mdl'), (b'DK_', b'RO_')),
+		'models/wheelchair_sci*.mdl', 'models/scientist_rosenberg*.mdl',
+		# the hands of the playable Vortigaunt
+		'models/[vpw]_slave.mdl', 'sprites/weapon_vorti.txt'), (b'DK_', b'RO_')),
 )
 
 def files(root):
@@ -102,6 +104,7 @@ for folder, wanted, groups in MODS:
 		added = len(new)
 	# display sheets named like ours but with other pictures get a name of their own, the texts of the weapons follow
 	renamed = 0
+	prefix = 'as' if folder == 'asheep' else 'dc'
 	for name, read in sorted(source.items()):
 		if not (fnmatch.fnmatchcase(name, 'sprites/weapon_*.txt') and any(fnmatch.fnmatchcase(name, w) for w in wanted)):
 			continue
@@ -111,9 +114,9 @@ for folder, wanted, groups in MODS:
 			ours = next((p for p in (os.path.join(mod, base, 'sprites', sheet.decode() + '.spr') for base in ('primext', 'valve')) if os.path.isfile(p)), None)
 			if not theirs or not ours or theirs() == open(ours, 'rb').read():
 				continue
-			with open(os.path.join(mod, 'primext/sprites', 'as' + sheet.decode() + '.spr'), 'wb') as out:
+			with open(os.path.join(mod, 'primext/sprites', prefix + sheet.decode() + '.spr'), 'wb') as out:
 				out.write(theirs())
-			text = re.sub(rb'\b' + sheet + rb'\b', b'as' + sheet, text)
+			text = re.sub(rb'\b' + sheet + rb'\b', prefix.encode() + sheet, text)
 		target = os.path.join(mod, 'primext', name)
 		if os.path.isfile(target) and open(target, 'rb').read() != text:
 			with open(target, 'wb') as out:
