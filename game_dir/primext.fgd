@@ -6890,6 +6890,10 @@
 		11 : "die_simple"
 	]
 ]
+@PointClass base(DeadMonster) size(-16 -16 0, 16 16 72) studio("models/spforce.mdl") = monster_spforce_dead : "Dead Special Forces (Azure Sheep)"
+[]
+@PointClass base(DeadMonster) size(-16 -16 0, 16 16 72) studio("models/terror.mdl") = monster_terror_dead : "Dead Terrorist (Azure Sheep)"
+[]
 @PointClass base(DeadMonster) size(-16 -16 0, 16 16 72) studio("models/massn.mdl") = monster_male_assassin_dead : "Dead Male Assassin"
 [
 	pose(choices) : "Pose" : 0 =
@@ -8317,6 +8321,17 @@
 	]
 	netname(string) : "Squad Name"
 ]
+@PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/spforce.mdl") = monster_human_spforce : "Special Forces (Azure Sheep)"
+[
+	weapons(flags) =
+	[
+		1 : "M41A" : 1
+		2 : "Hand grenade" : 1
+		4 : "Grenade launcher" : 0
+		8 : "Beretta" : 0
+	]
+]
+@PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/terror.mdl") = monster_human_terror : "Terrorist (Azure Sheep)" []
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/massn.mdl") = monster_male_assassin : "Male Assassin"
 [
 	spawnflags(Flags) =

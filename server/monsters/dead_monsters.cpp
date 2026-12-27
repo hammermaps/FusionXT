@@ -106,6 +106,17 @@ static void DressGrunt( CDeadMonster *corpse )
 	corpse->SetBodygroup( GUN_GROUP, ( body & 2 ) ? GUN_NONE : GUN_MP5 );
 }
 
+// Azure Sheep: body 1 is the commander, 2 and 3 are without a gun
+static void DressSpForce( CDeadMonster *corpse )
+{
+	const int body = corpse->pev->body;
+	if( body < 0 || body > 3 )
+		return;
+	corpse->pev->body = corpse->pev->skin = 0;
+	corpse->SetBodygroup( 1, ( body & 1 ) ? 1 : 0 );
+	corpse->SetBodygroup( 2, ( body & 2 ) ? 2 : 0 );
+}
+
 static void DressSuit( CDeadMonster *corpse )
 {
 	corpse->pev->body = 1;
@@ -190,6 +201,8 @@ static const corpse_type_t g_corpses[] =
 	{ "monster_hevsuit_dead", "models/player.mdl", CLASS_HUMAN_MILITARY, BLOOD_COLOR_RED,
 		{ "deadback", "deadsitting", "deadstomach", "deadtable" }, false, NULL, NULL, 0, DressSuit },
 	{ "monster_hgrunt_dead", "models/hgrunt.mdl", CLASS_HUMAN_MILITARY, BLOOD_COLOR_RED, POSES_GRUNT, false, NULL, NULL, 0, DressGrunt },
+	{ "monster_spforce_dead", "models/spforce.mdl", CLASS_HUMAN_MILITARY, BLOOD_COLOR_RED, POSES_GRUNT, false, NULL, NULL, 0, DressSpForce },
+	{ "monster_terror_dead", "models/terror.mdl", CLASS_HUMAN_MILITARY, BLOOD_COLOR_RED, POSES_GRUNT },
 	{ "monster_human_assassin_dead", "models/hassassin.mdl", CLASS_HUMAN_MILITARY, BLOOD_COLOR_RED,
 		{ "death_during_run", "die_backwards", "die_simple" }, true },
 	{ "monster_male_assassin_dead", "models/massn.mdl", CLASS_HUMAN_MILITARY, BLOOD_COLOR_RED, POSES_GRUNT, false, NULL, NULL, 0, DressMaleAssassin },

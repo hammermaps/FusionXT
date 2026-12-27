@@ -26,3 +26,14 @@ Weapons of the mod which do what a weapon of the game does are not taken over. M
 | `weapon_kmedkit` | `weapon_medkit` |
 
 Difference to Azure Sheep: the pool cue has the blow of the crowbar, without its own animations for every swing.
+
+## Armed characters
+
+| Entity | What it is |
+| --- | --- |
+| `monster_human_spforce` | Special forces. `weapons`: 1 M41A, 2 hand grenades, 4 grenade launcher, 8 Beretta. They drop their gun and do not attack the soldiers of the HECU (`spforce_health`, `spforce_kick`) |
+| `monster_human_terror` | Terrorist with a rifle, drops nothing (`terror_health`, `terror_kick`) |
+| `monster_spforce_repel`, `monster_terror_repel` | The same, coming down on a rope |
+| `monster_spforce_dead`, `monster_terror_dead` | Bodies |
+
+Sounds: `SpForce.Pain`, `SpForce.Die`, `SpForce.Reload`, `SpForce.M41A`, `SpForce.Beretta`, `SpForce.GrenadeLaunch`. The terrorists have no voice.
