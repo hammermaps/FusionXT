@@ -21,6 +21,8 @@ convert()
 
 convert materials sound/materials
 convert sentences sound/sentences
+convert titles titles
+convert cdaudio media/cdaudio
 
 # the sprite lists of the HUD and of the weapons
 while IFS= read -r list; do

@@ -14,6 +14,18 @@ public static class Catalog
 
 	static Func<Schema> Source(string file, string variable, int occurrence = 0) => () => Schema.FromSource(file, variable, occurrence);
 
+	// the engine reads titles.json without a schema of its own
+	const string TitlesSchema = """
+		{ "type": "object", "additionalProperties": false, "properties": { "messages": { "type": "object", "additionalProperties": {
+			"type": "object", "additionalProperties": false, "required": [ "text" ], "properties": {
+				"text": { "type": "string" },
+				"position": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+				"color": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 255 }, "minItems": 3, "maxItems": 3 },
+				"color2": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 255 }, "minItems": 3, "maxItems": 3 },
+				"effect": { "type": "integer" }, "fadein": { "type": "number" }, "fadeout": { "type": "number" },
+				"holdtime": { "type": "number" }, "fxtime": { "type": "number" } } } } } }
+		""";
+
 	public static readonly Kind[] Kinds =
 	[
 		new(TextureList, "which material a texture is: sound of steps and hits, decals", Source("material_set.cpp", "schema"), "{ \"textures\": {} }"),
@@ -29,6 +41,8 @@ public static class Catalog
 		new("templates/weapons.json", "templates of weapons, see weapon_templates.md", () => Schema.Any),
 		new("sound/captions.json", "subtitles and the colors of the speakers", Source("caption_file.cpp", "CAPTION_SCHEMA")),
 		new("sound/captions_*.json", "subtitles of one language", Source("caption_file.cpp", "CAPTION_SCHEMA")),
+		new("titles.json", "texts on the screen (env_message, game messages)", () => Schema.Parse(TitlesSchema)),
+		new("media/cdaudio.json", "music tracks by number", () => Schema.Parse("""{ "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "string" }, "maxItems": 32 } }, "additionalProperties": false }""")),
 		new("sprites/hud.json", "pictures of the HUD: name, picture and rectangle per resolution", Source("hud_sprite_set.cpp", "HUD_SPRITE_SCHEMA")),
 		new("sprites/weapon_*.json", "HUD pictures of a weapon: icons, crosshair, ammunition", Source("hud_sprite_set.cpp", "HUD_SPRITE_SCHEMA")),
 		new("sprites/hud_inventory.json", "inventory on the screen", Source("hud_config.cpp", "INVENTORY_SCHEMA")),

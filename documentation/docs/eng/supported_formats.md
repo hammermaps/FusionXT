@@ -217,3 +217,15 @@ Names which end in a number and follow each other are a group. There is no limit
 ```
 
 The lists of Half-Life and of mods are converted while staging (`scripts/stage_json_data.sh`); one file by hand: `python3 scripts/txt_to_json.py hud_sprites weapon_x.txt weapon_x.json`.
+
+## Screen texts and music tracks
+
+The engine reads `titles.json` and `media/cdaudio.json` instead of the text files of Half-Life. Both are converted while staging.
+
+```json
+{ "messages": { "MY_TEXT": { "text": "First line\nSecond line", "position": [ -1, 0.7 ], "color": [ 100, 100, 100 ], "color2": [ 240, 110, 0 ],
+	"effect": 2, "fadein": 0.01, "fadeout": 1.5, "holdtime": 3.5, "fxtime": 0.25 } } }
+```
+
+A value which is left out is 0. `tracks` in `cdaudio.json` lists the file of each track number, in `media/`; a name starting with `/` is a path of its own, `""` is silence.
+

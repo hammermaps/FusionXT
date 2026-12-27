@@ -195,6 +195,40 @@ def captions(text):
 	return result
 
 
+def titles(text):
+	"""$ lines set the values of the messages which follow; "NAME { text }" """
+	sizes = {'position': 2, 'color': 3, 'color2': 3, 'effect': 1, 'fadein': 1, 'fadeout': 1, 'holdtime': 1, 'fxtime': 1}
+	values, messages, name, lines = {}, {}, '', None
+	for line in text.splitlines():
+		trimmed = line.strip()
+		if lines is not None:
+			if trimmed.startswith('}'):
+				# the engine takes the first message of a name
+				messages.setdefault(name, {'text': '\n'.join(lines), **values})
+				lines = None
+			else:
+				lines.append(line)
+		elif not trimmed or trimmed.startswith('//'):
+			continue
+		elif trimmed.startswith('$'):
+			words = trimmed.split()
+			key = words[0][1:].lower()
+			if key in sizes and len(words) > sizes[key]:
+				found = [float(re.match(r'-?[0-9]*\.?[0-9]*', w).group(0) or 0) for w in words[1:sizes[key] + 1]]
+				found = [int(v) if v == int(v) else v for v in found]
+				values[key] = found if sizes[key] > 1 else found[0]
+		elif trimmed.startswith('{'):
+			lines = []
+		else:
+			name = trimmed
+	return {'messages': messages}
+
+
+def cdaudio(text):
+	"""one track per word, "blank" for none"""
+	return {'tracks': ['' if word.lower() == 'blank' else word for _, word in words_of(text)]}
+
+
 def sentence_entries(text):
 	"""(name, words) of the lines which are sentences"""
 	for line in text.splitlines():
@@ -210,7 +244,7 @@ def sentences(text):
 	return {'sentences': result}
 
 
-CONVERTERS = {'captions': captions, 'hud_sprites': hud_sprites, 'sentences': sentences, 'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
+CONVERTERS = {'titles': titles, 'cdaudio': cdaudio, 'captions': captions, 'hud_sprites': hud_sprites, 'sentences': sentences, 'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
 
 
 def append_sentences(target, source, label, prefixes):
