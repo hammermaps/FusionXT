@@ -181,6 +181,38 @@ namespace
 		AddPoints( points, shape, age, seed, wide * 0.5f, color, rendermode );
 	}
 
+	// a thin white shell over the wave: clear in the middle of the view, denser at its rim
+	void AddDome( const Vector &center, float radius, float age )
+	{
+		constexpr int SLICES = 48, RINGS = 9;
+		const float fade = 1.0f - age;
+		// inside of it the other faces are the ones to see
+		const bool inside = ( GetVieworg() - center ).Length() < radius;
+
+		const auto point = [&]( int slice, int ring )
+		{
+			const float yaw = slice * M_PI * 2.0f / SLICES;
+			const float up = ring * M_PI * 0.5f / RINGS;
+			return center + Vector( cosf( yaw ) * cosf( up ), sinf( yaw ) * cosf( up ), sinf( up ) * 0.6f ) * radius;
+		};
+
+		for( int ring = 0; ring < RINGS; ring++ )
+		{
+			for( int slice = 0; slice < SLICES; slice++ )
+			{
+				Vector points[4] = { point( slice, ring ), point( slice + 1, ring ), point( slice + 1, ring + 1 ), point( slice, ring + 1 ) };
+				const Vector middle = ( points[0] + points[1] + points[2] + points[3] ) * 0.25f;
+				Vector normal = middle - center;
+				normal.z /= 0.36f;	// it is flattened
+				const float facing = fabs( DotProduct( normal.Normalize(), ( GetVieworg() - middle ).Normalize( )));
+				const float rim = ( 1.0f - facing ) * ( 1.0f - facing );
+				if( inside )
+					std::swap( points[1], points[3] );
+				AddPoints( points, PARTICLE_PLAIN, age, 0.0f, 24.0f, Vector4D( 0.92f, 0.95f, 1.0f, ( 0.035f + 0.3f * rim ) * fade ), kRenderTransAdd );
+			}
+		}
+	}
+
 	float Random( int seed, int number )
 	{
 		Sequence random = { (unsigned int)( seed * 7919 + number * 104729 ) };
@@ -257,6 +289,9 @@ void Lightning_Start( const lightning_params_t &params )
 	const Vector way = params.ground - tr.cached_vieworigin;
 	R_SkyCloudsFlash( Vector( way.x, way.y, Q_max( way.Length2D() * 0.35f, 200.0f )).Normalize( ));
 	// close ones shake the view and ring in the ears
+	// the ground trembles around the spot, the stronger the stroke the wider
+	Blast_Quake( params.ground, Q_min( 0.6f * size * size, 1.6f ), 1100.0f * size + 200.0f, 0.3f + 0.6f * size * size * 0.6f );
+
 	const float near = 900.0f * size;
 	if( slot->distance < near )
 		Blast_Wave( params.ground, size * ( 1.0f + ( near - slot->distance ) / near ));
@@ -338,6 +373,7 @@ void Lightning_AddToDrawList( void )
 			const Vector ring[4] = { center + Vector( -radius, radius, 0 ), center + Vector( -radius, -radius, 0 ),
 				center + Vector( radius, -radius, 0 ), center + Vector( radius, radius, 0 ) };
 			AddPoints( ring, PARTICLE_SHOCKWAVE, wave, 0.0f, 0.0f, Vector4D( 1.0f, 1.0f, 1.0f, 1.0f - wave ), kRenderTransTexture );
+			AddDome( center, radius, wave );
 			const Vector dust( 0.55f * Q_min( strike.light.x, 0.8f ), 0.47f * Q_min( strike.light.y, 0.8f ), 0.4f * Q_min( strike.light.z, 0.8f ));
 			for( int i = 0; i < 44; i++ )
 			{

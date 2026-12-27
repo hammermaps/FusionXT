@@ -15,6 +15,8 @@ void Blast_ApplyShake( Vector &origin, Vector &angles );
 float Blast_Blur( void );	// 0 - 1
 // a pressure wave without explosion (houndeye, gargantua, maps)
 void Blast_Wave( const Vector &origin, float size );
+// the ground shakes around a place, full at it and nothing at "range"
+void Blast_Quake( const Vector &origin, float strength, float range, float length );
 // muffles the world and plays sounds which come later, once per frame
 void Blast_Think( void );
 // true for the smoke sprite which follows an explosion that is drawn here

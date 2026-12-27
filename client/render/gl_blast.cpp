@@ -161,6 +161,22 @@ void Blast_Wave( const Vector &origin, float size )
 	Feel( origin, size, GET_CLIENT_TIME(), false );
 }
 
+void Blast_Quake( const Vector &origin, float strength, float range, float length )
+{
+	const float near = 1.0f - ( origin - tr.cached_vieworigin ).Length() / Q_max( range, 1.0f );
+	if( near <= 0.0f )
+		return;
+
+	const float time = GET_CLIENT_TIME();
+	const float shake = bound( 0.0f, r_blast_feel->value, 1.0f ) * strength * near * near;
+	if( shake > Remaining( g_feel.shake, g_feel.shakeStart, g_feel.shakeLength, time ))
+	{
+		g_feel.shake = shake;
+		g_feel.shakeStart = time;
+		g_feel.shakeLength = length;
+	}
+}
+
 void Blast_Think( void )
 {
 	// the world sounds dull while the ears ring; the first moment stays clear for the bang

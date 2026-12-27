@@ -6,7 +6,8 @@ Every stroke has a strength. Most are usual ones, about one in three is small an
 
 - **Direct hit:** players and monsters die at once. Only big ones with more than 500 health survive and take heavy damage.
 - **Near:** an electric shock, weaker with the distance, with a flash and shaking for players. Walls protect.
-- **Huge ones** also send a wave along the ground which throws players and monsters off their feet.
+- **Huge ones** also send a wave along the ground which throws players and monsters off their feet, with a faint white dome and dust.
+- **Shaking:** every stroke shakes the ground around its spot, the stronger the wider and longer.
 
 The ground gets a burnt spot and burns for a while. The fire hurts who stands in it. In water there is neither.
 

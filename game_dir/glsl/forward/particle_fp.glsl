@@ -85,6 +85,10 @@ void main( void )
 		color.rgb = mix( color.rgb, vec3( 1.0 ), glow * glow ) * 1.5;
 		color.a *= glow * glow;
 	}
+	else if( shape > 6.5 )
+	{
+		// plain: the colour of the quad, no texture
+	}
 	else if( shape > 5.5 )
 	{
 		// lightning: bright in the middle of the strip, the same all along

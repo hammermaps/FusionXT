@@ -156,7 +156,6 @@ static void Electrocute( const Vector &spot, float energy, const lightning_hit_t
 		if( pOther->IsPlayer( ))
 		{
 			UTIL_ScreenFade( pOther, Vector( 170, 200, 255 ), 0.5f * part + 0.2f, 0.05f, (int)( 60 + 120 * part ), FFADE_IN );
-			UTIL_ScreenShakePlayer( pOther, 4.0f + 12.0f * part, 150.0f, 0.4f + part );
 			pOther->pev->punchangle.x += RANDOM_FLOAT( -8.0f, 8.0f ) * part;
 			pOther->pev->punchangle.z += RANDOM_FLOAT( -10.0f, 10.0f ) * part;
 		}
@@ -181,7 +180,6 @@ static void Shockwave( const Vector &spot, float energy )
 	}
 
 	UTIL_PressureWave( spot, energy * 0.6f );
-	UTIL_ScreenShake( spot, 14.0f, 80.0f, 1.5f, reach * 4.0f, true );
 }
 
 void Lightning_Strike( const Vector &spot, const Vector &top, const lightning_hit_t &hit )
