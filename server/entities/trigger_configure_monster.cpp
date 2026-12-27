@@ -43,6 +43,11 @@ private:
 	int	m_gibPolicy = 0;
 	int		m_freeRoam;
 	int	m_soundMask = 0;	// -2 resets
+	int	m_grappleSize = 0;	// -2 resets, -1 no target
+	int	m_tolerance = 0;	// -1 resets, as in the next three
+	int	m_alertFriends = 0;
+	int	m_alertable = 0;
+	int	m_voicePitch = 0;
 	string_t	m_iszTriggerTarget = iStringNull;	// "null" removes it
 	string_t	m_iszUse = iStringNull;
 	string_t	m_iszUnUse = iStringNull;
@@ -69,6 +74,11 @@ BEGIN_DATADESC( CTriggerConfigureMonster )
 	DEFINE_KEYFIELD( m_gibPolicy, FIELD_INTEGER, "gib_policy" ),
 	DEFINE_KEYFIELD( m_freeRoam, FIELD_INTEGER, "freeroam" ),
 	DEFINE_KEYFIELD( m_soundMask, FIELD_INTEGER, "soundmask" ),
+	DEFINE_KEYFIELD( m_grappleSize, FIELD_INTEGER, "size_for_grapple" ),
+	DEFINE_KEYFIELD( m_tolerance, FIELD_INTEGER, "tolerance" ),
+	DEFINE_KEYFIELD( m_alertFriends, FIELD_INTEGER, "alert_friends" ),
+	DEFINE_KEYFIELD( m_alertable, FIELD_INTEGER, "alertable_by_friends" ),
+	DEFINE_KEYFIELD( m_voicePitch, FIELD_INTEGER, "voicepitch" ),
 	DEFINE_KEYFIELD( m_iszTriggerTarget, FIELD_STRING, "TriggerTarget" ),
 	DEFINE_KEYFIELD( m_iszUse, FIELD_STRING, "UseSentence" ),
 	DEFINE_KEYFIELD( m_iszUnUse, FIELD_STRING, "UnUseSentence" ),
@@ -84,7 +94,9 @@ void CTriggerConfigureMonster::KeyValue( KeyValueData *pkvd )
 		&& !ReadKey( pkvd, "act_out_of_pvs", m_actOutOfPVS ) && !ReadKey( pkvd, "ignore_push_flag", m_ignorePush )
 		&& !ReadKey( pkvd, "TriggerAltCondition", m_altCondition ) && !ReadKey( pkvd, "prisonerto", m_prisonerTo )
 		&& !ReadKey( pkvd, "ignoredby", m_ignoredBy ) && !ReadKey( pkvd, "gib_policy", m_gibPolicy ) && !ReadKey( pkvd, "freeroam", m_freeRoam ) && !ReadKey( pkvd, "soundmask", m_soundMask )
-		&& !ReadKey( pkvd, "provoked_state", m_provoked ) && !ReadStringKey( pkvd, "TriggerTarget", m_iszTriggerTarget )
+		&& !ReadKey( pkvd, "size_for_grapple", m_grappleSize ) && !ReadKey( pkvd, "tolerance", m_tolerance )
+		&& !ReadKey( pkvd, "alert_friends", m_alertFriends ) && !ReadKey( pkvd, "alertable_by_friends", m_alertable )
+		&& !ReadKey( pkvd, "voicepitch", m_voicePitch ) && !ReadKey( pkvd, "provoked_state", m_provoked ) && !ReadStringKey( pkvd, "TriggerTarget", m_iszTriggerTarget )
 		&& !ReadStringKey( pkvd, "UseSentence", m_iszUse ) && !ReadStringKey( pkvd, "UnUseSentence", m_iszUnUse )
 		&& !ReadStringKey( pkvd, "RefusalSentence", m_iszDecline ))
 		BaseClass::KeyValue( pkvd );
@@ -141,6 +153,9 @@ void CTriggerConfigureMonster::Configure( CBaseMonster *pMonster )
 	if ( m_soundMask != 0 )
 		pMonster->m_iSoundMask = m_soundMask == -2 ? 0 : m_soundMask;
 
+	if ( m_grappleSize != 0 )
+		pMonster->m_iGrappleSize = m_grappleSize == -2 ? 0 : m_grappleSize;
+
 	if ( m_class != 0 )
 		pMonster->m_iClass = m_class == -2 ? 0 : m_class;
 	if ( m_bloodColor != 0 )
@@ -153,6 +168,13 @@ void CTriggerConfigureMonster::Configure( CBaseMonster *pMonster )
 	CTalkMonster *pTalker = pMonster->MyTalkMonsterPointer();
 	if ( !pTalker )
 		return;
+
+	int tolerance = pTalker->m_iTolerance;
+	ChangeValue( tolerance, m_tolerance );
+	pTalker->m_iTolerance = tolerance;
+	ChangeValue( pTalker->m_iAlertFriends, m_alertFriends );
+	ChangeValue( pTalker->m_iAlertable, m_alertable );
+	ChangeValue( pTalker->m_iCustomPitch, m_voicePitch );
 
 	if ( m_provoked < 0 )
 		pTalker->Forget( bits_MEMORY_PROVOKED | bits_MEMORY_SUSPICIOUS );

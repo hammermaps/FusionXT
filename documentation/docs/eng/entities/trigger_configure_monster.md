@@ -12,6 +12,9 @@ Changes a living monster when activated. Keys that are 0 or empty change nothing
 - **`Act out of PVS`** (`act_out_of_pvs`), **`Ignore player push`** (`ignore_push_flag`) - 1 sets the flag, -1 clears it
 - **`TriggerAltCondition`**, **`prisonerto`**, **`ignoredby`**, **`gib_policy`** - Values as in [Keys of Monsters](../monster_keys.md), -1 removes them
 - **`soundmask`** - -1 hears nothing, -2 is the usual value
+- **`freeroam`** - Wandering between the nodes, -1 is the setting of the map
+- **`size_for_grapple`** - -1 is no target, 1 small, 2 medium, 3 large, 4 fixed, -2 is the usual size
+- **`tolerance`**, **`alert_friends`**, **`alertable_by_friends`**, **`voicepitch`** - Talking allies, values as in [Keys of Monsters](../monster_keys.md), -1 is the usual value
 - **`Use sentence`**, **`Un-use sentence`**, **`Refusal sentence`** - Allies
 
-To change models, visibility or bone controllers use `env_customize`. The keys `freeroam`, `size_for_grapple` and `tolerance` of halflife-featureful aren't supported yet.
+To change models, visibility or bone controllers use `env_customize`.

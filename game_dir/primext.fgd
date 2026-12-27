@@ -494,6 +494,15 @@
 	soundmask(integer) : "Heard sounds" : 0 : "0 usual, -1 none, otherwise the sum of 1 combat, 2 world, 4 player, 8 carcass, 16 meat, 32 danger, 64 garbage. With 1024 these are removed from the usual ones"
 	minhullsize(string) : "Size, smallest corner" : "" : "-16 -16 0, empty is the usual size"
 	maxhullsize(string) : "Size, biggest corner"
+	size_for_grapple(choices) : "Size for the grapple" : 0 =
+	[
+		0 : "As usual"
+		-1 : "Not a target"
+		1 : "Small"
+		2 : "Medium"
+		3 : "Large"
+		4 : "Fixed"
+	]
 	spawnflags(Flags) = 
 	[
 		1 : "WaitTillSeen" 	: 0
@@ -9579,6 +9588,20 @@
 	UseSentence(string) : "Use sentence" : "" : "Empty doesn't change it"
 	UnUseSentence(string) : "Un-use sentence"
 	RefusalSentence(string) : "Refusal sentence"
+	size_for_grapple(choices) : "Size for the grapple" : 0 =
+	[
+		0 : "No change"
+		-2 : "Back to the usual size"
+		-1 : "Not a target"
+		1 : "Small"
+		2 : "Medium"
+		3 : "Large"
+		4 : "Fixed"
+	]
+	tolerance(integer) : "Hits of the player it forgives (0 no change, -1 usual)" : 0
+	alert_friends(integer) : "Killed: tell friends (1 always, 2 not in a fight, 3 never)" : 0
+	alertable_by_friends(integer) : "Turns against the player (1 yes, 2 no)" : 0
+	voicepitch(integer) : "Voice pitch (0 no change, -1 usual)" : 0
 ]
 
 @PointClass base(Targetname) iconsprite("sprites/fgd/trigger_impulse.spr") = trigger_impulse : "Trigger impulse"

@@ -95,6 +95,15 @@ grapple_size_t Grapple_SizeOf( CBaseEntity *entity )
 {
 	if( entity->IsPlayer( ))
 		return GRAPPLE_MEDIUM;
+	// the map goes before the template
+	if( const CBaseMonster *monster = entity->MyMonsterPointer( ))
+	{
+		if( monster->m_iGrappleSize < 0 )
+			return GRAPPLE_NOT_A_TARGET;
+		if( monster->m_iGrappleSize > 0 && monster->m_iGrappleSize <= GRAPPLE_FIXED )
+			return static_cast<grapple_size_t>( monster->m_iGrappleSize );
+	}
+
 	const int own = EntityTemplates_GrappleSize( entity );
 	if( own >= 0 )
 		return static_cast<grapple_size_t>( own );

@@ -122,6 +122,7 @@ public:
 	int		m_iPrisonerTo;	// class that neither attacks nor is attacked
 	int		m_iIgnoredBy;	// class that doesn't attack
 	int		m_iGibPolicy;	// GIB_POLICY_*
+	int		m_iGrappleSize;	// key "size_for_grapple": 0 as usual, -1 no target, otherwise grapple_size_t
 	int		m_iFreeRoam;	// FREEROAM_*, wandering between the nodes of the map
 	int		m_iActiveAlert;	// ACTIVE_ALERT_*, looks after fight sounds once it has fought
 	bool		IsActiveAfterCombat( void );
