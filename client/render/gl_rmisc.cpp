@@ -39,6 +39,7 @@ GNU General Public License for more details.
 #include "r_weather.h"
 #include "gl_foliage.h"
 #include "gl_pxwm.h"
+#include "landscape_file.h"
 
 #define DEFAULT_SMOOTHNESS			0.0f
 #define FILTER_SIZE					2
@@ -366,157 +367,50 @@ void R_LoadLandscapes( const char *filename )
 {
 	char filepath[256];
 
-	Q_snprintf( filepath, sizeof( filepath ), "maps/%s_land.txt", filename );
+	Q_snprintf( filepath, sizeof( filepath ), "maps/%s_land.json", filename );
 
-	char *afile = (char *)gEngfuncs.COM_LoadFile( filepath, 5, NULL );
+	int length = 0;
+	char *afile = (char *)gEngfuncs.COM_LoadFile( filepath, 5, &length );
 	if( !afile ) return;
 
 	ALERT( at_aiconsole, "loading %s\n", filepath );
 
-	char *pfile = afile;
-	char token[256];
-	int depth = 0;
+	std::vector<landscape_desc_t> list;
+	config::ErrorList errors;
+	ReadLandscapes( std::string_view( afile, length ), filepath, list, errors );
+	gEngfuncs.COM_FreeFile( afile );
+	for( const std::string &message : errors.Messages( ))
+		ALERT( at_error, "%s\n", message.c_str( ));
+	if( list.empty( ))
+		return;
 
-	// count materials
-	while( pfile != NULL )
-	{
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile ) break;
-
-		if( Q_strlen( token ) > 1 )
-			continue;
-
-		if( token[0] == '{' )
-		{
-			depth++;
-		}
-		else if( token[0] == '}' )
-		{
-			world->num_terrains++;
-			depth--;
-		}
-	}
-
-	if( depth > 0 ) ALERT( at_warning, "%s: EOF reached without closing brace\n", filepath );
-	if( depth < 0 ) ALERT( at_warning, "%s: EOF reached without opening brace\n", filepath );
-
+	world->num_terrains = (int)list.size();
 	world->terrains = (terrain_t *)Mem_Alloc( sizeof( terrain_t ) * world->num_terrains );
-	pfile = afile; // start real parsing
 
-	int current = 0;
-
-	while( pfile != NULL )
+	for( int current = 0; current < world->num_terrains; current++ )
 	{
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile ) break;
-
-		if( current >= world->num_terrains )
-		{
-			ALERT ( at_error, "landscape parse is overrun %d > %d\n", current, world->num_terrains );
-			break;
-		}
-
+		const landscape_desc_t &source = list[current];
 		terrain_t *terra = &world->terrains[current];
 
-		// read the landscape name
-		Q_strncpy( terra->name, token, sizeof( terra->name ));
-		terra->texScale = 1.0f;
+		Q_strncpy( terra->name, source.name.c_str(), sizeof( terra->name ));
+		Q_strncpy( terra->indexmap.name, source.indexMap.c_str(), sizeof( terra->indexmap.name ));
+		Q_strncpy( terra->indexmap.diffuse, source.diffuseMap.c_str(), sizeof( terra->indexmap.diffuse ));
+		terra->texScale = source.texScale != 0.0f ? 1.0f / bound( 0.000001f, source.texScale, 16.0f ) : 1.0f;
+		if( source.tessSize )
+			terra->tessSize = bound( 8, source.tessSize, 256 );
 
-		// read opening brace
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile ) break;
-
-		if( token[0] != '{' )
+		for( int layer = 0; layer < (int)source.layers.size(); layer++ )
 		{
-			ALERT( at_error, "found %s when expecting {\n", token );
-			break;
-		}
-
-		while( pfile != NULL )
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
+			if( layer >= MAX_LANDSCAPE_LAYERS )
 			{
-				ALERT( at_error, "EOF without closing brace\n" );
-				goto land_getout;
-			}
-
-			// description end goto next material
-			if( token[0] == '}' )
-			{
-				current++;
+				ALERT( at_error, "%s: too many layers in %s\n", filepath, terra->name );
 				break;
 			}
-			else if( !Q_stricmp( token, "indexMap" ))
-			{
-				pfile = COM_ParseFile( pfile, token );
-				if( !pfile )
-				{
-					ALERT( at_error, "hit EOF while parsing 'indexMap'\n" );
-					goto land_getout;
-				}
-
-				Q_strncpy( terra->indexmap.name, token, sizeof( terra->indexmap.name ));
-			}
-			else if( !Q_stricmp( token, "diffuseMap" ))
-			{
-				pfile = COM_ParseFile( pfile, token );
-				if( !pfile )
-				{
-					ALERT( at_error, "hit EOF while parsing 'diffuseMap'\n" );
-					goto land_getout;
-				}
-
-				Q_strncpy( terra->indexmap.diffuse, token, sizeof( terra->indexmap.diffuse ));
-			}
-			else if( !Q_strnicmp( token, "layer", 5 ))
-			{
-				int	layerNum = Q_atoi( token + 5 );
-
-				pfile = COM_ParseFile( pfile, token );
-				if( !pfile )
-				{
-					ALERT( at_error, "hit EOF while parsing 'layer'\n" );
-					goto land_getout;
-				}
-
-				if( layerNum < 0 || layerNum > ( MAX_LANDSCAPE_LAYERS - 1 ))
-				{
-					ALERT( at_error, "%s is out of range. Ignored\n", token );
-				}
-				else
-				{
-					Q_strncpy( terra->layermap.pathes[layerNum], token, sizeof( terra->layermap.pathes[0] ));
-					COM_FileBase( terra->layermap.pathes[layerNum], terra->layermap.names[layerNum] );
-				}
-
-				terra->numLayers = Q_max( terra->numLayers, layerNum + 1 );
-			}
-			else if( !Q_stricmp( token, "tessSize" ))
-			{
-				pfile = COM_ParseFile( pfile, token );
-				if( !pfile )
-				{
-					ALERT( at_error, "hit EOF while parsing 'tessSize'\n" );
-					goto land_getout;
-				}
-
-				terra->tessSize = Q_atoi( token );
-				terra->tessSize = bound( 8, terra->tessSize, 256 );
-			}
-			else if( !Q_stricmp( token, "texScale" ))
-			{
-				pfile = COM_ParseFile( pfile, token );
-				if( !pfile )
-				{
-					ALERT( at_error, "hit EOF while parsing 'texScale'\n" );
-					goto land_getout;
-				}
-
-				terra->texScale = Q_atof( token );
-				terra->texScale = 1.0 / (bound( 0.000001f, terra->texScale, 16.0f ));
-			}
-			else ALERT( at_warning, "Unknown landscape token %s\n", token );
+			if( source.layers[layer].empty( ))
+				continue;
+			Q_strncpy( terra->layermap.pathes[layer], source.layers[layer].c_str(), sizeof( terra->layermap.pathes[0] ));
+			COM_FileBase( terra->layermap.pathes[layer], terra->layermap.names[layer] );
+			terra->numLayers = layer + 1;
 		}
 
 		if( LoadHeightMap( &terra->indexmap, terra->numLayers ))
@@ -526,9 +420,7 @@ void R_LoadLandscapes( const char *filename )
 		}
 	}
 
-land_getout:
-	gEngfuncs.COM_FreeFile( afile );
-	ALERT( at_console, "%d landscapes parsed\n", current );
+	ALERT( at_console, "%d landscapes parsed\n", world->num_terrains );
 }
 
 /*

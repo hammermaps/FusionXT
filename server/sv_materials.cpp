@@ -24,6 +24,7 @@ GNU General Public License for more details.
 #include "worldformat/pxwm.h"
 #include "bsp_extdata.h"
 #include "filesystem_utils.h"
+#include "landscape_file.h"
 
 material_t	*sv_materials;
 matdesc_t	*sv_matdesc_list;
@@ -172,120 +173,45 @@ void SV_LoadLandscapes( const char *filename )
 {
 	char filepath[256];
 
-	Q_snprintf( filepath, sizeof( filepath ), "maps/%s_land.txt", filename );
+	Q_snprintf( filepath, sizeof( filepath ), "maps/%s_land.json", filename );
 
-	char *afile = (char *)LOAD_FILE( filepath, NULL );
+	int length = 0;
+	char *afile = (char *)LOAD_FILE( filepath, &length );
 	if( !afile ) return;
 
 	ALERT( at_aiconsole, "loading %s\n", filepath );
 
-	char *pfile = afile;
-	char token[256];
-	int depth = 0;
+	std::vector<landscape_desc_t> list;
+	config::ErrorList errors;
+	ReadLandscapes( std::string_view( afile, length ), filepath, list, errors );
+	FREE_FILE( afile );
+	for( const std::string &message : errors.Messages( ))
+		ALERT( at_error, "%s\n", message.c_str( ));
+	if( list.empty( ))
+		return;
 
-	// count materials
-	while( pfile != NULL )
-	{
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile ) break;
-
-		if( Q_strlen( token ) > 1 )
-			continue;
-
-		if( token[0] == '{' )
-		{
-			depth++;
-		}
-		else if( token[0] == '}' )
-		{
-			sv_numterrains++;
-			depth--;
-		}
-	}
-
-	if( depth > 0 ) ALERT( at_warning, "%s: EOF reached without closing brace\n", filepath );
-	if( depth < 0 ) ALERT( at_warning, "%s: EOF reached without opening brace\n", filepath );
-
+	sv_numterrains = (int)list.size();
 	sv_terrains = (sv_terrain_t *)Mem_Alloc( sizeof( sv_terrain_t ) * sv_numterrains );
-	pfile = afile; // start real parsing
 
-	int current = 0;
-
-	while( pfile != NULL )
+	for( int current = 0; current < sv_numterrains; current++ )
 	{
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile ) break;
-
-		if( current >= sv_numterrains )
-		{
-			ALERT ( at_error, "landscape parse is overrun %d > %d\n", current, sv_numterrains );
-			break;
-		}
-
+		const landscape_desc_t &source = list[current];
 		sv_terrain_t *terra = &sv_terrains[current];
 
-		// read the landscape name
-		Q_strncpy( terra->name, token, sizeof( terra->name ));
+		Q_strncpy( terra->name, source.name.c_str(), sizeof( terra->name ));
+		Q_strncpy( terra->indexmap.name, source.indexMap.c_str(), sizeof( terra->indexmap.name ));
 
-		// read opening brace
-		pfile = COM_ParseFile( pfile, token );
-		if( !pfile ) break;
-
-		if( token[0] != '{' )
+		for( int layer = 0; layer < (int)source.layers.size(); layer++ )
 		{
-			ALERT( at_error, "found %s when expecting {\n", token );
-			break;
-		}
-
-		while( pfile != NULL )
-		{
-			pfile = COM_ParseFile( pfile, token );
-			if( !pfile )
+			if( layer >= MAX_LANDSCAPE_LAYERS )
 			{
-				ALERT( at_error, "EOF without closing brace\n" );
-				goto land_getout;
-			}
-
-			// description end goto next material
-			if( token[0] == '}' )
-			{
-				current++;
+				ALERT( at_error, "%s: too many layers in %s\n", filepath, terra->name );
 				break;
 			}
-			else if( !Q_stricmp( token, "indexMap" ))
-			{
-				pfile = COM_ParseFile( pfile, token );
-				if( !pfile )
-				{
-					ALERT( at_error, "hit EOF while parsing 'indexMap'\n" );
-					goto land_getout;
-				}
-
-				Q_strncpy( terra->indexmap.name, token, sizeof( terra->indexmap.name ));
-			}
-			else if( !Q_strnicmp( token, "layer", 5 ))
-			{
-				int	layerNum = Q_atoi( token + 5 );
-
-				pfile = COM_ParseFile( pfile, token );
-				if( !pfile )
-				{
-					ALERT( at_error, "hit EOF while parsing 'layer'\n" );
-					goto land_getout;
-				}
-
-				if( layerNum < 0 || layerNum > ( MAX_LANDSCAPE_LAYERS - 1 ))
-				{
-					ALERT( at_error, "%s is out of range. Ignored\n", token );
-				}
-				else
-				{
-					COM_FileBase( token, terra->layermap.names[layerNum] );
-				}
-
-				terra->numLayers = Q_max( terra->numLayers, layerNum + 1 );
-			}
-			else continue; // skip all other tokens on server-side
+			if( source.layers[layer].empty( ))
+				continue;
+			COM_FileBase( source.layers[layer].c_str(), terra->layermap.names[layer] );
+			terra->numLayers = layer + 1;
 		}
 
 		if( LoadHeightMap( &terra->indexmap, terra->numLayers ))
@@ -295,9 +221,7 @@ void SV_LoadLandscapes( const char *filename )
 		}
 	}
 
-land_getout:
-	FREE_FILE( afile );
-	ALERT( at_console, "server: %d landscapes parsed\n", current );
+	ALERT( at_console, "server: %d landscapes parsed\n", sv_numterrains );
 }
 
 /*

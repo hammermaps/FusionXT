@@ -1,0 +1,78 @@
+// vegetation of cold_start.map, belongs next to the compiled map in maps/
+{
+	"profiles": {
+		"wasteland": [
+			{
+				"model": "models/desert_hd/grass_small.mdl",
+				"density": 60,
+				"minScale": 0.6,
+				"maxScale": 1.2,
+				"seed": 21,
+				"groups": 420
+			},
+			{
+				"model": "models/desert_hd/grass_big.mdl",
+				"density": 18,
+				"minScale": 0.6,
+				"maxScale": 1,
+				"seed": 24,
+				"groups": 380
+			},
+			{
+				"model": "models/desert_hd/scrub_low.mdl",
+				"density": 3,
+				"minScale": 0.6,
+				"maxScale": 1.1,
+				"seed": 25,
+				"groups": 700
+			},
+			{
+				"model": "models/desert_hd/scrub_high.mdl",
+				"density": 1,
+				"minScale": 0.6,
+				"maxScale": 1,
+				"seed": 26,
+				"groups": 800
+			},
+			{
+				"model": "models/desert_hd/thornbush.mdl",
+				"density": 1,
+				"minScale": 0.5,
+				"maxScale": 1,
+				"seed": 22,
+				"groups": 900
+			},
+			{
+				"model": "models/desert_hd/yucca.mdl",
+				"density": 0.5,
+				"minScale": 0.7,
+				"maxScale": 1.1,
+				"seed": 27
+			},
+			{
+				"model": "models/desert_hd/prickly_pear.mdl",
+				"density": 0.4,
+				"minScale": 0.6,
+				"maxScale": 1.1,
+				"seed": 28
+			},
+			{
+				"model": "models/desert_hd/pebbles.mdl",
+				"density": 10,
+				"minScale": 0.5,
+				"maxScale": 1.2,
+				"seed": 29,
+				"groups": 300
+			}
+		]
+	},
+	"textures": {
+		"CS_ROCK": {
+			"profile": "wasteland"
+		},
+		"CS_RUBBLE": {
+			"profile": "wasteland",
+			"factor": 0.15
+		}
+	}
+}

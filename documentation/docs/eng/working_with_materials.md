@@ -206,7 +206,21 @@ PrimeXT supports multi-layer terrain blending. A single brush face can have up t
 ### Setup
 
 1. **Heightmap image** — a grayscale `.tga` named `maps/mapname_heightmap.tga`
-2. **Layer definitions** — a text file `maps/mapname_land.txt` that assigns textures and physical materials to height values
+2. **Layer definitions** — a file `maps/mapname_land.json` that assigns textures and physical materials to height values:
+
+```json
+{
+	"landscapes": {
+		"desert": {
+			"indexMap": "maps/mymap_heightmap.tga",
+			"layers": [ "textures/sand", "textures/rock" ],
+			"tessSize": 64,
+			"texScale": 1.0
+		}
+	}
+}
+```
+
 3. Each layer can have its own physical material (footstep sounds, impact effects, etc.)
 
 The engine samples the heightmap at the contact point to determine which layer is active, then uses that layer's physical material for sound and decal effects.

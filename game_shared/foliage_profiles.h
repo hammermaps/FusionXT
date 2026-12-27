@@ -5,20 +5,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 #pragma once
-#include <stringlib.h>
+#include "config_file.h"
+#include <rapidjson/document.h>
 #include <map>
 #include <string>
 #include <vector>
 
-// Reads scripts/foliage.txt and maps/<map>_foliage.txt, the second one adds to the
+// Reads scripts/foliage.json and maps/<map>_foliage.json, the second one adds to the
 // first one and wins. The renderer places the plants, the server only needs the models.
 //
-//   profile <name>
-//   {
-//       <model> <density> [smallest scale] [largest scale] [seed] [size of the groups]
-//       include <profile> [factor of the density]
-//   }
-//   texture <texture> <profile|none> [factor of the density]
+//   { "profiles": { "<name>": [ { "model": "...", "density": 260, "minScale": 0.7, "maxScale": 1.4,
+//                                 "seed": 10, "groups": 900 }, { "include": "<profile>", "factor": 0.5 } ] },
+//     "textures": { "<texture>": { "profile": "<name or none>", "factor": 1 } } }
+//
+// density: plants per 1024 x 1024 units, groups: size of the groups in units, 0 is an even spread
 class CFoliageProfiles
 {
 public:
@@ -42,27 +42,81 @@ public:
 
 	std::vector<texture_t>	textures;
 
-	// returns an empty string or what is wrong
-	std::string Parse( char *data )
+	// adds the profiles and textures of one file, later ones win; false: the file does not fit the schema
+	bool Parse( std::string_view text, std::string_view fileName, config::ErrorList &errors )
 	{
-		char token[1024];
-		std::vector<std::string> words;
+		static const char *schema = R"({
+			"type": "object",
+			"properties": {
+				"profiles": { "type": "object", "additionalProperties": { "type": "array", "items": {
+					"type": "object",
+					"properties": {
+						"model": { "type": "string" }, "include": { "type": "string" }, "factor": { "type": "number" },
+						"density": { "type": "number" }, "minScale": { "type": "number" }, "maxScale": { "type": "number" },
+						"seed": { "type": "integer" }, "groups": { "type": "number" }
+					},
+					"additionalProperties": false
+				} } },
+				"textures": { "type": "object", "additionalProperties": {
+					"type": "object",
+					"properties": { "profile": { "type": "string" }, "factor": { "type": "number" } },
+					"required": [ "profile" ],
+					"additionalProperties": false
+				} }
+			},
+			"additionalProperties": false
+		})";
 
-		while(( data = COM_ParseFile( data, token )) != NULL )
+		rapidjson::Document document;
+		if( !config::ParseJson( document, text, schema, fileName, errors ))
+			return false;
+
+		if( document.HasMember( "profiles" ))
 		{
-			const std::string command = token;
-			data = ReadLine( data, words );
+			for( const auto &profile : document["profiles"].GetObject( ))
+			{
+				std::vector<plant_t> &plants = m_profiles[Lower( profile.name.GetString( ))];
+				plants.clear();
+				for( const auto &source : profile.value.GetArray( ))
+				{
+					plant_t plant;
+					if( source.HasMember( "include" ))
+					{
+						plant.include = true;
+						plant.model = Lower( source["include"].GetString( ));
+						plant.density = Number( source, "factor", 1.0f );
+					}
+					else if( source.HasMember( "model" ))
+					{
+						plant.model = source["model"].GetString();
+						plant.density = Number( source, "density", 1.0f );
+						plant.minScale = Number( source, "minScale", 1.0f );
+						plant.maxScale = Number( source, "maxScale", plant.minScale );
+						plant.seed = source.HasMember( "seed" ) ? source["seed"].GetInt() : int( plants.size() + 1 );
+						plant.groups = Number( source, "groups", 0.0f );
+					}
+					else
+					{
+						errors.Add( fileName, 0, std::string( profile.name.GetString( )) + ": a plant needs \"model\" or \"include\"" );
+						continue;
+					}
+					plants.push_back( plant );
+				}
+			}
+		}
 
-			if( !Q_stricmp( command.c_str(), "texture" ) && words.size() >= 2 )
+		if( document.HasMember( "textures" ))
+		{
+			for( const auto &source : document["textures"].GetObject( ))
 			{
 				texture_t entry;
-				entry.name = words[0];
-				entry.profile = Lower( words[1] );
-				entry.density = Number( words, 2, 1.0f );
+				entry.name = source.name.GetString();
+				entry.profile = Lower( source.value["profile"].GetString( ));
+				entry.density = Number( source.value, "factor", 1.0f );
 				bool known = false;
 				for( texture_t &other : textures )
 				{
-					if( Q_stricmp( other.name.c_str(), entry.name.c_str( )))
+					if( Lower( other.name ) != Lower( entry.name ))
 						continue;
 					other = entry;
 					known = true;
@@ -70,46 +124,8 @@ public:
 				if( !known )
 					textures.push_back( entry );
 			}
-			else if( !Q_stricmp( command.c_str(), "profile" ) && !words.empty( ))
-			{
-				std::vector<plant_t> &plants = m_profiles[Lower( words[0] )];
-				plants.clear();
-
-				if( words.size() < 2 || words[1] != "{" )
-				{
-					if(( data = COM_ParseFile( data, token )) == NULL || token[0] != '{' )
-						return "profile " + words[0] + " has no {";
-				}
-				while( true )
-				{
-					if(( data = COM_ParseFile( data, token )) == NULL )
-						return "profile without }";
-					if( token[0] == '}' )
-						break;
-
-					plant_t plant;
-					plant.model = token;
-					data = ReadLine( data, words );
-					if( !Q_stricmp( token, "include" ) && !words.empty( ))
-					{
-						plant.include = true;
-						plant.model = Lower( words[0] );
-						plant.density = Number( words, 1, 1.0f );
-					}
-					else
-					{
-						plant.density = Number( words, 0, 1.0f );
-						plant.minScale = Number( words, 1, 1.0f );
-						plant.maxScale = Number( words, 2, plant.minScale );
-						plant.seed = (int)Number( words, 3, float( plants.size() + 1 ));
-						plant.groups = Number( words, 4, 0.0f );
-					}
-					plants.push_back( plant );
-				}
-			}
-			else return "unknown line \"" + command + "\"";
 		}
-		return "";
+		return true;
 	}
 
 	// all plants of a profile, false if it doesn't exist
@@ -169,24 +185,9 @@ private:
 		return text;
 	}
 
-	static float Number( const std::vector<std::string> &words, size_t num, float value )
+	static float Number( const rapidjson::Value &object, const char *key, float value )
 	{
-		return num < words.size() ? Q_atof( words[num].c_str( )) : value;
-	}
-
-	static char *ReadLine( char *data, std::vector<std::string> &words )
-	{
-		char token[1024];
-		words.clear();
-		while( data )
-		{
-			char *next = COM_ParseLine( data, token );
-			if( !next || !token[0] )
-				return next ? next : data;
-			words.push_back( token );
-			data = next;
-		}
-		return data;
+		return object.HasMember( key ) ? object[key].GetFloat() : value;
 	}
 
 	std::map<std::string, std::vector<plant_t>> m_profiles;

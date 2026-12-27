@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Converts text data of Half-Life and its mods into the JSON files of PrimeXT.
 
-  txt_to_json.py <materials|liquids|grass|decals|particles> <file.txt> [file.json]
+  txt_to_json.py <materials|liquids|grass|decals|particles|landscapes|foliage> <file.txt> [file.json]
 """
 import json
 import re
@@ -103,7 +103,59 @@ def particles(text):
 	return {'effects': effects}
 
 
-CONVERTERS = {'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
+def landscapes(text):
+	result = {}
+	for names, lines in blocks(text):
+		entry, layers = {}, {}
+		for key, *values in lines:
+			if key.lower().startswith('layer'):
+				layers[int(key[5:] or 0)] = values[0]
+			elif key.lower() in ('tesssize', 'texscale'):
+				entry['tessSize' if key.lower() == 'tesssize' else 'texScale'] = number(values[0])
+			else:
+				entry['indexMap' if key.lower() == 'indexmap' else 'diffuseMap'] = values[0]
+		if layers:
+			entry['layers'] = [layers.get(i, '') for i in range(max(layers) + 1)]
+		result[names[-1]] = entry
+	return {'landscapes': result}
+
+
+def foliage(text):
+	profiles, textures = {}, {}
+	current, pending = None, None
+	for line in text.splitlines():
+		words = line.split('//')[0].replace('{', ' { ').replace('}', ' } ').split()
+		if not words:
+			continue
+		if current is not None:
+			if words[0] == '}':
+				current = None
+			elif words[0] == 'include':
+				entry = {'include': words[1]}
+				if len(words) > 2:
+					entry['factor'] = number(words[2])
+				current.append(entry)
+			elif words[0] != '{':
+				entry = {'model': words[0]}
+				for key, value in zip(('density', 'minScale', 'maxScale', 'seed', 'groups'), words[1:]):
+					entry[key] = number(value)
+				current.append(entry)
+		elif words[0] == 'profile':
+			current = profiles[words[1].lower()] = []
+		elif words[0] == 'texture':
+			entry = {'profile': words[2]}
+			if len(words) > 3:
+				entry['factor'] = number(words[3])
+			textures[words[1]] = entry
+	result = {}
+	if profiles:
+		result['profiles'] = profiles
+	if textures:
+		result['textures'] = textures
+	return result
+
+
+CONVERTERS = {'landscapes': landscapes, 'foliage': foliage, 'materials': materials, 'liquids': liquids, 'grass': grass, 'decals': decals, 'particles': particles}
 
 
 def main():

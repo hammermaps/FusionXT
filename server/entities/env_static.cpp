@@ -58,15 +58,17 @@ models that the renderer scatters over textures, see R_ScatterFoliage in gl_foli
 */
 void UTIL_PrecacheFoliage( void )
 {
-	const std::string names[2] = { "scripts/foliage.txt", std::string( "maps/" ) + STRING( gpGlobals->mapname ) + "_foliage.txt" };
+	const std::string names[2] = { "scripts/foliage.json", std::string( "maps/" ) + STRING( gpGlobals->mapname ) + "_foliage.json" };
 	CFoliageProfiles profiles;
 
 	for( const std::string &name : names )
 	{
-		char *file = (char *)LOAD_FILE( name.c_str(), NULL );
+		int length = 0;
+		char *file = (char *)LOAD_FILE( name.c_str(), &length );
 		if( !file )
 			continue;
-		profiles.Parse( file );	// the client reports errors
+		config::ErrorList errors;	// the client reports them
+		profiles.Parse( std::string_view( file, length ), name, errors );
 		FREE_FILE( file );
 	}
 

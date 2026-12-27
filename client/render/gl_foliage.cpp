@@ -43,7 +43,7 @@ extern engine_studio_api_t IEngineStudio;
 #define FOLIAGE_LOD_BLEND	0.15f	// share of a level where it changes to the next one
 #define FOLIAGE_MAX_LODS	4		// meshes of one model, the flat image comes on top
 #define FOLIAGE_MAX_PLANTS	200000
-#define FOLIAGE_AREA	( 1024.0f * 1024.0f )	// the density in foliage.txt counts plants per this area
+#define FOLIAGE_AREA	( 1024.0f * 1024.0f )	// the density in foliage.json counts plants per this area
 
 // must match foliage.h
 #define FOLIAGE_VIEWS	16
@@ -682,18 +682,20 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 
 	char map[64];
 	COM_FileBase( worldmodel->name, map );
-	const std::string files[2] = { "scripts/foliage.txt", std::string( "maps/" ) + map + "_foliage.txt" };
+	const std::string files[2] = { "scripts/foliage.json", std::string( "maps/" ) + map + "_foliage.json" };
 	CFoliageProfiles profiles;
+	config::ErrorList errors;
 	for( const std::string &name : files )
 	{
-		char *file = (char *)gEngfuncs.COM_LoadFile( (char *)name.c_str(), 5, NULL );
+		int length = 0;
+		char *file = (char *)gEngfuncs.COM_LoadFile( (char *)name.c_str(), 5, &length );
 		if( !file )
 			continue;
-		const std::string error = profiles.Parse( file );
-		if( !error.empty( ))
-			ALERT( at_warning, "%s: %s\n", name.c_str(), error.c_str( ));
+		profiles.Parse( std::string_view( file, length ), name, errors );
 		gEngfuncs.COM_FreeFile( file );
 	}
+	for( const std::string &message : errors.Messages( ))
+		ALERT( at_warning, "%s\n", message.c_str( ));
 
 	const char *wanted = r_foliage_profile->string;
 	struct job_t { std::string texture; CFoliageProfiles::plant_t plant; };
