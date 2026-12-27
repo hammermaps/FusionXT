@@ -3012,6 +3012,18 @@ BOOL IsSpawnPointValid( CBaseEntity *pPlayer, CBaseEntity *pSpot )
 }
 
 
+// whether another player lives where this one would appear
+static bool IsSpawnPointOccupied( CBaseEntity *pPlayer, CBaseEntity *pSpot )
+{
+	CBaseEntity *ent = NULL;
+	while(( ent = UTIL_FindEntityInSphere( ent, pSpot->GetAbsOrigin(), 64 )) != NULL )
+	{
+		if( ent->IsPlayer() && ent != pPlayer && ent->IsAlive( ))
+			return true;
+	}
+	return false;
+}
+
 DLL_GLOBAL CBaseEntity	*g_pLastSpawn;
 
 /*
@@ -3033,13 +3045,26 @@ edict_t *EntSelectSpawnPoint( CBaseEntity *pPlayer )
 // choose a info_player_deathmatch point
 	if (g_pGameRules->IsCoOp())
 	{
-		pSpot = UTIL_FindEntityByClassname( g_pLastSpawn, "info_player_coop");
-		if ( !FNullEnt(pSpot) )
+		// the next one on which nobody stands, all used once: from the first one again
+		CBaseEntity *pNext = UTIL_FindEntityByClassname( g_pLastSpawn, "info_player_coop" );
+		if ( FNullEnt( pNext ))
+			pNext = UTIL_FindEntityByClassname( NULL, "info_player_coop" );
+
+		if ( !FNullEnt( pNext ))
+		{
+			pSpot = pNext;
+			do
+			{
+				if ( !IsSpawnPointOccupied( pPlayer, pSpot ))
+					goto ReturnSpot;
+				pSpot = UTIL_FindEntityByClassname( pSpot, "info_player_coop" );
+				if ( FNullEnt( pSpot ))
+					pSpot = UTIL_FindEntityByClassname( NULL, "info_player_coop" );
+			} while ( pSpot != pNext );
+
+			pSpot = pNext;	// all of them are taken
 			goto ReturnSpot;
-		// all used once: from the first one again
-		pSpot = UTIL_FindEntityByClassname( NULL, "info_player_coop");
-		if ( !FNullEnt(pSpot) )
-			goto ReturnSpot;
+		}
 		pSpot = UTIL_FindEntityByClassname( g_pLastSpawn, "info_player_start");
 		if ( !FNullEnt(pSpot) ) 
 			goto ReturnSpot;

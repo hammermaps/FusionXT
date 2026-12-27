@@ -51,6 +51,10 @@ DECLARE_HUDMESSAGE( StudioDecal );
 DECLARE_HUDMESSAGE( SetupBones );
 DECLARE_HUDMESSAGE( PostFxSettings );
 
+// sent by the multiplayer rules, the HUD has no place which shows them
+static int __MsgFunc_ServerName( const char *pszName, int iSize, void *pbuf ) { return 1; }
+static int __MsgFunc_TeamNames( const char *pszName, int iSize, void *pbuf ) { return 1; }
+
 int CHud :: InitHUDMessages( void )
 {
 	HOOK_MESSAGE( Logo );
@@ -74,6 +78,8 @@ int CHud :: InitHUDMessages( void )
 	HOOK_MESSAGE( StudioDecal );
 	HOOK_MESSAGE( SetupBones );
 	HOOK_MESSAGE( PostFxSettings );
+	HOOK_MESSAGE( ServerName );
+	HOOK_MESSAGE( TeamNames );
 
 	m_iFOV = 0;
 	
