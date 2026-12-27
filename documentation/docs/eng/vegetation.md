@@ -45,6 +45,8 @@ A preset is a mix of plants in its own file, `scripts/foliage/<name>.json`. It h
 - `r_foliage_preset <name>` loads another one in the game, `r_foliage_preset ""` returns to the choice of the map. The setting isn't saved.
 - `r_foliage_presets` lists the files.
 
+The tool [pxfoliage](./tools/pxfoliage.md) edits presets and profiles with a preview.
+
 The examples are `spring`, `autumn` and `drought`. A new file needs a restart of the map, so that the server loads its models.
 
 ## Trying profiles in the game

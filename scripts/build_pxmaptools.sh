@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build pxterrain and pxmap2mdl (utils/pxmaptools, .NET 10) into build/pxmaptools.
+# Build pxterrain, pxmap2mdl and pxfoliage (utils/pxmaptools, .NET 10) into build/pxmaptools.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,7 +15,7 @@ export DOTNET_NOLOGO=1
 
 # global.json is looked up from the working directory
 cd "$ROOT/utils/pxmaptools"
-for project in Terrain/PxTerrain.csproj Map2Mdl/PxMap2Mdl.csproj; do
+for project in Terrain/PxTerrain.csproj Map2Mdl/PxMap2Mdl.csproj Foliage/PxFoliage.csproj; do
 	dotnet publish "$project" -c "${PXMAPTOOLS_CONFIG:-Release}" --self-contained false -p:UseSharedCompilation=false -o "$OUTPUT"
 done
 echo "pxmaptools: $OUTPUT"
