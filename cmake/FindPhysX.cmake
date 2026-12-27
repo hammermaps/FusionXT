@@ -1,11 +1,7 @@
 include(FindPackageHandleStandardArgs)
 include(SelectLibraryConfigurations)
 
-if(CMAKE_SIZEOF_VOID_P EQUAL "8")
-    set(_PHYSX_LIBRARY_SUFFIX "64")
-else()
-    set(_PHYSX_LIBRARY_SUFFIX "32")
-endif()
+set(_PHYSX_LIBRARY_SUFFIX "64")
 
 set(_PHYSX_COMMON_LIBRARY_NAMES
     PhysXCommon
@@ -92,11 +88,7 @@ endforeach()
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     if(MSVC)
         set(_PHYSX_BIN_DIR "win.")
-        if(CMAKE_SIZEOF_VOID_P EQUAL "8")
-            string(APPEND _PHYSX_BIN_DIR "x86_64.")
-        else()
-            string(APPEND _PHYSX_BIN_DIR "x86.")
-        endif()
+        string(APPEND _PHYSX_BIN_DIR "x86_64.")
         string(APPEND _PHYSX_BIN_DIR "vc${MSVC_TOOLSET_VERSION}.mt")
     endif()
 
@@ -280,15 +272,15 @@ find_package_handle_standard_args(PhysX
                                                 PHYSX_PVD_LIBRARY
                                                 PHYSX_INCLUDE_DIR
                                                 PHYSX_FOUNDATION_INCLUDE_DIR
-                                  REASON_FAILURE_MESSAGE "Make sure that PhysX 4.1.x (or 5.x with ENABLE_PHYSX5) is available"
+                                  REASON_FAILURE_MESSAGE "Make sure that PhysX 5.x is available"
 )
 
 if(PhysX_FOUND AND NOT TARGET PhysX::PhysX)
     add_library(PhysX::PhysX INTERFACE IMPORTED)
     set(_PHYSX_PARTS PhysX::Vehicle PhysX::Extensions PhysX::Physics
         PhysX::PVD PhysX::Cooking PhysX::Common PhysX::Foundation)
-    if(ENABLE_PHYSX5 AND UNIX AND NOT APPLE)
-        # the static libraries of PhysX 5 need each other in both directions
+    if(UNIX AND NOT APPLE)
+        # the static libraries of PhysX need each other in both directions
         string(REPLACE ";" "," _PHYSX_PARTS "${_PHYSX_PARTS}")
         set(_PHYSX_PARTS "$<LINK_GROUP:RESCAN,${_PHYSX_PARTS}>")
     endif()

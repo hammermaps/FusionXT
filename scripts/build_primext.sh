@@ -40,12 +40,6 @@ fi
 if [ "${ENABLE_TRACY_PROFILER:-0}" = "1" ] || [ "${ENABLE_TRACY_PROFILER:-0}" = "ON" ]; then
 	cmake_args+=("-DENABLE_TRACY_PROFILER=ON")
 fi
-# unset keeps what the build folder was configured with
-case "${ENABLE_PHYSX5:-}" in
-	1|ON) cmake_args+=("-DENABLE_PHYSX5=ON") ;;
-	0|OFF) cmake_args+=("-DENABLE_PHYSX5=OFF") ;;
-esac
-
 cmake -E make_directory build
 cd build
 cmake "${cmake_args[@]}"

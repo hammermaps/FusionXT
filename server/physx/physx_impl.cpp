@@ -33,9 +33,6 @@ GNU General Public License for more details.
 #include "error_stream.h"
 #include "event_handler.h"
 #include "holdable_item_controller.h"
-#ifndef PRIMEXT_PHYSX5
-#include "assert_handler.h"
-#endif
 #include "debug_renderer.h"
 #include "contact_modify_callback.h"
 #include "collision_filter_data.h"
@@ -165,19 +162,12 @@ void CPhysicPhysX :: InitPhysic( void )
 		return;
 	}
 
-#ifdef PRIMEXT_PHYSX5
 	m_pCooking = new CCooking(PxCookingParams(scale));
-#else
-	m_pCooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_pFoundation, PxCookingParams(scale));
-#endif
 	if (!m_pCooking)
 	{
 		ALERT( at_warning, "InitPhysic: failed to initalize cooking library\n" );
 	}
 
-#ifndef PRIMEXT_PHYSX5
-	PxSetAssertHandler(m_assertHandler);
-#endif
 	if (!PxInitExtensions(*m_pPhysics, m_pVisualDebugger)) {
 		ALERT( at_warning, "InitPhysic: failed to initalize extensions\n" );
 	}

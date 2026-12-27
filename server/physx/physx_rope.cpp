@@ -75,10 +75,6 @@ int CPhysicPhysX::CreateRope( const Vector *points, const Vector *velocities, co
 		PxSphericalJoint *pJoint = PxSphericalJointCreate( *m_pPhysics, pParent, parentFrame, pBody, PxTransform( PxVec3( -half, 0.0f, 0.0f )));
 		if( pJoint )
 		{
-#ifndef PRIMEXT_PHYSX5
-			pJoint->setConstraintFlag( PxConstraintFlag::ePROJECTION, true );
-			pJoint->setProjectionLinearTolerance( 1.0f );
-#endif
 			rope.joints.push_back( pJoint );
 		}
 

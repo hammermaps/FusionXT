@@ -5,8 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <PxPhysicsAPI.h>
 
-#ifdef PRIMEXT_PHYSX5
-// PhysX 5 cooks with free functions, this keeps the interface of 4.1
+// PhysX cooks with free functions, this holds the parameters for them
 class CCooking
 {
 public:
@@ -32,6 +31,3 @@ public:
 private:
 	physx::PxCookingParams m_params;
 };
-#else
-using CCooking = physx::PxCooking;
-#endif

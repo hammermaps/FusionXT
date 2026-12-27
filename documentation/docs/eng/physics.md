@@ -25,27 +25,8 @@ description: "What PhysX moves in PrimeXT-GM and how to switch it on."
 
 ## PhysX version
 
-The build uses PhysX 4.1. PhysX 5.5 can be chosen instead:
+The build uses PhysX 5.5 from the port of vcpkg (`external/vcpkg/ports/physx`), on 64 bit only. The port also
+downloads NVIDIA's GPU binaries, which are not used. CMake 3.24 or newer is needed.
 
-```sh
-ENABLE_PHYSX5=1 scripts/build_primext.sh   # or -DENABLE_PHYSX5=ON
-ENABLE_PHYSX5=0 scripts/build_primext.sh   # back to 4.1
-```
-
-| | PhysX 4.1 (default) | PhysX 5.5 |
-|---|---|---|
-| Platforms | all which build with PhysX | 64 bit desktop only, tested on Linux x64 |
-| vcpkg port | `vcpkg_ports/physx` | `external/vcpkg/ports/physx`, downloads NVIDIA's GPU binaries which are not used |
-| Ropes | joints with projection | PhysX 5 has no projection |
-
-Cooked collision meshes in `cache/` of one version are rejected by the other one and built again on the next load
-("Deprecated mesh cooking format" in the console, once per model).
-
-Time of one physics step with falling boxes (release build, i.e. `RelWithDebInfo`, two runs each):
-
-| Boxes | PhysX 4.1 | PhysX 5.5 |
-|---|---|---|
-| about 60 | 0.05 ms | 0.04 ms |
-| about 200 | 0.42 and 0.54 ms | 0.36 and 0.38 ms |
-
-At 60 steps a second both are small against a frame.
+Collision meshes in `cache/` which an older version of the game has cooked with PhysX 4.1 are rejected and built
+again on the next load ("Deprecated mesh cooking format" in the console, once per model).

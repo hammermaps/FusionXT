@@ -20,9 +20,6 @@ GNU General Public License for more details.
 #include "cbase.h"
 #include "io_streams.h"
 #include "error_stream.h"
-#ifndef PRIMEXT_PHYSX5
-#include "assert_handler.h"
-#endif
 #include "clipfile.h"
 #include "filesystem_utils.h"
 
@@ -202,9 +199,6 @@ private:
 
 	char p_speeds_msg[1024];	// debug message
 
-#ifndef PRIMEXT_PHYSX5
-	AssertHandler m_assertHandler;
-#endif
 	ErrorCallback m_errorCallback;
 	std::unique_ptr<DebugRenderer> m_debugRenderer;
 	std::unique_ptr<EventHandler> m_eventHandler;

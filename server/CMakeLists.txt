@@ -124,10 +124,6 @@ if(ENABLE_PHYSX)
 		"physx/io_streams.cpp"
 		"physx/error_stream.cpp"
 	)
-	# PhysX 5 has no assert handler anymore
-	if(NOT ENABLE_PHYSX5)
-		list(APPEND SVDLL_SOURCES "physx/assert_handler.cpp")
-	endif()
 endif()
 
 file(GLOB ENTITIES_SOURCES "entities/*.cpp")

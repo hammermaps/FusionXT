@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.19)
+cmake_minimum_required(VERSION 3.24)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/")
 
@@ -11,11 +11,6 @@ option(BUILD_SERVER "Build server library" ON)
 option(BUILD_UTILS "Build developer utilities (map/models compilers, etc.)" ON)
 option(BUILD_GAME_LAUNCHER "Build game launcher executable" ON)
 option(ENABLE_PHYSX "Enable PhysX support" ON)
-# PhysX 5 exists for 64 bit desktop only, the other targets stay on 4.1
-option(ENABLE_PHYSX5 "Build with PhysX 5 instead of 4.1" OFF)
-if(ENABLE_PHYSX5)
-	add_compile_definitions(PRIMEXT_PHYSX5)
-endif()
 option(ENABLE_ASAN "Enable AddressSanitizer globally" OFF)
 option(ENABLE_STATIC_CRT_LINKING "Enable static runtime linking for project targets" ON)
 option(ENABLE_TRACY_PROFILER "Enable Tracy profiler integration" OFF)

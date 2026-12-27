@@ -55,22 +55,5 @@ else()
 	set(CMAKE_TOOLCHAIN_FILE "${VCPKG_INSTANCE_PATH}")
 endif()
 
-# setup directories for overlay triplets and ports
-# the paths found for one version of PhysX are wrong for the other one
-if(NOT "${ENABLE_PHYSX5}" STREQUAL "${PRIMEXT_PHYSX_CONFIGURED}")
-	get_cmake_property(_CACHED CACHE_VARIABLES)
-	foreach(_NAME IN LISTS _CACHED)
-		if(_NAME MATCHES "^PHYSX_")
-			unset(${_NAME} CACHE)
-		endif()
-	endforeach()
-	set(PRIMEXT_PHYSX_CONFIGURED "${ENABLE_PHYSX5}" CACHE INTERNAL "version of PhysX the paths belong to")
-endif()
-
-if(ENABLE_PHYSX5)
-	# the port of vcpkg itself, an overlay goes before the version of the manifest
-	set(VCPKG_OVERLAY_PORTS "${CMAKE_SOURCE_DIR}/external/vcpkg/ports/physx")
-else()
-	set(VCPKG_OVERLAY_PORTS "${CMAKE_SOURCE_DIR}/vcpkg_ports")
-endif()
+# setup directory for overlay triplets
 set(VCPKG_OVERLAY_TRIPLETS "${CMAKE_SOURCE_DIR}/vcpkg_triplets")
