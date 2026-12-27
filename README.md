@@ -1,94 +1,98 @@
-# PrimeXT
-[![Discord](https://img.shields.io/discord/824538989616824350)](https://discord.gg/BxQUMUescJ)
-![GitHub Workflow Status (branch)](https://img.shields.io/github/actions/workflow/status/SNMetamorph/PrimeXT/nightly-builds.yml?branch=master)
-![GitHub release (by tag)](https://img.shields.io/github/downloads/SNMetamorph/PrimeXT/total)
-![GitHub repo size](https://img.shields.io/github/repo-size/SNMetamorph/PrimeXT)
-![GitHub commit activity](https://img.shields.io/github/commit-activity/m/SNMetamorph/PrimeXT)
+# PrimeXT-GM 1.0 Beta
 
-[![ModDB Rating](https://button.moddb.com/popularity/medium/mods/56077.png)](https://www.moddb.com/mods/primext)
+PrimeXT-GM is a fork of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), the modernized toolkit for the Xash3D FWGS
+engine with PhysX physics and an improved renderer. PrimeXT is based on XashXT and Spirit of Half-Life. The fork uses its
+own engine branch ([xash3d-fwgs-gm](https://github.com/hammermaps/xash3d-fwgs-gm)) and is a development version: saved
+games, own file formats and the network protocol may change.
 
-Modernized toolkit for Xash3D FWGS engine, with extended physics, improved graphics and a lot of other new features for mod-makers. Based on XashXT and Spirit Of Half-Life and includes features and entities from it.
+## What the fork adds
 
-## Features, brief overview
-- HDR rendering support
-- Parallax-corrected cubemaps
-- Physically based rendering support (in progress)
-- Dynamic lighting with shadow mapping (omnidirectional, cascaded, etc.)
-- Normal mapping, parallax mapping support
-- Advanced post-processing: bloom, depth-of-field, color correction, SSAO
-- PhysX engine integration
-- Eliminated many of limits that were presented in GoldSrc and vanilla Xash3D
+The full list with a page per topic: [Features](documentation/docs/eng/features.md).
 
-## Projects that are based on PrimeXT
-- [Ionization](https://www.moddb.com/mods/ionization)
-- [Half-Life: History of Kumertau](https://www.moddb.com/mods/half-life-history-of-kumertau)
-- ["Zemlya Rodnaya" in Novy Urengoy](https://www.moddb.com/mods/school-2-in-novy-urengoy-recreated-on-xash3d)
-- [Metro 2031: Last Chance](https://www.moddb.com/mods/metro-2031-last-chance)
+**Maps and compilers**
+- [PXWM](documentation/docs/eng/pxwm_maps.md), a map format for large worlds: cells with visibility, streamed light,
+  textures and geometry, 4096 light styles
+- [Round shapes](documentation/docs/eng/round_shapes.md), finer curves, LZ4 packed maps
+- Higher [limits](documentation/docs/eng/engine_limits.md): 32768 entities, 16384 models, 128 weapons,
+  127 kinds of ammunition, 4096 sequences per model
 
-## Development goals
-At this time, project in primal state: it somehow works, but there are a lot of things to fix or implement next. You can discuss with community members and ask questions in our [Discord](https://discord.gg/BxQUMUescJ) server.
+**Picture** ([lighting and rendering](documentation/docs/eng/rendering.md))
+- HDR light maps, light probes and vertex light
+- One pipeline for BSP30 and PXWM, light and shadow budgets, shadows of moving objects, quality menu
+- [Vegetation](documentation/docs/eng/vegetation.md), coloured [liquids](documentation/docs/eng/liquids.md),
+  [fog](documentation/docs/eng/fog.md), seamless sky, clouds; the sky hides what is behind it
+- [Weather](documentation/docs/eng/weather.md): rain, snow, wet ground, lightning, dust
+- [Explosions and effects](documentation/docs/eng/explosions_and_effects.md), night vision, flashlight
 
-We would be very grateful to potential contributors. Main development goals of this project is:
-- Optimizing brushes rendering (clustered forward rendering, getting rid of legacy OpenGL code)
-- Implementing lighting precomputation in HDR format
-- Total reworking of material system
-- Implementing particle engine, something like in Source Engine
-- Improving physics futher: ragdolls, vehicles, fine-tuning, etc. 
-- Improving cross-platform: developing Android port, supporting other architectures like ARM or RISC-V
-- Writing actual documentation, translating existing pages to English
-- Code refactoring (where it is really necessary, there is no goal to refactor everything)
+**Game**
+- [Physics](documentation/docs/eng/physics.md): vehicle, crates, gibs, ropes, debris with PhysX
+- [Monsters](documentation/docs/eng/more_monsters.md), allies and weapons of Opposing Force, content of Azure Sheep and
+  Half-Life: Decay with [cooperative rules](documentation/docs/eng/decay_coop.md)
+- Features of halflife-featureful and Spirit: [map entities](documentation/docs/eng/more_map_entities.md),
+  [map values](documentation/docs/eng/map_values.md), [game switches](documentation/docs/eng/game_features.md)
+- [Player templates and inventory](documentation/docs/eng/player_and_inventory.md), hints, journal
 
-You can see the full list of project goals and a detailed description on the [documentation site](https://snmetamorph.github.io/PrimeXT/), but it is still a work in progress. 
-So feel free to make suggestions on what should be documented first.
+**Modding without code**
+- JSON files with schemas for [entity templates](documentation/docs/eng/entity_templates.md),
+  [weapon templates](documentation/docs/eng/weapon_templates.md), [visuals](documentation/docs/eng/visuals.md),
+  [sounds](documentation/docs/eng/sound_scripts.md), [subtitles](documentation/docs/eng/subtitles.md),
+  [screen texts](documentation/docs/eng/screen_texts.md) and materials
 
-## Installation
-You can read the detailed installation guide on our documentation site: available on [English](https://snmetamorph.github.io/PrimeXT/docs/eng/installation) and [Russian](https://snmetamorph.github.io/PrimeXT/docs/rus/installation) languages.
+**Tools** and [compiler options](documentation/docs/eng/compiler_options.md)
+- [pxlandscape](documentation/docs/eng/tools/pxlandscape.md), [pxterrain](documentation/docs/eng/tools/pxterrain.md),
+  [pxmap2mdl](documentation/docs/eng/tools/pxmap2mdl.md), [pxfoliage](documentation/docs/eng/tools/pxfoliage.md),
+  [pxdata](documentation/docs/eng/tools/pxdata.md), [pxbrush](documentation/docs/eng/tools/pxbrush.md)
+- [pxlz4](documentation/docs/eng/tools/pxlz4.md), `pxwmdump`, `pxwmrun`
+- HLAM, HammerTime and the XashMS master server
+
+**Stability and engine**
+- SDL3, more audio formats, fixed simulation steps, bounded string functions, fixes found with AddressSanitizer,
+  Dear ImGui 1.93.1
+
+## Trying it
+
+Test maps for the features are in `game_dir/maps`, their sources in `game_dir/devkit/example_maps`. After building and
+staging:
+
+```sh
+cd mod && ./primext_run -game primext +map weather_test
+```
+
+The game needs the data of Half-Life (folder `valve`). Data of other games and mods is not part of the repository.
 
 ## Building
-> NOTE: Never download sources from GitHub manually, because it doesn't include external depedencies, you SHOULD use Git clone instead.
-1) Install [Git](https://git-scm.com/download/win) for cloning project
-2) Clone this repository, enter these commands to Git console:
-```
-git clone --recursive https://github.com/SNMetamorph/PrimeXT.git
-cd PrimeXT
+
+> Clone with git, a source archive lacks the submodules.
+
+```sh
+git clone --recursive https://github.com/hammermaps/PrimeXT-GM.git
+cd PrimeXT-GM
 ```
 
-Next steps will be vary according to your development environment and tools.
+On Linux (Ubuntu, Debian):
 
-### Windows (using Visual Studio)
-3) Open cloned repository directory as CMake folder with Visual Studio (you can use VS2019 or VS2022)  
-4) Select desired build preset, for example you can use `Windows / x64 / Debug`. You can see other available presets in [`CMakePresets.json`](/CMakePresets.json) file.
-5) In `Build` menu select `Build solution`, or you can use hotkey `Ctrl+Shift+B` instead. Wait for completion.
-6) Compiled binaries locates in `build\x\bin` and `build\x\devkit`, where `x` is your build configuration name, in this case it will be "Debug".
-
-### Linux (using CMake)
-This example shows how to build project for Linux with x64 architecture. Of course, you can set another target platform, check [`CMakePresets.json`](/CMakePresets.json) file for more available presets.
-
-Tested on Ubuntu 18.04 and Ubuntu 22.04, but also will work on other Linux distributions which uses `apt` package manager, such as Debian.  
-
-3) Install required packages:
-```
-sudo apt-get update
-sudo apt-get install gcc-multilib g++-multilib cmake ninja-build 
-sudo apt-get install curl zip unzip pkgconfig
-sudo apt-get install qtbase5-dev
-```
-4) Prepare build environment and configure project:
-```
+```sh
+sudo apt-get install gcc-multilib g++-multilib cmake ninja-build curl zip unzip pkgconfig qtbase5-dev
 external/vcpkg/bootstrap-vcpkg.sh
-cmake -E make_directory ./build
-cd build
-cmake .. --preset linux-x64-debug
+scripts/build_all.sh --release      # game, engine, master server and tools, staged into mod/
 ```
-For an optimized build use `--preset linux-x64-release` instead (the debug build is compiled without optimization and runs much slower), or run `scripts/build_primext.sh --release` followed by `scripts/stage_mod.sh --release`.
-5) Build project:
-```
-cmake --build .
-```
-6) Compiled binaries will be located in `build` and `build\primext\bin` directories.
 
-### Map tools (optional)
-`pxterrain` (landscapes) and `pxmap2mdl` (models from map brushes) need the .NET 10 SDK. Build them with `scripts/build_pxmaptools.sh`, see the documentation in `documentation/docs/eng/tools/`.
+Single parts: `scripts/build_primext.sh`, `build_xash3d.sh`, `build_pxmaptools.sh` (.NET 10 SDK), `build_hlam.sh`,
+`build_hammertime.sh`; `scripts/stage_mod.sh` copies the results into `mod/`. Without `--release` a debug build is made,
+which runs much slower.
+
+On Windows open the folder as a CMake project in Visual Studio 2022 and choose a preset of
+[`CMakePresets.json`](CMakePresets.json). The fork is developed on Linux, Windows builds are not tested as often.
+
+## Documentation
+
+The pages are in [`documentation/docs/eng`](documentation/docs/eng) and build a website:
+
+```sh
+cd documentation && npm ci && npm run start
+```
 
 ## License and credits
-See `LICENSE`, `THIRD_PARTY_NOTICES.md` and `CREDITS.md`. Code ported from halflife-featureful is under the Half Life 1 SDK license: it may only be distributed for free.
+
+See `LICENSE`, `THIRD_PARTY_NOTICES.md` and `CREDITS.md`. Code ported from halflife-featureful is under the Half-Life 1
+SDK license: it may only be distributed for free.

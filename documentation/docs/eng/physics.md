@@ -1,0 +1,24 @@
+---
+sidebar_position: 7
+description: "What PhysX moves in PrimeXT-GM and how to switch it on."
+---
+
+# Physics
+
+| What | How | Switch |
+|---|---|---|
+| Crates and barrels which tip, stack, float and are thrown by explosions | [func_pushable](./entities/func_pushable.md) with `physics 1` | `sv_physics_pushables 1` for all, to try it |
+| Free brush bodies | [func_physbox](./entities/func_physbox.md), [env_physbox](./entities/env_physbox.md), [physboxmaker](./entities/physboxmaker.md) | |
+| A car which can be driven | [func_vehicle](./entities/func_vehicle.md) | |
+| Ropes as chains of capsules | [env_rope](./entities/env_rope.md) with `physics 1` | |
+| Gibs | automatic near players | `sv_physics_gibs` (most at once, 0 = none) |
+| Lying ammunition and weapons | automatic | `sv_physics_items` |
+| Ejected shells and spark sources | automatic | `sv_physics_shells` |
+| Pieces thrown up by explosions | automatic | `sv_blast_debris` |
+| Dry bushes in the wind | [env_tumbleweed](./entities/env_tumbleweed.md) | |
+
+`sv_fps` sets fixed simulation steps (60 in single player), so that ropes and bodies behave alike at every frame rate.
+
+## Trying it
+
+`func_physbox`, `env_physbox`, `push_test`, `rope_test`.

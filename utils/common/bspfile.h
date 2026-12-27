@@ -12,7 +12,7 @@
 #define BSPVERSION			HLBSP_VERSION
 #define COMPILERSTRING		"^2PrimeXT Tools"
 #define TOOLNAME			"^1PrimeXT ^7Tools"
-#define VERSIONSTRING		"^5v.0.90^7"
+#define VERSIONSTRING		"^5v.1.0 Beta^7"
 
 // epsilon values (critical stuff)
 #define NORMAL_EPSILON   	1e-5

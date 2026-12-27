@@ -1,0 +1,29 @@
+---
+sidebar_position: 6
+description: "Rain, snow, wet and snowy ground, clouds, lightning and dust."
+---
+
+# Weather
+
+## What there is
+
+| Part | Entity | Notes |
+|---|---|---|
+| Rain and snow over the map | [env_rain](./entities/env_rain.md), [env_snow](./entities/env_snow.md) | computed on the graphics card, lit by lamps, stopped by roofs, models and plants |
+| Changes over time | [env_rainmodify](./entities/env_rainmodify.md) | |
+| Rain in a room or box | [func_rainvolume](./entities/func_rainvolume.md), [func_snowvolume](./entities/func_snowvolume.md) | |
+| Wet and snowy ground, puddles, mist | with `env_rain` | footsteps sound wet or snowy under the open sky |
+| Drops on the camera, splashes and rings on water | automatic | |
+| Clouds and sheet lightning | [env_clouds](./entities/env_clouds.md) | |
+| Lightning which strikes | weather map buttons | hurts, shocks and shakes; a very large stroke raises a dome which throws out who is inside |
+| Sand and dust in the air | [env_airdust](./entities/env_airdust.md) | |
+| Dry bushes rolled by the wind | [env_tumbleweed](./entities/env_tumbleweed.md) | PhysX bodies |
+
+## Settings
+
+`r_weather_wet` and `r_weather_snow` set wetness and snow from 0 to 1 for testing (-1 takes the map).
+`r_weather_particles 0` draws rain and snow the old way.
+
+## Trying it
+
+`map weather_test` (and `weather_bsp` for BSP30): all kinds of weather, switched with buttons.

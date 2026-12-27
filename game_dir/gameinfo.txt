@@ -6,7 +6,7 @@ gamedir		"primext"
 title		"PrimeXT"
 startmap	"env_cubemap"
 trainmap	"env_sky"
-version		0.8
+version		"1.0 Beta"
 size		116339527
 noskills 	"1"
 render_picbutton_text "1"

@@ -15,13 +15,15 @@ For supported asset formats and their container layouts, see [Supported Formats]
 |-------|-------|------------------|
 | Connected clients | 32 | `MAX_CLIENTS = 1 << 5` (`xash3d/common/xash3d_types.h`); multiplayer `maxclients` is clamped to 4-32 |
 | Runtime entity slots (edicts) | 32768 in PrimeXT | `max_edicts` in `game_dir/gameinfo.txt`; engine default is 1200 (`DEFAULT_MAX_EDICTS`), parser clamps to 64-32768 |
-| Engine protocol edicts | 32768 | `MAX_EDICTS = 1 << 15`, protocol version 51 (`xash3d/engine/common/protocol.h`). Game messages send entity numbers as signed 16-bit values, which is why 32768 is the ceiling |
+| Engine protocol edicts | 32768 | `MAX_EDICTS = 1 << 15`, protocol version 53 (`xash3d/engine/common/protocol.h`). Game messages send entity numbers as signed 16-bit values, which is why 32768 is the ceiling |
 | Visible entities per frame | 2048 | `MAX_VISIBLE_PACKET = 1 << 11` (11 bits; Half-Life used 256) |
 | Precached models | 16384 | `MAX_MODELS = 1 << 14`; every brush entity of a map uses one |
 | Precached sounds | 2048 | `MAX_SOUNDS = 1 << 11` |
 | Custom client files | 1024 | `MAX_CUSTOM = 1 << 10` |
 | Engine events | 1024 | `MAX_EVENTS = 1 << 10` |
-| Predictable weapons | 64 | `MAX_WEAPONS = 1 << 6` |
+| Weapons | 128 | `MAX_WEAPONS` (`game_shared/cdll_dll.h` and engine protocol) |
+| Kinds of ammunition | 127 | `MAX_AMMO_SLOTS = 128` |
+| Sequences of a model | 4096 | `MAXSTUDIOSEQUENCES` (`pxstudiomdl`); sent as 16 bits |
 | User messages | 197 | `MAX_USER_MESSAGES`; engine reserves the remaining protocol message IDs |
 | Light styles | 4096 | `MAX_LIGHTSTYLES`; BSP30 maps can only use styles 0-254 because a face stores them as bytes. Style 255 marks a free slot and is never assigned. The renderer supports 256 lightmaps (`MAX_LIGHTMAPS`) |
 | Light styles per face | 4 | `MAXLIGHTMAPS` / `LM_STYLES`, for BSP30 and PXWM. If more styles reach a face, `pxrad` keeps the constant light and the strongest styles, and reports how many faces visibly lose light |

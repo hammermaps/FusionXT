@@ -1,0 +1,68 @@
+---
+sidebar_position: 2
+description: "Everything PrimeXT-GM adds to PrimeXT, with the page that explains it and a map to try it."
+---
+
+# Features of PrimeXT-GM
+
+Version 1.0 Beta.
+
+What the fork adds, by area. Each line links to the page which explains it. The test maps are built from
+`devkit/example_maps/` (sources) and lie compiled in `maps/`; start them with `map <name>`.
+
+## Maps and compilers
+
+| Feature | Explained in | Try it on |
+|---|---|---|
+| PXWM, a map format without the limits of BSP30 | [PXWM maps](./pxwm_maps.md) | `dyn_pxwm`, `round_test` |
+| Round shapes and curves | [Round shapes](./round_shapes.md) | `round_test` |
+| LZ4 packed maps and archives | [pxlz4](./tools/pxlz4.md) | |
+| New compiler options and map keys | [Compiler options](./compiler_options.md) | |
+| Higher limits of engine and compilers | [Engine limits](./engine_limits.md) | |
+
+## Picture
+
+| Feature | Explained in | Try it on |
+|---|---|---|
+| HDR, physically based light, cubemaps, shadows, sky, streaming | [Lighting and rendering](./rendering.md) | `pbr_test`, `env_cubemap` |
+| Quality levels, budgets, GPU times | [Renderer performance](./renderer_performance.md) | |
+| Grass, trees, bushes, flowers, water plants | [Vegetation](./vegetation.md) | `foliage_test` |
+| Fog and coloured liquids | [Fog](./fog.md), [Liquids](./liquids.md) | |
+| Rain, snow, wet ground, clouds, lightning, dust | [Weather](./weather.md) | `weather_test`, `weather_bsp` |
+| Explosions, energy wave, smoke and fire, lights of effects | [Explosions and effects](./explosions_and_effects.md) | `weather_test` |
+
+## Game
+
+| Feature | Explained in | Try it on |
+|---|---|---|
+| PhysX: vehicles, crates, gibs, ropes, rolling weeds | [Physics](./physics.md) | `func_physbox`, `push_test`, `rope_test` |
+| Monsters of Opposing Force and more | [More monsters](./more_monsters.md), [Opposing Force monsters](./opposing_force_monsters.md) | |
+| Weapons, weapon templates | [Weapon templates](./weapon_templates.md), [Opposing Force weapons](./opposing_force_weapons.md), [Azure Sheep weapons](./azure_sheep_weapons.md) | |
+| Entities and values for map logic | [More map entities](./more_map_entities.md), [Map values](./map_values.md) | |
+| Cooperative play and figures of other mods | [Decay cooperative](./decay_coop.md), [Figures](./mod_figures.md) | `coop_test`, `decay_test`, `figures_test` |
+| Player templates and inventory | [Player templates](./player_templates.md), [Player and inventory](./player_and_inventory.md) | |
+
+## Data without code
+
+| Feature | Explained in |
+|---|---|
+| Entity templates, visuals, warpballs | [Entity templates](./entity_templates.md), [Visuals](./visuals.md), [Warpballs](./warpballs.md) |
+| Sounds by name, subtitles, screen texts | [Sound scripts](./sound_scripts.md), [Subtitles](./subtitles.md), [Screen texts](./screen_texts.md) |
+| Materials and effect lights | [Materials](./working_with_materials.md), [Effect lights](./effect_lights.md) |
+| Switches for game rules | [Game features](./game_features.md), [Map configuration](./map_config.md) |
+
+## Tools
+
+| Tool | For |
+|---|---|
+| [pxlandscape](./tools/pxlandscape.md) | outdoor maps with a preview |
+| [pxterrain](./tools/pxterrain.md) | landscape, sky and textures from a description |
+| [pxmap2mdl](./tools/pxmap2mdl.md) | a walkable model from map brushes |
+| [pxfoliage](./tools/pxfoliage.md) | vegetation profiles with a preview |
+| [pxdata](./tools/pxdata.md) | editing and checking the JSON game data |
+| [pxbrush](./tools/pxbrush.md) | a brush object from a picture, with a language model |
+| [pxstudiomdl](./tools/pxstudiomdl.md) | models |
+| [Debugging utilities](./debugging_utils.md) | looking at entities in the running game |
+
+The repository also builds HLAM (model, sprite, texture and package editor), HammerTime (map editor) and the XashMS
+master server.
