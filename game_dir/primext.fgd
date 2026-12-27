@@ -2173,6 +2173,21 @@
 	]
 ]
 
+@PointClass base(Targetname, Target) color(180 200 255) size(16 16 16) = env_thunderbolt : "Stroke of lightning"
+[
+	rate(string) : "Strokes per minute (0 = one for each trigger)" : "0"
+	radius(integer) : "Strikes around the entity (0 = right below)" : 0
+	mindistance(integer) : "Closest to the entity" : 0
+	damage(integer) : "Damage" : 60
+	damageradius(integer) : "Reach of the damage" : 160
+	firetime(string) : "Seconds the ground burns (0 = no fire)" : "8"
+	spawnflags(flags) =
+	[
+		1 : "Start off" : 0
+		2 : "No burnt spot" : 0
+	]
+]
+
 @PointClass base(Targetname, Target, Angles) color(64 255 96) = env_energywave : "Wall of energy which runs outwards"
 [
 	style(choices) : "Colour variant" : 0 =
@@ -2651,6 +2666,7 @@
 	m_flSnow(string) : "Snow on surfaces at the start (0-1)" : "0"
 	m_flMist(string) : "Mist on the ground while it rains (0 = off)" : "1"
 	intensity(integer) : "Drops for each period (0 = use env_rainmodify)" : 0
+	lightning(string) : "Strokes of lightning per minute" : "0"
 	update_period(string) : "Period (seconds)" : "0.3"
 	rendercolor(color255) : "Color (0 0 0 = that of the sky)" : "0 0 0"
 	renderamt(integer) : "Visibility (0 or 255 = full)" : 0
@@ -2688,6 +2704,7 @@
 @PointClass base(Targetname) iconsprite("sprites/env.spr") size(16 16 16) iconsprite("sprites/fgd/env_rain.spr") = env_snow : "Snow"
 [
 	intensity(integer) : "Drops for each period" : 150
+	lightning(string) : "Strokes of lightning per minute" : "0"
 	update_period(string) : "Period (seconds)" : "0.5"
 	rendercolor(color255) : "Color (0 0 0 = that of the sky)" : "0 0 0"
 	renderamt(integer) : "Visibility (0 or 255 = full)" : 0
@@ -2710,6 +2727,7 @@
 @SolidClass base(Targetname) = func_rainvolume : "Rain inside of a brush"
 [
 	intensity(integer) : "Drops for each period" : 150
+	lightning(string) : "Strokes of lightning per minute" : "0"
 	update_period(string) : "Period (seconds)" : "0.3"
 	rendercolor(color255) : "Color (0 0 0 = that of the sky)" : "0 0 0"
 	renderamt(integer) : "Visibility (0 or 255 = full)" : 0
@@ -2726,6 +2744,7 @@
 @SolidClass base(Targetname) = func_snowvolume : "Snow inside of a brush"
 [
 	intensity(integer) : "Drops for each period" : 150
+	lightning(string) : "Strokes of lightning per minute" : "0"
 	update_period(string) : "Period (seconds)" : "0.5"
 	rendercolor(color255) : "Color (0 0 0 = that of the sky)" : "0 0 0"
 	renderamt(integer) : "Visibility (0 or 255 = full)" : 0

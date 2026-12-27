@@ -6,7 +6,7 @@ with what Spirit does in another way expressed with our entities. The map itself
 stays unchanged.
 
  - watcher             -> multi_watcher
- - env_rain (a volume) -> func_rainvolume, the lightning one -> env_beam
+ - env_rain (a volume) -> func_rainvolume, the lightning one -> env_thunderbolt
  - info_alias/info_group: the elevator sets the destination and the doors of the
    called floor with trigger_changevalue instead of renaming an alias
  - onoffmode           -> m_iObeyTriggerMode
@@ -19,7 +19,6 @@ import struct
 import sys
 
 LUMP_ENTITIES = 0
-LUMP_MODELS = 14
 FLOORS = range(1, 7)
 SPOT = "872 -48 24"		# where the new logic entities are put
 
@@ -39,9 +38,7 @@ def read_map(path):
 	text = lump(LUMP_ENTITIES).split(b"\0")[0].decode("latin-1")
 	# pairs keep the order, which counts for multi_manager and others
 	entities = [re.findall(r'"([^"]*)"\s+"([^"]*)"', block) for block in re.findall(r'\{((?:\s*"[^"]*"\s+"[^"]*")*)\s*\}', text)]
-	models = lump(LUMP_MODELS)
-	boxes = [struct.unpack_from("<6f", models, 64 * i) for i in range(len(models) // 64)]
-	return entities, boxes
+	return entities
 
 
 def entity(classname, **keys):
@@ -60,17 +57,11 @@ def watcher(ent):
 	return out
 
 
-def lightning(ent, box):
-	mins, maxs = box[:3], box[3:]
-	out = [entity("env_beam", targetname=dict(ent)["targetname"], origin=SPOT, LightningStart="storm_top", LightningEnd="storm_ground",
-		texture="sprites/lgtning.spr", BoltWidth=50, NoiseAmplitude=20, life=0.1, StrikeTime=0.4, damage=0,
-		renderamt=255, rendercolor=dict(ent).get("rendercolor", "180 255 96"), spawnflags=0)]
-	for fx, fy in ((0.2, 0.2), (0.8, 0.3), (0.3, 0.8), (0.7, 0.7), (0.5, 0.5)):
-		x = int(mins[0] + (maxs[0] - mins[0]) * fx)
-		y = int(mins[1] + (maxs[1] - mins[1]) * fy)
-		out.append(entity("info_target", targetname="storm_top", origin=f"{x} {y} {int(maxs[2]) - 8}"))
-		out.append(entity("info_target", targetname="storm_ground", origin=f"{x} {y} {int(mins[2]) + 8}"))
-	return out
+def lightning(ent):
+	# a harmless one inside the brush, as in Spirit; the sound is its target
+	keys = dict(ent)
+	return entity("env_thunderbolt", model=keys["model"], targetname=keys["targetname"], target=keys.get("target", ""),
+		rate=40, damage=0, firetime=0, spawnflags=3)
 
 
 def elevator_logic():
@@ -92,7 +83,7 @@ def call_floor(ent):
 	return out
 
 
-def convert(entities, boxes):
+def convert(entities):
 	out = []
 	for ent in entities:
 		keys = dict(ent)
@@ -103,7 +94,7 @@ def convert(entities, boxes):
 		if classname == "watcher":
 			out.append(watcher(ent))
 		elif classname == "env_rain" and keys.get("texture", "").endswith("lgtning.spr"):
-			out += lightning(ent, boxes[int(keys["model"][1:])])
+			out.append(lightning(ent))
 		elif classname == "env_rain":
 			# its flag 1 means "starts off", which a rain with a name does anyway
 			out.append(entity("func_rainvolume", model=keys["model"], targetname=keys["targetname"],
@@ -122,8 +113,8 @@ def convert(entities, boxes):
 def main():
 	if len(sys.argv) != 3:
 		sys.exit(__doc__)
-	entities, boxes = read_map(sys.argv[1])
-	text = "".join("{\n" + "".join(f'"{k}" "{v}"\n' for k, v in ent) + "}\n" for ent in convert(entities, boxes))
+	entities = read_map(sys.argv[1])
+	text = "".join("{\n" + "".join(f'"{k}" "{v}"\n' for k, v in ent) + "}\n" for ent in convert(entities))
 	with open(sys.argv[2], "w", encoding="latin-1") as f:
 		f.write(text)
 

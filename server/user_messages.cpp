@@ -27,6 +27,7 @@ int gmsgNightVision = 0;
 int gmsgVisualFx = 0;
 int gmsgPressure = 0;
 int gmsgEnergyWave = 0;
+int gmsgLightning = 0;
 int gmsgAirDust = 0;
 int gmsgWeaponLimit = 0;
 int gmsgInventory = 0;
@@ -159,6 +160,7 @@ void LinkUserMessages()
 	gmsgVisualFx = REG_USER_MSG("VisualFx", -1);
 	gmsgPressure = REG_USER_MSG("Pressure", -1);
 	gmsgEnergyWave = REG_USER_MSG("EnergyWave", -1);
+	gmsgLightning = REG_USER_MSG("Lightning", -1);
 	gmsgAirDust = REG_USER_MSG("AirDust", 9);
 }
 void UTIL_EnergyWave( const energywave_params_t &wave )

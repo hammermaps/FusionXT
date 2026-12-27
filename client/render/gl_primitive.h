@@ -34,6 +34,7 @@ enum
 	PARTICLE_FLASH,
 	PARTICLE_SHOCKWAVE,	// bends the picture behind it
 	PARTICLE_ENERGY,	// part of a texture which flows (gl_energywave.cpp)
+	PARTICLE_BOLT,		// a glowing line along the quad (gl_lightning.cpp)
 };
 
 // quad of a particle with a shader: soft border, procedural smoke or fire

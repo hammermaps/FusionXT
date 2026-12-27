@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 #include "env_weather.h"
+#include "lightning.h"
 #include "player.h"
 #include "locus.h"
 #include "user_messages.h"
@@ -37,6 +38,8 @@ BEGIN_DATADESC( CBaseWeather )
 	DEFINE_FIELD( m_vecSplashColor, FIELD_VECTOR ),
 	DEFINE_FIELD( m_vecRippleColor, FIELD_VECTOR ),
 	DEFINE_FIELD( m_flActivated, FIELD_TIME ),
+	DEFINE_KEYFIELD( m_flLightning, FIELD_FLOAT, "lightning" ),
+	DEFINE_FIELD( m_flNextStrike, FIELD_TIME ),
 END_DATADESC()
 
 void CBaseWeather::KeyValue( KeyValueData *pkvd )
@@ -45,6 +48,8 @@ void CBaseWeather::KeyValue( KeyValueData *pkvd )
 
 	if( FStrEq( pkvd->szKeyName, "intensity" ))
 		m_iIntensity = Q_atoi( pkvd->szValue );
+	else if( FStrEq( pkvd->szKeyName, "lightning" ))
+		m_flLightning = Q_atof( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "update_period" ))
 		m_flUpdatePeriod = Q_atof( pkvd->szValue );
 	else if( FStrEq( pkvd->szKeyName, "distance" ))
@@ -78,6 +83,9 @@ void CBaseWeather::Spawn( void )
 {
 	if( !IsWeather( ))
 		return;
+
+	if( m_flLightning > 0.0f )
+		Lightning_Precache();
 
 	pev->solid = SOLID_NOT;
 	pev->movetype = MOVETYPE_NONE;
@@ -146,12 +154,20 @@ void CBaseWeather::Update( void )
 			if( pPlayer )
 				pPlayer->m_bRainNeedsUpdate = true;
 		}
+		// lightning is the only reason to think
+		if( IsActive() && m_flLightning > 0.0f )
+		{
+			ScheduleLightning();
+			SetNextThink( m_flNextStrike - gpGlobals->time );
+		}
+		else DontThink();
 		return;
 	}
 
 	if( IsActive( ))
 	{
 		GetPlace( m_vecPlace );
+		ScheduleLightning();
 		SetNextThink( MOVE_INTERVAL );
 	}
 	else DontThink();
@@ -162,12 +178,56 @@ void CBaseWeather::Think( void )
 {
 	Vector place;
 
+	const bool struck = m_flLightning > 0.0f && gpGlobals->time >= m_flNextStrike;
+	if( struck )
+		WeatherStrike();
+
+	if( IsGlobal( ))
+	{
+		if( struck )
+			ScheduleLightning();
+		SetNextThink( Q_max( m_flNextStrike - gpGlobals->time, 0.1f ));
+		return;
+	}
+	if( struck )
+		ScheduleLightning();
+
 	SetNextThink( MOVE_INTERVAL );
 	if( GetPlace( place ) && place != m_vecPlace )
 	{
 		m_vecPlace = place;
 		SendVolume( NULL, true );
 	}
+}
+
+void CBaseWeather::ScheduleLightning( void )
+{
+	// a saved time which is still ahead stays
+	if( m_flLightning > 0.0f && ( m_flNextStrike <= gpGlobals->time || m_flNextStrike > gpGlobals->time + 120.0f / m_flLightning ))
+		m_flNextStrike = gpGlobals->time + 60.0f / m_flLightning * RANDOM_FLOAT( 0.4f, 1.6f );
+}
+
+void CBaseWeather::WeatherStrike( void )
+{
+	const lightning_hit_t hit;
+
+	if( IsGlobal( ))
+	{
+		// somewhere around one of the players
+		CBaseEntity *pPlayer = UTIL_PlayerByIndex( RANDOM_LONG( 1, gpGlobals->maxClients ));
+		if( !pPlayer )
+			pPlayer = UTIL_PlayerByIndex( 1 );
+		if( pPlayer )
+			Lightning_StrikeArea( pPlayer->EyePosition(), Vector( 2500.0f, 2500.0f, 0.0f ), 300.0f, hit );
+		return;
+	}
+
+	const float half = IsBrush() ? pev->size.x * 0.5f : (float)m_iDistance;
+	const float other = IsBrush() ? pev->size.y * 0.5f : (float)m_iDistance;
+	Vector center = m_vecPlace;
+	if( IsBrush( ))
+		center.z = pev->absmin.z;
+	Lightning_StrikeArea( center, Vector( half, other, 0.0f ), 0.0f, hit );
 }
 
 void CBaseWeather::UpdateOnRemove( void )

@@ -29,6 +29,9 @@ Without `Localized` it rains everywhere below the sky, no matter where the entit
 With `env_rainmodify`, the entity's height determines the global height from which the rain falls.
 :::
 
+## Lightning
+With the key **`lightning`** (strokes per minute) the weather brings a thunderstorm, see [env_thunderbolt](./env_thunderbolt.md). It works with rain on its own, not together with the properties of `env_rainmodify`.
+
 ## Wet and snowy surfaces
 
 Rain makes the surfaces of the map darker and smoother, and puddles that reflect the sky appear on level ground. Snow covers everything that isn't too steep. No settings of the materials are needed.

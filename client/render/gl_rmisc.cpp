@@ -18,6 +18,7 @@ GNU General Public License for more details.
 #include "gl_effect_lights.h"
 #include "gl_blast.h"
 #include "gl_energywave.h"
+#include "gl_lightning.h"
 #include "world_scene.h"
 #include "gl_weather_surface.h"
 #include "gl_sky_clouds.h"
@@ -1101,6 +1102,7 @@ void GL_MapChanged( void )
 	EffectLights_NewMap();
 	Blast_Clear();
 	EnergyWave_Clear();
+	Lightning_Clear();
 
 	ClearDecals();
 

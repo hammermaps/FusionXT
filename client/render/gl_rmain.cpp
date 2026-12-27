@@ -19,6 +19,7 @@ GNU General Public License for more details.
 #include "gl_local.h"
 #include "gl_blast.h"
 #include "gl_energywave.h"
+#include "gl_lightning.h"
 #include "gl_weather_surface.h"
 #include "gl_sky_clouds.h"
 #include <mathlib.h>
@@ -656,6 +657,7 @@ static void R_SetupViewCache( const ref_viewpass_t *rvp )
 			g_pParticles.Update();
 			Blast_AddToDrawList();
 	EnergyWave_AddToDrawList();
+	Lightning_AddToDrawList();
 		}
 
 		// create drawlist for faces, do additional culling for world faces

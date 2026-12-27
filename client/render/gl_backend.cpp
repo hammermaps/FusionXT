@@ -793,7 +793,9 @@ void R_RenderParticlePrimitive( CSolidEntry *entry )
 	// shells are seen from inside and outside, and they show a part of their texture
 	const bool energy = quad.shape == PARTICLE_ENERGY;
 	const float uv[4] = { energy ? quad.uv[0] : 0.0f, energy ? quad.uv[1] : 0.0f, energy ? quad.uv[2] : 1.0f, energy ? quad.uv[3] : 1.0f };
-	if( energy )
+	// the pieces of a bolt are turned to the view in either way round
+	const bool twoSided = energy || quad.shape == PARTICLE_BOLT;
+	if( twoSided )
 		GL_Cull( GL_NONE );
 
 	pglBegin( GL_QUADS );
@@ -806,7 +808,7 @@ void R_RenderParticlePrimitive( CSolidEntry *entry )
 		pglVertex3fv( quad.verts[i] );
 	}
 	pglEnd();
-	if( energy )
+	if( twoSided )
 		GL_Cull( GL_FRONT );
 
 	GL_BindShader( NULL );

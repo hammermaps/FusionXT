@@ -24,6 +24,8 @@ struct sky_clouds_state_t
 
 void R_InitSkyClouds( void );
 void R_SkyCloudsNewMap( void );
+// lights the clouds in this direction, for the lightning of gl_lightning.cpp
+void R_SkyCloudsFlash( const Vector &direction );
 void R_SetSkyClouds( const sky_clouds_t &params );
 // once per frame, before the sky is drawn
 void R_SkyCloudsFrame( void );

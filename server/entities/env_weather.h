@@ -50,7 +50,11 @@ private:
 	bool GetPlace( Vector &origin );
 	void SendVolume( CBaseEntity *pPlayer, bool moved );
 	void Update( void );
+	void ScheduleLightning( void );
+	void WeatherStrike( void );
 
+	float	m_flLightning;		// strokes of lightning per minute
+	float	m_flNextStrike;
 	float	m_flUpdatePeriod;
 	int		m_iDistance;		// from the center to the sides
 	int		m_iMinHeight, m_iMaxHeight;	// where they begin, above the entity

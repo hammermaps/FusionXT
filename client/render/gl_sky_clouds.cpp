@@ -42,6 +42,8 @@ namespace
 		double last_time = 0.0, start_time = 0.0;
 		bool started = false;
 		double next_flash = 0.0, flash_time = -10.0;
+		double strike_time = -10.0;	// a stroke which was seen
+		Vector strike_dir;
 		std::string texture_name;
 		TextureHandle custom;
 	} g_clouds;
@@ -178,6 +180,12 @@ void R_SetSkyClouds( const sky_clouds_t &params )
 	}
 }
 
+void R_SkyCloudsFlash( const Vector &direction )
+{
+	g_clouds.strike_time = tr.time;
+	g_clouds.strike_dir = direction;
+}
+
 void R_SkyCloudsFrame( void )
 {
 	sky_clouds_state_t &state = g_clouds.state;
@@ -239,7 +247,16 @@ void R_SkyCloudsFrame( void )
 	}
 
 	state.flash = 0.0f;
-	if( !enabled || now.lightning <= 0.0f || state.coverage <= 0.0f )
+	if( !enabled || state.coverage <= 0.0f )
+		return;
+	const float struck = float( tr.time - g_clouds.strike_time );
+	if( struck >= 0.0f && struck < 0.45f )
+	{
+		state.flashDir = g_clouds.strike_dir;
+		state.flash = ( 1.0f - struck / 0.45f ) * ( 0.7f + 0.3f * cosf( struck * 60.0f ));
+		return;
+	}
+	if( now.lightning <= 0.0f )
 		return;
 	if( tr.time >= g_clouds.next_flash )
 	{

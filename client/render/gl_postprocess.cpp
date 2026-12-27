@@ -10,6 +10,7 @@
 #include "const.h"
 #include "gl_local.h"
 #include "gl_blast.h"
+#include "gl_lightning.h"
 #include "gl_sky_clouds.h"
 #include "stringlib.h"
 #include "gl_world.h"
@@ -884,6 +885,7 @@ void RenderUnderwaterBlur( void )
 void RenderBlastBlur( void )
 {
 	Blast_Think();
+	Lightning_Think();
 
 	const float strength = Blast_Blur();
 	if( strength <= 0.02f || !RP_NORMALPASS( ))

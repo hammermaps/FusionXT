@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "gl_effect_lights.h"
 #include "gl_blast.h"
 #include "gl_energywave.h"
+#include "gl_lightning.h"
 #include "effect_light_set.h"
 #include "enginecallback.h"
 #include "beamdef.h"
@@ -289,6 +290,7 @@ void EffectLights_Update( void )
 		AddTemporaryBeams();
 		AddEntityLights();
 		EnergyWave_AddLights();
+		Lightning_AddLights();
 	}
 
 	std::sort( g_candidates.begin(), g_candidates.end(), []( const candidate_t &a, const candidate_t &b ) { return a.score != b.score ? a.score > b.score : a.key < b.key; });

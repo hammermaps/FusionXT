@@ -7,6 +7,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 */
 
 #include "energywave_params.h"
+#include "lightning_params.h"
 #include "airdust_params.h"
 #include "hud.h"
 #include "utils.h"
@@ -556,6 +557,24 @@ static int __MsgFunc_EnergyWave( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+static int __MsgFunc_Lightning( const char *pszName, int iSize, void *pbuf )
+{
+	lightning_params_t strike;
+
+	BEGIN_READ( pszName, pbuf, iSize );
+
+	strike.ground = ReadCoords();
+	strike.top = ReadCoords();
+	strike.parts = READ_BYTE();
+	strike.fireTime = READ_BYTE() * 0.5f;
+	strike.seed = READ_SHORT();
+
+	END_READ();
+
+	RendererAPI().Lightning( strike );
+	return 1;
+}
+
 static int __MsgFunc_Pressure( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -665,6 +684,7 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( Splash );
 	HOOK_MESSAGE( SpriteShot );
 	HOOK_MESSAGE( Fog );
+	HOOK_MESSAGE( Lightning );
 	HOOK_MESSAGE( WeatherVolume );
 	HOOK_MESSAGE( SkyClouds );
 	HOOK_MESSAGE( NightVision );

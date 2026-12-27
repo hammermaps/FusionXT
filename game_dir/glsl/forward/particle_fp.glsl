@@ -85,6 +85,13 @@ void main( void )
 		color.rgb = mix( color.rgb, vec3( 1.0 ), glow * glow ) * 1.5;
 		color.a *= glow * glow;
 	}
+	else if( shape > 5.5 )
+	{
+		// lightning: bright in the middle of the strip, the same all along
+		float across = saturate( 1.0 - abs( p.y ));
+		color.rgb = mix( color.rgb, vec3( 1.0 ), pow( across, 6.0 )) * 1.6;
+		color.a *= across * across;
+	}
 	else if( shape > 4.5 )
 	{
 		// energy wave: the texture flows, green is its body and red its glow

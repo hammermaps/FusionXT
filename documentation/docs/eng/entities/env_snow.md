@@ -13,6 +13,8 @@ It works like [env_rain](env_rain.md) with the new keys, see there for the descr
 - **`Distance from the center`** (`distance`), **`Lowest start`**, **`Highest start`** (`min_height`, `max_height`) - The area with `Localized`. The flakes begin in the middle between both heights and fall to the ground
 - **`Place`** (`position`) - Center as [map value](../map_values.md), it may move
 
+- **`lightning`** - Strokes of lightning per minute, see [env_thunderbolt](./env_thunderbolt.md)
+
 ## Spawnflags
 
 - **`Start active`**
