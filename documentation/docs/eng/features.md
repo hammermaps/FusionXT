@@ -8,7 +8,8 @@ description: "Everything PrimeXT-GM adds to PrimeXT, with the page that explains
 Version 1.0 Beta.
 
 What the fork adds, by area. Each line links to the page which explains it. The test maps are built from
-`devkit/example_maps/` (sources) and lie compiled in `maps/`; start them with `map <name>`.
+`devkit/example_maps/` (sources). Some are in `maps/` already compiled and start with `map <name>`; compile the others
+first, see [Compiler options](./compiler_options.md).
 
 ## Maps and compilers
 

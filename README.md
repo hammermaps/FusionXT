@@ -51,11 +51,11 @@ The full list with a page per topic: [Features](documentation/docs/eng/features.
 
 ## Trying it
 
-Test maps for the features are in `game_dir/maps`, their sources in `game_dir/devkit/example_maps`. After building and
+The sources of the test maps are in `game_dir/devkit/example_maps`, some are compiled in `game_dir/maps`. After building and
 staging:
 
 ```sh
-cd mod && ./primext_run -game primext +map weather_test
+cd mod && ./primext_run -game primext +map env_cubemap
 ```
 
 The game needs the data of Half-Life (folder `valve`). Data of other games and mods is not part of the repository.
