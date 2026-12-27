@@ -30,6 +30,4 @@ public:
 private:
 	bool CreateDeviceObjects();
 	void DestroyDeviceObjects();
-	bool CreateFontsTexture();
-	void DestroyFontsTexture();
 };

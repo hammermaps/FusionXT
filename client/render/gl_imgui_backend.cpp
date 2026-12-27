@@ -18,15 +18,29 @@ GNU General Public License for more details.
 #include "gl_local.h"
 #include "gl_export.h"
 #include "build_info.h"
+#include "safe_string.h"
 #include <stdio.h>
+#include <stddef.h> // offsetof
 #include <stdint.h> // intptr_t
+
+// not in gl_export.h
+#ifndef GL_CURRENT_PROGRAM
+#define GL_CURRENT_PROGRAM		0x8B8D
+#endif
+#ifndef GL_UNPACK_ROW_LENGTH
+#define GL_UNPACK_ROW_LENGTH	0x0CF2
+#endif
+#ifndef GL_UNPACK_ALIGNMENT
+#define GL_UNPACK_ALIGNMENT		0x0CF5
+#endif
+
+static void DrawCallback_ResetRenderState(const ImDrawList *, const ImDrawCmd *);
 
 // OpenGL Data
 struct ImGui_ImplOpenGL3_Data
 {
     GLuint          GlVersion;               // Extracted at runtime using GL_MAJOR_VERSION, GL_MINOR_VERSION queries (e.g. 320 for GL 3.2)
     char            GlslVersionString[32];   // Specified by user or detected based on compile time GL settings.
-    GLuint          FontTexture;
     GLuint          ShaderHandle;
     GLint           AttribLocationTex;       // Uniforms location
     GLint           AttribLocationProjMtx;
@@ -88,9 +102,16 @@ bool CImGuiBackend::Init(const char *glsl_version)
     if (glsl_version == NULL) {
         glsl_version = "#version 130";
     }
-    IM_ASSERT((int)strlen(glsl_version) + 2 < IM_ARRAYSIZE(bd->GlslVersionString));
-    strcpy(bd->GlslVersionString, glsl_version);
-    strcat(bd->GlslVersionString, "\n");
+    Str_Printf( bd->GlslVersionString, "%s\n", glsl_version );
+
+    // the atlas of the fonts grows while the game runs, this backend uploads it
+    io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
+
+    GLint max_texture_size = 0;
+    pglGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size);
+    ImGuiPlatformIO &platform_io = ImGui::GetPlatformIO();
+    platform_io.Renderer_TextureMaxWidth = platform_io.Renderer_TextureMaxHeight = max_texture_size;
+    platform_io.DrawCallback_ResetRenderState = DrawCallback_ResetRenderState;
 
     // Make an arbitrary GL call (we don't actually need the result)
     // IF YOU GET A CRASH HERE: it probably means the OpenGL function loader didn't do its job. Let us know!
@@ -115,6 +136,8 @@ void CImGuiBackend::Shutdown()
     DestroyDeviceObjects();
     io.BackendRendererName = NULL;
     io.BackendRendererUserData = NULL;
+    io.BackendFlags &= ~(ImGuiBackendFlags_RendererHasVtxOffset | ImGuiBackendFlags_RendererHasTextures);
+    ImGui::GetPlatformIO().ClearRendererHandlers();
     IM_DELETE(bd);
 }
 
@@ -132,6 +155,65 @@ void CImGuiBackend::NewFrame()
     io.DisplaySize = ImVec2(glState.screenWidth, glState.screenHeight);
     io.DisplayFramebufferScale = ImVec2(1.0f, 1.0f);
     io.DeltaTime = (tr.frametime > 0.0f) ? Q_min(tr.frametime, 1.0f / 20.0f) : (1.f / CVAR_GET_FLOAT("fps_max"));
+}
+
+// only a marker, RenderDrawData() sets the state again when it meets it
+static void DrawCallback_ResetRenderState(const ImDrawList *, const ImDrawCmd *)
+{
+}
+
+static void DestroyTexture(ImTextureData *tex)
+{
+    GLuint handle = (GLuint)tex->TexID;
+    pglDeleteTextures(1, &handle);
+    tex->SetTexID(ImTextureID_Invalid);
+    tex->SetStatus(ImTextureStatus_Destroyed);
+}
+
+// creates, updates or removes a texture, as ImGui asks for it
+static void UpdateTexture(ImTextureData *tex)
+{
+    if (tex->Status == ImTextureStatus_WantDestroy)
+    {
+        if (tex->UnusedFrames > 0)
+            DestroyTexture(tex);
+        return;
+    }
+
+    if (tex->Status != ImTextureStatus_WantCreate && tex->Status != ImTextureStatus_WantUpdates)
+        return;
+
+    GLint last_texture, last_row_length, last_alignment;
+    pglGetIntegerv(GL_TEXTURE_BINDING_2D, &last_texture);
+    pglGetIntegerv(GL_UNPACK_ROW_LENGTH, &last_row_length);
+    pglGetIntegerv(GL_UNPACK_ALIGNMENT, &last_alignment);
+    pglPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+    if (tex->Status == ImTextureStatus_WantCreate)
+    {
+        GLuint handle = 0;
+        pglGenTextures(1, &handle);
+        pglBindTexture(GL_TEXTURE_2D, handle);
+        pglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        pglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        pglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        pglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        pglPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        pglTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, tex->Width, tex->Height, 0, GL_RGBA, GL_UNSIGNED_BYTE, tex->GetPixels());
+        tex->SetTexID((ImTextureID)handle);
+    }
+    else
+    {
+        pglBindTexture(GL_TEXTURE_2D, (GLuint)tex->TexID);
+        pglPixelStorei(GL_UNPACK_ROW_LENGTH, tex->Width);
+        for (const ImTextureRect &r : tex->Updates)
+            pglTexSubImage2D(GL_TEXTURE_2D, 0, r.x, r.y, r.w, r.h, GL_RGBA, GL_UNSIGNED_BYTE, tex->GetPixelsAt(r.x, r.y));
+    }
+
+    tex->SetStatus(ImTextureStatus_OK);
+    pglPixelStorei(GL_UNPACK_ROW_LENGTH, last_row_length);
+    pglPixelStorei(GL_UNPACK_ALIGNMENT, last_alignment);
+    pglBindTexture(GL_TEXTURE_2D, last_texture);
 }
 
 static void ImGui_ImplOpenGL3_SetupRenderState(ImDrawData *draw_data, int fb_width, int fb_height, GLuint vertex_array_object)
@@ -197,9 +279,9 @@ static void ImGui_ImplOpenGL3_SetupRenderState(ImDrawData *draw_data, int fb_wid
     pglEnableVertexAttribArrayARB(bd->AttribLocationVtxPos);
     pglEnableVertexAttribArrayARB(bd->AttribLocationVtxUV);
     pglEnableVertexAttribArrayARB(bd->AttribLocationVtxColor);
-    pglVertexAttribPointerARB(bd->AttribLocationVtxPos, 2, GL_FLOAT, GL_FALSE, sizeof(ImDrawVert), (GLvoid *)IM_OFFSETOF(ImDrawVert, pos));
-    pglVertexAttribPointerARB(bd->AttribLocationVtxUV, 2, GL_FLOAT, GL_FALSE, sizeof(ImDrawVert), (GLvoid *)IM_OFFSETOF(ImDrawVert, uv));
-    pglVertexAttribPointerARB(bd->AttribLocationVtxColor, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(ImDrawVert), (GLvoid *)IM_OFFSETOF(ImDrawVert, col));
+    pglVertexAttribPointerARB(bd->AttribLocationVtxPos, 2, GL_FLOAT, GL_FALSE, sizeof(ImDrawVert), (GLvoid *)offsetof(ImDrawVert, pos));
+    pglVertexAttribPointerARB(bd->AttribLocationVtxUV, 2, GL_FLOAT, GL_FALSE, sizeof(ImDrawVert), (GLvoid *)offsetof(ImDrawVert, uv));
+    pglVertexAttribPointerARB(bd->AttribLocationVtxColor, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(ImDrawVert), (GLvoid *)offsetof(ImDrawVert, col));
 }
 
 // OpenGL3 Render function.
@@ -215,10 +297,19 @@ void CImGuiBackend::RenderDrawData(ImDrawData *draw_data)
 
     ImGui_ImplOpenGL3_Data *bd = ImGui_ImplOpenGL3_GetBackendData();
 
+    if (draw_data->Textures != NULL)
+    {
+        for (ImTextureData *tex : *draw_data->Textures)
+        {
+            if (tex->Status != ImTextureStatus_OK)
+                UpdateTexture(tex);
+        }
+    }
+
     // Backup GL state
     GLenum last_active_texture; pglGetIntegerv(GL_ACTIVE_TEXTURE_ARB, (GLint *)&last_active_texture);
     GL_SelectTexture(GL_TEXTURE0);
-    GLuint last_program; pglGetIntegerv(GL_FRAGMENT_PROGRAM_ARB, (GLint *)&last_program);
+    GLuint last_program; pglGetIntegerv(GL_CURRENT_PROGRAM, (GLint *)&last_program);
     GLuint last_texture; pglGetIntegerv(GL_TEXTURE_BINDING_2D, (GLint *)&last_texture);
 #ifdef IMGUI_IMPL_OPENGL_MAY_HAVE_BIND_SAMPLER
     GLuint last_sampler; if (bd->GlVersion >= 330) { glGetIntegerv(GL_SAMPLER_BINDING, (GLint *)&last_sampler); }
@@ -256,9 +347,8 @@ void CImGuiBackend::RenderDrawData(ImDrawData *draw_data)
     ImVec2 clip_scale = draw_data->FramebufferScale; // (1,1) unless using retina display which are often (2,2)
 
     // Render command lists
-    for (int n = 0; n < draw_data->CmdListsCount; n++)
+    for (const ImDrawList *cmd_list : draw_data->CmdLists)
     {
-        const ImDrawList *cmd_list = draw_data->CmdLists[n];
 
         // Upload vertex/index buffers
         GLsizeiptrARB vtx_buffer_size = (GLsizeiptrARB)cmd_list->VtxBuffer.Size * (int)sizeof(ImDrawVert);
@@ -283,7 +373,7 @@ void CImGuiBackend::RenderDrawData(ImDrawData *draw_data)
             {
                 // User callback, registered via ImDrawList::AddCallback()
                 // (ImDrawCallback_ResetRenderState is a special callback value used by the user to request the renderer to reset render state.)
-                if (pcmd->UserCallback == ImDrawCallback_ResetRenderState)
+                if (pcmd->UserCallback == DrawCallback_ResetRenderState)
                     ImGui_ImplOpenGL3_SetupRenderState(draw_data, fb_width, fb_height, vertex_array_object);
                 else
                     pcmd->UserCallback(cmd_list, pcmd);
@@ -339,49 +429,6 @@ void CImGuiBackend::RenderDrawData(ImDrawData *draw_data)
     pglViewport(last_viewport[0], last_viewport[1], (GLsizei)last_viewport[2], (GLsizei)last_viewport[3]);
     pglScissor(last_scissor_box[0], last_scissor_box[1], (GLsizei)last_scissor_box[2], (GLsizei)last_scissor_box[3]);
     (void)bd; // Not all compilation paths use this
-}
-
-bool CImGuiBackend::CreateFontsTexture()
-{
-    ImGuiIO &io = ImGui::GetIO();
-    ImGui_ImplOpenGL3_Data *bd = ImGui_ImplOpenGL3_GetBackendData();
-
-    // Build texture atlas
-    unsigned char *pixels;
-    int width, height;
-    io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);   // Load as RGBA 32-bit (75% of the memory is wasted, but default font is so small) because it is more likely to be compatible with user's existing shaders. If your ImTextureId represent a higher-level concept than just a GL texture id, consider calling GetTexDataAsAlpha8() instead to save on GPU memory.
-
-    // Upload texture to graphics system
-    GLint last_texture;
-    pglGetIntegerv(GL_TEXTURE_BINDING_2D, &last_texture);
-    pglGenTextures(1, &bd->FontTexture);
-    pglBindTexture(GL_TEXTURE_2D, bd->FontTexture);
-    pglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    pglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-#ifdef GL_UNPACK_ROW_LENGTH // Not on WebGL/ES
-    pglPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-#endif
-    pglTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
-
-    // Store our identifier
-    io.Fonts->SetTexID((ImTextureID)(intptr_t)bd->FontTexture);
-
-    // Restore state
-    pglBindTexture(GL_TEXTURE_2D, last_texture);
-
-    return true;
-}
-
-void CImGuiBackend::DestroyFontsTexture()
-{
-    ImGuiIO &io = ImGui::GetIO();
-    ImGui_ImplOpenGL3_Data *bd = ImGui_ImplOpenGL3_GetBackendData();
-    if (bd->FontTexture)
-    {
-        pglDeleteTextures(1, &bd->FontTexture);
-        io.Fonts->SetTexID(0);
-        bd->FontTexture = 0;
-    }
 }
 
 // If you get an error please report on github. You may try different GL context version or GLSL version. See GL<>GLSL version table at the top of this file.
@@ -596,8 +643,6 @@ bool CImGuiBackend::CreateDeviceObjects()
     pglGenBuffersARB(1, &bd->VboHandle);
     pglGenBuffersARB(1, &bd->ElementsHandle);
 
-    CreateFontsTexture();
-
     // Restore modified GL state
     pglBindTexture(GL_TEXTURE_2D, last_texture);
     pglBindBufferARB(GL_ARRAY_BUFFER_ARB, last_array_buffer);
@@ -612,7 +657,12 @@ void CImGuiBackend::DestroyDeviceObjects()
     if (bd->VboHandle) { pglDeleteBuffersARB(1, &bd->VboHandle); bd->VboHandle = 0; }
     if (bd->ElementsHandle) { pglDeleteBuffersARB(1, &bd->ElementsHandle); bd->ElementsHandle = 0; }
     if (bd->ShaderHandle) { pglDeleteProgram(bd->ShaderHandle); bd->ShaderHandle = 0; }
-    DestroyFontsTexture();
+
+    for (ImTextureData *tex : ImGui::GetPlatformIO().Textures)
+    {
+        if (tex->RefCount == 1 && tex->TexID != ImTextureID_Invalid)
+            DestroyTexture(tex);
+    }
 }
 
 /*

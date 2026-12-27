@@ -3,6 +3,8 @@
 #include "cursor_type.h"
 #include <map>
 
+struct ImGuiContext;
+
 class CImGuiManager
 {
 public:
@@ -17,13 +19,6 @@ public:
     static void TextInputCallback(const char *text);
 
 private:
-    struct MouseButtonsState
-    {
-        bool left = false;
-        bool middle = false;
-        bool right = false;
-    };
-
     CImGuiManager();
     ~CImGuiManager();
     CImGuiManager(const CImGuiManager &) = delete;
@@ -41,11 +36,10 @@ private:
     void SetupKeyboardMapping();
     void SetupCursorMapping();
     void CheckVguiApiPresence();
-    static const char *GetClipboardText(void *userData);
-    static void SetClipboardText(void *userData, const char *text);
+    static const char *GetClipboardText(ImGuiContext *context);
+    static void SetClipboardText(ImGuiContext *context, const char *text);
 
     bool m_bWasCursorRequired = false;
-    MouseButtonsState m_MouseButtonsState;
     std::map<int, int> m_KeysMapping;
     std::map<int, VGUI_DefaultCursor> m_CursorMapping;
     CImGuiWindowSystem m_WindowSystem;

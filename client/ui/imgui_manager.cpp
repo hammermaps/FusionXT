@@ -79,7 +79,6 @@ void CImGuiManager::LoadFonts()
 
 void CImGuiManager::ApplyStyles()
 {
-    ImGuiIO &io = ImGui::GetIO();
     ImGui::StyleColorsDark();
 }
 
@@ -88,11 +87,7 @@ void CImGuiManager::UpdateMouseState()
     int mx, my;
     ImGuiIO &io = ImGui::GetIO();
     gEngfuncs.GetMousePosition(&mx, &my);
-
-    io.MouseDown[0] = m_MouseButtonsState.left;
-    io.MouseDown[1] = m_MouseButtonsState.right;
-    io.MouseDown[2] = m_MouseButtonsState.middle;
-    io.MousePos = ImVec2((float)mx, (float)my);
+    io.AddMousePosEvent((float)mx, (float)my);
     UpdateCursorState();
 }
 
@@ -111,7 +106,9 @@ void CImGuiManager::UpdateCursorState()
         else
         {
             ImGuiMouseCursor imgui_cursor = ImGui::GetMouseCursor();
-            g_VguiApiFuncs->CursorSelect(m_CursorMapping[imgui_cursor]);
+            // cursors of ImGui which the engine does not have stay an arrow
+            const auto it = m_CursorMapping.find(imgui_cursor);
+            g_VguiApiFuncs->CursorSelect(it != m_CursorMapping.end() ? it->second : dc_arrow);
         }
     }
     else if (cursorRequired != m_bWasCursorRequired) {
@@ -137,41 +134,43 @@ void CImGuiManager::UpdateKeyModifiers()
 {
     ImGuiIO &io = ImGui::GetIO();
     key_modifier_t modFlags = g_VguiApiFuncs->GetKeyModifiers();
-    io.KeyShift = modFlags & (KeyModifier_LeftShift | KeyModifier_RightShift);
-    io.KeyCtrl = modFlags & (KeyModifier_LeftCtrl | KeyModifier_RightCtrl);
-    io.KeyAlt = modFlags & (KeyModifier_LeftAlt | KeyModifier_RightAlt);
-    io.KeySuper = modFlags & (KeyModifier_LeftSuper | KeyModifier_RightSuper);
+    io.AddKeyEvent(ImGuiMod_Shift, (modFlags & (KeyModifier_LeftShift | KeyModifier_RightShift)) != 0);
+    io.AddKeyEvent(ImGuiMod_Ctrl, (modFlags & (KeyModifier_LeftCtrl | KeyModifier_RightCtrl)) != 0);
+    io.AddKeyEvent(ImGuiMod_Alt, (modFlags & (KeyModifier_LeftAlt | KeyModifier_RightAlt)) != 0);
+    io.AddKeyEvent(ImGuiMod_Super, (modFlags & (KeyModifier_LeftSuper | KeyModifier_RightSuper)) != 0);
 }
 
 void CImGuiManager::HandleKeyInput(bool keyDown, int keyNumber)
 {
     ImGuiIO &io = ImGui::GetIO();
-    if (!HandleMouseInput(keyDown, keyNumber)) {
-        io.AddKeyEvent(static_cast<ImGuiKey>(m_KeysMapping[keyNumber]), keyDown);
+    if (!HandleMouseInput(keyDown, keyNumber))
+    {
+        const auto it = m_KeysMapping.find(keyNumber);
+        if (it != m_KeysMapping.end())
+        {
+            // the modifiers in the order of the keys: a short Ctrl+A is over before the next frame
+            const ImGuiKey modifier = keyNumber == K_CTRL ? ImGuiMod_Ctrl : keyNumber == K_SHIFT ? ImGuiMod_Shift :
+                keyNumber == K_ALT ? ImGuiMod_Alt : ImGuiKey_None;
+            if (modifier != ImGuiKey_None)
+                io.AddKeyEvent(modifier, keyDown);
+            io.AddKeyEvent(static_cast<ImGuiKey>(it->second), keyDown);
+        }
     }
 }
 
 bool CImGuiManager::HandleMouseInput(bool keyDown, int keyNumber)
 {
     ImGuiIO &io = ImGui::GetIO();
-    if (keyNumber == K_MOUSE1) {
-        m_MouseButtonsState.left = keyDown;
+    if (keyNumber == K_MOUSE1 || keyNumber == K_MOUSE2 || keyNumber == K_MOUSE3)
+    {
+        const ImGuiMouseButton button = keyNumber == K_MOUSE1 ? ImGuiMouseButton_Left :
+            keyNumber == K_MOUSE2 ? ImGuiMouseButton_Right : ImGuiMouseButton_Middle;
+        io.AddMouseButtonEvent(button, keyDown);
         return true;
     }
-    else if (keyNumber == K_MOUSE2) {
-        m_MouseButtonsState.right = keyDown;
-        return true;
-    }
-    else if (keyNumber == K_MOUSE3) {
-        m_MouseButtonsState.middle = keyDown;
-        return true;
-    }
-    else if (keyNumber == K_MWHEELDOWN && keyDown) {
-        io.MouseWheel -= 1;
-        return true;
-    }
-    else if (keyNumber == K_MWHEELUP && keyDown) {
-        io.MouseWheel += 1;
+    if ((keyNumber == K_MWHEELDOWN || keyNumber == K_MWHEELUP) && keyDown)
+    {
+        io.AddMouseWheelEvent(0.0f, keyNumber == K_MWHEELUP ? 1.0f : -1.0f);
         return true;
     }
     return false;
@@ -183,8 +182,9 @@ void CImGuiManager::SetupConfig()
     io.IniFilename = NULL;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.BackendFlags |= ImGuiBackendFlags_HasMouseCursors;
-    io.SetClipboardTextFn = CImGuiManager::SetClipboardText;
-    io.GetClipboardTextFn = CImGuiManager::GetClipboardText;
+    ImGuiPlatformIO &platform_io = ImGui::GetPlatformIO();
+    platform_io.Platform_SetClipboardTextFn = CImGuiManager::SetClipboardText;
+    platform_io.Platform_GetClipboardTextFn = CImGuiManager::GetClipboardText;
 }
 
 void CImGuiManager::SetupKeyboardMapping()
@@ -279,7 +279,7 @@ void CImGuiManager::CheckVguiApiPresence()
     }
 }
 
-const char *CImGuiManager::GetClipboardText(void *userData)
+const char *CImGuiManager::GetClipboardText(ImGuiContext *)
 {
     static std::string textBuffer;
     int textLength = g_VguiApiFuncs->GetClipboardText(nullptr, 0) + 1;
@@ -290,7 +290,7 @@ const char *CImGuiManager::GetClipboardText(void *userData)
     return textBuffer.c_str();
 }
 
-void CImGuiManager::SetClipboardText(void *userData, const char *text)
+void CImGuiManager::SetClipboardText(ImGuiContext *, const char *text)
 {
     g_VguiApiFuncs->SetClipboardText(text);
 }
