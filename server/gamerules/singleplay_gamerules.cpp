@@ -23,6 +23,7 @@
 #include	"gamerules.h"
 #include	"skill.h"
 #include	"items.h"
+#include "monsters.h"
 #include "user_messages.h"
 #include "map_config.h"
 
@@ -145,6 +146,13 @@ void CHalfLifeRules :: PlayerThink( CBasePlayer *pPlayer )
 	if( !pPlayer->m_fInitHUD && !pPlayer->m_bMapConfigApplied )
 	{
 		pPlayer->m_bMapConfigApplied = true;
+
+		// once per game: the flag of the player is saved and goes through level changes
+		if( FBitSet( INDEXENT( 0 )->v.spawnflags, SF_WORLD_STARTSUIT ))
+		{
+			pPlayer->AddWeapon( WEAPON_SUIT );
+			pPlayer->m_bSuitLightRemoved = false;
+		}
 		MapConfig_ApplyToPlayer( pPlayer );
 	}
 }

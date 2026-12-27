@@ -887,7 +887,13 @@ void CWorld :: Precache( void )
 //
 void CWorld :: KeyValue( KeyValueData *pkvd )
 {
-	if ( FStrEq(pkvd->szKeyName, "skyname") )
+	if ( FStrEq(pkvd->szKeyName, "startsuit") )
+	{
+		if( atoi( pkvd->szValue ))
+			pev->spawnflags |= SF_WORLD_STARTSUIT;
+		pkvd->fHandled = TRUE;
+	}
+	else if ( FStrEq(pkvd->szKeyName, "skyname") )
 	{
 		// Sent over net now.
 		CVAR_SET_STRING( "sv_skyname", pkvd->szValue );

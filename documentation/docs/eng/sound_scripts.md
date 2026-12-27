@@ -188,6 +188,8 @@ These sounds have no files of their own, as in the original game. `sound/soundsc
 
 The sounds of doors, trains, platforms and buttons are not in this list, because the mapper chooses them for each entity. Shots and reloading of the player's weapons are not in the list yet.
 
+Zones: `TriggerHEVCharge.Charge`, `TriggerHEVCharge.Drain` ([trigger_hevcharge](entities/trigger_hevcharge.md)).
+
 ## Notes
 
 Other names in the file have no effect. Some entities change the pitch on their own in addition: each scientist and vortigaunt has its own voice, baby headcrabs sound higher, and snarks and rotors change their pitch over time. Give rotors only one file, the game plays the others only at the start.

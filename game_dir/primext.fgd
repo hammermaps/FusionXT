@@ -6,6 +6,7 @@
 //
 @SolidClass = worldspawn : "World entity"
 [
+	startsuit(choices) : "Player has the suit from the start" : 0 = [ 0 : "No" 1 : "Yes" ]
 	message(string) : "Map Description / Title"
 	freeroam(choices) : "Monsters wander between the nodes" : 0 =
 	[
@@ -8753,6 +8754,19 @@
 	loadtime(string) : "Reload delay" : "0"
 ]
 
+@SolidClass base(Targetname) = trigger_hevcharge : "Charges or drains the armor"
+[
+	amount(string) : "Armor per step, negative drains (number or calc entity)" : "1"
+	interval(string) : "Seconds between the steps" : "0.5"
+	target(target_destination) : "Fire with each step"
+	master(string) : "Master"
+	spawnflags(flags) =
+	[
+		2 : "Start off" : 0
+		4 : "No announcement" : 0
+	]
+]
+
 @PointClass base(Targetname) size(-16 -16 -16, 16 16 16) = player_weaponstrip : "Strips player's weapons"
 [
 	spawnflags(Flags) =
@@ -8760,6 +8774,16 @@
 		1 : "Suit too" : 0
 		2 : "Cycler too" : 0
 	]
+	weapons(string) : "Take only these weapons (class names)"
+	weapon_crowbar(choices) : "Crowbar" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" ]
+	weapon_9mmhandgun(choices) : "Glock" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" 2 : "Take ammo only" ]
+	weapon_357(choices) : "357" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" 2 : "Take ammo only" ]
+	weapon_9mmAR(choices) : "MP5" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" 2 : "Take ammo only" ]
+	weapon_shotgun(choices) : "Shotgun" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" 2 : "Take ammo only" ]
+	weapon_crossbow(choices) : "Crossbow" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" 2 : "Take ammo only" ]
+	weapon_rpg(choices) : "RPG" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" 2 : "Take ammo only" ]
+	weapon_gauss(choices) : "Gauss" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" 2 : "Take ammo only" ]
+	weapon_egon(choices) : "Egon" : "" = [ "" : "-" 0 : "Keep" 1 : "Take" 2 : "Take ammo only" ]
 ]
 
 @SolidClass base(func_physbox) = physboxmaker : "Spawning func_physbox" 

@@ -28,3 +28,9 @@ World entity (a brush entity).
 | `fog_start` | string | Fog starts at this distance | 0 |
 | `fog_height` | string | Fog height on the sky (0 = covers all of it) | 0 |
 | `sky_sun` | string | Sun disc and sun shafts (0 = off, 1 = full) | 1 |
+
+## Starting with the suit
+
+`startsuit 1`: the player of a new game has the suit, without the log-on voice. It is not given again after loading
+a saved game or a level change, and it has no effect in multiplayer. Weapons come from
+[game_player_equip](game_player_equip.md), which may also hand out the suit (`item_suit`, with its voice).

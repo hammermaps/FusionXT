@@ -49,6 +49,7 @@
 #define FREEROAM_NEVER		1
 #define FREEROAM_ALWAYS		2
 #define SF_WORLD_FREEROAM	0x0008	// monsters wander by default
+#define SF_WORLD_STARTSUIT	0x0100	// the player of a new game has the suit
 
 #define SF_MONSTER_PRISONER				16 // monster won't attack anyone, no one will attacke him.
 //										32
