@@ -208,15 +208,15 @@ namespace
 		return result;
 	}
 
-	// the names of sound/materials.txt have no prefixes and only 12 characters
-	std::string TextureKey( std::string_view name )
+	// Lists of textures have the names without prefixes. Those of sound/materials.txt have 12 characters only.
+	std::string TextureKey( std::string_view name, size_t length = std::string_view::npos )
 	{
 		if( name.size() > 2 && ( name[0] == '-' || name[0] == '+' ))
 			name.remove_prefix( 2 );
 		if( !name.empty() && ( name[0] == '{' || name[0] == '!' || name[0] == '~' || name[0] == ' ' ))
 			name.remove_prefix( 1 );
 
-		std::string key( name.substr( 0, 12 ));
+		std::string key( name.substr( 0, length ));
 		for( char &c : key )
 			c = (char)toupper( (unsigned char)c );
 		return key;
@@ -251,10 +251,52 @@ int CMaterialSet::FindType( char type ) const
 
 int CMaterialSet::FindTexture( std::string_view textureName ) const
 {
+	if( !m_fullTextures.empty( ))
+	{
+		const auto entry = m_fullTextures.find( TextureKey( textureName ));
+		if( entry != m_fullTextures.end( ))
+			return Find( entry->second );
+	}
 	if( m_textures.empty( ))
 		return -1;
-	const auto entry = m_textures.find( TextureKey( textureName ));
+	const auto entry = m_textures.find( TextureKey( textureName, 12 ));
 	return entry != m_textures.end() ? FindType( entry->second ) : -1;
+}
+
+// { "textures": { "metal": [ "DUCT_FLR01", ... ], "V": [ ... ] } }, a material by its name or letter
+bool CMaterialSet::ReadTextureList( std::string_view text, std::string_view fileName, config::ErrorList &errors )
+{
+	static const char *schema = R"({
+		"type": "object",
+		"properties": {
+			"textures": {
+				"type": "object",
+				"additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+			}
+		},
+		"required": [ "textures" ],
+		"additionalProperties": false
+	})";
+
+	rapidjson::Document document;
+	if( !config::ParseJson( document, text, schema, fileName, errors ))
+		return false;
+
+	for( const auto &group : document["textures"].GetObject( ))
+	{
+		const std::string key = group.name.GetString();
+		int index = Find( key );
+		if( index < 0 && key.size() == 1 )
+			index = FindType( (char)toupper( (unsigned char)key[0] ));
+		if( index < 0 )
+		{
+			errors.Add( fileName, 0, "there is no material \"" + key + "\"" );
+			continue;
+		}
+		for( const auto &texture : group.value.GetArray( ))
+			m_fullTextures[TextureKey( texture.GetString( ))] = m_materials[index].name;
+	}
+	return true;
 }
 
 physical_material_t &CMaterialSet::Get( const std::string &name )
@@ -538,7 +580,7 @@ void CMaterialSet::ReadTextureTypes( std::string_view text )
 		const std::string_view type = word();
 		const std::string_view name = word();
 		if( type.size() == 1 && !name.empty( ))
-			m_textures[TextureKey( name )] = (char)toupper( (unsigned char)type[0] );
+			m_textures[TextureKey( name, 12 )] = (char)toupper( (unsigned char)type[0] );
 	}
 }
 

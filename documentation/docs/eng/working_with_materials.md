@@ -72,6 +72,23 @@ If no `"default"` block exists in the file, a built-in fallback with concrete so
 
 Textures without a material in a `.mat` file are looked up in `sound/materials.txt`, the list that Half-Life and most mods use: a letter and the name of the texture in each line. The number of lines is not limited. The letter belongs to the material with the same `type`: `C` default, `M` metal, `D` dirt, `V` vent, `G` grate, `T` kafel (tile), `S` shlak, `W` wood, `P` electronic, `Y` glass, `F` flesh, `N` and `O` snow. Prefixes like `+0`, `-0`, `{` and `!` are ignored, and only the first 12 characters count.
 
+### Texture list as JSON (`sound/materials.json`)
+
+The same list with whole names, one array for each material. The key is the name of a material or its letter.
+Comments and trailing commas are allowed, mistakes are reported in the console.
+
+```json
+{
+	"textures": {
+		"metal": [ "DUCT_FLR01", "my_very_long_metal_floor_01" ],
+		"W": [ "planks_dark" ]
+	}
+}
+```
+
+Both files are read; where they name the same texture, the JSON file wins. New content should use the JSON file, the
+text file stays for the data of Half-Life and its mods. `scripts/txt_to_json.py materials <materials.txt>` converts one.
+
 ### Materials of halflife-featureful (`features/materials.json`)
 
 This optional file has the format of [halflife-featureful](https://github.com/FreeSlave/halflife-featureful) and changes or adds materials by their letter. It is read after `materials.def`. The values for wall puffs, particle colors, `allow_weapon_sparks` and `skip_some_steps` are accepted, but have no effect, because PrimeXT draws impacts with its own particles.

@@ -30,7 +30,8 @@ struct physical_material_t
 
 // Sources, later ones win:
 //  built-in materials, scripts/materials.def, features/materials.json (format of halflife-featureful)
-//  sound/materials.txt assigns textures to materials by a letter
+//  sound/materials.txt assigns textures to materials by a letter and knows 12 characters of a name,
+//  sound/materials.json does the same with whole names and wins over it
 class CMaterialSet
 {
 public:
@@ -43,6 +44,7 @@ public:
 	bool ReadDefinitions( std::string_view text, std::string_view fileName, config::ErrorList &errors );
 	bool ReadJson( std::string_view text, std::string_view fileName, config::ErrorList &errors );
 	void ReadTextureTypes( std::string_view text );
+	bool ReadTextureList( std::string_view text, std::string_view fileName, config::ErrorList &errors );
 	void Finish();	// after all files: materials without sounds take those of the default material
 
 	const std::vector<physical_material_t> &Materials() const { return m_materials; }
@@ -50,7 +52,7 @@ public:
 	int FindType( char type ) const;				// index or -1
 	int FindTexture( std::string_view textureName ) const;	// index or -1, ignores prefixes like "+0" and "{"
 	int DefaultMaterial() const { return m_default; }
-	size_t TextureCount() const { return m_textures.size(); }
+	size_t TextureCount() const { return m_textures.size() + m_fullTextures.size(); }
 
 private:
 	bool ReadBlocks( std::string_view text, std::string_view fileName, config::ErrorList &errors );
@@ -60,7 +62,8 @@ private:
 
 	SoundFilter m_soundExists;
 	std::vector<physical_material_t> m_materials;
-	std::unordered_map<std::string, char> m_textures;
+	std::unordered_map<std::string, char> m_textures;	// of the text file, 12 characters
+	std::unordered_map<std::string, std::string> m_fullTextures;	// of the JSON file, name of the material
 	int m_default = 0;
 	int m_defaultStep = -1;
 };

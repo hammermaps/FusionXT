@@ -93,6 +93,24 @@ namespace
 		assert( set.FindTexture( "ABCDEFGHIJKLXYZ" ) == set.Find( "metal" ));	// 12 characters count
 	}
 
+	// names of the JSON list count in full and win over the text file
+	void TestTextureList()
+	{
+		config::ErrorList errors;
+		CMaterialSet set;
+		assert( set.ReadDefinitions( "\"metal\" { \"type\" \"M\" } \"wood\" { \"type\" \"W\" }", "test", errors ));
+		set.ReadTextureTypes( "M ABCDEFGHIJKLMNO\nD DIRT1" );
+		assert( set.ReadTextureList( R"({ "textures": { "metal": [ "ABCDEFGHIJKLMNOPQR_WOOD", "dirt1" ], "W": [ "ABCDEFGHIJKLMNOPQR_PLANK" ] } })", "list", errors ));
+		set.Finish();
+		assert( errors.Messages().empty( ));
+		assert( set.FindTexture( "abcdefghijklmnopqr_wood" ) == set.Find( "metal" ) && set.FindTexture( "{ABCDEFGHIJKLMNOPQR_PLANK" ) == set.FindType( 'W' ));
+		assert( set.FindTexture( "ABCDEFGHIJKLXYZ" ) == set.Find( "metal" ));	// still the text file
+		assert( set.FindTexture( "DIRT1" ) == set.Find( "metal" ));
+		assert( !set.ReadTextureList( R"({ "textures": [] })", "list", errors ));
+		errors.Clear();
+		assert( set.ReadTextureList( R"({ "textures": { "nothing": [ "A" ] } })", "list", errors ) && errors.Messages().size() == 1 );
+	}
+
 	void TestJson()
 	{
 		config::ErrorList errors;
@@ -149,6 +167,7 @@ int main( int argc, char **argv )
 	TestDefinitions();
 	TestErrors();
 	TestTextures();
+	TestTextureList();
 	TestJson();
 
 	config::ErrorList errors;
