@@ -46,6 +46,7 @@ public:
 	CTemplateWeaponContext( std::unique_ptr<IWeaponLayer> &&layer, weapon_template_ptr source, const weapon_place_t &place );
 
 	bool IsTemplate() const override { return true; }
+	int iItemSlot() override { return m_place.slot + 1; }	// the list of the player it is kept in
 	int GetItemInfo( ItemInfo *p ) const override;
 	void ItemPostFrame() override;
 	void PrimaryAttack() override { Attack( InAltMode( )); }

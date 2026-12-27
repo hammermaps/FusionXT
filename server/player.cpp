@@ -4318,6 +4318,22 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 //
 // Add a weapon to the player (Item == Weapon == Selectable Object)
 //
+// the weapons of the guard of Azure Sheep are the usual ones in other hands, nobody carries both
+static const char *WeaponFamily( const char *name )
+{
+	static const char *const TWINS[][2] =
+	{
+		{ "weapon_barney9mmhg", "weapon_9mmhandgun" }, { "weapon_barney9mmar", "weapon_9mmAR" },
+		{ "weapon_barneyshotgun", "weapon_shotgun" }, { "weapon_barneyhandgrenade", "weapon_handgrenade" },
+	};
+	for( const auto &twin : TWINS )
+	{
+		if( FStrEq( name, twin[0] ))
+			return twin[1];
+	}
+	return name;
+}
+
 int CBasePlayer::AddPlayerItem( CBasePlayerItem *pItem )
 {
 	CBasePlayerItem *pInsert;
@@ -4326,7 +4342,7 @@ int CBasePlayer::AddPlayerItem( CBasePlayerItem *pItem )
 
 	while (pInsert)
 	{
-		if (FClassnameIs( pInsert->pev, STRING( pItem->pev->classname) ))
+		if( FStrEq( WeaponFamily( pInsert->GetClassname( )), WeaponFamily( pItem->GetClassname( ))))
 		{
 			if( pItem->AddDuplicate( pInsert ))
 			{
