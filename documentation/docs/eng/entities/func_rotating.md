@@ -8,6 +8,7 @@ Rotating Object (a brush entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `axes` | string | Free axis, weights of pitch yaw roll, replaces the axis flags |  |
 | `target` | target_destination | Fire when Blocked |  |
 | `speed` | integer | Rotation Speed | 0 |
 | `volume` | integer | Volume (10 = loudest) | 10 |

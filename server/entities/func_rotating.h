@@ -72,6 +72,7 @@ private:
 	float	m_flAttenuation;
 	float	m_flTargetSpeed;
 	float	m_flMaxSpeed;
+	bool	m_bFreeAxis;
 	float	m_flVolume;
 	Vector	m_angStart;
 	string_t	m_sounds;

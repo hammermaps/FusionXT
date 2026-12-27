@@ -19,6 +19,7 @@ LINK_ENTITY_TO_CLASS(func_pendulum, CPendulum);
 
 BEGIN_DATADESC(CPendulum)
 	DEFINE_FIELD(m_accel, FIELD_FLOAT),
+	DEFINE_FIELD(m_bFreeAxis, FIELD_BOOLEAN),
 	DEFINE_KEYFIELD(m_distance, FIELD_FLOAT, "distance"),
 	DEFINE_FIELD(m_time, FIELD_TIME),
 	DEFINE_FIELD(m_damp, FIELD_FLOAT),
@@ -43,13 +44,20 @@ void CPendulum::KeyValue(KeyValueData *pkvd)
 		m_damp = Q_atof(pkvd->szValue) * 0.001;
 		pkvd->fHandled = TRUE;
 	}
+	else if (FStrEq(pkvd->szKeyName, "axes"))
+	{
+		UTIL_StringToVector(pev->movedir, pkvd->szValue);
+		m_bFreeAxis = pev->movedir != g_vecZero;
+		pkvd->fHandled = TRUE;
+	}
 	else CBaseDelay::KeyValue(pkvd);
 }
 
 void CPendulum::Spawn(void)
 {
 	// set the axis of rotation
-	CBaseToggle::AxisDir(pev);
+	if (!m_bFreeAxis)
+		CBaseToggle::AxisDir(pev);
 
 	if (FBitSet(pev->spawnflags, SF_PENDULUM_PASSABLE))
 		pev->solid = SOLID_NOT;
@@ -101,7 +109,7 @@ void CPendulum::Use(CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useT
 		// pendulum is moving, stop it and auto-return if necessary
 		if (FBitSet(pev->spawnflags, SF_PENDULUM_AUTO_RETURN))
 		{
-			float delta = CBaseToggle::AxisDelta(pev->spawnflags, GetLocalAngles(), m_start);
+			float delta = SwingFrom(m_start);
 
 			SetLocalAvelocity(m_maxSpeed * pev->movedir);
 			SetNextThink(delta / m_maxSpeed);
@@ -143,7 +151,7 @@ void CPendulum::Swing(void)
 {
 	float delta, dt;
 
-	delta = CBaseToggle::AxisDelta(pev->spawnflags, GetLocalAngles(), m_center);
+	delta = SwingFrom(m_center);
 
 	dt = gpGlobals->time - m_time;	// how much time has passed?
 	m_time = gpGlobals->time;		// remember the last time called

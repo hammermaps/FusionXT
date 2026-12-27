@@ -8,6 +8,7 @@ Swings back and forth (a brush entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `axes` | string | Free axis, weights of pitch yaw roll, replaces the axis flags |  |
 | `speed` | integer | Speed | 100 |
 | `distance` | integer | Distance (deg) | 90 |
 | `damp` | integer | Damping (0-1000) | 0 |

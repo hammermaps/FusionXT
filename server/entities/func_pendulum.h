@@ -51,4 +51,14 @@ public:
 	float	m_dampSpeed;
 	Vector	m_center;
 	Vector	m_start;
+	bool	m_bFreeAxis;	// movedir of the key "axes"
+
+private:
+	// how far around the axis from there
+	float SwingFrom( const Vector &from )
+	{
+		if (!m_bFreeAxis)
+			return CBaseToggle::AxisDelta(pev->spawnflags, GetLocalAngles(), from);
+		return DotProduct(GetLocalAngles() - from, pev->movedir) / DotProduct(pev->movedir, pev->movedir);
+	}
 };

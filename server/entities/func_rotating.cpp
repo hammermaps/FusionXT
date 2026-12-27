@@ -19,6 +19,7 @@ LINK_ENTITY_TO_CLASS(func_rotating, CFuncRotating);
 
 BEGIN_DATADESC(CFuncRotating)
 	DEFINE_FIELD(m_bStopAtStartPos, FIELD_BOOLEAN),
+	DEFINE_FIELD(m_bFreeAxis, FIELD_BOOLEAN),
 	DEFINE_KEYFIELD(m_iObeyTriggerMode, FIELD_INTEGER, "m_iObeyTriggerMode"),
 	DEFINE_FIELD(m_flFanFriction, FIELD_FLOAT),
 	DEFINE_FIELD(m_flAttenuation, FIELD_FLOAT),
@@ -40,6 +41,13 @@ void CFuncRotating::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "fanfriction"))
 	{
 		m_flFanFriction = Q_atof(pkvd->szValue) / 100.0f;
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "axes"))
+	{
+		// weights of the three angles, any axis or several at once
+		UTIL_StringToVector(pev->movedir, pkvd->szValue);
+		m_bFreeAxis = pev->movedir != g_vecZero;
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "spawnorigin"))
@@ -92,7 +100,11 @@ void CFuncRotating::Spawn(void)
 	// prevent divide by zero if level designer forgets friction!
 	if (m_flFanFriction == 0) m_flFanFriction = 1.0f;
 
-	if (FBitSet(pev->spawnflags, SF_ROTATING_Z_AXIS))
+	if (m_bFreeAxis)
+	{
+		// set by the key "axes"
+	}
+	else if (FBitSet(pev->spawnflags, SF_ROTATING_Z_AXIS))
 	{
 		pev->movedir = Vector(0, 0, 1);
 	}

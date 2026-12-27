@@ -3535,6 +3535,7 @@
 
 @SolidClass base(Targetname, Global, Parent, Reflection,  RenderFields, Appearflags, Angles, ZHLT) = func_pendulum : "Swings back and forth" 
 [
+	axes(string) : "Free axis, weights of pitch yaw roll, replaces the axis flags" : ""
 	speed(integer) : "Speed" : 100
 	distance(integer) : "Distance (deg)" : 90
 	damp(integer) : "Damping (0-1000)" : 0
@@ -3740,6 +3741,7 @@
 
 @SolidClass base(Targetname, Global, Parent, Reflection, RenderFields, Angles, ZHLT) = func_rotating : "Rotating Object"
 [
+	axes(string) : "Free axis, weights of pitch yaw roll, replaces the axis flags" : ""
 	target(target_destination) : "Fire when Blocked"
 	speed(integer)	: "Rotation Speed" : 0
 	volume(integer) : "Volume (10 = loudest)" : 10
