@@ -40,6 +40,7 @@ END_DATADESC()
 
 LINK_ENTITY_TO_CLASS( func_door, CBaseDoor );
 LINK_ENTITY_TO_CLASS( func_water, CBaseDoor );
+LINK_ENTITY_TO_CLASS( func_lasermirror, CBaseDoor );	// env_mirroredlaser is reflected by it
 
 void CBaseDoor::KeyValue( KeyValueData *pkvd )
 {

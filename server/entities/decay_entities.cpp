@@ -63,16 +63,16 @@ BEGIN_DATADESC( CTriggerBitCounter )
 	DEFINE_KEYFIELD( m_iMask, FIELD_INTEGER, "triggermask" ),
 END_DATADESC()
 
-// a glow at its place that is switched by use
+// a glow at its place that is switched by use. The flare sprite of the mod starts with a black frame.
 class CEnvLensFlare : public CPointEntity
 {
 	DECLARE_CLASS( CEnvLensFlare, CPointEntity );
 public:
-	void Precache( void ) override { PRECACHE_MODEL( "sprites/xflare1.spr" ); }
+	void Precache( void ) override { PRECACHE_MODEL( "sprites/glow01.spr" ); }
 	void Spawn( void ) override
 	{
 		Precache();
-		SET_MODEL( edict(), "sprites/xflare1.spr" );
+		SET_MODEL( edict(), "sprites/glow01.spr" );
 		pev->solid = SOLID_NOT;
 		pev->rendermode = kRenderGlow;
 		pev->renderfx = kRenderFxNoDissipation;
@@ -86,6 +86,7 @@ public:
 		if( ShouldToggle( useType, !FBitSet( pev->effects, EF_NODRAW )))
 			pev->effects ^= EF_NODRAW;
 	}
+	STATE GetState( void ) override { return FBitSet( pev->effects, EF_NODRAW ) ? STATE_OFF : STATE_ON; }
 };
 
 LINK_ENTITY_TO_CLASS( env_lensflare, CEnvLensFlare );
@@ -311,7 +312,7 @@ public:
 		const Vector dir = ( target - gun ).Normalize();
 		Vector angles = UTIL_VecToAngles( Vector( DotProduct( gpGlobals->v_forward, dir ), -DotProduct( gpGlobals->v_right, dir ), DotProduct( gpGlobals->v_up, dir )));
 		SetBoneController( 0, UTIL_AngleDiff( angles.y, 0.0f ));
-		SetBoneController( 1, UTIL_AngleDiff( -angles.x, 0.0f ));
+		SetBoneController( 1, UTIL_AngleDiff( angles.x, 0.0f ));
 	}
 	void Think( void ) override
 	{

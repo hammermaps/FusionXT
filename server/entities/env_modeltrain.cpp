@@ -32,25 +32,6 @@ private:
 
 LINK_ENTITY_TO_CLASS( env_modeltrain, CModelTrain );
 
-// env_spritetrain of Half-Life: Decay: the same with a sprite that glows
-class CSpriteTrain : public CModelTrain
-{
-	DECLARE_CLASS( CSpriteTrain, CModelTrain );
-public:
-	void Spawn( void ) override
-	{
-		if( pev->rendermode == kRenderNormal )
-		{
-			pev->rendermode = kRenderTransAdd;
-			pev->renderamt = 255;
-		}
-		BaseClass::Spawn();
-		pev->solid = SOLID_NOT;
-	}
-};
-
-LINK_ENTITY_TO_CLASS( env_spritetrain, CSpriteTrain );
-
 BEGIN_DATADESC( CModelTrain )
 	DEFINE_KEYFIELD( m_iszIdle, FIELD_STRING, "idle_sequence" ),
 	DEFINE_KEYFIELD( m_iszMove, FIELD_STRING, "move_sequence" ),

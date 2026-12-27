@@ -8332,9 +8332,26 @@
 	]
 ]
 // Half-Life: Decay
+@PointClass base(Targetname, Angles, RenderFields) size(-8 -8 -8, 8 8 8) = env_mirroredlaser : "Laser passed on by mirrors (Decay)"
+[
+	searchdistance(integer) : "Range of the beam" : 1024
+	maxstep(integer) : "Most parts of the beam" : 16
+	damage(string) : "Damage per second" : "0"
+	spawnflags(flags) = [ 1 : "Start on" : 0 ]
+]
+@PointClass base(Targetname, Angles) size(-24 -24 -24, 24 24 24) = env_lasermirror : "Mirror of env_mirroredlaser, sends it along its angles (Decay)"
+[
+	activated_target(target_destination) : "Fire when the beam arrives"
+	snoozed_target(target_destination) : "Fire when the beam leaves"
+	searchdistance(integer) : "Range from here"
+	globalstate(string) : "Global state which permits activated_target"
+	useglobalstatewhen(choices) : "Permitted when the state is" : -1 = [ -1 : "always" 0 : "off" 1 : "on" 2 : "dead" ]
+	spawnflags(flags) = [ 1 : "The beam ends here" : 0 2 : "Fire activated_target once" : 0 ]
+]
+@SolidClass base(Door, Fire, Parent, ZHLT) = func_lasermirror : "Brush which reflects env_mirroredlaser, moves like func_door (Decay)" []
 @PointClass base(Targetname, Target) = trigger_bit : "Bit switch (Decay)" [ skin(integer) : "Bit 1-8" : 1 ]
 @PointClass base(Targetname, Target) = trigger_bit_counter : "Fires when the bits match (Decay)" [ triggermask(integer) : "Mask" : 1 ]
-@PointClass base(Targetname) size(-8 -8 -8, 8 8 8) iconsprite("sprites/xflare1.spr") = env_lensflare : "Glow of a lens flare (Decay)" [ scale(string) : "Scale" : "2" ]
+@PointClass base(Targetname) size(-8 -8 -8, 8 8 8) iconsprite("sprites/glow01.spr") = env_lensflare : "Glow of a lens flare (Decay)" [ scale(string) : "Scale" : "2" ]
 @SolidClass base(Targetname, Target) = func_notepad : "Note to read (Decay)" [ text(string) : "Text" ]
 @PointClass base(Targetname, Angles) size(-8 -8 -8, 8 8 8) studio("models/collar_test.mdl") = item_slave_collar : "Slave collar zap (Decay)" [ spawnflags(flags) = [ 1 : "Start on" : 0 ] ]
 @PointClass base(Targetname, Angles) size(-30 -30 0, 30 30 72) studio("models/focus_emitter.mdl") = item_focusemitter : "Focus emitter (Decay)"
