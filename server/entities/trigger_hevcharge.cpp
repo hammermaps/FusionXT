@@ -29,7 +29,7 @@ From Spirit of Half-Life, with the armor limit of the player and a rate of its o
 #define SF_HEVCHARGE_START_OFF		BIT( 1 )	// the numbers of Spirit
 #define SF_HEVCHARGE_NO_ANNOUNCE	BIT( 2 )
 
-static const sound_script_default_t SOUND_CHARGE = { "TriggerHEVCharge.Charge", CHAN_STATIC, { "items/battery_pickup1.wav" }, 100.0f, 0.6f };
+static const sound_script_default_t SOUND_CHARGE = { "TriggerHEVCharge.Charge", CHAN_STATIC, { "items/suitchargeok1.wav" }, 100.0f, 0.6f };
 static const sound_script_default_t SOUND_DRAIN = { "TriggerHEVCharge.Drain", CHAN_STATIC, { "items/suitchargeno1.wav" }, 100.0f, 0.6f };
 
 class CTriggerHevCharge : public CBaseTrigger

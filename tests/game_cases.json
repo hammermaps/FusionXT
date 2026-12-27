@@ -157,5 +157,20 @@
   {"name": "mirrored_laser", "map": "decay_test", "steps": ["-|sleep 3|developer 1|god|entity_inspect lamp2|sleep 1|entity_fire mirror1|sleep 1|entity_inspect lamp2|sleep 1|entity_inspect train|sleep 1"], "expect": ["state=ON", "state=OFF"], "forbid": ["NULL Ent", "no precache", "Couldn't load model"]},
   {"name": "mod_figures", "map": "figures_test", "steps": ["-|sleep 3|developer 1|god|notarget|setpos 0 -600 60|setang 0 90 0|entity_fire corpses|entity_fire people|entity_fire zombies|entity_fire aliens|entity_fire flyer|entity_fire priest|sleep 5|entity_list|sleep 1"], "expect": ["1 monster_zbarney", "1 monster_zombie_soldier", "1 monster_alien_panther", "1 monster_alien_priest", "1 monster_alienflyer", "1 monster_adrian_dead"], "forbid": ["NULL Ent", "no precache", "Couldn't load model", "there is no monster"]},
  {"name": "coop_rules", "map": "coop_test", "args": "+maxplayers 2 +coop 1", "steps": ["-|sleep 3|developer 1|entity_inspect player|entity_inspect decay_player1_dead|kill|sleep 2|entity_inspect decay_player1_dead|sleep 0.5"], "expect": ["pos=-128 -500", "decay_player1_dead[\\s\\S]*state=OFF[\\s\\S]*decay_player1_dead[\\s\\S]*state=ON"], "forbid": ["NULL Ent", "no precache", "Couldn't load model"]},
- {"name": "vorti_hands", "map": "coop_test", "steps": ["-|sleep 3|developer 1|god|give weapon_vorti|sleep 1|weapon_vorti|setpos 0 -600 40|setang 8 90 0|sleep 1|entity_create monster_zombie origin \"0 -350 8\" angles \"0 270 0\" targetname z|sleep 0.2|entity_set z health 5000|notarget|+attack2|sleep 2.5|-attack2|sleep 1|entity_inspect z|sleep 0.5"], "expect": ["health=49[0-9]{2}\\."], "forbid": ["NULL Ent", "no precache", "Couldn't load model"]}
+ {"name": "vorti_hands", "map": "coop_test", "steps": ["-|sleep 3|developer 1|god|give weapon_vorti|sleep 1|weapon_vorti|setpos 0 -600 40|setang 8 90 0|sleep 1|entity_create monster_zombie origin \"0 -350 8\" angles \"0 270 0\" targetname z|sleep 0.2|entity_set z health 5000|notarget|+attack2|sleep 2.5|-attack2|sleep 1|entity_inspect z|sleep 0.5"], "expect": ["health=49[0-9]{2}\\."], "forbid": ["NULL Ent", "no precache", "Couldn't load model"]},
+ {
+  "name": "sohl",
+  "map": "sohl_demo",
+  "steps": [
+   "-|noclip|setpos -520 -520 40|sleep 2",
+   "-|setpos 0 -512 40|entity_create env_explosion origin \"0 -180 30\" iMagnitude 200 targetname boom spawnflags 2|sleep 1",
+   "-|entity_fire boom|sleep 1|entity_inspect pane|sleep 7",
+   "-|entity_inspect pane|setpos -320 256 120|sleep 3|setpos 320 256 120|sleep 3|entity_check"
+  ],
+  "expect": [
+   "state=DEAD",
+   "health=20\\.0",
+   "entity_check: 0 problems"
+  ]
+ }
 ]

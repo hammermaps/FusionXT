@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Compiles the demo of the weather (devkit/example_maps/weather_test.map) into the
-# staged game: map weather_test. Needs the built compilers.
+# Compiles the demos of the weather and of the entities taken from Spirit of
+# Half-Life into the staged game: maps weather_test and sohl_demo. Needs the built compilers.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MOD="${MOD:-$ROOT/mod}"
@@ -12,11 +12,13 @@ if [[ ! -x "$TOOLS/pxcsg" || ! -d "$MOD/primext" ]]; then
 fi
 
 mkdir -p "$MOD/primext/maps"
-cp "$ROOT/game_dir/devkit/example_maps/weather_test.map" "$MOD/primext/maps/"
-cd "$MOD/primext/maps"
-map="$PWD/weather_test"
-"$TOOLS/pxcsg" -format pxwm "$map" >weather_test.build.log 2>&1
-"$TOOLS/pxbsp" "$map" >>weather_test.build.log 2>&1
-"$TOOLS/pxvis" "$map" >>weather_test.build.log 2>&1
-"$TOOLS/pxrad" "$map" >>weather_test.build.log 2>&1
-echo "build_weather_demo: map weather_test"
+for name in weather_test sohl_demo; do
+	cp "$ROOT/game_dir/devkit/example_maps/$name.map" "$MOD/primext/maps/"
+	cd "$MOD/primext/maps"
+	map="$PWD/$name"
+	"$TOOLS/pxcsg" -format pxwm "$map" >$name.build.log 2>&1
+	"$TOOLS/pxbsp" "$map" >>$name.build.log 2>&1
+	"$TOOLS/pxvis" "$map" >>$name.build.log 2>&1
+	"$TOOLS/pxrad" "$map" >>$name.build.log 2>&1
+	echo "build_weather_demo: map $name"
+done
