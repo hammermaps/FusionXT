@@ -53,7 +53,7 @@ static const sound_script_default_t SOUND_ALERT = { "AlienGrunt.Alert", CHAN_VOI
 //=========================================================
 int CAGrunt::IRelationship ( CBaseEntity *pTarget )
 {
-	if ( FClassnameIs( pTarget->pev, "monster_human_grunt" ) )
+	if( DefaultRelationship( Classify(), pTarget->Classify( )) >= R_DL && FClassnameIs( pTarget->pev, "monster_human_grunt" ))
 	{
 		return R_NM;
 	}

@@ -157,7 +157,8 @@ void CLeech::SwitchLeechState( void )
 
 int CLeech::IRelationship( CBaseEntity *pTarget )
 {
-	if ( pTarget->IsPlayer() )
+	// a leech of the map's choosing side follows its class
+	if( pTarget->IsPlayer() && !m_iClass )
 		return R_DL;
 	return CBaseMonster::IRelationship( pTarget );
 }

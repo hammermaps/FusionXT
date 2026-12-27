@@ -1702,6 +1702,8 @@ CBaseEntity *EntityTemplates_SpawnChild( CBaseEntity *owner, const char *default
 		UTIL_Remove( child );
 		return nullptr;
 	}
+	if( CBaseMonster *parent = owner ? owner->MyMonsterPointer() : nullptr )
+		parent->FixChildClassify( child );
 	return child;
 }
 

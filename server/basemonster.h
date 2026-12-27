@@ -134,6 +134,10 @@ public:
 	enum { GIB_POLICY_DEFAULT = 0, GIB_POLICY_PREFER_GIB, GIB_POLICY_PREFER_NOGIB };
 
 	void		ApplySpawnKeys( void );	// after Spawn, which has set the usual values
+	// a monster which reads "is_player_ally" in Classify, because its class changes while it lives
+	virtual bool	ReversesItself( void ) const { return false; }
+	// what this one creates is on its side, if the map has chosen that side
+	void		FixChildClassify( CBaseEntity *child );
 	// the animation event that runs, and what it has hit (not saved, only during the event)
 	int		m_iAttackEvent = 0;
 	CBaseEntity	*m_pAttackHurt = nullptr;

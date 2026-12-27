@@ -269,7 +269,8 @@ int CAllyGrunt::Classify( void )
 
 int CAllyGrunt::IRelationship( CBaseEntity *pTarget )
 {
-	if( !m_iClass && FClassnameIs( pTarget->pev, "monster_male_assassin" ))
+	// the nemesis of this soldier, but not one who is on the same side
+	if( DefaultRelationship( Classify(), pTarget->Classify( )) >= R_DL && FClassnameIs( pTarget->pev, "monster_male_assassin" ))
 		return R_NM;
 	return CTalkMonster::IRelationship( pTarget );
 }

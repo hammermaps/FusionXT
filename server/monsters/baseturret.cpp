@@ -878,7 +878,7 @@ int CBaseTurret::Classify ( void )
 	{
 		if (m_iClass)
 			return m_iClass;
-		return CLASS_MACHINE;
+		return m_fReverseRelationship ? CLASS_PLAYER_ALLY : CLASS_MACHINE;
 	}
 	return CLASS_NONE;
 }
