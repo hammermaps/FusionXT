@@ -366,6 +366,11 @@
 
 @BaseClass base(Target, Targetname, Reflection, RenderFields, Angles) color(0 200 200) = Monster
 [
+	invulnerable(choices) : "Takes no damage" : 0 =
+	[
+		0 : "No"
+		1 : "Yes"
+	]
 	freeroam(choices) : "Wandering between nodes" : 0 =
 	[
 		0 : "As the map says"

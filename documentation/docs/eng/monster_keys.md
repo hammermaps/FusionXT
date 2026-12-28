@@ -10,6 +10,7 @@ All monsters have these keys in addition to the usual ones. [monstermaker](entit
 | --- | --- |
 | `TriggerAltCondition` | Second condition for `TriggerTarget`. Whichever is met first fires it. |
 | `trigger_on_death` | Fired when the monster dies, in addition to `TriggerTarget`. |
+| `invulnerable` | 1: hits are seen and the monster reacts, but they take no health. For fights which never end. |
 | `classify` | Class for the relationships, the same as `m_iClass`. See [NPC Classes](npc_classes.md). |
 | `is_player_ally` | 1 turns the side: enemies become allies of the player and the other way round. |
 | `prisonerto` | Class that doesn't attack this monster and isn't attacked by it. |

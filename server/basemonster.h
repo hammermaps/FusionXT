@@ -114,6 +114,7 @@ public:
 	// keys of the map, 0 changes nothing
 	int		m_iTriggerAltCondition;	// fires the same target
 	string_t		m_iszTriggerOnDeath;
+	BOOL		m_fInvulnerable;	// hits are seen but take no health
 	string_t		m_iszGibModel;
 	int		m_iCustomBlood;	// BLOOD_COLOR_*
 	float		m_flCustomFieldOfView;

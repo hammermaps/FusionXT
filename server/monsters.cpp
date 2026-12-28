@@ -130,6 +130,7 @@ BEGIN_DATADESC( CBaseMonster )
 	DEFINE_KEYFIELD( m_iszTriggerTarget, FIELD_STRING, "TriggerTarget" ),
 	DEFINE_KEYFIELD( m_iTriggerAltCondition, FIELD_INTEGER, "TriggerAltCondition" ),
 	DEFINE_KEYFIELD( m_iszTriggerOnDeath, FIELD_STRING, "trigger_on_death" ),
+	DEFINE_KEYFIELD( m_fInvulnerable, FIELD_BOOLEAN, "invulnerable" ),
 	DEFINE_KEYFIELD( m_iszGibModel, FIELD_STRING, "gibmodel" ),
 	DEFINE_KEYFIELD( m_iCustomBlood, FIELD_INTEGER, "bloodcolor" ),
 	DEFINE_KEYFIELD( m_flCustomFieldOfView, FIELD_FLOAT, "field_of_view" ),
@@ -3177,7 +3178,8 @@ void CBaseMonster :: KeyValue( KeyValueData *pkvd )
 		|| ReadKey( pkvd, "field_of_view", m_flCustomFieldOfView ) || ReadKey( pkvd, "soundmask", m_iSoundMask )
 		|| ReadKey( pkvd, "prisonerto", m_iPrisonerTo ) || ReadKey( pkvd, "ignoredby", m_iIgnoredBy )
 		|| ReadKey( pkvd, "gib_policy", m_iGibPolicy ) || ReadKey( pkvd, "active_alert", m_iActiveAlert ) || ReadKey( pkvd, "freeroam", m_iFreeRoam ) || ReadKey( pkvd, "is_player_ally", m_fReverseRelationship )
-		|| ReadKey( pkvd, "classify", m_iClass ) || ReadKey( pkvd, "size_for_grapple", m_iGrappleSize ))
+		|| ReadKey( pkvd, "classify", m_iClass ) || ReadKey( pkvd, "size_for_grapple", m_iGrappleSize )
+		|| ReadKey( pkvd, "invulnerable", m_fInvulnerable ))
 	{
 		if( m_flCustomFieldOfView < -1.0f || m_flCustomFieldOfView >= 1.0f )
 		{

@@ -1075,6 +1075,9 @@ int CBaseMonster :: TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker,
 	if ( m_pCine && m_pCine->m_takeDamagePolicy == SCRIPT_DAMAGE_NONE )
 		return 0;
 
+	if ( m_fInvulnerable )
+		flDamage = 0;	// still looks around for who shot and reacts
+
 	if ( !IsAlive() )
 	{
 		return DeadTakeDamage( pevInflictor, pevAttacker, flDamage, bitsDamageType );
