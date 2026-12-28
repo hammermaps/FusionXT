@@ -320,3 +320,9 @@ MOD="$MOD" "$ROOT/scripts/build_weather_demo.sh"
 MOD="$MOD" "$ROOT/scripts/stage_json_data.sh"
 
 echo "Staged into $MOD"
+
+# pictures of the story tiles, made by scripts/menu_story_pictures.py
+if compgen -G "$ROOT/build/menu_stories/*.jpg" >/dev/null; then
+	mkdir -p "$MOD/primext/ui/html/stories"
+	cp "$ROOT"/build/menu_stories/*.jpg "$MOD/primext/ui/html/stories/"
+fi

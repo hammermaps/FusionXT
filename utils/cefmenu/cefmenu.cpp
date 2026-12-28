@@ -100,10 +100,13 @@ public:
 		}
 	}
 
+	// each state holds only what has changed, none may get lost while the page loads
 	void SendState()
 	{
-		if( loaded && browser && !state.empty( ))
-			browser->GetMainFrame()->ExecuteJavaScript( "window.gameState && gameState(" + state + ");", "", 0 );
+		if( !loaded || !browser || states.empty( ))
+			return;
+		browser->GetMainFrame()->ExecuteJavaScript( states, "", 0 );
+		states.clear();
 	}
 
 	// false: the menu asks to stop
@@ -118,7 +121,7 @@ public:
 		}
 		else if( message.type == MSG_STATE )
 		{
-			state.assign( message.text, strnlen( message.text, sizeof( message.text )));
+			states += "window.gameState && gameState(" + std::string( message.text, strnlen( message.text, sizeof( message.text ))) + ");";
 			SendState();
 		}
 		if( !browser )
@@ -200,7 +203,7 @@ private:
 		}
 	}
 
-	std::string state;
+	std::string states;
 	bool loaded = false;
 	uint32_t buttons = 0;
 	IMPLEMENT_REFCOUNTING( Menu );

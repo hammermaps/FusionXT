@@ -25,7 +25,25 @@ The page asks the game for something with `console.log("fusionxt:<command>")`:
 | Command | Effect |
 | --- | --- |
 | `play <map>` | loads the map |
+| `have <map> <map> …` | asks which of these maps the game has |
 | `resume` | closes the menu while a game runs |
 | `menu_newgame`, `menu_loadgame`, `menu_multiplayer`, `menu_options`, `menu_quit` | opens that page of the usual menu |
 
-The game calls `gameState({ ingame: true })` in the page when a game starts or ends.
+The game calls `gameState()` in the page with what has changed:
+`{ ingame: true }` when a game starts or ends, `{ have: ["c0a0"] }` as the answer
+to `have`. The answer is cut off at about 230 characters.
+
+## Story tiles
+
+A button with `data-map="<map>"` is a story tile. It shows up only if the game
+has that map and starts it. Its picture is `stories/<map>.jpg` next to the page;
+without one the tile is plain.
+
+`scripts/menu_story_pictures.py` takes the pictures from the staged game into
+`build/menu_stories`, and `scripts/stage_mod.sh` copies them from there. They
+show content of other people, so they are not part of the repository.
+
+## Keyboard and gamepad
+
+Arrows and the direction pad move to the next button that way, Enter and the A
+button press it. Escape, B and Start go back to a running game.
