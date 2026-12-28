@@ -27,8 +27,8 @@ started by the name `cascade` (console: `entity_fire cascade`); a map can fire t
 
 To change the landscape, edit `terrain.json`, `make_scene.py`, `pit.py` (the pit) or `bunker.py` (entrance and rooms) in `example_maps/cold_start/` and run `build.sh` there; this needs the repository.
 
-## menu_background
-The same site without a player, as the picture behind the main menu. The camera circles the pit, flies down through the bunker
+## background
+A frozen copy of the site (changes to cold_start do not reach it) without a player, as the picture behind the main menu. The camera circles the pit, flies down through the bunker
 portal, follows the stairs and the corridor to the generator room and the store hall, fades to black and starts again. Below the
 ground dynamic lights ([env_dynlight](./entities/env_dynlight.md)) flicker and pulse, two of them turn as warning beacons.
 
@@ -39,7 +39,7 @@ drifts on its own, the map is one of the pictures behind the main menu. `tram.py
 model source can be made from a group of the Red Faction level editor with `scripts/asset_tools/rfg2smd.py`.
 
 ## Objects of your own
-`scripts/stage_local_maps.sh` builds variants of the three cold_start maps with things which are not part of the repository:
+`scripts/stage_local_maps.sh` builds variants of the cold_start maps with things which are not part of the repository:
 the car of a monorail (`external/monorail/source/`) and the crates, cabinets, barrels and chargers of the prefab collection
 of the Half-Life SDK (`external/prefabs/halflife_prefabs.rmf`, textures from your `valve` folder). The station also wears textures of
 Half-Life then (warning stripes, floor gratings, concrete, doors). Where which object stands and which texture takes the

@@ -19,7 +19,7 @@ RMF="$ROOT/external/prefabs/halflife_prefabs.rmf"
 [ -n "$RAIL$RMF" ] || exit 0
 
 maps=(tram_station)
-[ -z "$RMF" ] || maps+=(cold_start menu_background)
+[ -z "$RMF" ] || maps+=(cold_start)
 TOOLS="$ROOT/build/$CONFIG/primext/devkit"
 PXTERRAIN="${PXTERRAIN:-$ROOT/build/pxmaptools/pxterrain}"
 OUT="$MOD/primext/maps"
@@ -45,7 +45,7 @@ for name in "${maps[@]}"; do
 			[ -x "$PXTERRAIN" ] || { echo "stage_local_maps: no pxterrain, build pxmaptools" >&2; exit 0; }
 			tmp="$(mktemp -d)"
 			"$PXTERRAIN" heights "$SOURCES/terrain.json" "$tmp/heights.csv"
-			python3 "$SOURCES/make_scene.py" "$tmp/heights.csv" "$tmp/scene.map" $([ "$name" = menu_background ] && echo menu)
+			python3 "$SOURCES/make_scene.py" "$tmp/heights.csv" "$tmp/scene.map"
 			"$PXTERRAIN" build "$SOURCES/terrain.json" "$tmp/scene.map" "$map.map"
 			rm -rf "$tmp"
 			cp "$SOURCES/../${name}_foliage.json" "$OUT/"
@@ -58,4 +58,9 @@ for name in "${maps[@]}"; do
 	fi
 	cp "$CACHE/$name.pxwm" "$OUT/$name.pxwm"
 done
+# the frozen background of the menu, built once from what stood in cold_start then
+if [ -f "$CACHE/background.pxwm" ]; then
+	cp "$CACHE/background.pxwm" "$OUT/background.pxwm"
+	cp "$SOURCES/../background_foliage.json" "$OUT/"
+fi
 echo "local maps staged: ${maps[*]}"

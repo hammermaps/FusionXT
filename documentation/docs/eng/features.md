@@ -71,7 +71,7 @@ master server.
 ## Main menu and versions
 
 * **Live background.** `scripts/chapterbackgrounds.txt` names maps which run behind the main menu (`.bsp` or `.pxwm`).
-  `menu_background` flies around the Cold Start site while the weather changes. Without the file, `gfx/shell/splash.bmp`
+  `background` flies around the Cold Start site while the weather changes. Without the file, `gfx/shell/splash.bmp`
   is shown.
 * **Version lines.** The key `components` in `gameinfo.txt` adds a line above the version, here the games and kits
   which the project is made of.
