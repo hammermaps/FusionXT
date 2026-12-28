@@ -21,6 +21,8 @@
 #include "key_reader.h"
 #include "skill_values.h"
 #include "filesystem_utils.h"
+#include "env_sprite.h"
+#include "visuals.h"
 
 enum { SF_FLYER_WAIT = 64 };
 enum { SF_FLYER_CORNER_BEAM = 8, SF_FLYER_CORNER_ATTACK = 16 };	// of the path_corner
@@ -32,6 +34,80 @@ constexpr float FLYER_REACH = 96.0f;
 constexpr float FLYER_HEIGHT = 240.0f;	// above an enemy
 constexpr float FLYER_BEAM_DEPTH = 320.0f;
 constexpr float FLYER_ATTACK_TIME = 2.5f;
+constexpr float FLYER_SCORCH_STEP = 24.0f;	// between the burn marks of the trail
+constexpr float FLYER_FIRE_STEP = 64.0f;	// between the fires
+
+static const visual_default_t VISUAL_GROUND_FIRE = visual_default_t( "AlienFlyer.GroundFire" ).Model( "sprites/fire.spr" )
+	.RenderMode( kRenderTransAdd ).Alpha( 255 ).Scale( visual_range_t( 0.45f, 0.8f )).Framerate( 15.0f ).Life( visual_range_t( 4.0f, 7.0f ));
+
+// A flame on the ground where the beam passed: burns who stands in it and goes out. The light on its
+// sprite comes from effect_lights.json.
+class CFlyerFire : public CBaseEntity
+{
+	DECLARE_CLASS( CFlyerFire, CBaseEntity );
+public:
+	void Precache( void ) override { PrecacheVisual( VISUAL_GROUND_FIRE ); }
+
+	void Spawn( void ) override
+	{
+		Precache();
+		const visual_t *visual = GetVisual( VISUAL_GROUND_FIRE );
+		ApplyVisual( this, visual );
+		pev->solid = SOLID_NOT;
+		pev->movetype = MOVETYPE_NONE;
+		pev->frame = RANDOM_LONG( 0, Q_max( MODEL_FRAMES( pev->modelindex ) - 1, 0 ));
+		m_flFramerate = visual ? Visual_Pick( visual->framerate ) : 15.0f;
+		m_flDie = gpGlobals->time + ( visual ? Visual_Pick( visual->life ) : 5.0f );
+		SetThink( &CFlyerFire::BurnThink );
+		pev->nextthink = gpGlobals->time + FLYER_INTERVAL;
+	}
+
+	void BurnThink( void )
+	{
+		const float left = m_flDie - gpGlobals->time;
+		if( left <= 0.0f )
+		{
+			UTIL_Remove( this );
+			return;
+		}
+		pev->nextthink = gpGlobals->time + FLYER_INTERVAL;
+
+		const int frames = Q_max( MODEL_FRAMES( pev->modelindex ), 1 );
+		pev->frame = fmodf( pev->frame + m_flFramerate * FLYER_INTERVAL, (float)frames );
+		if( left < 1.0f )
+			pev->renderamt = 255.0f * left;
+
+		if( gpGlobals->time < m_flNextHurt )
+			return;
+		m_flNextHurt = gpGlobals->time + 0.5f;
+
+		entvars_t *attacker = pev->owner ? VARS( pev->owner ) : pev;
+		CBaseEntity *pList[8];
+		const int count = UTIL_EntitiesInBox( pList, ARRAYSIZE( pList ), GetAbsOrigin() - Vector( 20, 20, 16 ),
+			GetAbsOrigin() + Vector( 20, 20, 40 ), FL_CLIENT | FL_MONSTER );
+		for( int i = 0; i < count; i++ )
+		{
+			if( pList[i]->edict() != pev->owner && pList[i]->pev->takedamage != DAMAGE_NO )
+				pList[i]->TakeDamage( pev, attacker, 3.0f, DMG_BURN );
+		}
+	}
+
+	DECLARE_DATADESC();
+
+private:
+	float	m_flDie = 0.0f;
+	float	m_flNextHurt = 0.0f;
+	float	m_flFramerate = 15.0f;
+};
+
+LINK_ENTITY_TO_CLASS( flyer_fire, CFlyerFire );
+
+BEGIN_DATADESC( CFlyerFire )
+	DEFINE_FIELD( m_flDie, FIELD_TIME ),
+	DEFINE_FIELD( m_flNextHurt, FIELD_TIME ),
+	DEFINE_FIELD( m_flFramerate, FIELD_FLOAT ),
+	DEFINE_FUNCTION( BurnThink ),
+END_DATADESC()
 
 class CAlienFlyer : public CBaseMonster
 {
@@ -44,6 +120,7 @@ public:
 		PRECACHE_MODEL( "sprites/laserbeam.spr" );
 		m_iGibs = fs::FileExists( "models/flyer_gibs.mdl" ) ? PRECACHE_MODEL( "models/flyer_gibs.mdl" ) : 0;
 		PRECACHE_SOUND( "weapons/mortarhit.wav" );
+		PrecacheVisual( VISUAL_GROUND_FIRE );
 	}
 
 	void KeyValue( KeyValueData *pkvd ) override
@@ -278,6 +355,34 @@ private:
 			pBeam->SetBrightness( i ? 125 : 150 );
 			pBeam->SetScrollRate( i ? 35 : 40 );
 		}
+
+		if( tr.flFraction < 1.0f )
+			Scorch( tr );
+	}
+
+	// burn marks and flames along the path of the beam over the ground
+	void Scorch( TraceResult &tr )
+	{
+		const Vector spot = tr.vecEndPos;
+		const int contents = UTIL_PointContents( spot + Vector( 0, 0, 2 ));
+		if( contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_SKY )
+			return;
+
+		if(( spot - m_vecLastScorch ).Length() >= FLYER_SCORCH_STEP )
+		{
+			m_vecLastScorch = spot;
+			UTIL_DecalTrace( &tr, va( "{smscorch%d", RANDOM_LONG( 1, 3 )));
+		}
+
+		// flames need level ground
+		if( tr.vecPlaneNormal.z > 0.7f && ( spot - m_vecLastFire ).Length() >= FLYER_FIRE_STEP )
+		{
+			m_vecLastFire = spot;
+			const Vector aside( RANDOM_FLOAT( -10, 10 ), RANDOM_FLOAT( -10, 10 ), 14.0f );
+			CBaseEntity *pFire = CBaseEntity::Create( (char *)"flyer_fire", spot + aside, g_vecZero, edict());
+			if( !pFire )
+				ALERT( at_aiconsole, "%s: no fire\n", GetClassname( ));
+		}
 	}
 
 	void RemoveBeams( void )
@@ -331,6 +436,7 @@ private:
 	EHANDLE	m_hGoal;
 	EHANDLE	m_hBeam[2];
 	Vector	m_vecHome;
+	Vector	m_vecLastScorch = g_vecZero, m_vecLastFire = g_vecZero;
 	string_t	m_iszDeathTarget = iStringNull;
 	float	m_flAttackEnd = 0.0f;
 	float	m_flNextAttack = 0.0f;
@@ -346,6 +452,8 @@ BEGIN_DATADESC( CAlienFlyer )
 	DEFINE_FIELD( m_hGoal, FIELD_EHANDLE ),
 	DEFINE_ARRAY( m_hBeam, FIELD_EHANDLE, 2 ),
 	DEFINE_FIELD( m_vecHome, FIELD_POSITION_VECTOR ),
+	DEFINE_FIELD( m_vecLastScorch, FIELD_POSITION_VECTOR ),
+	DEFINE_FIELD( m_vecLastFire, FIELD_POSITION_VECTOR ),
 	DEFINE_KEYFIELD( m_iszDeathTarget, FIELD_STRING, "death_target" ),
 	DEFINE_FIELD( m_flAttackEnd, FIELD_TIME ),
 	DEFINE_FIELD( m_flNextAttack, FIELD_TIME ),

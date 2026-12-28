@@ -33,7 +33,8 @@ enemy and ends in a small warpball. It needs `sprites/flare6.spr` of Half-Life.
 
 ## monster_alienflyer (Decay)
 
-Flies from `path_corner` to `path_corner`, starting at `target`, and burns what is within 320 units below it. A corner with
+Flies from `path_corner` to `path_corner`, starting at `target`, and burns what is within 320 units below it. Where the beam passes over the ground it leaves burn marks and
+flames which go out after some seconds and hurt who stands in them (visual `AlienFlyer.GroundFire`). A corner with
 spawnflag 8 or 16 makes it attack for 2.5 seconds, its `message` is fired on arrival. At the end of the path it stays
 there; without a path it goes after its enemy. Spawnflag 64 hides it until it is triggered. On death it falls, explodes
 and fires `death_target`. Small arms only hurt it at its weak spots.

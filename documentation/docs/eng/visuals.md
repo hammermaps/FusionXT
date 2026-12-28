@@ -47,6 +47,7 @@ The console command `dump_visuals [beginning of the name]` shows all visuals of 
 | `NuclearBomb.Timer`, `.Button` | `item_nuclearbomb` |
 | `Op4Mortar.Trail` | `mortar_shell` |
 | `Gonome.Guts` | `gonomeguts` |
+| `AlienFlyer.GroundFire` | `monster_alienflyer`, the flames which its beam leaves |
 | `Pitdrone.Spike`, `.SpikeTrail` | `pitdronespike` |
 | `Pitdrone.TinySpit` | `monster_pitdrone` |
 | `ShockTrooper.MuzzleFlash` | `monster_shocktrooper` |
