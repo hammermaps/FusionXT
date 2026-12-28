@@ -152,7 +152,8 @@ void main( void )
 	mat.smoothness = u_Smoothness;
 	mat.metalness = 0.0;
 	mat.ambientOcclusion = 1.0;
-	mat.specularIntensity = 1.0;
+	// cloth and skin don't mirror: a rough surface would show the sky as a seam around its outline
+	mat.specularIntensity = clamp( u_Smoothness * 2.0, 0.0, 1.0 );
 #endif // HAS_GLOSSMAP
 
 #if defined( HAS_NORMALMAP )

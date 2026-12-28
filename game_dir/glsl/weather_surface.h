@@ -79,6 +79,7 @@ vec2 ApplyWeather( vec3 position, vec3 worldNormal, vec3 viewOrigin, vec3 flatNo
 	// water in the pores swallows light, metal has none
 	albedo *= mix( 1.0, 0.5, wet * ( 1.0 - mat.metalness ));
 	mat.smoothness = mix( mat.smoothness, max( mat.smoothness, 0.75 ), wet );
+	mat.specularIntensity = mix( mat.specularIntensity, 1.0, wet );	// the film of water shines
 	mat.smoothness = mix( mat.smoothness, 0.95, puddle );
 	N = normalize( mix( N, flatNormal, puddle * 0.9 ));
 
