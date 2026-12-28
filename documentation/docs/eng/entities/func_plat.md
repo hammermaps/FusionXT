@@ -13,6 +13,11 @@ Elevator (a brush entity).
 | `speed` | integer | Speed | 50 |
 | `_minlight` | string | Minimum light level |  |
 
+## More keys
+
+- **`custommovesnd`** - Sound file instead of the move sound preset
+- **`customstopsnd`** - Sound file instead of the stop sound preset
+
 ## Spawnflags
 
 | Flag | Meaning |

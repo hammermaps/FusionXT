@@ -77,7 +77,12 @@ BOOL CBaseTrigger :: CanTouch( CBaseEntity *pOther )
 //
 void CBaseTrigger :: KeyValue( KeyValueData *pkvd )
 {
-	if (FStrEq(pkvd->szKeyName, "damage"))
+	if( FStrEq( pkvd->szKeyName, "untouchable_ent_name" ))
+	{
+		pev->netname = ALLOC_STRING( pkvd->szValue );	// trigger_hurt leaves this one alone
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "damage"))
 	{
 		pev->dmg = atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
@@ -127,6 +132,10 @@ void CBaseTrigger :: HurtTouch ( CBaseEntity *pOther )
 	float fldmg;
 
 	if ( !pOther->pev->takedamage )
+		return;
+
+	// untouchable_ent_name of trigger_hurt
+	if( !FStringNull( pev->netname ) && FStrEq( pOther->GetTargetname(), STRING( pev->netname )))
 		return;
 
 	if ( (pev->spawnflags & SF_TRIGGER_HURT_CLIENTONLYTOUCH) && !pOther->IsPlayer() )

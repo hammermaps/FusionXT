@@ -22,6 +22,7 @@ BEGIN_DATADESC( CFuncTrain )
 	DEFINE_FIELD( m_hCurrentTarget, FIELD_EHANDLE ),
 	DEFINE_FIELD( m_pSequence, FIELD_CLASSPTR ),
 	DEFINE_FIELD( m_activated, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_iSoundPitch, FIELD_INTEGER ),
 	DEFINE_FUNCTION( SoundSetup ),
 	DEFINE_FUNCTION( Wait ),
 	DEFINE_FUNCTION( Next ),
@@ -228,7 +229,7 @@ void CFuncTrain :: Next( void )
 			STOP_SOUND( edict(), CHAN_STATIC, STRING( pev->noise ));
 
 		if( pev->noise )
-			EMIT_SOUND( edict(), CHAN_STATIC, STRING( pev->noise ), m_volume, GetSoundAttenuation( ));
+			EmitMoveSound();
 
 		const bool started = m_iState != STATE_ON;
 
@@ -340,10 +341,25 @@ void CFuncTrain :: Precache( void )
 	SetNextThink( 0.1 );
 }
 
+void CFuncTrain::EmitMoveSound( void )
+{
+	EMIT_SOUND_DYN( edict(), CHAN_STATIC, STRING( pev->noise ), m_volume, GetSoundAttenuation( ), 0, m_iSoundPitch > 0 ? m_iSoundPitch : PITCH_NORM );
+}
+
+void CFuncTrain::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "soundpitch" ))
+	{
+		m_iSoundPitch = bound( 0, Q_atoi( pkvd->szValue ), 255 );
+		pkvd->fHandled = TRUE;
+	}
+	else BaseClass::KeyValue( pkvd );
+}
+
 void CFuncTrain :: SoundSetup( void )
 {
 	if( pev->noise && m_iState == STATE_ON )
-		EMIT_SOUND( edict(), CHAN_STATIC, STRING( pev->noise ), m_volume, GetSoundAttenuation( ));
+		EmitMoveSound();
 }
 
 void CFuncTrain::OverrideReset( void )

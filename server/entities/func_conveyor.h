@@ -35,4 +35,6 @@ public:
 	DECLARE_DATADESC();
 
 	float	m_flMaxSpeed;
+	int	m_iUseSetPolicy;	// USE_SET: 1 sets the speed, 2 adds to it
+	void KeyValue( KeyValueData *pkvd ) override;
 };

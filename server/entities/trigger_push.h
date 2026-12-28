@@ -28,4 +28,8 @@ public:
 	void Activate( void );
 	void Touch( CBaseEntity *pOther );
 	Vector m_vecPushDir;
+	string_t m_iszPushSpeed;		// factor on the speed, a value of the map logic
+	string_t m_iszPushVel;		// direction and speed instead of the angles
+	void KeyValue( KeyValueData *pkvd ) override;
+	DECLARE_DATADESC();
 };

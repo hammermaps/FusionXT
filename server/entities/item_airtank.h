@@ -25,6 +25,9 @@ class CAirtank : public CGrenade
 	DECLARE_CLASS( CAirtank, CGrenade );
 
 	void Spawn( void );
+	void KeyValue( KeyValueData *pkvd ) override;
+	string_t m_iszTargetOnConsume;
+	string_t m_iszTargetOnRefill;
 	void Precache( void );
 	void TankThink( void );
 	void TankTouch( CBaseEntity *pOther );

@@ -14,6 +14,11 @@ Moving Rotating platform (a brush entity).
 | `rotation` | integer | Spin amount | 0 |
 | `_minlight` | string | Minimum light level |  |
 
+## More keys
+
+- **`custommovesnd`** - Sound file instead of the move sound preset
+- **`customstopsnd`** - Sound file instead of the stop sound preset
+
 ## Spawnflags
 
 | Flag | Meaning |

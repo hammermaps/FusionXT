@@ -4,6 +4,15 @@
 
 Osprey (a point entity).
 
+## More keys
+
+- **`rotorvolume`** - Volume of the rotor
+- **`grunttype`** - `1` drops the soldiers of Opposing Force
+- **`num`** - Soldiers per drop, 1 to 4
+- **`maxlivechildren`** - The Osprey brings this many soldiers of its own instead of replacing those of the map
+- **`trigger_on_deploy`** - Fired when it drops soldiers
+- **`trigger_on_deploy_grunt`** - Fired for every soldier, who is the activator
+
 ## Spawnflags
 
 | Flag | Meaning |

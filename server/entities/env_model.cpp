@@ -23,6 +23,8 @@ BEGIN_DATADESC(CEnvModel)
 	DEFINE_KEYFIELD(m_iszSequence_Off, FIELD_STRING, "m_iszSequence_Off"),
 	DEFINE_KEYFIELD(m_iAction_On, FIELD_INTEGER, "m_iAction_On"),
 	DEFINE_KEYFIELD(m_iAction_Off, FIELD_INTEGER, "m_iAction_Off"),
+	DEFINE_FIELD( m_flFramerate_On, FIELD_FLOAT ),
+	DEFINE_FIELD( m_flFramerate_Off, FIELD_FLOAT ),
 END_DATADESC()
 
 void CEnvModel::KeyValue(KeyValueData *pkvd)
@@ -35,6 +37,16 @@ void CEnvModel::KeyValue(KeyValueData *pkvd)
 	else if (FStrEq(pkvd->szKeyName, "m_iszSequence_Off"))
 	{
 		m_iszSequence_Off = ALLOC_STRING(pkvd->szValue);
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "m_flFramerate_On" ))
+	{
+		m_flFramerate_On = Q_atof( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "m_flFramerate_Off" ))
+	{
+		m_flFramerate_Off = Q_atof( pkvd->szValue );
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_iAction_On"))
@@ -218,6 +230,10 @@ void CEnvModel::SetSequence(void)
 
 	pev->frame = 0;
 	ResetSequenceInfo();
+
+	const float framerate = FBitSet( pev->spawnflags, SF_ENVMODEL_OFF ) ? m_flFramerate_Off : m_flFramerate_On;
+	if( framerate != 0.0f )
+		pev->framerate = framerate;
 
 	if (pev->spawnflags & SF_ENVMODEL_OFF)
 	{

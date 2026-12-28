@@ -13,6 +13,10 @@ Trigger player hurt (a brush entity).
 | `delay` | string | Delay before trigger | 0 |
 | `damagetype` | choices | Damage Type: 0 = GENERIC, 1 = CRUSH, 2 = BULLET, 4 = SLASH, 8 = BURN, 16 = FREEZE, 32 = FALL, 64 = BLAST, 128 = CLUB, 256 = SHOCK, 512 = SONIC, 1024 = ENERGYBEAM, 16384 = DROWN, 32768 = PARALYSE, 65536 = NERVEGAS, 131072 = POISON, 262144 = RADIATION, 524288 = DROWNRECOVER, 1048576 = CHEMICAL, 2097152 = SLOWBURN, 4194304 = SLOWFREEZE | 0 |
 
+## More keys
+
+- **`untouchable_ent_name`** - This entity is not hurt
+
 ## Spawnflags
 
 | Flag | Meaning |

@@ -48,6 +48,8 @@ public:
 
 	CSprite	*m_pSprite;
 	string_t	m_iszSpriteName;
+	CSprite	*m_pStartSprite;
+	string_t	m_iszStartSpriteName;
 	Vector	m_firePosition;
 protected:
 	CBeam	*m_pReflectedBeams[MAX_REFLECTED_BEAMS];

@@ -12,6 +12,10 @@ Bubble Volume (a brush entity).
 | `frequency` | integer | Bubble frequency | 2 |
 | `current` | integer | Speed of Current | 0 |
 
+## More keys
+
+- **`bubble_model`** - Sprite instead of the bubble
+
 ## Spawnflags
 
 | Flag | Meaning |

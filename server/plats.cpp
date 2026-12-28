@@ -21,6 +21,8 @@ BEGIN_DATADESC( CBasePlatTrain )
 	DEFINE_KEYFIELD( m_iStopSnd, FIELD_STRING, "stopsnd" ),
 	DEFINE_KEYFIELD( m_volume, FIELD_FLOAT, "volume" ),
 	DEFINE_FIELD( m_flFloor, FIELD_FLOAT ),
+	DEFINE_FIELD( m_iszCustomMoveSnd, FIELD_STRING ),
+	DEFINE_FIELD( m_iszCustomStopSnd, FIELD_STRING ),
 END_DATADESC()
 
 void CBasePlatTrain :: KeyValue( KeyValueData *pkvd )
@@ -58,6 +60,16 @@ void CBasePlatTrain :: KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "stopsnd" ))
 	{
 		m_iStopSnd = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "custommovesnd" ))
+	{
+		m_iszCustomMoveSnd = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "customstopsnd" ))
+	{
+		m_iszCustomStopSnd = ALLOC_STRING( pkvd->szValue );
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "volume" ))
@@ -163,4 +175,9 @@ void CBasePlatTrain :: Precache( void )
 		pev->noise1 = UTIL_PrecacheSound( m_sound );
 		break;
 	}
+
+	if( !FStringNull( m_iszCustomMoveSnd ))
+		pev->noise = UTIL_PrecacheSound( STRING( m_iszCustomMoveSnd ));
+	if( !FStringNull( m_iszCustomStopSnd ))
+		pev->noise1 = UTIL_PrecacheSound( STRING( m_iszCustomStopSnd ));
 }

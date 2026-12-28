@@ -8,6 +8,11 @@ Creates an explosion at the entity's location on the map.
 - **`Parent`** - Name of the entity this object will be attached to
 - **`Magnitude`** - Explosion magnitude
 
+## More keys
+
+- **`iRadius`** - Radius of the damage
+- **`smokesprite`** - Sprite of the smoke
+
 ## Spawnflags
 
 - **`No damage`** - The explosion causes no damage

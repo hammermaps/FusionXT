@@ -23,6 +23,11 @@ An entity for placing studio models on a map. Use it for animated or moving mode
 - **`Sequence when off`** - Animation number when disabled
 - **`Behaviour when off`** - Animation behavior while disabled
 
+## More keys
+
+- **`m_flFramerate_On`** - Speed of the sequence while on, 0 as it is
+- **`m_flFramerate_Off`** - Speed of the sequence while off
+
 ## Spawnflags
 
 - **`Initially Off`** - Model behavior is disabled by default

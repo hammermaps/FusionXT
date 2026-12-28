@@ -37,5 +37,6 @@ public:
 	int	m_density;
 	int	m_frequency;
 	int	m_bubbleModel;
+	string_t	m_iszBubbleModel;	// sprite of the map instead of the bubble
 	int	m_state;
 };

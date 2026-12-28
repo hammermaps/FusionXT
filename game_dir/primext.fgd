@@ -1815,6 +1815,7 @@
 
 @SolidClass base(Targetname, Parent) = env_bubbles : "Bubble Volume" 
 [
+	bubble_model(sprite) : "Own bubble sprite"
 	density(integer) : "Bubble density" : 2
 	frequency(integer) : "Bubble frequency" : 2
 	current(integer) : "Speed of Current" : 0
@@ -2120,6 +2121,8 @@
 
 @PointClass base(Targetname, Parent) size(-16 -16 -16, 16 16 16) iconsprite("sprites/fgd/env_explosion.spr") = env_explosion : "Explosion" 
 [
+	iRadius(integer) : "Damage radius (0 = from magnitude)"
+	smokesprite(sprite) : "Own smoke sprite"
 	iMagnitude(Integer) : "Magnitude" : 100
 	spawnflags(flags) =
 	[
@@ -2553,6 +2556,7 @@
 
 @PointClass base(Targetname, Parent, RenderFxChoices, Angles) size(-16 -16 -16, 16 16 16) iconsprite("sprites/fgd/env_laser.spr") = env_laser : "Laser Beam Effect"
 [
+	StartSprite(sprite) : "Sprite at the start"
 	target(string) : "Activate When Crossed"
 	netname(string) : "Only by entity"
 	LaserTarget(target_destination) : "Target of Laser" 
@@ -2625,6 +2629,8 @@
 
 @PointClass base(Targetname, Angles, Reflection, Parent, RenderFields,Sequence) studio() color(100 137 60) = env_model : "New alternative to cyclers"
 [
+	m_flFramerate_On(string) : "Frame rate when on"
+	m_flFramerate_Off(string) : "Frame rate when off"
 	model(studio) : "Model name"
 	skin(integer) : "Skin" : 0
 	body(integer) : "Body" : 0
@@ -3419,6 +3425,7 @@
 
 @SolidClass base(Targetname, Parent, Reflection, Angles, Global,RenderFields, ZHLT) = func_conveyor : "Conveyor Belt" 
 [
+	useset_policy(integer) : "USE_SET: 1 sets speed, 2 adds"
 	spawnflags(flags) =
 	[
 		1 : "No Push" : 0
@@ -3713,6 +3720,8 @@
 
 @SolidClass base(Targetname, Global, Parent, Reflection, RenderFields, PlatSounds, Angles, ZHLT, MoverEvents, OpenEvents, SoundRadius, MoverBlocking) = func_plat : "Elevator" 
 [
+	custommovesnd(sound) : "Own move sound"
+	customstopsnd(sound) : "Own stop sound"
 	spawnflags(Flags) =
 	[
 		1: "Toggle" : 0
@@ -3725,6 +3734,8 @@
 
 @SolidClass base(Targetname, Global, Parent, Reflection, RenderFields, PlatSounds, Angles, ZHLT, MoverEvents, OpenEvents, SoundRadius, MoverBlocking) = func_platrot : "Moving Rotating platform" 
 [
+	custommovesnd(sound) : "Own move sound"
+	customstopsnd(sound) : "Own stop sound"
 	spawnflags(Flags) =
 	[
 		1: "Toggle" : 1
@@ -4136,6 +4147,9 @@
 
 @SolidClass base(Targetname, Global, Reflection, RenderFields, ZHLT, MoverEvents, SoundRadius, MoverBlocking) = func_train : "Moving platform" 
 [
+	custommovesnd(sound) : "Own move sound"
+	customstopsnd(sound) : "Own stop sound"
+	soundpitch(integer) : "Pitch of the move sound (100)"
 	target(target_destination) : "First Stop Target"
 	netname(target_destination) : "Fire when Crossing path_corner"
 	movesnd(choices) : "Move Sound" : 0 = 
@@ -5998,6 +6012,8 @@
 //
 
 @PointClass size(-16 -16 0, 16 16 36) base(Weapon, Parent, Targetx, Reflection) studio("models/w_oxygen.mdl") = item_airtank : "Oxygen tank" [
+	target_on_consume(target_destination) : "Fire when used up"
+	target_on_refill(target_destination) : "Fire when filled"
 	master(target_destination) : "Master" 
 ]
 @BaseClass base(Recharger, Angles, Reflection) = ItemRecharger
@@ -6092,6 +6108,7 @@
 
 @PointClass size(-16 -16 0, 16 16 36) base(Weapon, Parent, Targetx, Reflection) studio()= item_generic : "Generic item" 
 [
+	sequencename(string) : "Sequence"
 	master(target_destination) : "Master" 
 	model(studio) : "Model"
 	body(integer) : "Body" 
@@ -6581,6 +6598,7 @@
 ]
 @PointClass base(Monster, Sequence) size(-360 -360 -172, 360 360 8) studio("models/apache.mdl") = monster_apache : "Apache" 
 [
+	rotorvolume(string) : "Rotor volume (0-1)"
 	spawnflags(Flags) = 
 	[
 		8 : "NoWreckage"	: 0
@@ -7936,6 +7954,7 @@
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/hassassin.mdl") = monster_human_assassin : "Human Assassin" []
 @PointClass base(Monster) size(-16 -16 0, 16 16 72) studio("models/hgrunt.mdl") = monster_human_grunt : "Human Grunt (camo)" 
 [
+	desired_skin(integer) : "Skin: 1 light, 2 dark"
 	spawnflags(Flags) =
 	[
 		32 : "SquadLeader" : 0
@@ -8065,6 +8084,12 @@
 ]
 @PointClass base(Monster, Sequence) size(-480 -480 -112, 480 480 24) studio("models/osprey.mdl") = monster_osprey : "Osprey"
 [
+	rotorvolume(string) : "Rotor volume (0-1)"
+	grunttype(integer) : "Soldiers: 0 Half-Life, 1 Opposing Force"
+	num(integer) : "Ropes per drop (0 = 4)"
+	maxlivechildren(integer) : "Own soldiers (0 = those of the map)"
+	trigger_on_deploy(target_destination) : "Fire when dropping"
+	trigger_on_deploy_grunt(target_destination) : "Fire for every soldier"
 	spawnflags(Flags) = 
 	[
 		64 : "Start Inactive" : 0
@@ -9525,6 +9550,7 @@
 
 @SolidClass base(Targetname,Target, Parent) = trigger_hurt : "Trigger player hurt" 
 [
+	untouchable_ent_name(target_destination) : "Entity it does not hurt"
 	spawnflags(flags) = 
 	[ 
 		1: "Target Once" : 0 
@@ -9786,6 +9812,8 @@
 
 @SolidClass base(Targetname, Angles, Parent) = trigger_push : "Trigger player push"
 [
+	m_iszPushSpeed(string) : "Speed factor (value)"
+	m_iszPushVel(string) : "Push velocity (value)"
 	target(target_destination) : "Target to Fly"
 	master(target_destination) : "Master" 
 	spawnflags(flags) = 
@@ -9801,6 +9829,7 @@
 
 @PointClass base(Targetname, Targetx) iconsprite("sprites/fgd/trigger_relay.spr") = trigger_relay : "Trigger Relay"
 [
+	m_flDelayBeforeReset(string) : "Deaf after firing (seconds)"
 	spawnflags(flags) =
 	[
 		1: "Remove On fire" : 0
@@ -9934,6 +9963,7 @@
 
 @SolidClass base(Trigger) = trigger_teleport : "Trigger Teleport"
 [
+	teleport_start_inactive(integer) : "Start inactive (1)"
 	spawnflags(flags) =
 	[
 		1: "Monsters" : 0

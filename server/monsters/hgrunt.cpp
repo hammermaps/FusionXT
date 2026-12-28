@@ -46,6 +46,7 @@ static const sound_script_default_t SOUND_DIE = { "HGrunt.Die", CHAN_VOICE,
 BEGIN_DATADESC( CHGrunt )
 	DEFINE_FIELD( m_flNextGrenadeCheck, FIELD_TIME ),
 	DEFINE_FIELD( m_flNextPainTime, FIELD_TIME ),
+	DEFINE_FIELD( m_iDesiredSkin, FIELD_INTEGER ),
 //	DEFINE_FIELD( m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
 	DEFINE_FIELD( m_vecTossVelocity, FIELD_VECTOR ),
 	DEFINE_FIELD( m_fThrowGrenade, FIELD_BOOLEAN ),
@@ -310,7 +311,12 @@ BOOL CHGrunt :: CheckMeleeAttack1 ( float flDot, float flDist )
 //=========================================================
 void CHGrunt::KeyValue( KeyValueData *pkvd )
 {
-	if( FStrEq( pkvd->szKeyName, "standgroundrange" ))
+	if( FStrEq( pkvd->szKeyName, "desired_skin" ))
+	{
+		m_iDesiredSkin = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "standgroundrange" ))
 	{
 		m_flStandGroundRange = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
@@ -864,6 +870,9 @@ void CHGrunt :: Spawn()
 	Equip();
 
 	CTalkMonster::g_talkWaitTime = 0;
+
+	if( m_iDesiredSkin == 1 || m_iDesiredSkin == 2 )
+		pev->skin = m_iDesiredSkin - 1;
 
 	MonsterInit();
 }

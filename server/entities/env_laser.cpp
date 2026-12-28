@@ -21,6 +21,8 @@ LINK_ENTITY_TO_CLASS( env_laser, CLaser );
 
 BEGIN_DATADESC( CLaser )
 	DEFINE_FIELD( m_pSprite, FIELD_CLASSPTR ),
+	DEFINE_FIELD( m_pStartSprite, FIELD_CLASSPTR ),
+	DEFINE_FIELD( m_iszStartSpriteName, FIELD_STRING ),
 	DEFINE_KEYFIELD( m_iStoppedBy, FIELD_INTEGER, "m_iStoppedBy" ),
 	DEFINE_KEYFIELD( m_iProjection, FIELD_INTEGER, "m_iProjection" ),
 	DEFINE_KEYFIELD( m_iszSpriteName, FIELD_STRING, "EndSprite" ),
@@ -49,6 +51,9 @@ void CLaser::Spawn( void )
 void CLaser::Precache( void )
 {
 	pev->modelindex = PRECACHE_MODEL( (char *)STRING( pev->model ));
+
+	if( !FStringNull( m_iszStartSpriteName ) && FStrEq( UTIL_FileExtension( STRING( m_iszStartSpriteName )), "spr" ))
+		PRECACHE_MODEL( (char *)STRING( m_iszStartSpriteName ));
 
 	if ( m_iszSpriteName )
 	{
@@ -89,6 +94,11 @@ void CLaser::KeyValue( KeyValueData *pkvd )
 	else if (FStrEq(pkvd->szKeyName, "EndSprite"))
 	{
 		m_iszSpriteName = ALLOC_STRING(pkvd->szValue);
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "StartSprite" ))
+	{
+		m_iszStartSpriteName = ALLOC_STRING( pkvd->szValue );
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "framestart"))
@@ -150,6 +160,15 @@ void CLaser :: Activate( void )
 		m_pSprite = NULL;
           }
 
+	// the glow where the beam starts, always one of its own
+	m_pStartSprite = NULL;
+	if( !FStringNull( m_iszStartSpriteName ))
+	{
+		m_pStartSprite = CSprite::SpriteCreate( STRING( m_iszStartSpriteName ), GetLocalOrigin(), TRUE );
+		if( m_pStartSprite )
+			m_pStartSprite->SetTransparency( kRenderGlow, pev->rendercolor.x, pev->rendercolor.y, pev->rendercolor.z, pev->renderamt, pev->renderfx );
+	}
+
 	if ( pev->targetname && !(pev->spawnflags & SF_BEAM_STARTON) )
 		TurnOff();
 	else
@@ -163,6 +182,8 @@ void CLaser::TurnOff( void )
 
 	if ( m_pSprite )
 		m_pSprite->TurnOff();
+	if( m_pStartSprite )
+		m_pStartSprite->TurnOff();
 
 	// remove all unused beams
 	for( int i = 0; i < MAX_REFLECTED_BEAMS; i++ )
@@ -181,6 +202,8 @@ void CLaser::TurnOn( void )
 
 	if ( m_pSprite )
 		m_pSprite->TurnOn();
+	if( m_pStartSprite )
+		m_pStartSprite->TurnOn();
 
 	if( pev->spawnflags & SF_BEAM_SHADEIN )
 		SetFlags( BEAM_FSHADEIN );
@@ -386,6 +409,8 @@ void CLaser::StrikeThink( void )
 	}
 
 	FireAtPoint( startpos, tr );
+	if( m_pStartSprite )
+		UTIL_SetOrigin( m_pStartSprite, startpos );
 
 	// LRC - tripbeams
 	// g-cont. FIXME: get support for m_iProjection = 2

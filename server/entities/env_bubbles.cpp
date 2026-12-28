@@ -23,6 +23,7 @@ BEGIN_DATADESC( CBubbling )
 	DEFINE_KEYFIELD( m_density, FIELD_INTEGER, "density" ),
 	DEFINE_KEYFIELD( m_frequency, FIELD_INTEGER, "frequency" ),
 	DEFINE_FIELD( m_state, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iszBubbleModel, FIELD_STRING ),
 	DEFINE_FUNCTION( FizzThink ),
 END_DATADESC()
 
@@ -54,7 +55,7 @@ void CBubbling::Spawn( void )
 
 void CBubbling::Precache( void )
 {
-	m_bubbleModel = PRECACHE_MODEL("sprites/bubble.spr");			// Precache bubble sprite
+	m_bubbleModel = PRECACHE_MODEL( FStringNull( m_iszBubbleModel ) ? "sprites/bubble.spr" : STRING( m_iszBubbleModel ));			// Precache bubble sprite
 }
 
 void CBubbling::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
@@ -76,7 +77,12 @@ void CBubbling::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 
 void CBubbling::KeyValue( KeyValueData *pkvd )
 {
-	if (FStrEq(pkvd->szKeyName, "density"))
+	if( FStrEq( pkvd->szKeyName, "bubble_model" ))
+	{
+		m_iszBubbleModel = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "density"))
 	{
 		m_density = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;

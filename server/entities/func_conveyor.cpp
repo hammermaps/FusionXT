@@ -19,7 +19,18 @@ LINK_ENTITY_TO_CLASS(func_conveyor, CFuncConveyor);
 
 BEGIN_DATADESC(CFuncConveyor)
 	DEFINE_FIELD(m_flMaxSpeed, FIELD_FLOAT),
+	DEFINE_FIELD( m_iUseSetPolicy, FIELD_INTEGER ),
 END_DATADESC()
+
+void CFuncConveyor::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "useset_policy" ))
+	{
+		m_iUseSetPolicy = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else BaseClass::KeyValue( pkvd );
+}
 
 void CFuncConveyor::Spawn(void)
 {
@@ -89,6 +100,16 @@ void CFuncConveyor::Use(CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 	{
 		if (useType == USE_SET)
 		{
+			if( m_iUseSetPolicy == 1 || m_iUseSetPolicy == 2 )
+			{
+				// pev->speed carries the direction
+				const float speed = ( m_iUseSetPolicy == 2 ? pev->speed : 0.0f ) + value;
+				pev->impulse = speed < 0.0f;
+				m_flMaxSpeed = fabs( speed );
+				UpdateSpeed( m_flMaxSpeed );
+				return;
+			}
+
 			if (value != 0)
 			{
 				pev->impulse = value < 0 ? true : false;

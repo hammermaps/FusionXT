@@ -45,5 +45,9 @@ public:
 	DECLARE_DATADESC();
 
 	int m_iMagnitude;// how large is the fireball? how much damage?
+	int m_iRadius;	// of the damage, 0: from the magnitude
+	string_t m_iszSmokeSprite;
+	int m_iSmokeSprite;
+	void Precache( void ) override;
 	int m_spriteScale; // what's the exact fireball sprite scale? 
 };

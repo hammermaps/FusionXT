@@ -13,3 +13,8 @@ Oxygen tank (a point entity).
 ## Common keys
 
 It also has the keys of [Weapon](common_keys.md#weapon), [Targetname](common_keys.md#targetname), [Appearflags](common_keys.md#appearflags), [Angles](common_keys.md#angles), [Parent](common_keys.md#parent), [Targetx](common_keys.md#targetx), [Target](common_keys.md#target), [Reflection](common_keys.md#reflection).
+
+## More keys
+
+- **`target_on_consume`** - Fired when a player takes the air
+- **`target_on_refill`** - Fired when it has air again

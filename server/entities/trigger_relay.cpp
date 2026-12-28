@@ -20,6 +20,8 @@ LINK_ENTITY_TO_CLASS( trigger_relay, CTriggerRelay );
 BEGIN_DATADESC( CTriggerRelay )
 	DEFINE_FIELD( triggerType, FIELD_INTEGER ),
 	DEFINE_KEYFIELD( m_iszAltTarget, FIELD_STRING, "m_iszAltTarget" ),
+	DEFINE_FIELD( m_flDelayBeforeReset, FIELD_FLOAT ),
+	DEFINE_FIELD( m_flResetTime, FIELD_TIME ),
 END_DATADESC()
 
 void CTriggerRelay::KeyValue( KeyValueData *pkvd )
@@ -42,6 +44,11 @@ void CTriggerRelay::KeyValue( KeyValueData *pkvd )
 			triggerType = USE_ON;
 			break;
 		}
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "m_flDelayBeforeReset" ))
+	{
+		m_flDelayBeforeReset = Q_atof( pkvd->szValue );
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "value" ))
@@ -72,6 +79,13 @@ void CTriggerRelay::Spawn( void )
 
 void CTriggerRelay::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
+	if( m_flDelayBeforeReset > 0.0f )
+	{
+		if( m_flResetTime > gpGlobals->time )
+			return;
+		m_flResetTime = gpGlobals->time + m_flDelayBeforeReset;
+	}
+
 	CBaseEntity *pTargetActivator = this;
 
 	if( FBitSet( pev->spawnflags, SF_RELAY_CALLER_AS_ACTIVATOR ))

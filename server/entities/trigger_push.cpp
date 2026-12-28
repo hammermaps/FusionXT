@@ -13,9 +13,29 @@
 *
 ***/
 
+#include "locus.h"
 #include "trigger_push.h"
 
 LINK_ENTITY_TO_CLASS( trigger_push, CTriggerPush );
+
+BEGIN_DATADESC( CTriggerPush )
+	DEFINE_FIELD( m_iszPushSpeed, FIELD_STRING ),
+	DEFINE_FIELD( m_iszPushVel, FIELD_STRING ),
+END_DATADESC()
+
+void CTriggerPush::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "m_iszPushSpeed" ))
+		m_iszPushSpeed = ALLOC_STRING( pkvd->szValue );
+	else if( FStrEq( pkvd->szKeyName, "m_iszPushVel" ))
+		m_iszPushVel = ALLOC_STRING( pkvd->szValue );
+	else
+	{
+		BaseClass::KeyValue( pkvd );
+		return;
+	}
+	pkvd->fHandled = TRUE;
+}
 
 void CTriggerPush :: Activate( void )
 {
@@ -123,12 +143,27 @@ void CTriggerPush :: Touch( CBaseEntity *pOther )
 
 	m_vecPushDir = EntityToWorldTransform().VectorRotate( pev->movedir );
 
+	float speed = pev->speed;
+	if( !FStringNull( m_iszPushVel ))
+	{
+		// speed stays a factor, 100 takes the velocity as it is
+		Vector velocity;
+		if( !TryCalcLocus_Velocity( this, pOther, STRING( m_iszPushVel ), velocity ))
+			return;
+		m_vecPushDir = velocity;
+		speed /= 100.0f;
+	}
+
+	float factor;
+	if( !FStringNull( m_iszPushSpeed ) && TryCalcLocus_Ratio( this, pOther, STRING( m_iszPushSpeed ), factor ))
+		speed *= factor;
+
 	// Instant trigger, just transfer velocity and remove
 	if (FBitSet(pev->spawnflags, SF_TRIG_PUSH_ONCE))
 	{
-		pOther->ApplyAbsVelocityImpulse( pev->speed * m_vecPushDir );
+		pOther->ApplyAbsVelocityImpulse( speed * m_vecPushDir );
 		if( pOther->m_iActorType == ACTOR_DYNAMIC )
-			WorldPhysic->AddForce( pOther, pev->speed * m_vecPushDir * (1.0f / gpGlobals->frametime) * 0.5f );
+			WorldPhysic->AddForce( pOther, speed * m_vecPushDir * (1.0f / gpGlobals->frametime) * 0.5f );
 
 		if( pOther->GetAbsVelocity().z > 0 )
 			pOther->pev->flags &= ~FL_ONGROUND;
@@ -137,7 +172,7 @@ void CTriggerPush :: Touch( CBaseEntity *pOther )
 	else
 	{	
 		// Push field, transfer to base velocity
-		Vector vecPush = (pev->speed * m_vecPushDir);
+		Vector vecPush = (speed * m_vecPushDir);
 
 		if ( pevToucher->flags & FL_BASEVELOCITY )
 			vecPush = vecPush + pOther->GetBaseVelocity();

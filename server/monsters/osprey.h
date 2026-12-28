@@ -116,4 +116,14 @@ public:
 
 	int m_iDoLeftSmokePuff;
 	int m_iDoRightSmokePuff;
+
+	float m_rotorVolume;		// 0: as the sound script says
+	int m_iGruntType;		// 1: the soldiers of Opposing Force
+	int m_iGruntNumber;		// ropes of one drop, 0: all four
+	int m_iGruntMaxChildren;	// 0: as many as the map has placed
+	string_t m_iszTriggerOnDeploy;
+	string_t m_iszTriggerOnDeployGrunt;
+	const char *TrooperName( void );
+public:
+	void KeyValue( KeyValueData *pkvd ) override;
 };

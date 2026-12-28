@@ -23,6 +23,10 @@ This entity creates laser beams. The beam starts at env_laser and points toward 
 - **`Starting frame`** - Animation starting frame
 - **`Damage / second`** - Damage caused by crossing the beam; a negative value restores health
 
+## More keys
+
+- **`StartSprite`** - Glow where the beam starts
+
 ## Spawnflags
 
 - **`Start On`** - If the laser has a name, it starts disabled; check this flag to start it enabled

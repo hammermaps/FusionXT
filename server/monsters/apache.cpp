@@ -39,6 +39,7 @@ static const sound_script_default_t SOUND_FIRE_GUN = { "Apache.FireGun", CHAN_WE
 
 BEGIN_DATADESC( CApache )
 	DEFINE_FIELD( m_iRockets, FIELD_INTEGER ),
+	DEFINE_FIELD( m_rotorVolume, FIELD_FLOAT ),
 	DEFINE_FIELD( m_flForce, FIELD_FLOAT ),
 	DEFINE_FIELD( m_flNextRocket, FIELD_TIME ),
 	DEFINE_FIELD( m_vecTarget, FIELD_VECTOR ),
@@ -633,6 +634,8 @@ void CApache :: Flight( void )
 	{
 		sound_modifier_t rotor;
 		rotor.pitchScale = 1.1f;
+		if( m_rotorVolume > 0.0f )
+			rotor.volumeScale = m_rotorVolume;
 		EmitSoundScript( "Apache.Rotor", rotor );
 		// EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, "apache/ap_whine1.wav", 0.5, 0.2, 0, 110 );
 
@@ -664,6 +667,8 @@ void CApache :: Flight( void )
 
 			sound_modifier_t rotor;
 			rotor.pitchScale = pitch / 100.0f;
+			if( m_rotorVolume > 0.0f )
+				rotor.volumeScale = m_rotorVolume;
 			rotor.flags = SND_CHANGE_PITCH | SND_CHANGE_VOL;
 			EmitSoundScript( "Apache.Rotor", rotor );
 		}
@@ -671,6 +676,16 @@ void CApache :: Flight( void )
 	
 		// ALERT( at_console, "%.0f %.2f\n", pitch, flVol );
 	}
+}
+
+void CApache::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "rotorvolume" ))
+	{
+		m_rotorVolume = bound( 0.0f, (float)Q_atof( pkvd->szValue ), 1.0f );
+		pkvd->fHandled = TRUE;
+	}
+	else BaseClass::KeyValue( pkvd );
 }
 
 void CApache :: FireRocket( void )

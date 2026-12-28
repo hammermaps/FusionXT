@@ -48,6 +48,11 @@ protected:	// for monster_blkop_apache
 
 	DECLARE_DATADESC();
 
+	float m_rotorVolume;		// 0: as the sound script says
+public:
+	void KeyValue( KeyValueData *pkvd ) override;
+protected:
+
 	void HuntThink( void );
 	void FlyTouch( CBaseEntity *pOther );
 	void CrashTouch( CBaseEntity *pOther );

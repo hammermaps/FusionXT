@@ -13,6 +13,10 @@ This trigger can activate the object specified by **`Target`**, depending on whe
 - **`Trigger state`** - Toggle state that determines how the trigger activates entities
 - **`Send Value`** - Allows overriding the value after the period in the entity activation field (deprecated).
 
+## More keys
+
+- **`m_flDelayBeforeReset`** - The relay ignores uses for this long after it fired
+
 ## Spawnflags
 
 - **`Remove on fire`** - Removes the trigger after activation

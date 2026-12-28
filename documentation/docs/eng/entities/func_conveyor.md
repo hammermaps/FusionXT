@@ -23,6 +23,10 @@ To create the illusion of a moving conveyor, cover it with a texture whose name 
 - **`Conveyor Speed`** - Conveyor speed
 - **`Minimum Light level`** - Minimum light level
 
+## More keys
+
+- **`useset_policy`** - What a `set` with a value does: `1` sets the speed, `2` adds to it
+
 ## Spawnflags
 
 - **`No Push`** - Moves only items, not the player

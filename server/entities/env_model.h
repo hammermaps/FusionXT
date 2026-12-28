@@ -48,4 +48,6 @@ public:
 	string_t m_iszSequence_Off;
 	int m_iAction_On;
 	int m_iAction_Off;
+	float m_flFramerate_On;		// 0: speed of the sequence
+	float m_flFramerate_Off;
 };

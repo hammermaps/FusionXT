@@ -35,4 +35,6 @@ public:
 private:
 	USE_TYPE	triggerType;
 	string_t	m_iszAltTarget;
+	float	m_flDelayBeforeReset;	// deaf this long after it fired
+	float	m_flResetTime;
 };

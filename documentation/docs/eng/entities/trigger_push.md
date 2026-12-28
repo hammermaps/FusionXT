@@ -12,6 +12,11 @@ Trigger player push (a brush entity).
 | `master` | target_destination | Master |  |
 | `speed` | integer | Speed of push | 40 |
 
+## More keys
+
+- **`m_iszPushSpeed`** - Factor on the speed, a [value of the map logic](../map_values.md)
+- **`m_iszPushVel`** - Direction and speed instead of the angles (speed 100 takes it as it is)
+
 ## Spawnflags
 
 | Flag | Meaning |

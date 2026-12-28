@@ -41,5 +41,7 @@ public:
 	int	m_iStopSnd;	// sound a plat makes when it stops
 	float	m_volume;		// Sound volume
 	float	m_flFloor;	// Floor number
+	string_t	m_iszCustomMoveSnd;	// files of the map instead of the presets
+	string_t	m_iszCustomStopSnd;
 	mover_events_t m_events;
 };

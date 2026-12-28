@@ -25,7 +25,11 @@
 
 class CItemGeneric : public CItem
 {
+	DECLARE_CLASS( CItemGeneric, CItem );
 	void Spawn( void );
+	void KeyValue( KeyValueData *pkvd ) override;
+	string_t m_iszSequenceName;
+	DECLARE_DATADESC();
 	void Precache( void );
 	BOOL MyTouch( CBasePlayer *pPlayer );
 };

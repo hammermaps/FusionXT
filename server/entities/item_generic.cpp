@@ -12,15 +12,45 @@
 *   without written permission from Valve LLC.
 *
 ****/
+#include "extdll.h"
+#include "util.h"
 #include "item_generic.h"
 
 LINK_ENTITY_TO_CLASS(item_generic, CItemGeneric);
+
+int LookupSequence( void *pmodel, const char *label );	// animation.cpp
+
+BEGIN_DATADESC( CItemGeneric )
+	DEFINE_FIELD( m_iszSequenceName, FIELD_STRING ),
+END_DATADESC()
+
+void CItemGeneric::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "sequencename" ))
+	{
+		m_iszSequenceName = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else BaseClass::KeyValue( pkvd );
+}
 
 void CItemGeneric::Spawn( void )
 { 
 	Precache( );
 	SET_MODEL( edict(), GetModel( ));
 	CItem::Spawn( );
+
+	if( !FStringNull( m_iszSequenceName ))
+	{
+		const int sequence = LookupSequence( GET_MODEL_PTR( edict( )), STRING( m_iszSequenceName ));
+		if( sequence >= 0 )
+		{
+			pev->sequence = sequence;
+			pev->framerate = 1.0f;
+			pev->animtime = gpGlobals->time;
+		}
+		else ALERT( at_warning, "item_generic: no sequence %s in %s\n", STRING( m_iszSequenceName ), GetModel( ));
+	}
 }
 
 void CItemGeneric::Precache( void )

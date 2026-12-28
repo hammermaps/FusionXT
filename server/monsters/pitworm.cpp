@@ -46,6 +46,8 @@ public:
 	int Classify( void ) override { return m_iClass ? m_iClass : CLASS_RACEX_SHOCK; }
 	int ObjectCaps( void ) override { return BaseClass::ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
 	void SetObjectCollisionBox( void ) override;
+	// the dying worm moves away from nothing, a door goes on
+	bool HandleDoorBlockage( CBaseEntity *door ) override { return pev->deadflag != DEAD_NO; }
 	Vector EyePosition( void ) override;
 
 	void IdleSound( void ) override;

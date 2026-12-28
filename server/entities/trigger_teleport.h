@@ -21,4 +21,8 @@ class CTriggerTeleport : public CBaseTrigger
 	DECLARE_CLASS( CTriggerTeleport, CBaseTrigger );
 public:
 	void Spawn( void );
+	void KeyValue( KeyValueData *pkvd ) override;
+	void ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+	DECLARE_DATADESC();
+	BOOL m_bStartInactive;	// off until something uses it
 };

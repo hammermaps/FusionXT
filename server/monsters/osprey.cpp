@@ -54,6 +54,12 @@ BEGIN_DATADESC( COsprey )
 	DEFINE_ARRAY( m_hRepel, FIELD_EHANDLE, 4 ),
 	DEFINE_FIELD( m_iDoLeftSmokePuff, FIELD_INTEGER ),
 	DEFINE_FIELD( m_iDoRightSmokePuff, FIELD_INTEGER ),
+	DEFINE_FIELD( m_rotorVolume, FIELD_FLOAT ),
+	DEFINE_FIELD( m_iGruntType, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iGruntNumber, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iGruntMaxChildren, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iszTriggerOnDeploy, FIELD_STRING ),
+	DEFINE_FIELD( m_iszTriggerOnDeployGrunt, FIELD_STRING ),
 	DEFINE_FUNCTION( FlyThink ),
 	DEFINE_FUNCTION( DeployThink ),
 	DEFINE_FUNCTION( HitTouch ),
@@ -141,6 +147,36 @@ void COsprey::Precache( void )
 	PrecacheSoundScript( "Osprey.Crash", SOUND_NPC_CRASH );
 }
 
+void COsprey::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "rotorvolume" ))
+		m_rotorVolume = bound( 0.0f, (float)Q_atof( pkvd->szValue ), 1.0f );
+	else if( FStrEq( pkvd->szKeyName, "grunttype" ))
+		m_iGruntType = Q_atoi( pkvd->szValue );
+	else if( FStrEq( pkvd->szKeyName, "num" ))
+		m_iGruntNumber = Q_atoi( pkvd->szValue );
+	else if( FStrEq( pkvd->szKeyName, "maxlivechildren" ))
+		m_iGruntMaxChildren = Q_atoi( pkvd->szValue );
+	else if( FStrEq( pkvd->szKeyName, "trigger_on_deploy" ))
+		m_iszTriggerOnDeploy = ALLOC_STRING( pkvd->szValue );
+	else if( FStrEq( pkvd->szKeyName, "trigger_on_deploy_grunt" ))
+		m_iszTriggerOnDeployGrunt = ALLOC_STRING( pkvd->szValue );
+	else
+	{
+		BaseClass::KeyValue( pkvd );
+		return;
+	}
+	pkvd->fHandled = TRUE;
+}
+
+const char *COsprey::TrooperName( void )
+{
+	// only the Osprey of Half-Life can carry the other soldiers, the black ops one keeps its own
+	if( m_iGruntType == 1 && FStrEq( Fleet().trooper, "monster_human_grunt" ))
+		return "monster_human_grunt_ally";
+	return Fleet().trooper;
+}
+
 void COsprey::CommandUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	pev->nextthink = gpGlobals->time + 0.1;
@@ -151,7 +187,16 @@ void COsprey :: FindAllThink( void )
 	CBaseEntity *pEntity = NULL;
 
 	m_iUnits = 0;
-	while (m_iUnits < MAX_CARRY && (pEntity = UTIL_FindEntityByClassname( pEntity, Fleet().trooper )) != NULL)
+
+	if( m_iGruntMaxChildren > 0 )
+	{
+		// soldiers of its own: none of them is one of the map
+		m_iUnits = Q_min( m_iGruntMaxChildren, MAX_CARRY );
+		for( int i = 0; i < m_iUnits; i++ )
+			m_vecOrigin[i] = g_vecZero;
+	}
+
+	while (!m_iGruntMaxChildren && m_iUnits < MAX_CARRY && (pEntity = UTIL_FindEntityByClassname( pEntity, TrooperName() )) != NULL)
 	{
 		if (pEntity->IsAlive())
 		{
@@ -186,17 +231,20 @@ void COsprey :: DeployThink( void )
 	UTIL_TraceLine( GetAbsOrigin(), GetAbsOrigin() + Vector( 0, 0, -4096.0), ignore_monsters, ENT(pev), &tr);
 	CSoundEnt::InsertSound ( bits_SOUND_DANGER, tr.vecEndPos, 400, 0.3 );
 
+	if( !FStringNull( m_iszTriggerOnDeploy ))
+		UTIL_FireTargets( m_iszTriggerOnDeploy, this, this, USE_TOGGLE, 0 );
+
 	vecSrc = GetAbsOrigin() + vecForward *  32 + vecRight *  100 + vecUp * -96;
 	m_hRepel[0] = MakeGrunt( vecSrc );
 
 	vecSrc = GetAbsOrigin() + vecForward * -64 + vecRight *  100 + vecUp * -96;
-	m_hRepel[1] = MakeGrunt( vecSrc );
+	m_hRepel[1] = ( m_iGruntNumber <= 0 || m_iGruntNumber > 1 ) ? MakeGrunt( vecSrc ) : NULL;
 
 	vecSrc = GetAbsOrigin() + vecForward *  32 + vecRight * -100 + vecUp * -96;
-	m_hRepel[2] = MakeGrunt( vecSrc );
+	m_hRepel[2] = ( m_iGruntNumber <= 0 || m_iGruntNumber > 2 ) ? MakeGrunt( vecSrc ) : NULL;
 
 	vecSrc = GetAbsOrigin() + vecForward * -64 + vecRight * -100 + vecUp * -96;
-	m_hRepel[3] = MakeGrunt( vecSrc );
+	m_hRepel[3] = ( m_iGruntNumber <= 0 || m_iGruntNumber > 3 ) ? MakeGrunt( vecSrc ) : NULL;
 
 	SetThink( &COsprey::HoverThink );
 	pev->nextthink = gpGlobals->time + 0.1;
@@ -239,7 +287,7 @@ CBaseMonster *COsprey :: MakeGrunt( Vector vecSrc )
 			{
 				m_hGrunt[i]->SUB_StartFadeOut( );
 			}
-			pEntity = EntityTemplates_SpawnChild( this, Fleet().trooper, vecSrc, GetAbsAngles() );
+			pEntity = EntityTemplates_SpawnChild( this, TrooperName(), vecSrc, GetAbsAngles() );
 			pGrunt = pEntity ? pEntity->MyMonsterPointer( ) : NULL;
 			if( !pGrunt )
 				return NULL;
@@ -256,8 +304,14 @@ CBaseMonster *COsprey :: MakeGrunt( Vector vecSrc )
 			pBeam->pev->nextthink = gpGlobals->time + -4096.0 * tr.flFraction / pGrunt->GetAbsVelocity().z + 0.5;
 
 			// ALERT( at_console, "%d at %.0f %.0f %.0f\n", i, m_vecOrigin[i].x, m_vecOrigin[i].y, m_vecOrigin[i].z );  
-			pGrunt->m_vecLastPosition = m_vecOrigin[i];
+			// a new soldier of its own goes somewhere below
+			if( m_iGruntMaxChildren > 0 && m_vecOrigin[i] == g_vecZero )
+				pGrunt->m_vecLastPosition = tr.vecEndPos + Vector( RANDOM_FLOAT( -128.0f, 128.0f ), RANDOM_FLOAT( -128.0f, 128.0f ), 0.0f );
+			else pGrunt->m_vecLastPosition = m_vecOrigin[i];
 			m_hGrunt[i] = pGrunt;
+
+			if( !FStringNull( m_iszTriggerOnDeployGrunt ))
+				UTIL_FireTargets( m_iszTriggerOnDeployGrunt, this, pGrunt, USE_TOGGLE, 0 );
 			return pGrunt;
 		}
 	}
@@ -467,6 +521,8 @@ void COsprey::Flight( )
 	{
 		sound_modifier_t rotor;
 		rotor.pitchScale = 1.1f;
+		if( m_rotorVolume > 0.0f )
+			rotor.volumeScale = m_rotorVolume;
 		EmitSoundScript( "Osprey.Rotor", rotor );
 		// EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, "apache/ap_whine1.wav", 0.5, 0.2, 0, 110 );
 
@@ -497,6 +553,8 @@ void COsprey::Flight( )
 				m_iPitch = pitch;
 				sound_modifier_t rotor;
 				rotor.pitchScale = pitch / 100.0f;
+				if( m_rotorVolume > 0.0f )
+					rotor.volumeScale = m_rotorVolume;
 				rotor.flags = SND_CHANGE_PITCH | SND_CHANGE_VOL;
 				EmitSoundScript( "Osprey.Rotor", rotor );
 				// ALERT( at_console, "%.0f\n", pitch );

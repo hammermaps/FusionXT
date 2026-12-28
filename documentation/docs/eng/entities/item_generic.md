@@ -19,6 +19,10 @@ It can be used to create items through mapping.
 - **`Pick Up Sound`** - Sound or sentence played on pickup
 - **`Sprite Name`** - Name of the icon that appears on pickup, as for a regular item (see the description in hud.txt).
 
+## More keys
+
+- **`sequencename`** - Animation of the model
+
 ## Spawnflags
 
 - **`Only if in Suit`** - Allow pickup only if the player has the suit

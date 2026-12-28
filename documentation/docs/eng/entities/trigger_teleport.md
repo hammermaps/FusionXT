@@ -16,6 +16,10 @@ If `message` names an `info_teleport_destination` or `info_landmark`, the touche
 relative to that landmark and arrives the same way at the destination, turned by the difference of the two angles. With equal
 surroundings at both places the player does not notice the teleport.
 
+## More keys
+
+- **`teleport_start_inactive`** - `1`: off until something uses it
+
 ## Spawnflags
 
 | Flag | Meaning |

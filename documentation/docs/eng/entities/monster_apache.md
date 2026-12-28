@@ -4,6 +4,10 @@
 
 Apache (a point entity).
 
+## More keys
+
+- **`rotorvolume`** - Volume of the rotor
+
 ## Spawnflags
 
 | Flag | Meaning |

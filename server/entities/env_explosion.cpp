@@ -20,12 +20,15 @@
 
 */
 #include "env_explosion.h"
+#include "weapons.h"
 #include "func_break.h"
 #include "safe_string.h"
 
 BEGIN_DATADESC( CEnvExplosion )
 	DEFINE_FIELD( m_iMagnitude, FIELD_INTEGER ),
 	DEFINE_FIELD( m_spriteScale, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iRadius, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iszSmokeSprite, FIELD_STRING ),
 	DEFINE_FUNCTION( Smoke ),
 END_DATADESC()
 
@@ -33,7 +36,17 @@ LINK_ENTITY_TO_CLASS( env_explosion, CEnvExplosion );
 
 void CEnvExplosion::KeyValue( KeyValueData *pkvd )
 {
-	if( FStrEq( pkvd->szKeyName, "iMagnitude" ))
+	if( FStrEq( pkvd->szKeyName, "iRadius" ))
+	{
+		m_iRadius = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "smokesprite" ))
+	{
+		m_iszSmokeSprite = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "iMagnitude" ))
 	{
 		m_iMagnitude = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
@@ -58,6 +71,13 @@ void CEnvExplosion::Spawn( void )
 	}
 
 	m_spriteScale = (int)flSpriteScale;
+	Precache();
+}
+
+void CEnvExplosion::Precache( void )
+{
+	if( !FStringNull( m_iszSmokeSprite ))
+		m_iSmokeSprite = PRECACHE_MODEL( STRING( m_iszSmokeSprite ));
 }
 
 void CEnvExplosion::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
@@ -125,7 +145,9 @@ void CEnvExplosion::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 	// do damage
 	if ( !( pev->spawnflags & SF_ENVEXPLOSION_NODAMAGE ) )
 	{
-		RadiusDamage ( pev, pev, m_iMagnitude, CLASS_NONE, DMG_BLAST );
+		if( m_iRadius > 0 )
+			::RadiusDamage( GetAbsOrigin(), pev, pev, m_iMagnitude, m_iRadius, CLASS_NONE, DMG_BLAST );
+		else RadiusDamage ( pev, pev, m_iMagnitude, CLASS_NONE, DMG_BLAST );
 	}
 
 	SetThink( &CEnvExplosion::Smoke );
@@ -157,7 +179,7 @@ void CEnvExplosion::Smoke( void )
 			WRITE_COORD( absOrigin.x );
 			WRITE_COORD( absOrigin.y );
 			WRITE_COORD( absOrigin.z );
-			WRITE_SHORT( g_sModelIndexSmoke );
+			WRITE_SHORT( m_iSmokeSprite ? m_iSmokeSprite : g_sModelIndexSmoke );
 			WRITE_BYTE( (BYTE)m_spriteScale ); // scale * 10
 			WRITE_BYTE( 12  ); // framerate
 		MESSAGE_END();

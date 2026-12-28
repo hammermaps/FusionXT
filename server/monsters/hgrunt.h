@@ -233,6 +233,7 @@ public:
 	BOOL	m_fStanding;
 	bool	m_fStandingGround;	// shoots from its place until the enemy is this close
 	float	m_flStandGroundRange;
+	int	m_iDesiredSkin;		// 1: light, 2: dark, 0: as chosen
 	BOOL	m_fFirstEncounter;// only put on the handsign show in the squad's first encounter.
 	int	m_cClipSize;
 

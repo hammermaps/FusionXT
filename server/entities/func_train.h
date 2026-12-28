@@ -67,4 +67,7 @@ public:
 	CTrainSequence	*m_pSequence;
 	EHANDLE		m_hCurrentTarget;
 	BOOL		m_activated;
+	int		m_iSoundPitch;	// of the move sound, 0 is normal
+	void EmitMoveSound( void );
+	void KeyValue( KeyValueData *pkvd ) override;
 };

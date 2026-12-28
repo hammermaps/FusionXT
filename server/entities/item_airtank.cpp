@@ -28,6 +28,8 @@ static const sound_script_default_t SOUND_DENY = { "AirTank.Deny", CHAN_BODY,
 
 BEGIN_DATADESC( CAirtank )
 	DEFINE_FIELD( m_state, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iszTargetOnConsume, FIELD_STRING ),
+	DEFINE_FIELD( m_iszTargetOnRefill, FIELD_STRING ),
 	DEFINE_FUNCTION( TankThink ),
 	DEFINE_FUNCTION( TankTouch ),
 END_DATADESC()
@@ -64,6 +66,20 @@ void CAirtank::Precache( void )
 }
 
 
+void CAirtank::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "target_on_consume" ))
+		m_iszTargetOnConsume = ALLOC_STRING( pkvd->szValue );
+	else if( FStrEq( pkvd->szKeyName, "target_on_refill" ))
+		m_iszTargetOnRefill = ALLOC_STRING( pkvd->szValue );
+	else
+	{
+		BaseClass::KeyValue( pkvd );
+		return;
+	}
+	pkvd->fHandled = TRUE;
+}
+
 void CAirtank :: Killed( entvars_t *pevAttacker, int iGib )
 {
 	pev->owner = ENT( pevAttacker );
@@ -81,6 +97,8 @@ void CAirtank::TankThink( void )
 	// Fire trigger
 	m_state = 1;
 	SUB_UseTargets( this, USE_TOGGLE, 0 );
+	if( !FStringNull( m_iszTargetOnRefill ))
+		UTIL_FireTargets( m_iszTargetOnRefill, this, this, USE_TOGGLE, 0 );
 }
 
 
@@ -106,5 +124,7 @@ void CAirtank::TankTouch( CBaseEntity *pOther )
 	pev->nextthink = gpGlobals->time + 30;
 	m_state = 0;
 	SUB_UseTargets( this, USE_TOGGLE, 1 );
+	if( !FStringNull( m_iszTargetOnConsume ))
+		UTIL_FireTargets( m_iszTargetOnConsume, pOther, this, USE_TOGGLE, 0 );
 }
 

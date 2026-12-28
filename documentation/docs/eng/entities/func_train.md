@@ -19,6 +19,12 @@ Moving platform (a brush entity).
 | `volume` | string | Sound Volume 0.0 - 1.0 | 0.85 |
 | `_minlight` | string | Minimum light level |  |
 
+## More keys
+
+- **`custommovesnd`** - Sound file instead of the move sound preset
+- **`customstopsnd`** - Sound file instead of the stop sound preset
+- **`soundpitch`** - Pitch of the move sound
+
 ## Spawnflags
 
 | Flag | Meaning |
