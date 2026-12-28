@@ -1232,6 +1232,7 @@
 		2 : "Run"
 		4 : "Instantaneous"
 		5 : "No - Turn to Face"
+		6 : "No - Instant turn"
 		7 : "Instantaneous, when the script begins"
 	]
 	m_iszMoveTarget(string) : "Move target" : "" : "Empty is this script"

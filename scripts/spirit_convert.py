@@ -14,6 +14,7 @@ stays unchanged.
  - info_alias/info_group (elevator of spiritdemo): the elevator sets the destination
    and the doors of the called floor with trigger_changevalue instead of an alias
  - onoffmode           -> m_iObeyTriggerMode
+ - scripted_* with m_fMoveTo 4 and without idle animation -> 7 (starts at once)
  - movewith, immediatemode, "+name"/"-name" are understood by the game
 
 usage: spirit_convert.py <map.bsp> <out.ent>
@@ -127,6 +128,9 @@ def convert(entities):
 			out.append(call_floor(ent))
 		elif elevator and classname == "scripted_trainsequence":
 			out.append([(k, "floor1_pos" if k == "m_iszDestination" else v) for k, v in ent])
+		elif classname in ("scripted_sequence", "scripted_action") and keys.get("m_fMoveTo") == "4" and not keys.get("m_iszIdle"):
+			# Spirit starts an instant script with its first trigger, Half-Life waits for a second one
+			out.append([(k, "7" if k == "m_fMoveTo" else v) for k, v in ent])
 		else:
 			replace = {"*installtest": "fluorolight", "+*callto.doors": "+floor1_doors", **groups}
 			out.append([("m_iObeyTriggerMode" if k == "onoffmode" else k, replace.get(v, v)) for k, v in ent])

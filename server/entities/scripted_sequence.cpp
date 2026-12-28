@@ -436,7 +436,7 @@ bool CCineMonster :: AimsAtTarget( void ) const
 {
 	if ( m_fTurnType != SCRIPT_TURN_FACE )
 		return false;
-	return m_fMoveTo == SCRIPT_MOVE_FACE || ( m_fMoveTo != SCRIPT_MOVE_NO && !FStrEq( STRING( m_iszAttack ), STRING( m_iszMoveTarget )));
+	return m_fMoveTo == SCRIPT_MOVE_FACE || m_fMoveTo == SCRIPT_MOVE_TURN || ( m_fMoveTo != SCRIPT_MOVE_NO && !FStrEq( STRING( m_iszAttack ), STRING( m_iszMoveTarget )));
 }
 
 CBaseEntity *CCineMonster :: GetActivator( CBaseEntity *pMonster, CBaseEntity *pDefault )
@@ -551,6 +551,18 @@ void CCineMonster :: PossessEntity( void )
 				pTarget->pev->flags &= ~FL_ONGROUND;
 			break;
 
+		case SCRIPT_MOVE_TURN:
+			vecTargetAngles = pTarget->GetLocalAngles();
+			if( m_fTurnType == SCRIPT_TURN_MATCH_ANGLE )
+				vecTargetAngles.y = GetAbsAngles().y;
+			else if( m_fTurnType == SCRIPT_TURN_FACE )
+				vecTargetAngles.y = UTIL_VecToYaw( GetAbsOrigin() - pTarget->GetAbsOrigin( ));
+			pTarget->SetLocalAngles( vecTargetAngles );
+			pTarget->pev->ideal_yaw = vecTargetAngles.y;
+			pTarget->pev->effects |= EF_NOINTERP;
+			pTarget->m_scriptState = SCRIPT_WAIT;
+			break;
+
 		case SCRIPT_MOVE_TELEPORT:
 			// the schedule moves the monster, see TASK_PLANT_ON_SCRIPT
 			pTarget->m_scriptState = SCRIPT_WAIT;
@@ -565,7 +577,7 @@ void CCineMonster :: PossessEntity( void )
 
 		pTarget->m_IdealMonsterState = MONSTERSTATE_SCRIPT;
 		// a monster that has to walk or to teleport first shows the idle animation at its goal
-		if ( m_iszIdle && ( m_fMoveTo == SCRIPT_MOVE_NO || m_fMoveTo == SCRIPT_MOVE_INSTANT ))
+		if ( m_iszIdle && ( m_fMoveTo == SCRIPT_MOVE_NO || m_fMoveTo == SCRIPT_MOVE_INSTANT || m_fMoveTo == SCRIPT_MOVE_TURN ))
 		{
 			StartSequence( pTarget, m_iszIdle, FALSE );
 			if (FStrEq( STRING(m_iszIdle), STRING(m_iszPlay)))

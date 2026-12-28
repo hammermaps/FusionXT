@@ -59,6 +59,7 @@ enum	// m_fMoveTo
 	SCRIPT_MOVE_RUN = 2,
 	SCRIPT_MOVE_INSTANT = 4,
 	SCRIPT_MOVE_FACE = 5,
+	SCRIPT_MOVE_TURN = 6,	// turn at once, stay at the place (Spirit)
 	SCRIPT_MOVE_TELEPORT = 7,	// move the monster when it begins the script
 };
 

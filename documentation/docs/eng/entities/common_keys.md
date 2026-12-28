@@ -554,7 +554,7 @@ Includes [Monster](#monster), [TalkMonster](#talkmonster).
 | `m_iszEntity` | string | Target Monster. Name or class, or !activator |  |
 | `m_iszPlay` | string | Action Animation |  |
 | `m_iszIdle` | string | Idle Animation |  |
-| `m_fMoveTo` | choices | Move to Position: 0 = No, 1 = Walk, 2 = Run, 4 = Instantaneous, 5 = No - Turn to Face, 7 = Instantaneous, when the script begins | 0 |
+| `m_fMoveTo` | choices | Move to Position: 0 = No, 1 = Walk, 2 = Run, 4 = Instantaneous, 5 = No - Turn to Face, 6 = No - Instant turn (turns at once and stays, as in Spirit of Half-Life), 7 = Instantaneous, when the script begins | 0 |
 | `m_iszMoveTarget` | string | Move target. Empty is this script |  |
 | `moveto_radius` | string | Stop within this distance of the move target | 0 |
 | `m_iszAttack` | string | Turn target. Name or class, or !activator. Empty is this script |  |

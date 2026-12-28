@@ -1333,6 +1333,7 @@ Schedule_t* CBaseMonster :: GetScheduleOfType ( int Type )
 			{
 				case SCRIPT_MOVE_NO:
 				case SCRIPT_MOVE_INSTANT:
+				case SCRIPT_MOVE_TURN:
 					return slWaitScript;
 				case SCRIPT_MOVE_WALK:
 				case SCRIPT_MOVE_RUN:
