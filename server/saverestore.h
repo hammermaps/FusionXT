@@ -131,6 +131,7 @@ struct globalentity_s
 	char		levelName[32];
 	GLOBALESTATE	state;
 	float		global_time;
+	int		value;		// a number of the map logic, see env_global
 	globalentity_t	*pNext;
 };
 
@@ -148,6 +149,7 @@ public:
 	const globalentity_t *EntityFromTable( string_t globalname );
 	GLOBALESTATE	EntityGetState( string_t globalname );
 	float		EntityGetTime( string_t globalname );
+	void		EntitySetValue( string_t globalname, int value );
 	int		EntityInTable( string_t globalname ) { return (Find( globalname ) != NULL) ? 1 : 0; }
 	int		Save( CSave &save );
 	int		Restore( CRestore &restore );

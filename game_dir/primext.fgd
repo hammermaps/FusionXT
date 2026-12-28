@@ -2535,6 +2535,8 @@
 		1 : "On"
 		2 : "Dead"
 		3 : "Toggle"
+		4 : "Change the number"
+		5 : "As the use type says"
 	]
 	initialstate(choices) : "Initial State" : 0 =
 	[
@@ -2542,9 +2544,11 @@
 		1 : "On"
 		2 : "Dead"
 	]
+	initialvalue(integer) : "Initial number" : 0
 	spawnflags(flags) =
 	[
 		1 : "Set Initial State" : 0
+		4 : "Act as master (on while the state is on)" : 0
 	]
 ]
 

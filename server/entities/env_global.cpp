@@ -19,6 +19,7 @@ BEGIN_DATADESC( CEnvGlobal )
 	DEFINE_KEYFIELD( m_globalstate, FIELD_STRING, "globalstate" ),
 	DEFINE_KEYFIELD( m_triggermode, FIELD_INTEGER, "triggermode" ),
 	DEFINE_KEYFIELD( m_initialstate, FIELD_INTEGER, "initialstate" ),
+	DEFINE_KEYFIELD( m_initialvalue, FIELD_INTEGER, "initialvalue" ),
 END_DATADESC()
 
 LINK_ENTITY_TO_CLASS( env_global, CEnvGlobal );
@@ -33,6 +34,11 @@ void CEnvGlobal :: KeyValue( KeyValueData *pkvd )
 	else if( FStrEq( pkvd->szKeyName, "initialstate" ))
 	{
 		m_initialstate = Q_atoi( KeyNumber( pkvd ));
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "initialvalue" ))
+	{
+		m_initialvalue = Q_atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
 	else if( FStrEq( pkvd->szKeyName, "globalstate" ))
@@ -54,7 +60,10 @@ void CEnvGlobal :: Spawn( void )
 	if( FBitSet( pev->spawnflags, SF_GLOBAL_SET ))
 	{
 		if ( !gGlobalState.EntityInTable( m_globalstate ) )
+		{
 			gGlobalState.EntityAdd( m_globalstate, gpGlobals->mapname, (GLOBALESTATE)m_initialstate );
+			gGlobalState.EntitySetValue( m_globalstate, m_initialvalue );
+		}
 	}
 }
 
@@ -63,7 +72,24 @@ void CEnvGlobal :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 	GLOBALESTATE oldState = gGlobalState.EntityGetState( m_globalstate );
 	GLOBALESTATE newState;
 
-	switch( m_triggermode )
+	if( m_triggermode == GLOBAL_MODE_MODIFY_VALUE )
+	{
+		if( !gGlobalState.EntityInTable( m_globalstate ))
+		{
+			gGlobalState.EntityAdd( m_globalstate, gpGlobals->mapname, (GLOBALESTATE)m_initialstate );
+			gGlobalState.EntitySetValue( m_globalstate, m_initialvalue );
+		}
+
+		const int number = gGlobalState.EntityFromTable( m_globalstate )->value;
+		gGlobalState.EntitySetValue( m_globalstate, useType == USE_SET ? (int)value : number + ( useType == USE_OFF ? -1 : 1 ));
+		return;
+	}
+
+	int mode = m_triggermode;
+	if( mode == GLOBAL_MODE_OBEY_USE_TYPE )
+		mode = useType == USE_OFF ? 0 : useType == USE_ON ? 1 : 3;
+
+	switch( mode )
 	{
 	case 0:
 		newState = GLOBAL_OFF;
@@ -86,5 +112,16 @@ void CEnvGlobal :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 
 	if( gGlobalState.EntityInTable( m_globalstate ))
 		gGlobalState.EntitySetState( m_globalstate, newState );
-	else gGlobalState.EntityAdd( m_globalstate, gpGlobals->mapname, newState );
+	else
+	{
+		gGlobalState.EntityAdd( m_globalstate, gpGlobals->mapname, newState );
+		gGlobalState.EntitySetValue( m_globalstate, m_initialvalue );
+	}
+}
+
+bool CEnvGlobal::CalcRatio( CBaseEntity *locus, float *result )
+{
+	const globalentity_t *entry = gGlobalState.EntityFromTable( m_globalstate );
+	*result = entry ? (float)entry->value : 0.0f;
+	return entry != NULL;
 }

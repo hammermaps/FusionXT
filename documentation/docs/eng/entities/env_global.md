@@ -13,6 +13,15 @@ This entity is used to store information across levels.
 
 - **`Set initial state`** - When checked, the state is automatically applied to the global variable after the level loads; env_global does not need to be activated by a trigger.
 
+## Numbers
+
+A global variable also holds a number. **`initialvalue`** is its value when the variable is created.
+
+- **`Trigger Mode` 4** - On and toggle add one, off takes one away, `set` sets the number.
+- **`Trigger Mode` 5** - On, off or toggle the state, as the caller says.
+- The number is read by the [map logic](../map_values.md): name the env_global where a value is expected.
+- **`Act as master`** - Entities can name the env_global as their master; it is on while the state is on.
+
 ## Notes
 
 - Global variables are mainly read by [trigger_auto](./trigger_auto) and **multisource**.

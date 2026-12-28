@@ -490,7 +490,7 @@ void CGlobalState :: DumpGlobals( void )
 	pTest = m_pList;
 	while ( pTest )
 	{
-		ALERT( at_console, "%s: %s (%s)\n", pTest->name, pTest->levelName, estates[pTest->state] );
+		ALERT( at_console, "%s: %s (%s, %d)\n", pTest->name, pTest->levelName, estates[pTest->state], pTest->value );
 		pTest = pTest->pNext;
 	}
 }
@@ -568,6 +568,7 @@ BEGIN_SIMPLE_DATADESC( globalentity_t )
 	DEFINE_AUTO_ARRAY( levelName, FIELD_CHARACTER ),
 	DEFINE_FIELD( state, FIELD_INTEGER ),
 	DEFINE_FIELD( global_time, FIELD_FLOAT ), // to save global time instead of state
+	DEFINE_FIELD( value, FIELD_INTEGER ),
 END_DATADESC()
 
 int CGlobalState::Save( CSave &save )
@@ -611,7 +612,8 @@ int CGlobalState::Restore( CRestore &restore )
 	{
 		if ( !restore.ReadFields( "GENT", &tmpEntity, pMap, pMap->dataDesc, pMap->dataNumFields ) )
 			return 0;
-		EntityAdd( MAKE_STRING(tmpEntity.name), MAKE_STRING(tmpEntity.levelName), tmpEntity.state );
+		EntityAdd( MAKE_STRING(tmpEntity.name), MAKE_STRING(tmpEntity.levelName), tmpEntity.state, tmpEntity.global_time );
+		EntitySetValue( MAKE_STRING(tmpEntity.name), tmpEntity.value );
 	}
 	return 1;
 }
@@ -624,6 +626,13 @@ void CGlobalState::EntityUpdate( string_t globalname, string_t mapname )
 		Q_strncpy( pEnt->levelName, STRING( mapname ), sizeof( pEnt->levelName ));
 }
 
+
+void CGlobalState::EntitySetValue( string_t globalname, int value )
+{
+	globalentity_t *pEnt = Find( globalname );
+	if( pEnt )
+		pEnt->value = value;
+}
 
 void CGlobalState::ClearStates( void )
 {
