@@ -37,7 +37,8 @@ to `have`. The answer is cut off at about 230 characters.
 
 A button with `data-map="<map>"` is a story tile. It shows up only if the game
 has that map and starts it. Its picture is `stories/<map>.jpg` next to the page;
-without one the tile is plain.
+without one the tile is plain. With more tiles than fit, the area scrolls (mouse
+wheel, or by moving to a tile with the arrows).
 
 `scripts/menu_story_pictures.py` takes the pictures from the staged game into
 `build/menu_stories`, and `scripts/stage_mod.sh` copies them from there. They
