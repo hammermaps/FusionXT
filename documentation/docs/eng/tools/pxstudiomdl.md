@@ -125,6 +125,20 @@ Example: `$controller 0 "Bip01 Head" XR -60 60`
 - `$collapsebones` - Removes bones that have no geometry attached
 - `$collapseboneaggressive` - Forcefully removes bones that have no geometry attached (stricter mode)
 
+## Lips and mouth as pose parameters
+
+A model with a `$poseparameter` of one of these names gets the movement of its mouth while it speaks, from 0 to 1:
+
+| Name | Value |
+|------|-------|
+| `mouth_open` | how far the jaw is open (like the mouth controller) |
+| `mouth_wide` | the lips are drawn wide, as for "e" and "i" |
+| `mouth_round` | the lips are round, as for "o" and "u" |
+
+The shapes are guessed from the frequencies of the recording, they are not the spoken sounds. Live voice chat only opens the
+mouth. The pose parameter needs a blend sequence which plays as a layer to be seen; models with the mouth controller alone
+keep moving their jaw as before.
+
 ## The $jigglebone Command
 This command has its own section because it is fairly extensive. When applied to a bone, the game engine dynamically simulates its physics during gameplay, allowing realistic secondary motion such as swaying antennas, soft flesh, dangling ears, keychains, flags, and capes.
 

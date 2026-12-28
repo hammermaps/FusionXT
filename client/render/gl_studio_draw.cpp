@@ -636,6 +636,22 @@ void CStudioModelRenderer :: StudioInterpolatePoseParams( cl_entity_t *e, float 
 		m_pModelInstance->m_poseparameter[10] = (e->curstate.vuser4[1] * dadt + m_pModelInstance->m_oldposeparams[10] * (1.0f - dadt));
 		m_pModelInstance->m_poseparameter[11] = (e->curstate.vuser4[2] * dadt + m_pModelInstance->m_oldposeparams[11] * (1.0f - dadt));
 	}
+
+	// a model may take the movement of the mouth and the shape of the lips as pose parameters
+	const int count = Q_min( m_boneSetup.CountPoseParameters( ), MAXSTUDIOPOSEPARAM );
+	for( int i = 0; i < count; i++ )
+	{
+		const mstudioposeparamdesc_t *pose = m_boneSetup.pPoseParameter( i );
+		if( !pose )
+			break;
+
+		if( !Q_stricmp( pose->name, "mouth_open" ))
+			m_pModelInstance->m_poseparameter[i] = bound( 0.0f, e->mouth.mouthopen / 64.0f, 1.0f );
+		else if( !Q_stricmp( pose->name, "mouth_wide" ))
+			m_pModelInstance->m_poseparameter[i] = e->mouth.mouthwide / 255.0f;
+		else if( !Q_stricmp( pose->name, "mouth_round" ))
+			m_pModelInstance->m_poseparameter[i] = e->mouth.mouthround / 255.0f;
+	}
 }
 
 /*
