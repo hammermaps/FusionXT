@@ -26,6 +26,7 @@
 extern edict_t *EntSelectSpawnPoint( CBaseEntity *pPlayer );
 
 static const sound_script_default_t SOUND_IMPACT = { "DisplacerBall.Impact", CHAN_WEAPON, { "weapons/displacer_impact.wav" }, PITCH_NORM, { 0.8f, 0.9f } };
+static const sound_script_default_t SOUND_SELF = { "Displacer.Self", CHAN_BODY, { "weapons/displacer_self.wav" } };
 static const sound_script_default_t SOUND_EXPLODE = { "DisplacerBall.Explode", CHAN_WEAPON, { "weapons/displacer_teleport.wav" }, PITCH_NORM, { 0.8f, 0.9f } };
 
 static const visual_default_t VISUAL_BALL = visual_default_t( "DisplacerBall.Sprite" ).Model( "sprites/exit1.spr" )
@@ -57,7 +58,7 @@ void CDisplacerBall::Precache( void )
 		PrecacheVisual( *visual );
 	PrecacheSoundScript( SOUND_IMPACT );
 	PrecacheSoundScript( SOUND_EXPLODE );
-	PRECACHE_SOUND( "weapons/displacer_self.wav" );
+	PrecacheSoundScript( SOUND_SELF );
 }
 
 void CDisplacerBall::Spawn( void )
@@ -146,7 +147,7 @@ static void DisplacePlayer( CBasePlayer *player )
 	if( !spot || spot == g_pWorld )
 		return;
 
-	EMIT_SOUND( player->edict(), CHAN_BODY, "weapons/displacer_self.wav", 1.0f, ATTN_NORM );
+	player->EmitSoundScript( SOUND_SELF.name );
 	const Vector origin = spot->GetAbsOrigin() + Vector( 0.0f, 0.0f, 1.0f ), angles = spot->GetAbsAngles();
 	ClearBits( player->pev->flags, FL_ONGROUND );
 	player->Teleport( &origin, &angles, &g_vecZero );

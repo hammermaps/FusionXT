@@ -90,12 +90,14 @@ BEGIN_DATADESC( CLightningFire )
 	DEFINE_FUNCTION( BurnThink ),
 END_DATADESC()
 
+static const sound_script_default_t SOUND_SHOCK = { "Thunderbolt.Shock", CHAN_BODY, { "weapons/electro4.wav" }, { 90.0f, 120.0f } };
+
 void Lightning_Precache( void )
 {
 	PRECACHE_SOUND( "weather/thunder_close.wav" );
 	PRECACHE_SOUND( "weather/thunder_mid.wav" );
 	PRECACHE_SOUND( "weather/thunder_far.wav" );
-	PRECACHE_SOUND( "weapons/electro4.wav" );
+	CBaseEntity::PrecacheSoundScript( SOUND_SHOCK );
 }
 
 // small ones are common, huge ones rare
@@ -152,7 +154,9 @@ static void Electrocute( const Vector &spot, float energy, const lightning_hit_t
 		if( !living )
 			continue;
 
-		EMIT_SOUND_DYN( pOther->edict(), CHAN_BODY, "weapons/electro4.wav", 0.4f + 0.6f * part, ATTN_NORM, 0, RANDOM_LONG( 90, 120 ));
+		sound_modifier_t shock;
+		shock.volumeScale = 0.4f + 0.6f * part;
+		pOther->EmitSoundScript( SOUND_SHOCK.name, shock );
 		if( pOther->IsPlayer( ))
 		{
 			UTIL_ScreenFade( pOther, Vector( 170, 200, 255 ), 0.5f * part + 0.2f, 0.05f, (int)( 60 + 120 * part ), FFADE_IN );

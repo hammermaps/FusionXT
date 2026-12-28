@@ -37,6 +37,7 @@ constexpr float FLYER_ATTACK_TIME = 2.5f;
 constexpr float FLYER_SCORCH_STEP = 24.0f;	// between the burn marks of the trail
 constexpr float FLYER_FIRE_STEP = 64.0f;	// between the fires
 
+static const sound_script_default_t SOUND_CRASH = { "AlienFlyer.Crash", CHAN_STATIC, { "weapons/mortarhit.wav" }, 100.0f, 1.0f, 0.3f };
 static const visual_default_t VISUAL_GROUND_FIRE = visual_default_t( "AlienFlyer.GroundFire" ).Model( "sprites/fire.spr" )
 	.RenderMode( kRenderTransAdd ).Alpha( 255 ).Scale( visual_range_t( 0.45f, 0.8f )).Framerate( 15.0f ).Life( visual_range_t( 4.0f, 7.0f ));
 
@@ -119,7 +120,7 @@ public:
 		PRECACHE_MODEL( "sprites/xenobeam.spr" );
 		PRECACHE_MODEL( "sprites/laserbeam.spr" );
 		m_iGibs = fs::FileExists( "models/flyer_gibs.mdl" ) ? PRECACHE_MODEL( "models/flyer_gibs.mdl" ) : 0;
-		PRECACHE_SOUND( "weapons/mortarhit.wav" );
+		PrecacheSoundScript( SOUND_CRASH );
 		PrecacheVisual( VISUAL_GROUND_FIRE );
 	}
 
@@ -409,7 +410,7 @@ private:
 
 		const Vector spot = GetAbsOrigin();
 		ExplosionCreate( spot, g_vecZero, edict(), 200, FALSE );
-		EMIT_SOUND( edict(), CHAN_STATIC, "weapons/mortarhit.wav", VOL_NORM, 0.3f );
+		EmitSoundScript( SOUND_CRASH.name );
 		if( m_iGibs )
 		{
 			MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, spot );

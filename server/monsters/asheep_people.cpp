@@ -143,6 +143,9 @@ public:
 
 LINK_ENTITY_TO_CLASS( monster_hevbarn, CHevBarney );
 
+static const sound_script_default_t SOUND_KICK_HIT = { "Adrian.KickHit", CHAN_WEAPON, { "common/kick.wav" } };
+static const sound_script_default_t SOUND_KICK_MISS = { "Adrian.KickMiss", CHAN_WEAPON, { "zombie/claw_miss1.wav" } };
+
 // kicks whoever comes close and does not shoot at the soldiers
 constexpr int ADRIAN_AE_KICK = 6;
 
@@ -177,9 +180,9 @@ public:
 		if( pHurt )
 		{
 			pHurt->pev->punchangle.x = 5;
-			EMIT_SOUND( edict(), CHAN_WEAPON, "common/kick.wav", VOL_NORM, ATTN_NORM );
+			EmitSoundScript( SOUND_KICK_HIT.name );
 		}
-		else EMIT_SOUND( edict(), CHAN_WEAPON, "zombie/claw_miss1.wav", VOL_NORM, ATTN_NORM );
+		else EmitSoundScript( SOUND_KICK_MISS.name );
 	}
 };
 

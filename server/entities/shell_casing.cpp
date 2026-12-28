@@ -32,15 +32,13 @@ END_DATADESC()
 
 LINK_ENTITY_TO_CLASS( physics_shell, CShellCasing );
 
-static const char *const g_brassSounds[] = { "player/pl_shell1.wav", "player/pl_shell2.wav", "player/pl_shell3.wav" };
-static const char *const g_shotSounds[] = { "weapons/sshell1.wav", "weapons/sshell2.wav", "weapons/sshell3.wav" };
+static const sound_script_default_t SOUND_BRASS = { "Shell.Brass", CHAN_BODY, { "player/pl_shell1.wav", "player/pl_shell2.wav", "player/pl_shell3.wav" } };
+static const sound_script_default_t SOUND_SHOTSHELL = { "Shell.Shotgun", CHAN_BODY, { "weapons/sshell1.wav", "weapons/sshell2.wav", "weapons/sshell3.wav" } };
 
 void PrecacheShellCasings( void )
 {
-	for( const char *sound : g_brassSounds )
-		PRECACHE_SOUND( sound );
-	for( const char *sound : g_shotSounds )
-		PRECACHE_SOUND( sound );
+	CBaseEntity::PrecacheSoundScript( SOUND_BRASS );
+	CBaseEntity::PrecacheSoundScript( SOUND_SHOTSHELL );
 }
 
 void CShellCasing::Touch( CBaseEntity *pOther )
@@ -50,8 +48,9 @@ void CShellCasing::Touch( CBaseEntity *pOther )
 		return;
 	m_flNextSound = gpGlobals->time + 0.2f;
 
-	const char *const *sounds = m_iSound == TE_BOUNCE_SHOTSHELL ? g_shotSounds : g_brassSounds;
-	EMIT_SOUND( edict(), CHAN_BODY, sounds[RANDOM_LONG( 0, 2 )], Q_min( speed / 250.0f, 0.8f ), ATTN_NORM );
+	sound_modifier_t drop;
+	drop.volumeScale = Q_min( speed / 250.0f, 0.8f );
+	EmitSoundScript( m_iSound == TE_BOUNCE_SHOTSHELL ? SOUND_SHOTSHELL.name : SOUND_BRASS.name, drop );
 }
 
 bool UTIL_ThrowPhysicsShell( const Vector &origin, const Vector &velocity, float yaw, int modelIndex, int soundType )

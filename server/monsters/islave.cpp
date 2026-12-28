@@ -195,6 +195,7 @@ private:
 
 LINK_ENTITY_TO_CLASS( charge_token, CChargeToken );
 
+static const sound_script_default_t SOUND_BEAM_ZAP = { "Vortigaunt.BeamZap", CHAN_WEAPON, { "debris/zap1.wav" } };
 static const sound_script_default_t SOUND_IDLE = { "Vortigaunt.Idle", CHAN_VOICE,
 	{ "SLV_IDLE" }, PITCH_NORM, 0.85f };
 static const sound_script_default_t SOUND_ALERT = { "Vortigaunt.Alert", CHAN_VOICE,
@@ -300,7 +301,7 @@ void CISlave :: IdleSound( void )
 		WRITE_BYTE( 0 );		// decay * 0.1
 	MESSAGE_END( );
 
-	EMIT_SOUND_DYN( ENT(pev), CHAN_WEAPON, "debris/zap1.wav", 1, ATTN_NORM, 0, 100 );
+	EmitSoundScript( SOUND_BEAM_ZAP.name );
 #endif
 }
 
@@ -753,7 +754,7 @@ void CISlave :: Precache()
 	else
 		PRECACHE_MODEL( DefaultModel( ));
 	PRECACHE_MODEL("sprites/lgtning.spr");
-	PRECACHE_SOUND("debris/zap1.wav");
+	PrecacheSoundScript( SOUND_BEAM_ZAP );
 	PRECACHE_SOUND("weapons/electro4.wav");
 	PRECACHE_SOUND("zombie/zo_pain2.wav");
 	PRECACHE_SOUND("headcrab/hc_headbite.wav");

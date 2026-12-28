@@ -63,10 +63,12 @@ void CFuncTrackChange :: Spawn( void )
 	Precache();
 }
 
+static const sound_script_default_t SOUND_REFUSE = { "TrackChange.Refuse", CHAN_VOICE, { "buttons/button11.wav" } };
+
 void CFuncTrackChange :: Precache( void )
 {
 	// Can't trigger sound
-	PRECACHE_SOUND( "buttons/button11.wav" );
+	PrecacheSoundScript( SOUND_REFUSE );
 	
 	BaseClass::Precache();
 }
@@ -365,7 +367,7 @@ void CFuncTrackChange :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE
 	if( m_code == TRAIN_BLOCKING )
 	{
 		// Play alarm and return
-		EMIT_SOUND( edict(), CHAN_VOICE, "buttons/button11.wav", 1, ATTN_NORM );
+		EmitSoundScript( SOUND_REFUSE.name );
 		return;
 	}
 

@@ -51,6 +51,13 @@ Sounds in the column "Based on" pass on their changes: `NPC.AttackHit` changes t
 | monster_alien_priest | `Priest.HeadImpact`, `Priest.ZapHit` (the rest as `Controller.`) | |
 | env_energywave | `EnergyWave.Start`, `EnergyWave.StartHuge`, `EnergyWave.Hit` | |
 | env_extinguisher | `Extinguisher.` `Start`, `Sizzle` | |
+| monster_alien_slave | `Vortigaunt.BeamZap` (its beam) | |
+| monster_human_adrian and friends | `Adrian.KickHit`, `Adrian.KickMiss` | |
+| monster_alienflyer | `AlienFlyer.Crash` | |
+| env_thunderbolt, weather lightning | `Thunderbolt.Shock` (who is hit) | |
+| func_trackchange | `TrackChange.Refuse` | |
+| displacer_ball | `Displacer.Self` | |
+| Ejected shells | `Shell.Brass`, `Shell.Shotgun` | |
 | monster_apache | `Apache.` `Rotor`, `FireGun`, `RPG` | |
 | monster_barnacle | `Barnacle.` `Alert`, `Bite`, `Chew`, `Die` | |
 | monster_barney | `Barney.` `Pain`, `Die`, `FirePistol`, `FirePython` | |
