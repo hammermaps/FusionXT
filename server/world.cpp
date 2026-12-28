@@ -141,6 +141,11 @@ void GameInitNullPhysics( void )
 	WorldPhysic = &NullPhysic;
 }
 
+#ifndef USE_PHYSICS_ENGINE
+void Physic_ApplyAllowSetting( void ) {}
+void Physic_Shutdown( void ) {}
+#endif// USE_PHYSICS_ENGINE
+
 //
 // This must match the list in util.h
 //
@@ -789,6 +794,9 @@ void CWorld :: Precache( void )
 
 	for( i = 0; i < ARRAYSIZE(gDecals); i++ )
 		gDecals[i].index = DECAL_INDEX( gDecals[i].name );
+
+	// before anything of the new map gets a body
+	Physic_ApplyAllowSetting();
 
 // make sure the .BIN file is newer than the .BSP file.
 	if ( !WorldPhysic->CheckBINFile ( ( char * )STRING( gpGlobals->mapname ) ) )

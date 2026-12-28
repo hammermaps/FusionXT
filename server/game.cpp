@@ -998,5 +998,5 @@ void GameDLLInit( void )
 void GameDLLShutdown( void )
 {
 	CMeshDescFactory::Instance().ClearCache();
-	WorldPhysic->FreePhysic();	// release physic world
+	Physic_Shutdown();	// release physic world
 }

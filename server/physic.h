@@ -117,6 +117,8 @@ public:
 };
 
 extern void GameInitNullPhysics( void ); // shutdown simulation for some reasons
+extern void Physic_ApplyAllowSetting( void );	// sv_allow_PhysX, for each map
+extern void Physic_Shutdown( void );
 extern IPhysicLayer	*WorldPhysic;
 
 #endif // PHYSIC_H

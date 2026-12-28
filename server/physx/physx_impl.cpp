@@ -95,6 +95,27 @@ private:
 CPhysicPhysX	g_physicPhysX;
 IPhysicLayer	*WorldPhysic = &g_physicPhysX;
 
+// The setting comes from the command line or a config file, both are read after the game has started.
+void Physic_ApplyAllowSetting( void )
+{
+	if( g_allow_physx != NULL && g_allow_physx->value == 0.0f )
+	{
+		if( WorldPhysic == &g_physicPhysX )
+			ALERT( at_console, "PhysX is off for this map (sv_allow_PhysX 0)\n" );
+		GameInitNullPhysics();
+		return;
+	}
+
+	WorldPhysic = &g_physicPhysX;
+	if( !g_physicPhysX.Initialized( ))
+		g_physicPhysX.InitPhysic();
+}
+
+void Physic_Shutdown( void )
+{
+	g_physicPhysX.FreePhysic();	// also if it is switched off at the moment
+}
+
 CPhysicPhysX::CPhysicPhysX() : 
 	m_pPhysics(nullptr),
 	m_pFoundation(nullptr),
