@@ -36,6 +36,7 @@ BEGIN_DATADESC( CGrenade )
 	DEFINE_FUNCTION( Detonate ),
 	DEFINE_FUNCTION( DetonateUse ),
 	DEFINE_FUNCTION( TumbleThink ),
+	DEFINE_FUNCTION( WobbleThink ),
 	DEFINE_FIELD( m_bBody, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_vecLastOrigin, FIELD_POSITION_VECTOR ),
 END_DATADESC()
@@ -330,6 +331,32 @@ void CGrenade::DangerSoundThink( void )
 }
 
 
+// a launched grenade sways about its path while it spins, the path itself stays the same
+void CGrenade::WobbleThink( void )
+{
+	const float STEP = 0.05f;
+
+	if( gpGlobals->time >= m_flNextAttack )
+	{
+		m_flNextAttack = gpGlobals->time + 0.2f;
+		DangerSoundThink();
+	}
+
+	const float time = gpGlobals->time + STEP - pev->dmgtime;	// since the launch
+	const float sway = Q_min( 5.0f + 20.0f * time, 14.0f );
+	Vector aim = UTIL_VecToAngles( GetAbsVelocity( ));
+	aim.x += sway * sin( time * 2.0f * M_PI * 2.5f );
+	aim.y += sway * cos( time * 2.0f * M_PI * 2.5f );
+	aim.z = time * 540.0f;
+
+	const Vector angles = GetLocalAngles();
+	Vector turn;
+	for( int i = 0; i < 3; i++ )
+		turn[i] = UTIL_AngleDiff( aim[i], angles[i] ) / STEP;
+	SetLocalAvelocity( turn );
+	SetNextThink( STEP );
+}
+
 void CGrenade::BounceTouch( CBaseEntity *pOther )
 {
 	// don't hit the guy that launched this grenade
@@ -508,12 +535,9 @@ CGrenade *CGrenade::ShootContact( entvars_t *pevOwner, Vector vecStart, Vector v
 	pGrenade->pev->owner = ENT(pevOwner);
 	
 	// make monsters afaid of it while in the air
-	pGrenade->SetThink( &CGrenade::DangerSoundThink );
+	pGrenade->pev->dmgtime = gpGlobals->time;
+	pGrenade->SetThink( &CGrenade::WobbleThink );
 	pGrenade->SetNextThink( 0 );
-	
-	// Tumble in air
-	Vector avelocity( RANDOM_FLOAT ( 100, 500 ), 0, 0 );
-	pGrenade->SetLocalAvelocity( avelocity );
 	
 	// Explode on contact
 	pGrenade->SetTouch( &CGrenade::ExplodeTouch );

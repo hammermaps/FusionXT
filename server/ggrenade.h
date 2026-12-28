@@ -54,6 +54,7 @@ public:
 	void Detonate( void );
 	void DetonateUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void TumbleThink( void );
+	void WobbleThink( void );
 
 	// a PhysX ball which flies like the engine's toss, but bounces and rolls
 	bool BecomeBody( void );
