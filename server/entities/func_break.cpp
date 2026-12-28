@@ -135,6 +135,11 @@ void CBreakable::KeyValue( KeyValueData* pkvd )
 		ExplosionSetMagnitude( atoi( KeyNumber( pkvd )) );
 		pkvd->fHandled = TRUE;
 	}
+	else if( FStrEq( pkvd->szKeyName, "spawnobject_template" ) || FStrEq( pkvd->szKeyName, "randomitem_template" ))
+	{
+		m_iszSpawnTemplate = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
 	else if( FStrEq( pkvd->szKeyName, "spawnobject_name" ))
 	{
 		m_iszSpawnObject = ALLOC_STRING( pkvd->szValue );
@@ -193,6 +198,7 @@ BEGIN_DATADESC( CBreakable )
 	DEFINE_FIELD( m_angle, FIELD_FLOAT ),
 	DEFINE_FIELD( m_iszGibModel, FIELD_STRING ),
 	DEFINE_FIELD( m_iszSpawnObject, FIELD_STRING ),
+	DEFINE_FIELD( m_iszSpawnTemplate, FIELD_STRING ),
 	DEFINE_KEYFIELD( m_iGibs, FIELD_INTEGER, "m_iGibs" ),
 	DEFINE_KEYFIELD( m_flGibScale, FIELD_FLOAT, "gibscale" ),
 	DEFINE_KEYFIELD( m_iszWhenHit, FIELD_STRING, "whenhit" ),
@@ -977,7 +983,18 @@ void CBreakable::Die( void )
 	}
 
 	if ( m_iszSpawnObject )
-		CBaseEntity::Create( (char *)STRING(m_iszSpawnObject), VecBModelOrigin(pev), GetAbsAngles(), edict() );
+	{
+		CBaseEntity *object = CreateEntityByName( (char *)STRING( m_iszSpawnObject ));
+		if( object )
+		{
+			object->m_iszTemplate = m_iszSpawnTemplate;
+			object->SetAbsOrigin( VecBModelOrigin( pev ));
+			object->SetAbsAngles( GetAbsAngles( ));
+			object->pev->owner = edict();
+			if( DispatchSpawn( object->edict( )) < 0 )
+				UTIL_Remove( object );
+		}
+	}
 
 
 	if ( Explodable() )

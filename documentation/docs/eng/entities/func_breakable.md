@@ -35,6 +35,10 @@ A brush entity representing a destructible object.
 - **`Non Solid`** - Enable/disable brush collision
 - **`Minimum Light level`** - Minimum light level
 
+## More keys
+
+- **`spawnobject_template`** - [Entity template](../entity_templates.md) of the object that drops
+
 ## Spawnflags
 
 - **`Only trigger`** - Can only be destroyed when activated by another object (a trigger)

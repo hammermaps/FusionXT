@@ -11,6 +11,10 @@ A brush entity that the player pushes by walking against it and pulls with the U
 - **`Movement`** (`physics`) - 0 is the classic movement: the object always stays upright. 1 is a PhysX body: it tilts, falls over edges, can be stacked, floats and is moved by hits
 - **`Density`** (`density`) - Weight of the PhysX body in kg/m^3, default 500. Less than 1000 floats in `func_water`
 
+## More keys
+
+- **`spawnobject_template`** - Entity template of the object that drops
+
 ## Spawnflags
 
 - **`Breakable`** - The object can be broken

@@ -47,6 +47,7 @@ extern int gmsgParticle;
 extern int gmsgKillPart;
 extern int gmsgCustomDecal;
 extern int gmsgImpact;
+extern int gmsgSparks;
 extern int gmsgStudioDecal;
 extern int gmsgKillDecals;
 extern int gmsgMusicFade;

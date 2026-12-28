@@ -107,6 +107,7 @@ public:
 	float	m_angle;
 	int	m_iszGibModel;
 	int	m_iszSpawnObject;
+	string_t	m_iszSpawnTemplate;	// entity template of that object
 	int	m_iGibs;		// 0 = depends on the size, -1 = none
 	float	m_flGibScale;
 	string_t	m_iszWhenHit;	// fired with each hit, a proxy at the place is the activator

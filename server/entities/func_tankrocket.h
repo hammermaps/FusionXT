@@ -31,6 +31,7 @@ private:
 	const char *ProjectileName( void ) const { return FStringNull( m_iszProjectile ) ? "rpg_rocket" : STRING( m_iszProjectile ); }
 
 	string_t	m_iszProjectile;
+	string_t	m_iszProjectileTemplate;
 	float	m_flDetonationDelay;
 	float	m_flProjectileSpeed;
 };

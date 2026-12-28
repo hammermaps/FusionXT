@@ -3062,6 +3062,14 @@
 
 @PointClass base(Targetname, Parent, Angles) size(-16 -16 -16, 16 16 16) iconsprite("sprites/fgd/env_spark.spr") = env_spark : "Spark" 
 [
+	streak_count(integer) : "Streaks (8)"
+	streak_velocity(integer) : "Streak speed (200)"
+	spark_duration(string) : "Flash duration (0.1)"
+	spark_scale_min(string) : "Flash size min (0.5)"
+	spark_scale_max(string) : "Flash size max (1)"
+	spark_volume(string) : "Volume (0 = default)"
+	spark_silent(integer) : "Silent (1)"
+	model(sprite) : "Own flash sprite"
 	MaxDelay(string) : "Max Delay" : "0"
 	spawnflags(flags) =
 	[
@@ -3260,6 +3268,7 @@
 
 @SolidClass base(Breakable, Parent, Reflection, RenderFields, ZHLT) = func_breakable : "Breakable Object" 
 [
+	spawnobject_template(string) : "Entity template of the item"
 	spawnflags(flags) =
 	[
 		1 : "Only Trigger" : 0
@@ -3778,6 +3787,7 @@
 
 @SolidClass base(Reflection, Breakable, RenderFields, ZHLT) = func_pushable : "Pushable object"
 [
+	spawnobject_template(string) : "Entity template of the item"
 	size(choices) : "Hull Size" : 0 =
 	[
 		0: "Point size"
@@ -3956,6 +3966,7 @@
 
 @SolidClass base(BaseTank, ZHLT) = func_tankrocket : "Brush Rocket Turret"
 [
+	projectile_ent_template(string) : "Entity template of the projectile"
 	projectile_name(choices) : "Projectile" : "rpg_rocket" =
 	[
 		"rpg_rocket" : "Rocket"
@@ -9027,6 +9038,14 @@
 
 @PointClass base(Targetname, Targetx) size(-2 -2 -2, 2 2 2) color(255 64 255) iconsprite("sprites/fgd/scripted_sentence.spr") = scripted_sentence : "Scripted Sentence"
 [
+	listener_radius(string) : "Listener radius (0 = as radius)"
+	follow_action(integer) : "Speaker: 1 follows the player, 2 stops"
+	m_searchPolicy(integer) : "Search: 1 name only, 2 class only"
+	m_applySearchRadius(integer) : "Radius also for names (1)"
+	search_origin(string) : "Search from (position)"
+	allow_use(integer) : "Usable while talking (1)"
+	fire_after(target_destination) : "Fire when finished"
+	fire_after_delay(string) : "Delay after the sentence"
 	spawnflags(Flags) = 
 	[
 		1 : "Fire Once" 	: 1

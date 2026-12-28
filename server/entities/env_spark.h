@@ -35,6 +35,17 @@ public:
 	void SparkUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	virtual int ObjectCaps( void ) { return BaseClass :: ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
 	void KeyValue( KeyValueData *pkvd );
+	void MakeSpark( void );
+
+	// with one of these set the effect is drawn by our own client message
+	int	m_iStreakCount;		// 0: 8
+	int	m_iStreakVelocity;	// 0: 200
+	float	m_flSparkDuration;	// 0: 0.1
+	float	m_flSparkScaleMin;	// 0: 0.5
+	float	m_flSparkScaleMax;	// 0: 1
+	float	m_flSparkVolume;	// 0: as the sound script
+	int	m_iSparkSilent;
+	int	m_iSparkSprite;
 
 	DECLARE_DATADESC();
 };

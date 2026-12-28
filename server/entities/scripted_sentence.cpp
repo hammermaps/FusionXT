@@ -13,6 +13,11 @@
 *
 ***/
 
+#include "extdll.h"
+#include "util.h"
+#include "cbase.h"
+#include "locus.h"
+#include "key_reader.h"
 #include "scripted_sentence.h"
 #include "talkmonster.h"
 #include "schedule.h"
@@ -29,6 +34,14 @@ BEGIN_DATADESC( CScriptedSentence )
 	DEFINE_FIELD( m_flVolume, FIELD_FLOAT ),
 	DEFINE_FIELD( m_active, FIELD_BOOLEAN ),
 	DEFINE_KEYFIELD( m_iszListener, FIELD_STRING, "listener" ),
+	DEFINE_FIELD( m_flListenerRadius, FIELD_FLOAT ),
+	DEFINE_FIELD( m_iFollowAction, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iSearchPolicy, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iApplySearchRadius, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iAllowUse, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iszSearchOrigin, FIELD_STRING ),
+	DEFINE_FIELD( m_iszFireAfter, FIELD_STRING ),
+	DEFINE_FIELD( m_flFireAfterDelay, FIELD_FLOAT ),
 	DEFINE_FUNCTION( FindThink ),
 	DEFINE_FUNCTION( DelayThink ),
 END_DATADESC()
@@ -70,6 +83,11 @@ void CScriptedSentence :: KeyValue( KeyValueData *pkvd )
 		m_flVolume = atof( KeyNumber( pkvd )) * 0.1;
 		pkvd->fHandled = TRUE;
 	}
+	else if( ReadKey( pkvd, "listener_radius", m_flListenerRadius ) || ReadKey( pkvd, "follow_action", m_iFollowAction )
+		|| ReadKey( pkvd, "m_searchPolicy", m_iSearchPolicy ) || ReadKey( pkvd, "m_applySearchRadius", m_iApplySearchRadius )
+		|| ReadKey( pkvd, "allow_use", m_iAllowUse ) || ReadStringKey( pkvd, "search_origin", m_iszSearchOrigin )
+		|| ReadStringKey( pkvd, "fire_after", m_iszFireAfter ) || ReadKey( pkvd, "fire_after_delay", m_flFireAfterDelay ))
+		return;
 	else if (FStrEq(pkvd->szKeyName, "listener"))
 	{
 		m_iszListener = ALLOC_STRING( pkvd->szValue );
@@ -203,13 +221,21 @@ BOOL CScriptedSentence :: AcceptableSpeaker( CBaseMonster *pMonster )
 	return FALSE;
 }
 
+Vector CScriptedSentence::SearchOrigin( void )
+{
+	Vector origin = GetAbsOrigin();
+	if( !FStringNull( m_iszSearchOrigin ))
+		TryCalcLocus_Position( this, NULL, STRING( m_iszSearchOrigin ), origin );
+	return origin;
+}
+
 CBaseMonster *CScriptedSentence :: FindMonster( void )
 {
 	edict_t *pentTarget;
 	CBaseMonster *pMonster;
 
 
-	pentTarget = FIND_ENTITY_BY_TARGETNAME(NULL, STRING(m_iszEntity));
+	pentTarget = m_iSearchPolicy == 2 ? NULL : FIND_ENTITY_BY_TARGETNAME(NULL, STRING(m_iszEntity));
 	pMonster = NULL;
 
 	while (!FNullEnt(pentTarget))
@@ -217,7 +243,8 @@ CBaseMonster *CScriptedSentence :: FindMonster( void )
 		pMonster = GetMonsterPointer( pentTarget );
 		if ( pMonster != NULL )
 		{
-			if ( AcceptableSpeaker( pMonster ) )
+			if ( AcceptableSpeaker( pMonster )
+				&& ( m_iApplySearchRadius != 1 || ( pMonster->GetAbsOrigin() - SearchOrigin()).Length() <= m_flRadius ))
 				return pMonster;
 //			ALERT( at_console, "%s (%s), not acceptable\n", STRING(pMonster->pev->classname), STRING(pMonster->pev->targetname) );
 		}
@@ -225,7 +252,7 @@ CBaseMonster *CScriptedSentence :: FindMonster( void )
 	}
 	
 	CBaseEntity *pEntity = NULL;
-	while ((pEntity = UTIL_FindEntityInSphere( pEntity, GetAbsOrigin(), m_flRadius )) != NULL)
+	while (m_iSearchPolicy != 1 && (pEntity = UTIL_FindEntityInSphere( pEntity, SearchOrigin(), m_flRadius )) != NULL)
 	{
 		if (FClassnameIs( pEntity->pev, STRING(m_iszEntity)))
 		{
@@ -288,7 +315,7 @@ BOOL CScriptedSentence :: StartSentence( CBaseMonster *pTarget )
 	CBaseEntity *pListener = NULL;
 	if (!FStringNull(m_iszListener))
 	{
-		float radius = m_flRadius;
+		float radius = m_flListenerRadius > 0.0f ? m_flListenerRadius : m_flRadius;
 
 		if ( FStrEq( STRING(m_iszListener ), "player" ) && !FBitSet( pev->spawnflags, SF_SENTENCE_REQUIRE_LISTENER ))
 			radius = 4096;	// Always find the player
@@ -304,6 +331,22 @@ BOOL CScriptedSentence :: StartSentence( CBaseMonster *pTarget )
 
 	pTarget->PlayScriptedSentence( STRING(m_iszSentence), m_flDuration,  m_flVolume, m_flAttenuation, bConcurrent, pListener );
 	ALERT( at_aiconsole, "Playing sentence %s (%.1f)\n", STRING(m_iszSentence), m_flDuration );
+
+	CTalkMonster *pSpeaker = pTarget->MyTalkMonsterPointer();
+	if( pSpeaker )
+	{
+		if( m_iAllowUse )
+			pSpeaker->AllowUse();
+
+		if( m_iFollowAction == 1 && !pSpeaker->IsFollowing( ))
+		{
+			CBaseEntity *pPlayer = UTIL_PlayerByIndex( 1 );
+			if( pPlayer && pSpeaker->CanFollow( ))
+				pSpeaker->StartFollowing( pPlayer );
+		}
+		else if( m_iFollowAction == 2 && pSpeaker->IsFollowing( ))
+			pSpeaker->StopFollowing( TRUE, false );
+	}
 	if( pListener )
 	{
 		CBaseMonster *pOtherMonster = pListener->MyMonsterPointer();
@@ -321,5 +364,15 @@ BOOL CScriptedSentence :: StartSentence( CBaseMonster *pTarget )
 		}
 	}
 	SUB_UseTargets( NULL, USE_TOGGLE, 0 );
+
+	if( !FStringNull( m_iszFireAfter ))
+	{
+		// the sentence may be removed before the delay is over
+		CBaseDelay *later = GetClassPtr((CBaseDelay *)NULL );
+		later->m_flDelay = m_flDuration + m_flFireAfterDelay + 0.025f;
+		later->pev->target = m_iszFireAfter;
+		later->SUB_UseTargets( this, USE_TOGGLE, 0 );
+		UTIL_Remove( later );
+	}
 	return TRUE;
 }

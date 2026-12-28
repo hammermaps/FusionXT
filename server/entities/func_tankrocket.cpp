@@ -13,6 +13,7 @@
 *
 ****/
 #include "func_tankrocket.h"
+#include "entity_templates.h"
 #include "key_reader.h"
 #include "projectiles.h"
 
@@ -20,6 +21,7 @@ LINK_ENTITY_TO_CLASS( func_tankrocket, CFuncTankRocket );
 LINK_ENTITY_TO_CLASS( func_tankrocket_of, CFuncTankRocket );	// Opposing Force
 
 BEGIN_DATADESC( CFuncTankRocket )
+	DEFINE_FIELD( m_iszProjectileTemplate, FIELD_STRING ),
 	DEFINE_KEYFIELD( m_iszProjectile, FIELD_STRING, "projectile_name" ),
 	DEFINE_KEYFIELD( m_flDetonationDelay, FIELD_FLOAT, "detonation_delay" ),
 	DEFINE_KEYFIELD( m_flProjectileSpeed, FIELD_FLOAT, "projectile_speed" ),
@@ -27,7 +29,7 @@ END_DATADESC()
 
 void CFuncTankRocket :: KeyValue( KeyValueData *pkvd )
 {
-	if( ReadStringKey( pkvd, "projectile_name", m_iszProjectile ) || ReadKey( pkvd, "detonation_delay", m_flDetonationDelay )
+	if( ReadStringKey( pkvd, "projectile_name", m_iszProjectile ) || ReadStringKey( pkvd, "projectile_ent_template", m_iszProjectileTemplate ) || ReadKey( pkvd, "detonation_delay", m_flDetonationDelay )
 		|| ReadKey( pkvd, "projectile_speed", m_flProjectileSpeed ))
 		return;
 	BaseClass::KeyValue( pkvd );
@@ -60,6 +62,8 @@ void CFuncTankRocket :: Fire( const Vector &barrelEnd, const Vector &forward, en
 			launch.speed = m_flProjectileSpeed;
 			launch.time = m_flDetonationDelay;
 
+			const std::string projectileTemplate = STRING( m_iszProjectileTemplate );
+			CProjectileTemplateScope scope( projectileTemplate );
 			for( int i = 0; i < bulletCount && TakeBullet(); i++ )
 				LaunchProjectile( launch );
 			BaseClass::Fire( barrelEnd, forward, pev );

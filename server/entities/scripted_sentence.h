@@ -55,4 +55,14 @@ private:
 	float	m_flVolume;
 	BOOL	m_active;
 	string_t	m_iszListener;	// name of entity to look at while talking
+
+	float	m_flListenerRadius;	// 0: as the radius of the speaker
+	int	m_iFollowAction;	// the speaker: 1 starts to follow the player, 2 stops
+	int	m_iSearchPolicy;	// 1: only by name, 2: only by class
+	int	m_iApplySearchRadius;	// 1: the radius also counts for speakers found by name
+	int	m_iAllowUse;		// the player can use the speaker while it talks
+	string_t	m_iszSearchOrigin;	// where the speaker is looked for, a position of the map logic
+	string_t	m_iszFireAfter;		// fired when the sentence is over
+	float	m_flFireAfterDelay;
+	Vector	SearchOrigin( void );
 };

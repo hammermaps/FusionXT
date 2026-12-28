@@ -15,3 +15,7 @@ Brush Rocket Turret (a brush entity).
 ## Common keys
 
 It also has the keys of [BaseTank](common_keys.md#basetank), [Targetname](common_keys.md#targetname), [Target](common_keys.md#target), [Parent](common_keys.md#parent), [Reflection](common_keys.md#reflection), [RenderFields](common_keys.md#renderfields), [RenderFxChoices](common_keys.md#renderfxchoices), [Global](common_keys.md#global), [Angles](common_keys.md#angles), [ZHLT](common_keys.md#zhlt), [Round](common_keys.md#round).
+
+## More keys
+
+- **`projectile_ent_template`** - Entity template of what the tank fires

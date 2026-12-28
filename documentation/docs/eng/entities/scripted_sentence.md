@@ -17,6 +17,17 @@ This entity makes a monster speak a sentence. Available sentences are listed in 
 - **`Volume 0-10`** - Volume (0-10)
 - **`Sound Radius`** - Sound radius
 
+## More keys
+
+- **`listener_radius`** - Radius in which the listener is looked for
+- **`follow_action`** - A friendly speaker starts (`1`) or stops (`2`) following the player
+- **`m_searchPolicy`** - Whether the speaker is looked for by name, by class or both
+- **`m_applySearchRadius`** - `1`: a speaker found by name has to be within the radius
+- **`search_origin`** - The speaker is looked for around this [position](../map_values.md)
+- **`allow_use`** - The player can use the speaker while it talks
+- **`fire_after`** - Fired when the sentence is over
+- **`fire_after_delay`** - Seconds after the sentence until that
+
 ## Spawnflags
 
 - **`Fire once`** - Activates only once

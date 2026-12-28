@@ -334,6 +334,26 @@ static int __MsgFunc_Impact( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+// an env_spark with its own values
+static int __MsgFunc_Sparks( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+		Vector origin = ReadCoords();
+		const int sprite = READ_SHORT();
+		const int count = READ_BYTE();
+		const int velocity = READ_SHORT();
+		const float duration = READ_BYTE() / 50.0f;
+		const float scaleMin = READ_BYTE() / 50.0f;
+		const float scaleMax = READ_BYTE() / 50.0f;
+	END_READ();
+
+	if( model_t *model = gEngfuncs.pfnGetModelByIndex( sprite ))
+		gEngfuncs.pEfxAPI->R_RicochetSprite( origin, model, duration, RANDOM_FLOAT( scaleMin, scaleMax ));
+	if( count > 0 )
+		gEngfuncs.pEfxAPI->R_SparkStreaks( origin, count, -velocity, velocity );
+	return 1;
+}
+
 static int __MsgFunc_Splash( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -702,6 +722,7 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( Streaks );
 	HOOK_MESSAGE( Splash );
 	HOOK_MESSAGE( Impact );
+	HOOK_MESSAGE( Sparks );
 	HOOK_MESSAGE( SpriteShot );
 	HOOK_MESSAGE( Fog );
 	HOOK_MESSAGE( Lightning );

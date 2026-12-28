@@ -75,6 +75,7 @@ int gmsgSpriteShot = 0;
 int gmsgKillPart = 0;
 int gmsgCustomDecal = 0;
 int gmsgImpact = 0;
+int gmsgSparks = 0;
 int gmsgStudioDecal = 0;
 int gmsgKillDecals = 0;
 int gmsgMusicFade = 0;
@@ -135,6 +136,7 @@ void LinkUserMessages()
 	gmsgKillDecals = REG_USER_MSG("KillDecals", 2);
 	gmsgCustomDecal = REG_USER_MSG("CustomDecal", -1);
 	gmsgImpact = REG_USER_MSG("Impact", -1);
+	gmsgSparks = REG_USER_MSG("Sparks", -1);
 	gmsgStudioDecal = REG_USER_MSG("StudioDecal", -1);
 	gmsgRainData = REG_USER_MSG("RainData", 16);
 	gmsgMusicFade = REG_USER_MSG("MusicFade", 2);
