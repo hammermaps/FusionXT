@@ -252,6 +252,8 @@ LINK_ENTITY_TO_CLASS( monster_hgrunt_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_human_assassin_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_male_assassin_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_massassin_dead, CDeadMonster );
+LINK_ENTITY_TO_CLASS( monster_spforce_dead, CDeadMonster );
+LINK_ENTITY_TO_CLASS( monster_terror_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_human_grunt_ally_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_human_torch_ally_dead, CDeadMonster );
 LINK_ENTITY_TO_CLASS( monster_human_medic_ally_dead, CDeadMonster );
