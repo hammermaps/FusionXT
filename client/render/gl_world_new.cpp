@@ -1026,6 +1026,10 @@ static void Mod_PrecacheShaders( void )
 	msurface_t	*surf;
 	int		i;
 
+	// the entity of the last frame may be gone with the game before this one, e.g. after
+	// a multiplayer game the client's entities are allocated anew
+	RI->currententity = R_WorldEntity();
+
 	// preload shaders for all the world faces (but ignore watery faces)
 	for( i = 0; i < worldmodel->submodels[0].numfaces; i++ )
 	{
