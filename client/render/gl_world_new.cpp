@@ -2963,7 +2963,7 @@ void R_RenderTransSurface( CTransEntry *entry )
 	endv = Q_max( es->firstvertex + es->numverts, endv );
 
 	GL_AlphaTest(GL_FALSE);
-	World_ApplyTranslucentState( entry->m_hProgram );
+	World_ApplyTranslucentState( entry->m_hProgram, s->flags );
 	R_DrawSurface( es );
 
 	if( numTempElems )

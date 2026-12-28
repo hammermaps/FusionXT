@@ -334,7 +334,7 @@ def arena(y0, world, entities):
     wall((-side - 16, back, -144), (side + 16, back + 16, top))
     wall((-side, window, top), (side, back, top + 16), "SKY")
     entities.append(entity("func_wall", [box((-CORRIDOR, window + 6, 40), (CORRIDOR, window + 10, 192), "DEV_064_GR_032X")],
-                           rendermode="2", renderamt="0"))	# unseen: beams do not show through glass
+                           rendermode="2", renderamt="60", targetname="arena_pane"))
 
     for place in (340, 540, 760, 960):
         entities.append(entity("monster_human_grunt_ally", origin=vector((-300, y0 + place, 4)), angles="0 0 0", invulnerable=1,

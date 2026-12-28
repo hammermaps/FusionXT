@@ -2746,7 +2746,7 @@ void Pxwm_DrawTransEntry( CTransEntry *entry )
 	Pxwm_UpdateViewState( *surface );
 	pglBindVertexArray( g_pxwm.scene.vao );
 	World_BindSurfaceUniforms( entry->m_hProgram, surface->render, true );
-	World_ApplyTranslucentState( entry->m_hProgram );
+	World_ApplyTranslucentState( entry->m_hProgram, surface->render.surfflags );
 	Pxwm_DrawSurfaceRange( *surface );
 	World_EndTranslucentState();
 }

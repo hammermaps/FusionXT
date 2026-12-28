@@ -97,7 +97,8 @@ void World_BindSurfaceUniforms( word hProgram, const world_surface_t &surface, b
 // Shared world pass states (Phase 2: one pass implementation for BSP30 and PXWM).
 void World_BeginOpaquePass( void );
 void World_EndOpaquePass( void );
-void World_ApplyTranslucentState( word hProgram );
+// surfflags of the surface decide whether it keeps the depth behind it covered
+void World_ApplyTranslucentState( word hProgram, int surfflags );
 void World_EndTranslucentState( void );
 void World_CaptureScreencopy( int x, int y, int w, int h, bool copy_color, bool copy_depth );
 

@@ -777,7 +777,7 @@ surfaces replace the pixel (no blending), remaining surfaces alpha-blend with
 depth writes. Same logic for the BSP30 trans list and PXWM liquid pass.
 =================
 */
-void World_ApplyTranslucentState( word hProgram )
+void World_ApplyTranslucentState( word hProgram, int surfflags )
 {
 	if( !hProgram || hProgram >= word( num_glsl_programs ))
 		return;
@@ -793,7 +793,9 @@ void World_ApplyTranslucentState( word hProgram )
 	else
 	{
 		pglBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-		GL_DepthMask( GL_TRUE );
+		// Glass doesn't write depth, else the beams and particles behind it, which are drawn later, are
+		// gone. The list is sorted back to front anyway. Liquids and subviews keep their depth.
+		GL_DepthMask( FBitSet( surfflags, SURF_DRAWTURB|SURF_PORTAL|SURF_REFLECT|SURF_SCREEN|SURF_MOVIE ) ? GL_TRUE : GL_FALSE );
 
 		if( ScreenCopyRequired( &glsl_programs[hProgram] ))
 			GL_Blend( GL_FALSE );
