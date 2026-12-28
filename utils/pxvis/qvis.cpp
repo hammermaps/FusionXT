@@ -752,6 +752,12 @@ int main( int argc, char **argv )
 	COM_DefaultExtension( source, pxwm_bake ? ".pxb" : ".bsp" );
 
 	LoadBSPFile( source );
+	ParseEntities();
+	if( CompileFlags() & 512 )	// "fast" of info_compile_parameters
+	{
+		Msg( "info_compile_parameters: fast vis\n" );
+		g_fastvis = true;
+	}
 	LoadPortals( portalfile );
 	
 	g_uncompressed = (byte *)Mem_Alloc( (size_t)g_bitbytes * g_portalleafs );

@@ -2024,3 +2024,39 @@ areanode_t *CreateAreaNode( aabb_tree_t *tree, int depth, int maxdepth, vec3_t m
 
 	return anode;
 }
+
+static entity_t *CompileParameters( void )
+{
+	for( int i = 0; i < g_numentities; i++ )
+	{
+		if( !Q_strcmp( ValueForKey( &g_entities[i], "classname" ), "info_compile_parameters" ))
+			return &g_entities[i];
+	}
+	return NULL;
+}
+
+const char *CompileParameter( const char *key, const char *option, int argc, char **argv )
+{
+	entity_t *entity = CompileParameters();
+	if( !entity )
+		return NULL;
+
+	const char *value = ValueForKey( entity, key );
+	if( !value[0] )
+		return NULL;
+
+	for( int i = 1; option && i < argc; i++ )
+	{
+		if( !Q_strcmp( argv[i], option ))
+			return NULL;
+	}
+
+	Msg( "info_compile_parameters: %s %s\n", key, value );
+	return value;
+}
+
+int CompileFlags( void )
+{
+	entity_t *entity = CompileParameters();
+	return entity ? atoi( ValueForKey( entity, "spawnflags" )) : 0;
+}

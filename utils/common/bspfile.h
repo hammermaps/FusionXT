@@ -381,6 +381,11 @@ void RenameKey( entity_t *ent, const char *key, const char *name );
 void SetKeyValue( entity_t *ent, const char *key, const char *value );
 char *ValueForKey( entity_t *ent, const char *key, bool check = false ); // will return "" if not present
 #define CheckKey( ent, key )	ValueForKey( ent, key, true )
+
+// Settings of the entity info_compile_parameters of the map. NULL if the map has no such entity or
+// key, or if the command line sets "option", which wins.
+const char *CompileParameter( const char *key, const char *option, int argc, char **argv );
+int CompileFlags( void );	// its spawnflags
 void RemoveKey( entity_t *ent, const char *key );
 bool BoolForKey( entity_t *ent, const char *key );
 int IntForKey( entity_t *ent, const char *key );

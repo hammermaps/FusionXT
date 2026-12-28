@@ -5862,57 +5862,20 @@
 
 @PointClass size(-8 -8 0, 8 8 32) iconsprite("sprites/fgd/info.spr") = info_compile_parameters : "Compile Options"
 [
-    texdata(string) : "Texture Data Memory (in KB)" : "4096"
-    estimate(choices) : "Estimate Compile Times?" : 0 =
-    [
-        0: "Yes"
-        1: "No"
-    ]
-    bounce(integer) : "Number of radiosity bounces" : 1
-    ambient(string) : "Ambient world light (0.0 to 1.0, R G B)" : "0 0 0"
-    smooth(integer) : "Smoothing threshold (in degrees)" : 0
-    dscale(integer) : "Direct Lighting Scale" : 2
-    chop(integer) : "Chop Size" : 64
-    texchop(integer) : "Texture Light Chop Size" : 32
-    hullfile(string) : "Custom Hullfile"
-    priority(choices) : "Priority Level" : 0 =
-    [
-        0 : "Normal"
-        1 : "High"
-        -1 : "Low"
-    ]
-    wadautodetect(choices) : "Wad Auto Detect" : 0 =
-    [
-        0 : "Off"
-        1 : "On"
-    ]
-    wadconfig(string) : "Custom Wad Configuration" : ""
-    verbose(choices) : "Verbose compile messages" : 0 =
-    [
-        0 : "Off"
-        1 : "On"
-    ]
-    noclipeconomy(choices) : "Strip Uneeded Clipnodes?" : 1 =
-    [
-        1 : "Yes"
-        0 : "No"
-    ]
-    spawnflags(flags) =
-    [
-        1 : "Run CSG" : 1
-        2 : " No Clip" : 0
-        4 : " Only Ents" : 0
-        8 : " No Sky Clip" : 0
-        32 : "Run BSP" : 1
-        64 : " Leak Only" : 0
-        128 : " No Clip" : 0
-        256 : "Run VIS" : 1
-        512 : " Fast " : 0
-        2048 : "Run RAD" : 1
-        4096 : " Sparse " : 0
-        8192 : " Circus Mode" : 0
-        16384 : " Extra Mode " : 0
-    ]
+	// Read by the compilers if the key is in the map; the command line wins. No values here on
+	// purpose: editors would write them into the map.
+	bounce(integer) : "Number of radiosity bounces (pxrad, empty = 8)"
+	ambient(string) : "Ambient world light, R G B 0.0 to 1.0 (pxrad)"
+	smooth(integer) : "Smoothing threshold in degrees (pxrad, empty = 50)"
+	dscale(string) : "Direct lighting scale (pxrad, empty = 1)"
+	chop(integer) : "Chop size 16 - 128 (pxrad, empty = 128)"
+	texchop(integer) : "Texture light chop size 32 - 128 (pxrad, empty = 32)"
+	spawnflags(flags) =
+	[
+		2 : "No clip hulls (pxcsg)" : 0
+		128 : "No clip hulls (pxbsp)" : 0
+		512 : "Fast VIS (pxvis)" : 0
+	]
 ]
 
 @PointClass base(Target, Parent, Angles) size(-4 -4 -4, 4 4 4) color(0 255 0) = info_intermission : "Intermission Spot" []

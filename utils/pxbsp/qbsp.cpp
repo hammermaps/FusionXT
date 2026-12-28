@@ -492,6 +492,11 @@ void ProcessFile( const char *source )
 	LoadBSPFile( bspfilename );
 
 	ParseEntities ();
+	if( CompileFlags() & 128 )	// "no clip" of info_compile_parameters
+	{
+		Msg( "info_compile_parameters: no clip hulls\n" );
+		g_noclip = true;
+	}
 	CheckLightStyles ();
 
 	// init the tables to be shared by all models

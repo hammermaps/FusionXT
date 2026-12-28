@@ -1047,6 +1047,11 @@ int main( int argc, char **argv )
 		// start from scratch
 		LoadMapFile( mapname );
 		SetTargetFormat();
+		if( CompileFlags() & 2 )	// "no clip" of info_compile_parameters
+		{
+			Msg( "info_compile_parameters: no clip hulls\n" );
+			g_noclip = true;
+		}
 
 		// create brushes from map planes
 		RunThreadsOnIndividual( g_nummapbrushes, true, CreateBrush );

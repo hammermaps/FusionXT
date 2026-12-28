@@ -3332,6 +3332,30 @@ int main( int argc, char **argv )
 		COM_FatalError( "map %s without any models\n", source );
 
 	ParseEntities();
+
+	// what the map asks for, the command line wins
+	if( const char *value = CompileParameter( "bounce", "-bounce", argc, argv ))
+		g_numbounce = bound( 0, atoi( value ), 128 );
+	if( const char *value = CompileParameter( "ambient", "-ambient", argc, argv ))
+	{
+		float ambient[3];
+		if( sscanf( value, "%f %f %f", &ambient[0], &ambient[1], &ambient[2] ) == 3 )
+		{
+			for( int k = 0; k < 3; k++ )
+				g_ambient[k] = ambient[k] * 0.5f;
+		}
+	}
+	if( const char *value = CompileParameter( "smooth", "-smooth", argc, argv ))
+	{
+		g_smoothvalue = atof( value );
+		g_smoothing_threshold = (float)cos( DEG2RAD( g_smoothvalue ));
+	}
+	if( const char *value = CompileParameter( "dscale", "-dscale", argc, argv ))
+		g_direct_scale = atof( value );
+	if( const char *value = CompileParameter( "chop", "-chop", argc, argv ))
+		g_chop = bound( 16.0f, (float)atof( value ), 128.0f );
+	if( const char *value = CompileParameter( "texchop", "-texchop", argc, argv ))
+		g_texchop = bound( 32.0f, (float)atof( value ), 128.0f );
 	TEX_LoadTextures();
 	ReadInfoTexlights();
 	SetupDirt();
