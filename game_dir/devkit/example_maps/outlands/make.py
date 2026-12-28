@@ -205,16 +205,24 @@ def main():
     # the compilers take only "sky..." for sky: without it no light would fall into the canyon
     world += [[line.replace(" 3DSKY ", " SKY ") for line in brush] for brush in spirit_world + weath_world + grunt_world]
 
-    # a gate shuts off the west end of the court: it stays, the part at its right end is slid aside
-    opening = ((-704, court_y + 48, GROUND - 8), (-680, court_y + 112, GROUND + 192))
+    # A gate shuts off the west end of the court. It was slid open: field and end post
+    # are moved to the left as a whole, with their picture, into the wall at that end.
+    gate_left, slide = court_y - 128, 80
     for keys, brushes in parts["spiritdemo"][1]:
         if dict(keys)["classname"] != "func_wall":
             continue
-        slid = [part for part in (inside(brush, *opening) for brush in brushes) if part]
-        if slid:
-            # the post at the right end goes with it, the opening reaches up to the rock
-            brushes[:] = carve(brushes, opening[0], (opening[1][0], court_y + 128, opening[1][2]))
-            brushes += [[tc.move_line(line, (-8, -64, 0)) for line in brush] for brush in slid]
+        moved = []
+        for brush in brushes:
+            found, _ = corners(brush)
+            low = [min(p[i] for p in found) for i in range(3)]
+            high = [max(p[i] for p in found) for i in range(3)]
+            gate = low[0] >= -712 and high[0] <= -680 and high[1] > gate_left + 24
+            if gate:
+                brush = [tc.move_line(line, (0, -slide, 0)) for line in brush]
+                brush = inside(brush, (-720, gate_left, GROUND - 8), (-672, court_y + 128, GROUND + 224))
+            if brush:
+                moved.append(brush)
+        brushes[:] = moved
 
     start = None
     for name in PLACES:
