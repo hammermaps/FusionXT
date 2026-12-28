@@ -13,7 +13,7 @@
 "fog" "150 150 150 100"
 "skyname" "2desert"
 "mapversion" "220"
-"wad" "/!DIFFUSION 2020/!GAME_developer/diffusion/decals.wad;/!DIFFUSION 2020/!GAME_developer/diffusion/liquids.wad;/!DIFFUSION 2020/!GAME_developer/diffusion/diffusion.wad;/!DIFFUSION 2020/!GAME_developer/diffusion/develops.wad"
+"wad" "develops.wad;zhlt.wad"
 "_generator" "J.A.C.K. 1.2.4334 (vpHalfLife)"
 {
 ( 128 128 0 ) ( 128 128 -8 ) ( 128 -128 0 ) DEV_256_GR_064X [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
