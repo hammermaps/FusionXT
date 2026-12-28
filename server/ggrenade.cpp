@@ -41,9 +41,6 @@ BEGIN_DATADESC( CGrenade )
 	DEFINE_FIELD( m_vecLastOrigin, FIELD_POSITION_VECTOR ),
 END_DATADESC()
 
-#define GRENADE_RADIUS	3.0f
-#define GRENADE_BOUNCE	0.35f
-
 bool CGrenade :: BecomeBody( void )
 {
 	if( g_physics_grenades.value <= 0.0f || !WorldPhysic->Initialized( ) || UTIL_PointContents( GetAbsOrigin( )) == CONTENTS_SOLID )
@@ -51,7 +48,7 @@ bool CGrenade :: BecomeBody( void )
 
 	// PhysX uses radians
 	SetLocalAvelocity( Vector( RANDOM_FLOAT( -12.0f, 12.0f ), RANDOM_FLOAT( 6.0f, 18.0f ), RANDOM_FLOAT( -6.0f, 6.0f )));
-	if( !WorldPhysic->CreateSphereBody( this, GRENADE_RADIUS, GRENADE_BOUNCE, true ))
+	if( !WorldPhysic->CreateSphereBody( this, BallRadius(), BallRestitution(), true ))
 	{
 		SetLocalAvelocity( g_vecZero );
 		return false;
@@ -77,21 +74,21 @@ void CGrenade :: LeaveBody( void )
 }
 
 // PhysX lets a ball roll on for a long way, a grenade is heavy at one end and soon lies still
-void CGrenade :: BrakeOnGround( void )
+void CGrenade :: BrakeOnGround( float keep )
 {
 	const Vector velocity = GetAbsVelocity();
 	if( velocity.Length() < 1.0f || fabs( velocity.z ) > 60.0f )
 		return;
 
 	TraceResult tr;
-	UTIL_TraceLine( GetAbsOrigin(), GetAbsOrigin() - Vector( 0, 0, GRENADE_RADIUS + 3.0f ), ignore_monsters, edict(), &tr );
+	UTIL_TraceLine( GetAbsOrigin(), GetAbsOrigin() - Vector( 0, 0, BallRadius() + 3.0f ), ignore_monsters, edict(), &tr );
 	if( tr.flFraction == 1.0f || tr.vecPlaneNormal.z < 0.7f )
 		return;	// in the air or on a slope, where it rolls down
 
-	const Vector braked = velocity * 0.82f;
+	const Vector braked = velocity * keep;
 	SetAbsVelocity( braked );
 	WorldPhysic->SetVelocity( this, braked );
-	const Vector spin = GetLocalAvelocity() * 0.82f;
+	const Vector spin = GetLocalAvelocity() * keep;
 	SetLocalAvelocity( spin );
 	WorldPhysic->SetAvelocity( this, spin );
 }
@@ -112,13 +109,13 @@ void CGrenade :: BodyHitsMonsters( void )
 		return;
 
 	gpGlobals->v_forward = velocity.Normalize();	// direction of the little damage
-	BounceTouch( pHit );
+	BodyTouch( pHit );
 	if( pev->movetype != MOVETYPE_PHYSIC )
 		return;	// it went off
 
 	const Vector normal = tr.vecPlaneNormal;
-	const Vector bounced = ( velocity - normal * ( 2.0f * DotProduct( velocity, normal ))) * GRENADE_BOUNCE;
-	m_vecLastOrigin = tr.vecEndPos + normal * GRENADE_RADIUS;
+	const Vector bounced = ( velocity - normal * ( 2.0f * DotProduct( velocity, normal ))) * BallRestitution();
+	m_vecLastOrigin = tr.vecEndPos + normal * BallRadius();
 	SetAbsOrigin( m_vecLastOrigin );
 	WorldPhysic->SetOrigin( this, m_vecLastOrigin );
 	SetAbsVelocity( bounced );
@@ -130,11 +127,11 @@ int CGrenade :: Restore( CRestore &restore )
 	const int status = BaseClass::Restore( restore );
 
 	// the saved values would give a hull of the model
-	if( status && m_bBody && HasBallBody( ))
+	if( status && m_bBody && BallRadius() > 0.0f )
 	{
 		WorldPhysic->RemoveBody( edict( ));
 		m_iActorType = ACTOR_INVALID;
-		m_pUserData = WorldPhysic->CreateSphereBody( this, GRENADE_RADIUS, GRENADE_BOUNCE, true );
+		m_pUserData = WorldPhysic->CreateSphereBody( this, BallRadius(), BallRestitution(), true );
 	}
 	return status;
 }
@@ -480,7 +477,7 @@ void CGrenade :: TumbleThink( void )
 
 	if( m_bBody )
 	{
-		BrakeOnGround();
+		BrakeOnGround( 0.82f );
 		BodyHitsMonsters();
 	}
 

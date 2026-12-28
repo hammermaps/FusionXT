@@ -13,7 +13,7 @@ description: "What PhysX moves in PrimeXT-GM and how to switch it on."
 | Ropes as chains of capsules | [env_rope](./entities/env_rope.md) with `physics 1` | |
 | Gibs | automatic near players | `sv_physics_gibs` (most at once, 0 = none) |
 | Lying ammunition and weapons | automatic | `sv_physics_items` |
-| Thrown hand grenades and satchel charges | automatic: grenades bounce and roll, satchels tumble, lie flat and swim | `sv_physics_grenades` (0 = flight of the engine) |
+| Thrown hand grenades, spores and satchel charges | automatic: grenades bounce and roll, spores bounce, satchels tumble, lie flat and swim | `sv_physics_grenades` (0 = flight of the engine) |
 | Ejected shells and spark sources | automatic | `sv_physics_shells` |
 | Pieces thrown up by explosions | automatic | `sv_blast_debris` |
 | Dry bushes in the wind | [env_tumbleweed](./entities/env_tumbleweed.md) | |

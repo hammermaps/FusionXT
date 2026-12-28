@@ -34,6 +34,9 @@ public:
 	void ExplodeSpore( void );
 	void RocketTouch( CBaseEntity *pOther );
 	void SporeTouch( CBaseEntity *pOther );
+	float BallRadius( void ) const override { return 4.0f; }
+	float BallRestitution( void ) const override { return 0.75f; }
+	void BodyTouch( CBaseEntity *pOther ) override { SporeTouch( pOther ); }
 
 	// time 0: the usual time of the type
 	static CSpore *Shoot( CBaseEntity *owner, const Vector &origin, const Vector &angles, const Vector &velocity, Type type, float time = 0.0f );

@@ -36,7 +36,7 @@ class CSatchelCharge : public CGrenade
 	void SatchelSlide(CBaseEntity *pOther);
 	void SatchelThink(void);
 	void BecomeSatchelBody(void);
-	bool HasBallBody(void) const override { return false; }	// its hull is restored like any other
+	float BallRadius(void) const override { return 0.0f; }	// its hull is restored like any other
 	bool FloatsOnWater(void) override { return true; }
 
 	bool m_bTriedBody;

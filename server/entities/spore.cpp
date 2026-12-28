@@ -108,12 +108,21 @@ CSpore *CSpore::Shoot( CBaseEntity *owner, const Vector &origin, const Vector &a
 	EntityTemplates_Inherit( spore, owner );
 	spore->Spawn();
 	spore->SetAbsVelocity( velocity );
+	if( type != ROCKET )
+		spore->BecomeBody();
 	return spore;
 }
 
 void CSpore::FlyThink( void )
 {
 	pev->nextthink = gpGlobals->time + 0.03f;
+	if( m_bBody )
+	{
+		BodyHitsMonsters();
+		if( !m_hSprite )
+			return;	// burst on a monster
+	}
+
 	if( m_type == ROCKET || gpGlobals->time <= m_explodeTime )
 		SendVisualSpray( GetAbsOrigin(), GetAbsVelocity().Normalize(), GetVisual( VISUAL_TRAIL ), 2, 20, 80 );
 	else
@@ -177,7 +186,7 @@ void CSpore::SporeTouch( CBaseEntity *pOther )
 	}
 	if( FBitSet( pev->flags, FL_ONGROUND ))
 		SetAbsVelocity( GetAbsVelocity() * 0.5f );
-	else
+	else if( !m_bBody || GetAbsVelocity().Length() > 60.0f )
 		EmitSoundScript( SOUND_BOUNCE.name );
 }
 

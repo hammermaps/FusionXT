@@ -60,8 +60,11 @@ public:
 	bool BecomeBody( void );
 	void LeaveBody( void );
 	void BodyHitsMonsters( void );
-	void BrakeOnGround( void );
-	virtual bool HasBallBody( void ) const { return true; }
+	void BrakeOnGround( float keep );
+	// the ball of a thrown grenade or spore, radius 0: the body is something else
+	virtual float BallRadius( void ) const { return 3.0f; }
+	virtual float BallRestitution( void ) const { return 0.175f; }
+	virtual void BodyTouch( CBaseEntity *pOther ) { BounceTouch( pOther ); }	// a traced hit of a monster
 	virtual int Restore( CRestore &restore );
 
 	DECLARE_DATADESC();

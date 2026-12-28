@@ -1327,6 +1327,8 @@ void *CPhysicPhysX :: CreateSphereBody( CBaseEntity *pObject, float radius, floa
 
 	// the shape keeps its own reference to the material
 	PxMaterial *pMaterial = m_pPhysics->createMaterial( 0.8f, 0.7f, restitution );
+	if( projectile )
+		pMaterial->setRestitutionCombineMode( PxCombineMode::eMAX );	// the world has none of its own
 	PxRigidDynamic *pActor = m_pPhysics->createRigidDynamic( PxTransform( PxVec3( pObject->GetAbsOrigin( ))));
 	PxShape *pShape = pActor ? PxRigidActorExt::createExclusiveShape( *pActor, PxSphereGeometry( radius ), *pMaterial ) : nullptr;
 	pMaterial->release();
