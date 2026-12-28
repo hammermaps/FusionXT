@@ -46,6 +46,7 @@ This file lists all physical materials. Each entry connects a surface type to so
 | `impact_volume` | Volume of the impact sound, 0–1 (default 1) | 1 |
 | `impact_attenuation` | How fast the impact sound fades with distance, 0–4 (default 1) | 1 |
 | `impact_sparks` | `1`: every second hit makes sparks, like computers in Half-Life | 1 |
+| `bounce` | Speed a thrown hand grenade keeps after hitting this surface, 0–2 (default 1): dirt and snow swallow it, metal gives it back | 1 |
 | `crowbar_volume` | Volume of the crowbar itself on this surface, 0–1 (default 0.2) | 1 |
 | `step_sound` | Sound files played when walking on this surface. The right and the left foot take turns: right, left, right, left, ... | 16 |
 | `step_volume` | Volume when walking and when running (default `"0.2" "0.5"`) | 2 |

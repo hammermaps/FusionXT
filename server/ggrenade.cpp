@@ -375,6 +375,14 @@ bool CGrenade :: Impact( void )
 	{
 		msurface_t *surf = TRACE_SURFACE( pHit->edict(), GetAbsOrigin() - ahead * 0.5f, GetAbsOrigin() + ahead );
 		const matdef_t *mat = surf ? COM_MatDefFromSurface( surf, tr.vecEndPos ) : NULL;
+		// soft ground swallows the bounce, metal gives it back
+		if( mat && mat->bounce != 1.0f && BallRadius() > 0.0f )
+		{
+			const Vector velocity = GetAbsVelocity() * mat->bounce;
+			SetAbsVelocity( velocity );
+			WorldPhysic->SetVelocity( this, velocity );
+			m_vecFlight = velocity;
+		}
 		if( mat && mat->num_impact_sounds > 0 )
 		{
 			const float volume = mat->impact_volume * bound( 0.2f, strength / 500.0f, 1.0f );

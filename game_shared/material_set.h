@@ -26,6 +26,7 @@ struct physical_material_t
 	float		crowbarVolume = 0.2f;	// how loud the crowbar itself is on this surface
 	float		impactAttenuation = 1.0f;
 	bool		impactSparks = false;
+	float		bounce = 1.0f;		// share of the speed a thrown grenade keeps, on top of its own
 };
 
 // Sources, later ones win:

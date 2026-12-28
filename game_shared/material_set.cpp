@@ -155,7 +155,7 @@ namespace
 	bool IsProperty( const std::string &name )
 	{
 		static const char *names[] = { "type", "base", "impact_decal", "impact_parts", "impact_sound", "step_sound", "step_volume", "step_time",
-			"impact_volume", "impact_attenuation", "crowbar_volume", "impact_sparks" };
+			"impact_volume", "impact_attenuation", "crowbar_volume", "impact_sparks", "bounce" };
 		return std::any_of( std::begin( names ), std::end( names ), [&]( const char *other ) { return SameName( name, other ); });
 	}
 
@@ -436,6 +436,8 @@ bool CMaterialSet::ReadBlocks( std::string_view text, std::string_view fileName,
 				material.crowbarVolume = ToFloat( value, 0.0f, 1.0f );
 			else if( SameName( key.text, "impact_sparks" ))
 				material.impactSparks = atoi( value.c_str( )) != 0;
+			else if( SameName( key.text, "bounce" ))
+				material.bounce = ToFloat( value, 0.0f, 2.0f );
 		}
 
 		physical_material_t &target = Get( material.name );

@@ -270,6 +270,7 @@ void COM_InitMatdef()
 		mat.impact_attenuation = source.impactAttenuation;
 		mat.crowbar_volume = source.crowbarVolume;
 		mat.impact_sparks = source.impactSparks;
+		mat.bounce = source.bounce;
 		com_matdef.push_back(mat);
 	}
 
