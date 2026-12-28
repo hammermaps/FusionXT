@@ -32,6 +32,10 @@ A frozen copy of the site (changes to cold_start do not reach it) without a play
 portal, follows the stairs and the corridor to the generator room and the store hall, fades to black and starts again. Below the
 ground dynamic lights ([env_dynlight](./entities/env_dynlight.md)) flicker and pulse, two of them turn as warning beacons.
 
+## outlands
+
+The demo maps of Spirit of Half-Life as one world which is walked through: the court of `spiritdemo` opens into a path to the canyon of `weathdemo`, and the hall of `gruntbattledemo` lies behind the service door beside its start room. Built by `game_dir/devkit/example_maps/outlands/build.sh` from `external/spirit-of-half-life` into `mod/primext/maps`; the data is not ours and is not part of the repository.
+
 ## tram_station
 A tram station below the facility: the car of the monorail hangs from its rail over the pit, yokes on both sides carry the rail
 from the ceiling, the tunnel behind it glows red. The camera
