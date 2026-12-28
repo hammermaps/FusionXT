@@ -53,6 +53,11 @@ static std::unordered_map<const model_t *, light_source_t> g_entitySources, g_be
 static std::vector<candidate_t> g_candidates;
 static int g_updatedFrame = -1;
 
+const water_blast_t &EffectLights_WaterBlast( void )
+{
+	return g_lightSet.WaterBlast();
+}
+
 bool EffectLights_Enabled( void )
 {
 	return r_effect_lights && r_effect_lights->value >= 1.0f;

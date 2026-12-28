@@ -1305,8 +1305,11 @@ static void BlastPush( const Vector &vecSrc, entvars_t *pevInflictor, float flDa
 
 	const bool inWater = UTIL_PointContents( vecSrc ) == CONTENTS_WATER;
 	CBaseEntity *pEntity = NULL;
+	// water carries the pressure further and harder
+	const float water = inWater ? Q_max( g_blast_push_water.value, 0.0f ) : 1.0f;
+	const float radius = inWater ? flRadius * 1.25f : flRadius;
 
-	while(( pEntity = UTIL_FindEntityInSphere( pEntity, vecSrc, flRadius )) != NULL )
+	while(( pEntity = UTIL_FindEntityInSphere( pEntity, vecSrc, radius )) != NULL )
 	{
 		if( pEntity->pev == pevInflictor || pEntity->IsPlayer( ))
 			continue;
@@ -1332,12 +1335,13 @@ static void BlastPush( const Vector &vecSrc, entvars_t *pevInflictor, float flDa
 			continue;
 
 		const float distance = ( target - vecSrc ).Length();
-		const float speed = flDamage * ( 1.0f - Q_min( distance / flRadius, 1.0f )) * 5.0f * scale;
+		const float speed = flDamage * ( 1.0f - Q_min( distance / radius, 1.0f )) * 5.0f * scale * water;
 		if( speed < 20.0f )
 			continue;
 
 		Vector direction = distance > 1.0f ? ( target - vecSrc ) / distance : Vector( 0.0f, 0.0f, 1.0f );
-		direction.z += 0.5f;	// lift it, friction would eat a push along the floor
+		if( !inWater )
+			direction.z += 0.5f;	// lift it, friction would eat a push along the floor
 		direction = direction.Normalize();
 
 		if( pEntity->IsRigidBody( ))

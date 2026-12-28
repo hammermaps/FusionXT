@@ -73,6 +73,12 @@ int main( int argc, char **argv )
 	const std::vector<unsigned char> sprite = MakeSprite( 1 );
 	assert( MeasureSpriteLight( sprite.data(), sprite.size(), light ));
 	assert( light.frames.size() == 2 && light.frames[0] == 0.25f && light.frames[1] == 1.0f );
+
+	CEffectLightSet water;
+	assert( water.Read( R"({ "water_blast": { "bubbles": 5, "gas_radius": 40 } })", "test", errors ));
+	assert( water.WaterBlast().bubbles == 5 && water.WaterBlast().gas_radius == 40.0f && water.WaterBlast().pulses == 3 );
+	water.Clear();
+	assert( water.WaterBlast().bubbles == 120 );
 	assert( light.color[0] == 1.0f && std::fabs( light.color[1] - std::pow( 0.5f, 1.5f )) < 1e-5f && light.color[2] == 0.0f );
 
 	const std::vector<unsigned char> alpha = MakeSprite( 2 );	// blue from the last color

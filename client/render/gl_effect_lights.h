@@ -11,6 +11,7 @@ struct cl_entity_s;
 // colors of the lights of the engine (0 - 255) are as bright as env_dlight
 static constexpr float ENGINE_LIGHT_SCALE = 2.0f / 255.0f;
 
+const struct water_blast_t &EffectLights_WaterBlast( void );
 bool EffectLights_Enabled( void );
 void EffectLights_Init( void );		// registers the commands
 void EffectLights_NewMap( void );

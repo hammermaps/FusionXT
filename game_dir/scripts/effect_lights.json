@@ -1,4 +1,10 @@
 {
+	"water_blast": {
+		"gas_radius": 95, "gas_time": 1.1, "pulses": 3,
+		"bubbles": 120, "bubble_size": 8, "silt": 14,
+		"fountain_depth": 220, "fountain_speed": 680, "column": 48, "spray": 80, "rings": 3,
+		"wave_radius": 420
+	},
 	"entities": {
 		"sprites/zerogxplode.spr": { "radius": 320, "brightness": 6.2, "shadows": true, "blast": true },
 		"sprites/fexplo.spr": { "radius": 320, "brightness": 6.2, "shadows": true, "blast": true },

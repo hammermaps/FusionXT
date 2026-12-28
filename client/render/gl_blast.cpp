@@ -10,6 +10,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "gl_common.h"
 #include "gl_local.h"
 #include "gl_cvars.h"
+#include "gl_effect_lights.h"
+#include "effect_light_set.h"
 #include "gl_blast.h"
 #include "const.h"
 #include "pm_defs.h"
@@ -419,6 +421,16 @@ static void AddWaterBlast( const blast_t &blast, float age )
 			Vector4D( 0.7f, 0.85f, 1.0f, 1.0f - part ), kRenderTransAdd );
 	}
 
+	const water_blast_t &set = EffectLights_WaterBlast();
+
+	// the pressure runs ahead, much faster than in air
+	if( age < 0.25f && CVAR_TO_BOOL( r_blast_wave ))
+	{
+		const float part = age / 0.25f;
+		AddQuad( blast.origin, ( 20.0f + set.wave_radius * sqrtf( part )) * size, 0.0f, PARTICLE_SHOCKWAVE, part, 0.0f, 24.0f,
+			Vector4D( 1.0f, 1.0f, 1.0f, 1.0f - part ), kRenderTransTexture );
+	}
+
 	// the burning gas glows for a moment
 	if( age < 0.45f && CVAR_TO_BOOL( r_blast_fire ))
 	{
@@ -428,16 +440,16 @@ static void AddWaterBlast( const blast_t &blast, float age )
 	}
 
 	// the gas bubble pulses three times, each time weaker, and climbs while it does
-	if( age < 1.1f )
+	if( age < set.gas_time )
 	{
-		const float pulse = fabsf( sinf( age / 1.1f * 3.0f * M_PI ));
-		const float radius = ( 20.0f + 95.0f * sqrtf( pulse ) * ( 1.0f - 0.6f * age / 1.1f )) * size;
+		const float pulse = fabsf( sinf( age / set.gas_time * set.pulses * M_PI ));
+		const float radius = ( 20.0f + set.gas_radius * sqrtf( pulse ) * ( 1.0f - 0.6f * age / set.gas_time )) * size;
 		const Vector origin = blast.origin + Vector( 0.0f, 0.0f, 60.0f * age * age );
 		if( origin.z < ceiling )
-			AddBubble( origin, radius, 0.9f * ( 1.0f - 0.5f * age / 1.1f ), light );
+			AddBubble( origin, radius, 0.9f * ( 1.0f - 0.5f * age / set.gas_time ), light );
 	}
 
-	for( int i = 0; i < 120; i++ )
+	for( int i = 0; i < set.bubbles; i++ )
 	{
 		const int number = 1500 + i * 6;
 		const float t = age - 0.5f * Random( blast, number );
@@ -448,7 +460,7 @@ static void AddWaterBlast( const blast_t &blast, float age )
 		const float yaw = Random( blast, number + 2 ) * M_PI * 2.0f;
 		const float spread = ( 10.0f + 90.0f * Random( blast, number + 3 )) * size * ( 1.0f - expf( -6.0f * t ));
 		const float wobble = 3.0f * sinf( t * 9.0f + yaw * 3.0f );
-		const float radius = 2.0f + 6.0f * Random( blast, number + 4 ) * Random( blast, number + 4 );
+		const float radius = 2.0f + ( set.bubble_size - 2.0f ) * Random( blast, number + 4 ) * Random( blast, number + 4 );
 		const Vector origin = blast.origin + Vector( cosf( yaw ) * spread + wobble, sinf( yaw ) * spread - wobble,
 			( Random( blast, number + 5 ) - 0.4f ) * spread + ( 30.0f + 14.0f * radius ) * t );
 		if( origin.z < ceiling )
@@ -456,7 +468,7 @@ static void AddWaterBlast( const blast_t &blast, float age )
 	}
 
 	// murky water around it, more of it from the ground
-	for( int i = 0; i < ( CVAR_TO_BOOL( r_blast_dust ) ? 14 : 0 ); i++ )
+	for( int i = 0; i < ( CVAR_TO_BOOL( r_blast_dust ) ? set.silt : 0 ); i++ )
 	{
 		const int number = 2000 + i * 6;
 		const float part = age / LIFETIME;
@@ -476,7 +488,7 @@ static void AddWaterBlast( const blast_t &blast, float age )
 
 	// close below the surface the water is thrown up
 	const float depth = blast.surface - blast.origin.z;
-	const float power = bound( 0.0f, 1.0f - depth / ( 220.0f * size ), 1.0f );
+	const float power = bound( 0.0f, 1.0f - depth / Q_max( set.fountain_depth * size, 1.0f ), 1.0f );
 	const float t = age - 0.04f - depth / 1500.0f;
 	if( power <= 0.0f || t <= 0.0f )
 		return;
@@ -486,7 +498,7 @@ static void AddWaterBlast( const blast_t &blast, float age )
 	const Vector white( foam.x * ( 0.6f + light.x ), foam.y * ( 0.6f + light.y ), foam.z * ( 0.6f + light.z ));
 
 	// the column
-	for( int i = 0; i < 48; i++ )
+	for( int i = 0; i < set.column; i++ )
 	{
 		const int number = 2500 + i * 6;
 		const float life = 0.8f + 1.0f * Random( blast, number );
@@ -495,7 +507,7 @@ static void AddWaterBlast( const blast_t &blast, float age )
 
 		const float part = t / life;
 		const float yaw = Random( blast, number + 1 ) * M_PI * 2.0f;
-		const float speed = ( 160.0f + 520.0f * Random( blast, number + 2 )) * sqrtf( size ) * sqrtf( power );
+		const float speed = set.fountain_speed * ( 0.23f + 0.77f * Random( blast, number + 2 )) * sqrtf( size ) * sqrtf( power );
 		const float spread = 26.0f * Random( blast, number + 3 ) * size * ( 1.0f + 2.0f * part );
 		const float height = Q_max( speed * t - 300.0f * t * t, 0.0f );
 		const float radius = ( 18.0f + 34.0f * sqrtf( part )) * size;
@@ -504,11 +516,11 @@ static void AddWaterBlast( const blast_t &blast, float age )
 	}
 
 	// spray which flies out and falls back
-	for( int i = 0; i < 80; i++ )
+	for( int i = 0; i < set.spray; i++ )
 	{
 		const int number = 3000 + i * 5;
 		const float yaw = Random( blast, number ) * M_PI * 2.0f;
-		const float speed = ( 200.0f + 480.0f * Random( blast, number + 1 )) * sqrtf( size ) * sqrtf( power );
+		const float speed = set.fountain_speed * ( 0.3f + 0.7f * Random( blast, number + 1 )) * sqrtf( size ) * sqrtf( power );
 		const float side = ( 20.0f + 130.0f * Random( blast, number + 2 )) * size;
 		const auto position = [&]( float at ) { return top + Vector( cosf( yaw ) * side * at, sinf( yaw ) * side * at, speed * at - 400.0f * at * at ); };
 		if( speed * t - 400.0f * t * t <= 0.0f )
@@ -517,7 +529,7 @@ static void AddWaterBlast( const blast_t &blast, float age )
 	}
 
 	// rings which run over the water
-	for( int i = 0; i < 3; i++ )
+	for( int i = 0; i < set.rings; i++ )
 	{
 		const float part = ( t - 0.25f * i ) / 1.6f;
 		if( part <= 0.0f || part >= 1.0f )

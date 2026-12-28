@@ -72,6 +72,7 @@ cvar_t	g_sync_physic = { "sv_sync_physic", "0", FCVAR_ARCHIVE };
 cvar_t	g_far_movers = { "sv_far_movers", "0.1", 0 };	// PXWM: seconds between two moves of unseen brush entities, 0 = each frame
 cvar_t	g_physics_gibs = { "sv_physics_gibs", "48", FCVAR_ARCHIVE };	// most gibs at once that are PhysX bodies, 0 = none
 cvar_t	g_blast_debris = { "sv_blast_debris", "1", FCVAR_ARCHIVE };	// explosions throw up pieces of the ground
+cvar_t	g_blast_push_water = { "sv_blast_push_water", "1.6", FCVAR_ARCHIVE };	// factor of the push under water
 cvar_t	g_blast_push = { "sv_blast_push", "1", FCVAR_ARCHIVE };	// how hard explosions push monsters and loose things, 0 = not at all
 cvar_t	g_physics_grenades = { "sv_physics_grenades", "1", FCVAR_ARCHIVE };	// thrown hand grenades are PhysX bodies
 cvar_t	g_physics_items = { "sv_physics_items", "1", FCVAR_ARCHIVE };	// lying ammo and weapons are PhysX bodies
@@ -526,6 +527,7 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &g_physics_gibs );
 	CVAR_REGISTER( &g_blast_debris );
 	CVAR_REGISTER( &g_blast_push );
+	CVAR_REGISTER( &g_blast_push_water );
 	CVAR_REGISTER( &g_physics_grenades );
 	CVAR_REGISTER( &g_physics_items );
 	CVAR_REGISTER( &g_physics_shells );

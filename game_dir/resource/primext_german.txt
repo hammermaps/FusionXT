@@ -43,6 +43,7 @@
 "Smoke and earth" "Rauch und Erde"
 "Dust wave on the ground" "Staubwalze am Boden"
 "Flying chunks" "Fliegende Brocken"
+"Under water" "Unter Wasser"
 "Pieces which stay" "Liegenbleibende Trümmer"
 "Variation" "Variante"
 "Random" "Zufällig"

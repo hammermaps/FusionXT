@@ -21,6 +21,7 @@ extern void GameDLLShutdown( void );
 
 extern cvar_t	g_physics_gibs;
 extern cvar_t	g_blast_push;
+extern cvar_t	g_blast_push_water;
 extern cvar_t	g_physics_grenades;
 extern cvar_t	g_physics_items;
 extern cvar_t	g_physics_shells;

@@ -34,7 +34,25 @@ static const char *SCHEMA = R"({
 	},
 	"properties": {
 		"entities": { "$ref": "#/definitions/lights" },
-		"beams": { "$ref": "#/definitions/lights" }
+		"beams": { "$ref": "#/definitions/lights" },
+		"water_blast": {
+			"type": "object",
+			"properties": {
+				"gas_radius": { "type": "number", "minimum": 0, "maximum": 1000 },
+				"gas_time": { "type": "number", "minimum": 0.1, "maximum": 4 },
+				"pulses": { "type": "integer", "minimum": 1, "maximum": 10 },
+				"bubbles": { "type": "integer", "minimum": 0, "maximum": 500 },
+				"bubble_size": { "type": "number", "minimum": 2, "maximum": 64 },
+				"silt": { "type": "integer", "minimum": 0, "maximum": 100 },
+				"fountain_depth": { "type": "number", "minimum": 0, "maximum": 2000 },
+				"fountain_speed": { "type": "number", "minimum": 0, "maximum": 3000 },
+				"column": { "type": "integer", "minimum": 0, "maximum": 300 },
+				"spray": { "type": "integer", "minimum": 0, "maximum": 500 },
+				"rings": { "type": "integer", "minimum": 0, "maximum": 10 },
+				"wave_radius": { "type": "number", "minimum": 0, "maximum": 3000 }
+			},
+			"additionalProperties": false
+		}
 	},
 	"additionalProperties": false
 })";
@@ -83,6 +101,24 @@ bool CEffectLightSet::Read( std::string_view text, std::string_view fileName, st
 	{
 		readLights( "entities", m_entities );
 		readLights( "beams", m_beams );
+		if( document.HasMember( "water_blast" ))
+		{
+			const auto &water = document["water_blast"];
+			const auto number = [&]( const char *key, float &value ) { if( water.HasMember( key )) value = water[key].GetFloat(); };
+			const auto count = [&]( const char *key, int &value ) { if( water.HasMember( key )) value = water[key].GetInt(); };
+			number( "gas_radius", m_water.gas_radius );
+			number( "gas_time", m_water.gas_time );
+			count( "pulses", m_water.pulses );
+			count( "bubbles", m_water.bubbles );
+			number( "bubble_size", m_water.bubble_size );
+			count( "silt", m_water.silt );
+			number( "fountain_depth", m_water.fountain_depth );
+			number( "fountain_speed", m_water.fountain_speed );
+			count( "column", m_water.column );
+			count( "spray", m_water.spray );
+			count( "rings", m_water.rings );
+			number( "wave_radius", m_water.wave_radius );
+		}
 	}
 	for( const std::string &message : errorList.Messages( ))
 		errors.push_back( message );
