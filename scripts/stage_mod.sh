@@ -238,6 +238,13 @@ else
 	echo "warning: $PXMAPTOOLS_BUILD missing, the pxmaptools are not staged" >&2
 fi
 
+# HTML main menu (scripts/build_cefmenu.sh), only if it was built
+if [ -x "$ROOT/build/cefmenu/bin/cefmenu" ]; then
+	rm -rf "$MOD/cefmenu"
+	cp -a "$ROOT/build/cefmenu/bin" "$MOD/cefmenu"
+	strip "$MOD/cefmenu/libcef.so"
+fi
+
 # HammerTime map editor (external utils/hammertime dependency): publish output
 # is staged at the staged game root under mod/hammertime, as requested for the
 # editor, rather than under mod/sdk.

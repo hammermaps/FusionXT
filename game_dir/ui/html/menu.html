@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>FusionXT</title><style>
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%;overflow:hidden;font-family:sans-serif;color:#eee;background:transparent;user-select:none}
+body{background:linear-gradient(100deg,#0b0806f2 0%,#0b0806cc 34%,#0b080633 75%)}
+nav{position:absolute;left:5vw;top:12vh;width:26vw}
+h1{font-size:8vh;margin:0 0 4vh;letter-spacing:.04em}h1 span{color:#ff8a1e}
+button{font:inherit;color:inherit;cursor:pointer;background:#000a;border:1px solid #ff8a1e66;border-radius:.8vh;outline:none}
+nav button{display:block;width:100%;text-align:left;font-size:3.4vh;padding:1.3vh 2vw;margin:1vh 0}
+button:hover,button:focus{background:#ff8a1e;color:#140a02}
+main{position:absolute;left:36vw;right:4vw;top:12vh;display:grid;grid-template-columns:repeat(3,1fr);gap:2vh}
+main button{height:24vh;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:2vh;
+	background:linear-gradient(160deg,#3b2a1ee6,#120d0ae6);font-size:2.8vh}
+main button:hover,main button:focus{background:#ff8a1e}
+small{font-size:1.9vh;opacity:.75}
+</style></head><body>
+<nav>
+	<h1>Fusion<span>XT</span></h1>
+	<button data-command="resume" id="resume" hidden>Weiter spielen</button>
+	<button data-command="menu_newgame">Neues Spiel</button>
+	<button data-command="menu_loadgame">Laden</button>
+	<button data-command="menu_multiplayer">Mehrspieler</button>
+	<button data-command="menu_options">Einstellungen</button>
+	<button data-command="menu_quit">Beenden</button>
+</nav>
+<main>
+	<button data-command="play cold_start">Kalter Start<small>Eigene Kampagne in der Wüste</small></button>
+	<button data-command="play testcenter">Testzentrum<small>Funktionen zum Ausprobieren</small></button>
+	<button data-command="play weather_demo">Wetter<small>Regen, Schnee, Gewitter</small></button>
+</main>
+<script>
+"use strict";
+function gameState(state) {
+	document.getElementById("resume").hidden = !state.ingame;
+}
+document.addEventListener("click", event => {
+	const button = event.target.closest("button[data-command]");
+	if (button)
+		console.log("fusionxt:" + button.dataset.command);
+});
+// arrows move the focus, so the gamepad works
+document.addEventListener("keydown", event => {
+	const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
+	if (!step)
+		return;
+	const all = [...document.querySelectorAll("button:not([hidden])")];
+	const at = all.indexOf(document.activeElement);
+	all[at < 0 ? 0 : (at + step + all.length) % all.length].focus();
+	event.preventDefault();
+});
+</script>
+</body></html>
