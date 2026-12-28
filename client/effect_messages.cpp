@@ -542,6 +542,28 @@ static int __MsgFunc_SkyClouds( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+static int __MsgFunc_Aurora( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+
+	sky_aurora_t aurora = {};
+	aurora.active = READ_BYTE() != 0;
+	if( aurora.active )
+	{
+		aurora.strength = READ_BYTE() / 255.0f;
+		aurora.yaw = READ_SHORT();
+		aurora.height = READ_BYTE();
+		aurora.speed = READ_SHORT() / 100.0f;
+		aurora.lower = ReadColor();
+		aurora.upper = ReadColor();
+	}
+	aurora.fadeTime = READ_SHORT() / 10.0f;
+
+	if( RendererAPI().IsInitialized( ))
+		RendererAPI().SetSkyAurora( aurora );
+	return 1;
+}
+
 // sprites with the look of a visual, see server/visuals.cpp
 static int __MsgFunc_AirDust( const char *pszName, int iSize, void *pbuf )
 {
@@ -728,6 +750,7 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( Lightning );
 	HOOK_MESSAGE( WeatherVolume );
 	HOOK_MESSAGE( SkyClouds );
+	HOOK_MESSAGE( Aurora );
 	HOOK_MESSAGE( NightVision );
 	HOOK_MESSAGE( Smoke );
 	HOOK_MESSAGE( BreakModel );

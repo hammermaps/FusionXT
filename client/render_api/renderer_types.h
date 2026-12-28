@@ -65,6 +65,18 @@ typedef struct
 	char	texture[64];	// picture that repeats, empty = the built-in one
 } sky_clouds_t;
 
+// polar lights of env_aurora, see gl_sky_aurora.cpp
+typedef struct
+{
+	bool	active;
+	float	strength;	// 0 - 1
+	float	yaw;		// direction in which the curtains stand
+	float	height;		// degrees above the horizon where they start
+	float	speed;		// 1 = usual
+	float	fadeTime;	// seconds
+	Vector	lower, upper;	// colors, 0 - 1
+} sky_aurora_t;
+
 // light types
 #define LIGHT_SPOT	0	// standard projection light
 #define LIGHT_OMNI	1	// omnidirectional light

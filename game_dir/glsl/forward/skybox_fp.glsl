@@ -37,6 +37,46 @@ uniform vec4		u_CloudOffset;	// near layer, far layer
 uniform vec4		u_CloudColor;	// tint, start above the horizon
 uniform vec4		u_CloudFlash;	// direction, strength
 
+// polar lights of env_aurora, see gl_sky_aurora.cpp
+uniform vec4		u_AuroraParams;	// strength, direction of the curtains, drift
+uniform vec4		u_AuroraLower;	// color, start above the horizon
+uniform vec3		u_AuroraUpper;
+
+#define AURORA_STEPS	16
+
+vec3 ApplyAurora( vec3 sky, vec3 dir )
+{
+	float start = u_AuroraLower.w;
+	float visible = smoothstep( start, start + 0.12, dir.z );
+	// only against a dark sky
+	visible *= 1.0 - smoothstep( 0.04, 0.3, dot( sky, vec3( 0.2126, 0.7152, 0.0722 )));
+	if( visible <= 0.0 )
+		return sky;
+
+	vec2 toward = u_AuroraParams.yz;
+	vec2 aside = vec2( -toward.y, toward.x );
+	vec3 sum = vec3( 0.0 );
+	// shifts the layers from pixel to pixel, else they show as stripes
+	float jitter = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 )))) - 0.5;
+	// each step is a layer higher up, the curtains are the ridges of the noise in it
+	for( int i = 0; i < AURORA_STEPS; i++ )
+	{
+		float level = ( float( i ) + 0.5 + jitter ) / float( AURORA_STEPS );
+		vec2 p = dir.xy * ( 1.0 + level * 0.4 ) / ( dir.z + 0.25 );
+		vec2 uv = vec2( dot( p, aside ) * 0.11, dot( p, toward ) * 0.3 );
+		float bend = texture2D( u_CloudMap, vec2( uv.x * 0.7 + u_AuroraParams.w, uv.y * 0.2 )).r;
+		float ridge = texture2D( u_CloudMap, vec2( uv.x * 0.35 - u_AuroraParams.w, uv.y + bend * 0.35 )).r;
+		float curtain = pow( max( 1.0 - abs( ridge * 2.0 - 1.0 ), 0.0 ), 14.0 );
+		float rays = 0.55 + 0.9 * texture2D( u_CloudMap, vec2( uv.x * 4.0 + bend, u_AuroraParams.w * 3.0 )).r;
+		// bright at the lower edge, fading upwards
+		sum += mix( u_AuroraLower.rgb * ( 1.0 - level ), u_AuroraUpper * 0.9, smoothstep( 0.2, 0.7, level )) * curtain * rays
+			* ( 1.0 - level * 0.75 ) * smoothstep( 0.0, 0.12, level );
+	}
+
+	float facing = 0.35 + 0.65 * smoothstep( -0.4, 0.7, dot( normalize( dir.xy + vec2( 0.0001 )), toward ));
+	return sky + sum * ( visible * facing * u_AuroraParams.x * 1.6 / float( AURORA_STEPS ));
+}
+
 vec3 ApplyClouds( vec3 sky, vec3 dir )
 {
 	// the light of the sky far above, free of mountains on the horizon
@@ -98,6 +138,8 @@ void main()
 #ifdef SKYBOX_DAYTIME
 	sky_color *= day_factor;
 #endif
+	if( u_AuroraParams.x > 0.0 )
+		sky_color = ApplyAurora( sky_color, -eye );
 	if( u_CloudParams.x > 0.0 || u_CloudParams.z > 0.0 )
 		sky_color = ApplyClouds( sky_color, -eye );
 

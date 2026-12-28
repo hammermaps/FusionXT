@@ -2866,6 +2866,19 @@
 		1: "Start active" : 0
 	]
 ]
+@PointClass base(Targetname, Angles) iconsprite("sprites/env.spr") size(16 16 16) = env_aurora : "Polar lights in the night sky"
+[
+	strength(string) : "Strength (0-1)" : "1"
+	rendercolor(color255) : "Lower color (0 0 0 = green)" : "0 0 0"
+	uppercolor(color255) : "Upper color" : "150 60 220"
+	height(string) : "Start above the horizon (degrees)" : "8"
+	windspeed(string) : "Drift (1 = usual)" : "1"
+	fadetime(string) : "Seconds to change" : "10"
+	spawnflags(flags) =
+	[
+		1: "Start active" : 0
+	]
+]
 @PointClass base(Targetname) iconsprite("sprites/env.spr") size(16 16 16) = env_fog : "Fog that can be turned on and off"
 [
 	rendercolor(color255) : "Color" : "200 200 200"

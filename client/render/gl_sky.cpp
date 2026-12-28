@@ -6,6 +6,7 @@
 #include "gl_common.h"
 #include "gl_local.h"
 #include "gl_sky_clouds.h"
+#include "gl_sky_aurora.h"
 #include "gl_world.h"
 #include "gl_shader.h"
 #include "gl_cvars.h"
@@ -638,6 +639,24 @@ static void GL_DrawSkySide( word hProgram, int skyside )
 			u->SetValue( clouds.flashDir.x, clouds.flashDir.y, clouds.flashDir.z, clouds.flash );
 			break;
 		}
+		case UT_AURORAPARAMS:
+		{
+			const sky_aurora_state_t &aurora = R_SkyAuroraState();
+			u->SetValue( aurora.strength, aurora.yaw[0], aurora.yaw[1], aurora.time );
+			break;
+		}
+		case UT_AURORALOWER:
+		{
+			const sky_aurora_state_t &aurora = R_SkyAuroraState();
+			u->SetValue( aurora.lower.x, aurora.lower.y, aurora.lower.z, aurora.height );
+			break;
+		}
+		case UT_AURORAUPPER:
+		{
+			const Vector &upper = R_SkyAuroraState().upper;
+			u->SetValue( upper.x, upper.y, upper.z );
+			break;
+		}
 		case UT_ZFAR:
 			u->SetValue( RI->view.farClip );
 			break;
@@ -681,7 +700,8 @@ void R_DrawSkyBox()
 
 	// reflections show the clouds too
 	const bool clouds = !FBitSet( RI->params, RP_SKYVIEW )
-		&& ( R_SkyCloudsState().coverage > 0.0f || R_SkyCloudsState().overcast > 0.0f );
+		&& ( R_SkyCloudsState().coverage > 0.0f || R_SkyCloudsState().overcast > 0.0f
+			|| R_SkyAuroraState().strength > 0.0f );
 	if (drawSun || clouds)
 	{
 		int type = tr.sun_light_enabled ? 1 : 0;

@@ -196,5 +196,15 @@
 			"-|entity_list trigger_camera|sleep 1"
 		],
 		"expect": ["name=\"cam\""]
-	}
+	},
+  {
+    "name": "aurora",
+    "map": "cold_start",
+    "steps": [
+      "-|god|sv_skyname night|setang -28 0 0|entity_create env_aurora targetname au fadetime 1|sleep 1",
+      "lights|entity_fire au on|sleep 4",
+      "-|entity_fire au|sleep 2|entity_inspect au"
+    ],
+    "expect": ["env_aurora \"au\" on, state OFF -> ON"]
+  }
 ]

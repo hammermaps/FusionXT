@@ -14,6 +14,7 @@ GNU General Public License for more details.
 */
 
 #include "gl_sky_clouds.h"
+#include "gl_sky_aurora.h"
 #include "gl_postprocess.h"
 
 void R_SetFlashlightBattery( float battery );
@@ -75,6 +76,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	R_SetFog,
 	R_SetPrecipVolume,
 	R_SetSkyClouds,
+	R_SetSkyAurora,
 	R_SetNightVision,
 	R_SetFlashlightBattery,
 	R_GetPostFxEnabled,
