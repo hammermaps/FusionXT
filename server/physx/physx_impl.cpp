@@ -1994,6 +1994,11 @@ void *CPhysicPhysX :: RestoreBody( CBaseEntity *pEntity )
 	if (pEntity->edict() == INDEXENT(0))
 		return m_pSceneActor;
 
+	// the shadow of a player or monster is built from the entity: without a body at the time of
+	// saving there are no values to restore, and a body that isn't kinematic crashes when moved
+	if (pEntity->m_iActorType == ACTOR_CHARACTER)
+		return CreateBoxFromEntity(pEntity);
+
 	PxShape *pShape;
 	PxRigidActor *pActor;
 	PxTransform pose;
