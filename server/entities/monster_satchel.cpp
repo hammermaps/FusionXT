@@ -85,7 +85,7 @@ void CSatchelCharge::SatchelSlide(CBaseEntity *pOther)
 		SetAbsAvelocity(vecAvelocity * 0.9);
 		// play sliding sound, volume based on velocity
 	}
-	if (!(pev->flags & FL_ONGROUND) && GetAbsVelocity().Length2D() > 10)
+	if (m_bBody ? Impact() : (!(pev->flags & FL_ONGROUND) && GetAbsVelocity().Length2D() > 10))
 	{
 		BounceSound();
 	}
@@ -110,6 +110,7 @@ void CSatchelCharge::BecomeSatchelBody(void)
 	WorldPhysic->MakeDebris(this, true);
 	pev->movetype = MOVETYPE_PHYSIC;
 	pev->solid = SOLID_NOT;
+	m_vecFlight = GetAbsVelocity();
 	m_bBody = true;
 }
 
@@ -128,7 +129,10 @@ void CSatchelCharge::SatchelThink(void)
 	if (!m_bTriedBody)
 		BecomeSatchelBody();
 	if (m_bBody)
+	{
+		m_vecFlight = GetAbsVelocity();
 		return;	// PhysX moves it, also in water
+	}
 
 	if (pev->waterlevel == 3)
 	{
@@ -160,5 +164,8 @@ void CSatchelCharge::Precache(void)
 
 void CSatchelCharge::BounceSound(void)
 {
-	EmitSoundScript( "SatchelCharge.Bounce" );
+	sound_modifier_t loudness;
+	if( m_flBounceVolume > 0.0f )
+		loudness.volumeScale = m_flBounceVolume;
+	EmitSoundScript( "SatchelCharge.Bounce", loudness );
 }

@@ -23,6 +23,7 @@
 #include "entity_templates.h"
 #include "func_break.h"
 #include "game.h"
+#include "material.h"
 
 LINK_ENTITY_TO_CLASS( grenade, CGrenade );
 
@@ -57,6 +58,7 @@ bool CGrenade :: BecomeBody( void )
 	pev->movetype = MOVETYPE_PHYSIC;
 	pev->solid = SOLID_NOT;	// hits of monsters are traced, see BodyHitsMonsters
 	m_vecLastOrigin = GetAbsOrigin();
+	m_vecFlight = GetAbsVelocity();
 	m_bBody = true;
 	return true;
 }
@@ -354,6 +356,35 @@ void CGrenade::WobbleThink( void )
 	SetNextThink( STEP );
 }
 
+bool CGrenade :: Impact( void )
+{
+	const Vector before = m_vecFlight;
+	m_vecFlight = GetAbsVelocity();
+	const float strength = ( before - m_vecFlight ).Length();
+	if( strength < 60.0f )
+		return false;
+
+	m_flBounceVolume = bound( 0.4f, strength / 160.0f, 3.0f );
+
+	// what was hit lies ahead of the old flight
+	TraceResult tr;
+	const Vector ahead = before.Normalize() * ( BallRadius() + 24.0f );
+	UTIL_TraceLine( GetAbsOrigin() - ahead * 0.5f, GetAbsOrigin() + ahead, ignore_monsters, edict(), &tr );
+	CBaseEntity *pHit = tr.flFraction < 1.0f ? CBaseEntity::Instance( tr.pHit ) : NULL;
+	if( pHit && ( pHit->pev->solid == SOLID_BSP || tr.pHit == INDEXENT( 0 )))
+	{
+		msurface_t *surf = TRACE_SURFACE( pHit->edict(), GetAbsOrigin() - ahead * 0.5f, GetAbsOrigin() + ahead );
+		const matdef_t *mat = surf ? COM_MatDefFromSurface( surf, tr.vecEndPos ) : NULL;
+		if( mat && mat->num_impact_sounds > 0 )
+		{
+			const float volume = mat->impact_volume * bound( 0.2f, strength / 500.0f, 1.0f );
+			UTIL_EmitAmbientSound( ENT( 0 ), tr.vecEndPos, mat->impact_sounds[RANDOM_LONG( 0, mat->num_impact_sounds - 1 )],
+				volume, mat->impact_attenuation, 0, 96 + RANDOM_LONG( 0, 15 ));
+		}
+	}
+	return true;
+}
+
 void CGrenade::BounceTouch( CBaseEntity *pOther )
 {
 	// don't hit the guy that launched this grenade
@@ -412,7 +443,7 @@ void CGrenade::BounceTouch( CBaseEntity *pOther )
 
 		pev->sequence = RANDOM_LONG( 1, 1 );
 	}
-	else if( !m_bBody || GetAbsVelocity().Length() > 60.0f )
+	else if( !m_bBody || Impact( ))
 	{
 		// play bounce sound, a body also reports every touch while rolling out
 		BounceSound();
@@ -461,7 +492,10 @@ void CGrenade::SlideTouch( CBaseEntity *pOther )
 
 void CGrenade :: BounceSound( void )
 {
-	EmitSoundScript( "HandGrenade.Bounce" );
+	sound_modifier_t loudness;
+	if( m_flBounceVolume > 0.0f )
+		loudness.volumeScale = m_flBounceVolume;
+	EmitSoundScript( "HandGrenade.Bounce", loudness );
 }
 
 void CGrenade :: TumbleThink( void )
@@ -478,6 +512,7 @@ void CGrenade :: TumbleThink( void )
 	if( m_bBody )
 	{
 		BrakeOnGround( 0.82f );
+		m_vecFlight = GetAbsVelocity();
 		BodyHitsMonsters();
 	}
 

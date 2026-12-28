@@ -77,5 +77,10 @@ public:
 
 	bool m_bBody;
 	Vector m_vecLastOrigin;	// monsters are traced from here
+	// how hard a body has hit something since the last call: false for rolling and resting,
+	// else the loudness of BounceSound is set and the material which was hit is heard
+	bool Impact( void );
+	Vector m_vecFlight;		// velocity of the body before the hit
+	float m_flBounceVolume;	// 0: as the script says
 	BOOL m_fRegisteredSound;// whether or not this grenade has issued its DANGER sound to the world sound list yet.
 };
