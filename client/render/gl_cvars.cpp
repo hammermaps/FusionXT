@@ -291,7 +291,7 @@ void R_InitializeConVars()
 	r_lighting_ambient = CVAR_GET_POINTER("r_lighting_ambient");
 	r_lightstyle_lerping = CVAR_GET_POINTER("cl_lightstyle_lerping");
 	r_lighting_extended = CVAR_GET_POINTER("r_lighting_extended");
-	r_draw_beams = CVAR_GET_POINTER("cl_draw_beams");
+	r_draw_beams = CVAR_GET_POINTER("r_drawbeams");
 	r_detailtextures = CVAR_GET_POINTER("r_detailtextures");
 	r_speeds = CVAR_GET_POINTER("r_speeds");
 	r_novis = CVAR_GET_POINTER("r_novis");
