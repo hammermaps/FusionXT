@@ -241,6 +241,13 @@ static std::vector<EHANDLE> g_launched;
 					"required": ["mins", "maxs"] },
 				"size_for_grapple": { "enum": ["no", "small", "medium", "large", "fixed"] },
 				"displayname": { "type": "string" },
+				"material": { "type": "string", "minLength": 1, "maxLength": 1 },
+				"autoprecache_sounds": { "type": "boolean" },
+				"autoprecache_soundscripts": { "type": "boolean" },
+				"pickup": { "type": "object", "properties": { "hud_sprite": { "type": "string" }, "suit_sentence": { "type": "string" },
+					"suit_sentence_interval": { "type": "number", "minimum": 0 } }, "additionalProperties": false },
+				"primary_weapon": { "type": "array", "items": { "type": "object", "properties": {
+					"weapons": { "type": "integer", "minimum": 0 }, "max_clip": { "type": "integer", "minimum": 0 } }, "additionalProperties": false } },
 				"field_of_view": { "type": ["number", "string"], "minimum": -1, "maximum": 1 },
 				"visuals": { "$ref": "#/definitions/replacements" },
 				"soundscripts": { "$ref": "#/definitions/replacements" },
