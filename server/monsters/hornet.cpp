@@ -27,6 +27,8 @@
 #include "entity_sounds.h"
 #include "visuals.h"
 
+static const visual_default_t VISUAL_HORNET = visual_default_t( "Hornet.Model" ).Model( "models/hornet.mdl" );
+
 
 int iHornetTrail;
 int iHornetPuff;
@@ -109,7 +111,7 @@ void CHornet :: Spawn( void )
 		m_flFlySpeed = HORNET_ORANGE_SPEED;
 	}
 
-	SET_MODEL(ENT( pev ), "models/hornet.mdl");
+	SET_MODEL(ENT( pev ), VisualModel( VISUAL_HORNET ));
 	UTIL_SetSize( pev, Vector( -4, -4, -4 ), Vector( 4, 4, 4 ) );
 
 	SetTouch( &CHornet::DieTouch );
@@ -137,7 +139,7 @@ void CHornet :: Precache()
 {
 	for( const visual_default_t *visual : { &VISUAL_TRAIL, &VISUAL_TRAIL_ALT, &VISUAL_PUFF } )
 		PrecacheVisual( *visual );
-	PRECACHE_MODEL("models/hornet.mdl");
+	PrecacheVisual( VISUAL_HORNET );
 
 	iHornetPuff = PRECACHE_MODEL( "sprites/muz1.spr" );
 	iHornetTrail = PRECACHE_MODEL("sprites/laserbeam.spr");

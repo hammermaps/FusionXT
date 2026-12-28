@@ -23,7 +23,11 @@
 #include "entity_templates.h"
 #include "func_break.h"
 #include "game.h"
+#include "visuals.h"
 #include "material.h"
+
+static const visual_default_t VISUAL_AR_GRENADE = visual_default_t( "ARGrenade.Model" ).Model( "models/grenade.mdl" );
+static const visual_default_t VISUAL_HAND_GRENADE = visual_default_t( "HandGrenade.Model" ).Model( "models/w_grenade.mdl" );
 
 LINK_ENTITY_TO_CLASS( grenade, CGrenade );
 
@@ -554,7 +558,7 @@ void CGrenade:: Spawn( void )
 	
 	pev->solid = SOLID_BBOX;
 
-	SET_MODEL(ENT(pev), "models/grenade.mdl");
+	SET_MODEL(ENT(pev), VisualModel( VISUAL_AR_GRENADE ));
 	UTIL_SetSize(pev, Vector( 0, 0, 0), Vector(0, 0, 0));
 
 	pev->dmg = 100;
@@ -621,7 +625,7 @@ CGrenade * CGrenade:: ShootTimed( entvars_t *pevOwner, Vector vecStart, Vector v
 	pGrenade->pev->gravity = 0.5;
 	pGrenade->pev->friction = 0.8;
 
-	SET_MODEL( pGrenade->edict(), "models/w_grenade.mdl" );
+	SET_MODEL( pGrenade->edict(), pGrenade->VisualModel( VISUAL_HAND_GRENADE ));
 	pGrenade->pev->dmg = gSkillData.plrDmgHandGrenade;
 
 	// one which is only dropped at once stays as it was

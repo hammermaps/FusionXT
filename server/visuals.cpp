@@ -105,6 +105,11 @@ const visual_t *CBaseEntity::GetVisual( const visual_default_t &standard )
 	return g_visuals.Define( standard.name, standard.visual );
 }
 
+const char *CBaseEntity::VisualModel( const visual_default_t &standard )
+{
+	return STRING( ALLOC_STRING( GetVisual( standard )->model.c_str( )));
+}
+
 float Visual_Pick( const visual_range_t &range )
 {
 	return range.min == range.max ? range.min : RANDOM_FLOAT( range.min, range.max );

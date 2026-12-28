@@ -46,6 +46,11 @@ The console command `dump_visuals [beginning of the name]` shows all visuals of 
 | `SuitRecharge.Glass`, `.Beam` | `item_recharge` |
 | `NuclearBomb.Timer`, `.Button` | `item_nuclearbomb` |
 | `Op4Mortar.Trail` | `mortar_shell` |
+| `HandGrenade.Model`, `ARGrenade.Model` | thrown grenade and grenade of the launcher |
+| `Hornet.Model` | `hornet` |
+| `Nail.Model` | `nail` |
+| `Apache.RocketModel` | `hvr_rocket` |
+| `AlienGrunt.MuzzleFlash` | `monster_alien_grunt`: flash of the hornet gun |
 | `Gonome.Guts` | `gonomeguts` |
 | `AlienFlyer.GroundFire` | `monster_alienflyer`, the flames which its beam leaves |
 | `Pitdrone.Spike`, `.SpikeTrail` | `pitdronespike` |

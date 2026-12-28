@@ -19,7 +19,11 @@
 #include	"agrunt.h"
 #include "entity_sounds.h"
 #include "scripted_sequence.h"
+#include "visuals.h"
 #include "entity_templates.h"
+
+static const visual_default_t VISUAL_MUZZLE_FLASH = visual_default_t( "AlienGrunt.MuzzleFlash" ).Model( "sprites/muz4.spr" )
+	.RenderMode( kRenderTransAdd ).Alpha( 128 ).Scale( 0.6f );
 
 LINK_ENTITY_TO_CLASS( monster_alien_grunt, CAGrunt );
 
@@ -315,14 +319,15 @@ void CAGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			GetAttachment( 0, vecArmPos, vecArmDir );
 
 			vecArmPos = vecArmPos + vecDirToEnemy * 32;
+			const visual_t *flash = GetVisual( VISUAL_MUZZLE_FLASH );
 			MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecArmPos );
 				WRITE_BYTE( TE_SPRITE );
 				WRITE_COORD( vecArmPos.x );	// pos
 				WRITE_COORD( vecArmPos.y );	
 				WRITE_COORD( vecArmPos.z );	
-				WRITE_SHORT( iAgruntMuzzleFlash );		// model
-				WRITE_BYTE( 6 );				// size * 10
-				WRITE_BYTE( 128 );			// brightness
+				WRITE_SHORT( MODEL_INDEX( VisualModel( VISUAL_MUZZLE_FLASH )));		// model
+				WRITE_BYTE( (int)( Visual_Pick( flash->scale ) * 10.0f ));
+				WRITE_BYTE( (int)Visual_Pick( flash->alpha ));
 			MESSAGE_END();
 
 			CBaseEntity *pHornet = CBaseEntity::Create( "hornet", vecArmPos, UTIL_VecToAngles( vecDirToEnemy ), edict() );
@@ -467,7 +472,7 @@ void CAGrunt :: Precache()
 
 	PRECACHE_SOUND( "hassault/hw_shoot1.wav" );
 
-	iAgruntMuzzleFlash = PRECACHE_MODEL( "sprites/muz4.spr" );
+	PrecacheVisual( VISUAL_MUZZLE_FLASH );
 
 	UTIL_PrecacheOther( "hornet" );
 

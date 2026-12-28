@@ -21,7 +21,10 @@
 #include "monsters.h"
 #include "weapons.h"
 #include "entity_sounds.h"
+#include "visuals.h"
 #include "skill_values.h"
+
+static const visual_default_t VISUAL_NAIL = visual_default_t( "Nail.Model" ).Model( "models/nail.mdl" );
 
 static const sound_script_default_t SOUND_NAIL_BODY = { "Nail.HitBody", CHAN_BODY, { "weapons/xbow_hitbod1.wav", "weapons/xbow_hitbod2.wav" }, { 105, 110 } };
 static const sound_script_default_t SOUND_NAIL_WALL = { "Nail.HitWall", CHAN_BODY, { "weapons/ric1.wav", "weapons/ric2.wav", "weapons/ric3.wav", "weapons/ric4.wav", "weapons/ric5.wav" } };
@@ -45,7 +48,7 @@ END_DATADESC()
 
 void CNail::Precache( void )
 {
-	PRECACHE_MODEL( "models/nail.mdl" );
+	PrecacheVisual( VISUAL_NAIL );
 	PrecacheSoundScript( "Nail.HitBody", SOUND_NAIL_BODY );
 	PrecacheSoundScript( "Nail.HitWall", SOUND_NAIL_WALL );
 }
@@ -55,7 +58,7 @@ void CNail::Spawn( void )
 	Precache();
 	pev->movetype = MOVETYPE_FLYMISSILE;
 	pev->solid = SOLID_BBOX;
-	SET_MODEL( edict(), "models/nail.mdl" );
+	SET_MODEL( edict(), VisualModel( VISUAL_NAIL ));
 	UTIL_SetSize( pev, g_vecZero, g_vecZero );
 	SetTouch( &CNail::NailTouch );
 }

@@ -46,7 +46,6 @@ enum
 	TASK_AGRUNT_GET_PATH_TO_ENEMY_CORPSE,
 };
 
-int iAgruntMuzzleFlash;
 
 //=========================================================
 // Monster's Anim Events Go Here

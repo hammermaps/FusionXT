@@ -18,6 +18,8 @@
 #include "visuals.h"
 #include "entity_templates.h"
 
+static const visual_default_t VISUAL_ROCKET = visual_default_t( "Apache.RocketModel" ).Model( "models/HVR.mdl" );
+
 static const visual_default_t VISUAL_TRAIL = visual_default_t( "Apache.RocketTrail" ).Model( "sprites/smoke.spr" )
 	.Color( 224, 224, 255 ).Alpha( 255 ).Beam( 5, 0 ).Life( 1.5f );
 
@@ -39,7 +41,7 @@ void CApacheHVR :: Spawn( void )
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid = SOLID_BBOX;
 
-	SET_MODEL(ENT(pev), "models/HVR.mdl");
+	SET_MODEL(ENT(pev), VisualModel( VISUAL_ROCKET ));
 	UTIL_SetSize(pev, Vector( 0, 0, 0), Vector(0, 0, 0));
 	RelinkEntity( TRUE );
 
@@ -59,7 +61,7 @@ void CApacheHVR :: Spawn( void )
 void CApacheHVR :: Precache( void )
 {
 	PrecacheVisual( VISUAL_TRAIL );
-	PRECACHE_MODEL("models/HVR.mdl");
+	PrecacheVisual( VISUAL_ROCKET );
 	m_iTrail = PRECACHE_MODEL("sprites/smoke.spr");
 
 	PrecacheSoundScript( SOUND_RPG );

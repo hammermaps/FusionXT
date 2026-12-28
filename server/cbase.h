@@ -550,6 +550,7 @@ public:
 	// named looks, see visuals.h
 	static void PrecacheVisual( const visual_default_t &standard );
 	const visual_t *GetVisual( const visual_default_t &standard );
+	const char *VisualModel( const visual_default_t &standard );	// its model, for SET_MODEL
 	// templates/entities.json, see entity_templates.h
 	float GetSkillValue( const char *name ) const;	// "skill" of the template, else that of the game
 	virtual bool TemplateIsForChildren( void ) const { return false; }	// the key "ent_template" is meant for what it creates
