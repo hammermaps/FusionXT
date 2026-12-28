@@ -33,6 +33,7 @@ private:
 
 	float	m_flDensity = 0.5f, m_flSpeed = 0.0f, m_flSize = 1.0f;
 	float	m_flActivated = 0.0f;
+	BOOL	m_fIndoors = FALSE;	// below roofs as well
 };
 
 LINK_ENTITY_TO_CLASS( env_airdust, CEnvAirDust );
@@ -42,6 +43,7 @@ BEGIN_DATADESC( CEnvAirDust )
 	DEFINE_KEYFIELD( m_flSpeed, FIELD_FLOAT, "windspeed" ),
 	DEFINE_KEYFIELD( m_flSize, FIELD_FLOAT, "motesize" ),
 	DEFINE_FIELD( m_flActivated, FIELD_TIME ),
+	DEFINE_KEYFIELD( m_fIndoors, FIELD_BOOLEAN, "indoors" ),
 END_DATADESC()
 
 void CEnvAirDust::KeyValue( KeyValueData *pkvd )
@@ -53,6 +55,8 @@ void CEnvAirDust::KeyValue( KeyValueData *pkvd )
 		m_flDensity = bound( 0.0f, value, 1.0f );
 	else if( FStrEq( pkvd->szKeyName, "windspeed" ))
 		m_flSpeed = bound( 0.0f, value, 1000.0f );
+	else if( FStrEq( pkvd->szKeyName, "indoors" ))
+		m_fIndoors = value != 0.0f;
 	else if( FStrEq( pkvd->szKeyName, "motesize" ))
 		m_flSize = value > 0.0f ? bound( 0.2f, value, 5.0f ) : 1.0f;
 	else
@@ -123,5 +127,6 @@ void CEnvAirDust::Send( CBaseEntity *pPlayer )
 		WRITE_SHORT( (int)( cosf( yaw ) * speed ));
 		WRITE_SHORT( (int)( sinf( yaw ) * speed ));
 		WRITE_BYTE( pNewest ? (int)( pNewest->m_flSize * 50.0f ) : 50 );
+		WRITE_BYTE( pNewest ? pNewest->m_fIndoors : 0 );
 	MESSAGE_END();
 }

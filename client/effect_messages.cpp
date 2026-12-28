@@ -517,6 +517,7 @@ static int __MsgFunc_AirDust( const char *pszName, int iSize, void *pbuf )
 		dust.windX = READ_SHORT();
 		dust.windY = READ_SHORT();
 		dust.size = READ_BYTE() / 50.0f;
+		dust.indoors = READ_BYTE() != 0;
 	END_READ();
 	RendererAPI().SetAirDust( dust );
 	return 1;

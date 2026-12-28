@@ -680,7 +680,7 @@ void R_DrawAirDust( void )
 		{
 			{ layers[i].width, layers[i].height, layers[i].alpha, 2.0f * tanf( DEG2RAD( RI->view.fov_y * 0.5f )) / Q_max( glState.height, 1 ) },
 			{ float( fmod( g_dust.offset[0], layers[i].width )), float( fmod( g_dust.offset[1], layers[i].width )), g_dust.time, float( i ) },
-			{ g_dust.params.windX * wind, g_dust.params.windY * wind, g_dust.params.size, 0.0f },
+			{ g_dust.params.windX * wind, g_dust.params.windY * wind, g_dust.params.size, g_dust.params.indoors ? 1.0f : 0.0f },
 			{ g_dust.params.color.x, g_dust.params.color.y, g_dust.params.color.z, 0.0f },
 			{ 0.0f, 0.0f, float( g_num_lamps ), 0.0f },
 		};

@@ -2204,6 +2204,11 @@
 	density(string) : "Density 0 - 1" : "0.5"
 	windspeed(integer) : "Speed of the wind (units per second), 0 = stays in place" : 0
 	motesize(string) : "Size of the motes" : "1"
+	indoors(choices) : "Below roofs" : 0 =
+	[
+		0 : "No, outside only"
+		1 : "Yes"
+	]
 	rendercolor(color255) : "Colour (0 0 0 = sand)" : "0 0 0"
 	spawnflags(flags) =
 	[

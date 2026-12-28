@@ -161,7 +161,7 @@ void LinkUserMessages()
 	gmsgPressure = REG_USER_MSG("Pressure", -1);
 	gmsgEnergyWave = REG_USER_MSG("EnergyWave", -1);
 	gmsgLightning = REG_USER_MSG("Lightning", -1);
-	gmsgAirDust = REG_USER_MSG("AirDust", 9);
+	gmsgAirDust = REG_USER_MSG("AirDust", 10);
 }
 void UTIL_EnergyWave( const energywave_params_t &wave )
 {

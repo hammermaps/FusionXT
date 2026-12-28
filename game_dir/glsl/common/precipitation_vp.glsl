@@ -176,7 +176,7 @@ void main( void )
 	}
 #elif defined( PRECIP_DUST )
 	// specks which hang in the air and drift a little to and fro. The second layer is what the wind
-	// carries, it is only seen where the sky is open
+	// carries close to the ground
 	bool carried = u_PrecipParams[1].w > 0.5;
 	position = attr_Position.xyz * size;
 	// whole turns in the period, so that nothing jumps
@@ -194,11 +194,13 @@ void main( void )
 	vec2 border = abs( toMote.xy ) / size.xy;
 	alpha *= 1.0 - smoothstep( 0.3, 0.5, max( max( border.x, border.y ), abs( toMote.z ) / size.z ));
 	alpha *= smoothstep( 14.0, 70.0, dist );
+	// dust belongs outside: none below a roof, so none in buildings, passages and caves,
+	// unless the map wants it there too (env_airdust indoors)
+	float ground = LandingHeight( position.xy );
+	if( position.z < ground && ( carried || u_PrecipParams[2].w < 0.5 ))
+		return;
 	if( carried )
 	{
-		float ground = LandingHeight( position.xy );
-		if( position.z < ground )
-			return;
 		// sand stays close to the ground and comes in clouds
 		alpha *= 1.0 - smoothstep( 40.0, 320.0, position.z - ground ) * 0.85;
 		float cloud = sin(( position.x - u_PrecipParams[1].x ) * 0.0145 ) * sin(( position.y - u_PrecipParams[1].y ) * 0.0113 + 1.7 );

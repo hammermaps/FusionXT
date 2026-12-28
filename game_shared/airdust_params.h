@@ -13,4 +13,5 @@ struct airdust_params_t
 	Vector	color = Vector( 0.7f, 0.58f, 0.45f );	// 0 - 1
 	float	windX = 0.0f, windY = 0.0f;	// units per second
 	float	size = 1.0f;		// of the motes
+	bool	indoors = false;	// seen below roofs as well
 };
