@@ -37,7 +37,7 @@ struct water_blast_t
 	int	rings = 3;
 	float	wave_radius = 420.0f;	// of the pressure wave
 	int	jets = 18;		// spikes of water thrown to all sides
-	float	dome_radius = 140.0f;	// blue dome of water over a shallow explosion
+	float	dome_radius = 110.0f;	// blue dome of water over a shallow explosion
 	float	dome_time = 0.8f;
 };
 

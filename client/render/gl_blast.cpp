@@ -331,6 +331,10 @@ static float Random( const blast_t &blast, int number )
 	return value - floorf( value );
 }
 
+// how high the eye is over the water of the blast being drawn, 0: nothing to do
+static float g_blast_over_water = 0.0f;
+static float g_blast_water_surface = 0.0f;
+
 static void AddPoints( const Vector (&points)[4], int shape, float age, float seed, float soft, const Vector4D &color, int rendermode )
 {
 	particle_quad_t quad;
@@ -350,6 +354,11 @@ static void AddPoints( const Vector (&points)[4], int shape, float age, float se
 	CTransEntry entry;
 	entry.SetRenderParticle( quad, color, tr.whiteTexture, rendermode );
 	entry.ComputeViewDistance( absmin, absmax );
+	// The water is drawn as a transparent surface whose nearest point is closer than what stands on it,
+	// it would paint over that. Sorted behind it, in the same order among each other.
+	const float eye = g_blast_over_water * g_blast_over_water;
+	if( eye > 0.0f && absmax.z > g_blast_water_surface )
+		entry.m_flViewDist = 0.99f * eye * entry.m_flViewDist / ( entry.m_flViewDist + eye );
 	RI->frame.trans_list.AddToTail( entry );
 }
 
@@ -407,7 +416,7 @@ static void AddBubble( const Vector &origin, float radius, float alpha, const Ve
 // half a ball of water: clear in the middle of the view, blue towards its rim
 static void AddWaterDome( const Vector &center, float radius, float height, float alpha, const Vector &light )
 {
-	constexpr int SLICES = 24, RINGS = 6;
+	constexpr int SLICES = 36, RINGS = 12;
 	const bool inside = ( GetVieworg() - center ).Length() < radius;
 	const Vector color( 0.08f + 0.15f * light.x, 0.42f + 0.2f * light.y, 0.9f + 0.1f * light.z );
 	const auto point = [&]( int slice, int ring )
@@ -428,7 +437,7 @@ static void AddWaterDome( const Vector &center, float radius, float height, floa
 			const float rim = 1.0f - fabs( DotProduct( normal.Normalize(), ( GetVieworg() - middle ).Normalize( )));
 			if( inside )
 				std::swap( points[1], points[3] );
-			AddPoints( points, PARTICLE_PLAIN, 0.0f, 0.0f, 4.0f, Vector4D( color.x, color.y, color.z, ( 0.3f + 0.6f * rim * rim ) * alpha ), kRenderTransTexture );
+			AddPoints( points, PARTICLE_PLAIN, 0.0f, 0.0f, 4.0f, Vector4D( color.x, color.y, color.z, ( 0.09f + 0.5f * rim * rim ) * alpha ), kRenderTransTexture );
 		}
 	}
 }
@@ -441,6 +450,8 @@ static void AddWaterBlast( const blast_t &blast, float age )
 	const float size = 0.7f * sqrtf( blast.size ) * wanted;
 	const float ceiling = blast.open ? blast.surface - 4.0f : blast.origin.z + 4096.0f;
 	const Vector dynamic = R_ParticleDynamicLight( blast.origin );
+	g_blast_water_surface = blast.surface - 2.0f;
+	g_blast_over_water = blast.open ? Q_max( GetVieworg().z - blast.surface, 0.0f ) : 0.0f;
 	const Vector light( Q_min( blast.light.x + dynamic.x, 0.9f ), Q_min( blast.light.y + dynamic.y, 0.9f ), Q_min( blast.light.z + dynamic.z, 0.9f ));
 
 	if( age < 0.1f && CVAR_TO_BOOL( r_blast_flash ))
@@ -532,7 +543,7 @@ static void AddWaterBlast( const blast_t &blast, float age )
 	{
 		const float part = t / set.dome_time;
 		const float radius = set.dome_radius * size * ( 0.35f + 0.65f * sqrtf( part ));
-		const float height = radius * ( 0.25f + 0.6f * sinf( part * M_PI ));
+		const float height = radius * ( 0.8f + 0.2f * sinf( part * M_PI ));	// round, a little taller in the middle of its life
 		AddWaterDome( top, radius, height, power * ( 1.0f - part * part ), light );
 	}
 
@@ -630,6 +641,7 @@ void Blast_AddToDrawList( void )
 		if( blast.water )
 		{
 			AddWaterBlast( blast, age );
+			g_blast_over_water = 0.0f;
 			continue;
 		}
 		// big ones grow slower than their sprite

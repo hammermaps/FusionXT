@@ -3,7 +3,7 @@
 		"gas_radius": 95, "gas_time": 1.1, "pulses": 3,
 		"bubbles": 120, "bubble_size": 8, "silt": 14,
 		"fountain_depth": 220, "fountain_speed": 680, "column": 36, "spray": 320, "rings": 3,
-		"wave_radius": 420, "jets": 18, "dome_radius": 140, "dome_time": 0.8
+		"wave_radius": 420, "jets": 18, "dome_radius": 110, "dome_time": 0.8
 	},
 	"entities": {
 		"sprites/zerogxplode.spr": { "radius": 320, "brightness": 6.2, "shadows": true, "blast": true },
