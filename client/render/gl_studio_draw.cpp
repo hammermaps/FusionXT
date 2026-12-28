@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.       
 */
 
+#include "profiler.h"
 #include "gl_common.h"
 #include "gl_local.h"
 #include "world_scene.h"
@@ -1228,6 +1229,7 @@ StudioSetupBones
 */
 void CStudioModelRenderer :: StudioSetupBones( void )
 {
+	ZoneScoped;
 	float		adj[MAXSTUDIOCONTROLLERS];
 	cl_entity_t	*e = RI->currententity;	// for more readability
 	CIKContext	*pIK = NULL;
@@ -2352,6 +2354,7 @@ do culling, compute bones, add meshes to list
 */
 void CStudioModelRenderer :: AddStudioModelToDrawList( cl_entity_t *e, bool update )
 {
+	ZoneScoped;
 	if( !StudioSetEntity( e ))
 		return;
 
