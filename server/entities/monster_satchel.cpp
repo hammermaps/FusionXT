@@ -15,6 +15,7 @@
 
 #include "monster_satchel.h"
 #include "entity_sounds.h"
+#include "game.h"
 
 LINK_ENTITY_TO_CLASS(monster_satchel, CSatchelCharge);
 
@@ -22,6 +23,7 @@ static const sound_script_default_t SOUND_BOUNCE = { "SatchelCharge.Bounce", CHA
 	{ "weapons/g_bounce1.wav", "weapons/g_bounce2.wav", "weapons/g_bounce3.wav" } };
 
 BEGIN_DATADESC(CSatchelCharge)
+	DEFINE_FIELD(m_bTriedBody, FIELD_BOOLEAN),
 	DEFINE_FUNCTION(SatchelThink),
 	DEFINE_FUNCTION(SatchelSlide),
 END_DATADESC()
@@ -90,6 +92,27 @@ void CSatchelCharge::SatchelSlide(CBaseEntity *pOther)
 	StudioFrameAdvance();
 }
 
+// lies flat where it comes down and swims, unlike the toss of the engine
+void CSatchelCharge::BecomeSatchelBody(void)
+{
+	m_bTriedBody = true;
+	if (g_physics_grenades.value <= 0.0f || !WorldPhysic->Initialized() || UTIL_PointContents(GetAbsOrigin()) == CONTENTS_SOLID)
+		return;
+
+	const Vector degrees = GetLocalAvelocity();
+	SetLocalAvelocity(degrees * (M_PI / 180.0f));	// PhysX uses radians
+	if (!WorldPhysic->CreateBodyFromEntity(this))
+	{
+		SetLocalAvelocity(degrees);
+		return;
+	}
+
+	WorldPhysic->MakeDebris(this, true);
+	pev->movetype = MOVETYPE_PHYSIC;
+	pev->solid = SOLID_NOT;
+	m_bBody = true;
+}
+
 void CSatchelCharge::SatchelThink(void)
 {
 	StudioFrameAdvance();
@@ -100,6 +123,12 @@ void CSatchelCharge::SatchelThink(void)
 		UTIL_Remove(this);
 		return;
 	}
+
+	// whoever threw it has set the velocity by now
+	if (!m_bTriedBody)
+		BecomeSatchelBody();
+	if (m_bBody)
+		return;	// PhysX moves it, also in water
 
 	if (pev->waterlevel == 3)
 	{

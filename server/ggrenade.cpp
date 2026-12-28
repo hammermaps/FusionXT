@@ -130,7 +130,7 @@ int CGrenade :: Restore( CRestore &restore )
 	const int status = BaseClass::Restore( restore );
 
 	// the saved values would give a hull of the model
-	if( status && m_bBody )
+	if( status && m_bBody && HasBallBody( ))
 	{
 		WorldPhysic->RemoveBody( edict( ));
 		m_iActorType = ACTOR_INVALID;

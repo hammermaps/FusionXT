@@ -1361,7 +1361,7 @@ void *CPhysicPhysX :: CreateSphereBody( CBaseEntity *pObject, float radius, floa
 }
 
 // Turns a body into debris that disturbs nobody and settles soon
-void CPhysicPhysX :: MakeDebris( CBaseEntity *pEntity )
+void CPhysicPhysX :: MakeDebris( CBaseEntity *pEntity, bool projectile )
 {
 	PxActor *pActor = ActorFromEntity( pEntity );
 	PxRigidDynamic *pBody = pActor ? pActor->is<PxRigidDynamic>() : nullptr;
@@ -1371,6 +1371,7 @@ void CPhysicPhysX :: MakeDebris( CBaseEntity *pEntity )
 
 	CollisionFilterData filterData;
 	filterData.SetDebrisFlag( true );
+	filterData.SetProjectileFlag( projectile );
 	pShape->setSimulationFilterData( filterData.ToNativeType( ));
 	m_pScene->resetFiltering( *pBody );
 	pBody->setMaxDepenetrationVelocity( 100.0f );	// it may appear in something
@@ -2515,7 +2516,19 @@ void CPhysicPhysX::ApplyProjectileForces()
 		const float gravity = pev.gravity != 0.0f ? pev.gravity : 1.0f;
 		PxVec3 acceleration = m_pScene->getGravity() * ( gravity - 1.0f );
 		if( pev.waterlevel > 0 )
+		{
 			acceleration -= pBody->getLinearVelocity() * 6.9f;	// half the speed after a tenth of a second
+
+			CBaseEntity *pEntity = CBaseEntity::Instance( reinterpret_cast<edict_t*>( pBody->userData ));
+			if( pEntity && pEntity->FloatsOnWater( ))
+			{
+				// carry the weight, and push up as soon as more than the bottom is under water
+				acceleration -= m_pScene->getGravity() * gravity;
+				if( pev.waterlevel > 1 )
+					acceleration.z += 250.0f;
+				else acceleration.z -= 100.0f;
+			}
+		}
 		pBody->addForce( acceleration, PxForceMode::eACCELERATION );
 	}
 }

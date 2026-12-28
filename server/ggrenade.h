@@ -61,6 +61,7 @@ public:
 	void LeaveBody( void );
 	void BodyHitsMonsters( void );
 	void BrakeOnGround( void );
+	virtual bool HasBallBody( void ) const { return true; }
 	virtual int Restore( CRestore &restore );
 
 	DECLARE_DATADESC();

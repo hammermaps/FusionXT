@@ -419,6 +419,7 @@ public:
 	// still realize that they are teammates. (overridden for monsters that form groups)
 	virtual int Classify ( void ) { return CLASS_NONE; };
 	virtual void DeathNotice ( entvars_t *pevChild ) { } // monster maker children use this to tell the monster maker that they have died.
+	virtual bool FloatsOnWater( void ) { return false; }	// a PhysX body which swims
 	virtual BOOL IsRigidBody( void ) { return (m_iActorType == ACTOR_DYNAMIC); } 
 	// lying things which tumble and can be pushed, see BecomePhysicsItem()
 	virtual bool WantsPhysicsBody( void ) { return false; }
