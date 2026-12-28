@@ -52,6 +52,9 @@ void CEnvMirror::Spawn( void )
 	SET_MODEL( edict(), GetModel( ));
 	RelinkEntity( TRUE );
 
+	// without both keys the plate would be invisible while off
+	if( !pev->rendermode && !pev->renderamt )
+		pev->renderamt = 255;
 	m_iRenderMode = pev->rendermode ? pev->rendermode : kRenderTransTexture;
 	SetActive( true );
 }
