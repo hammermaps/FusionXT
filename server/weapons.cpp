@@ -27,6 +27,7 @@
 #include "player.h"
 #include "monsters.h"
 #include "weapons.h"
+#include "safe_string.h"
 #include "game_features.h"
 #include "weapon_templates.h"
 #include "entity_templates.h"
@@ -163,10 +164,58 @@ const char *DamageDecal( CBaseEntity *pEntity, int bitsDamageType )
 	return pEntity->DamageDecal( bitsDamageType );
 }
 
+// particle effects of a hit: sparks, splinters, dust ...
+static void ImpactEffects( const Vector &pos, const Vector &normal, const char *names )
+{
+	if( !names[0] )
+		return;
+
+	MESSAGE_BEGIN( MSG_PVS, gmsgImpact, pos );
+		WRITE_COORD( pos.x );
+		WRITE_COORD( pos.y );
+		WRITE_COORD( pos.z );
+		for( int i = 0; i < 3; i++ )
+			WRITE_BYTE( (int)(( normal[i] + 1.0f ) * 127.0f ));
+		WRITE_STRING( names );
+	MESSAGE_END();
+}
+
+static void ImpactEffects( const TraceResult *pTrace, const matdef_t *material )
+{
+	char names[128] = "";
+	for( int i = 0; i < MAX_MAT_SOUNDS && material->impact_parts[i]; i++ )
+	{
+		Str_Append( names, material->impact_parts[i] );
+		Str_Append( names, " " );
+	}
+	ImpactEffects( pTrace->vecEndPos, pTrace->vecPlaneNormal, names );
+}
+
+// a shot from the air into water throws it up where it goes in
+static void WaterImpact( const Vector &from, const Vector &to )
+{
+	if( UTIL_PointContents( from ) == CONTENTS_WATER || UTIL_PointContents( to ) != CONTENTS_WATER )
+		return;
+
+	Vector dry = from, wet = to;
+	for( int i = 0; i < 12; i++ )
+	{
+		const Vector middle = ( dry + wet ) * 0.5f;
+		( UTIL_PointContents( middle ) == CONTENTS_WATER ? wet : dry ) = middle;
+	}
+	ImpactEffects( dry, Vector( 0.0f, 0.0f, 1.0f ), "water_spray water_mist" );
+
+	static const char *sounds[] = { "player/pl_slosh1.wav", "player/pl_slosh2.wav", "player/pl_slosh3.wav", "player/pl_slosh4.wav" };
+	UTIL_EmitAmbientSound( ENT( 0 ), dry, sounds[RANDOM_LONG( 0, 3 )], 0.8f, ATTN_NORM, 0, 110 + RANDOM_LONG( 0, 20 ));
+}
+
 void DecalGunshot( TraceResult *pTrace, int iBulletType, const vec3_t &origin, const vec3_t &vecEnd)
 {
 	if (!UTIL_IsValidEntity(pTrace->pHit))
 		return;
+
+	if( iBulletType != BULLET_PLAYER_CROWBAR )
+		WaterImpact( origin, pTrace->vecEndPos );
 
 	CBaseEntity *pTarget = CBaseEntity::Instance(pTrace->pHit);
 	matdef_t *pMaterial = nullptr;
@@ -179,6 +228,7 @@ void DecalGunshot( TraceResult *pTrace, int iBulletType, const vec3_t &origin, c
 		pMaterial = COM_MatDefFromSurface(surf, pTrace->vecEndPos);
 		if (pMaterial) {
 			UTIL_TraceCustomDecal(pTrace, pMaterial->impact_decal, RANDOM_FLOAT(0.0f, 360.0f));
+			ImpactEffects( pTrace, pMaterial );
 		}
 	}
 	else if (characterEntity)
@@ -214,6 +264,7 @@ void DecalGunshot( TraceResult *pTrace, int iBulletType, const vec3_t &origin, c
 			pMaterial = mat ? mat->effects : nullptr;
 			if (pMaterial) {
 				UTIL_StudioDecalTrace(pTrace, pMaterial->impact_decal);
+				ImpactEffects( pTrace, pMaterial );
 			}
 		}
 	}

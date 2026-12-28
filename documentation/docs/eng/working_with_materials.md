@@ -22,7 +22,7 @@ This file lists all physical materials. Each entry connects a surface type to so
 "default"
 {
     "impact_decal"    "shot"
-    "impact_parts"    "test_impact" "test_smoke"
+    "impact_parts"    "test_impact" "test_smoke" "concrete_chips"
     "impact_sound"    "debris/concrete1.wav" "debris/concrete2.wav" "debris/concrete3.wav" "debris/concrete4.wav"
     "step_sound"      "materials/pstep_1.wav" "materials/pstep_2.wav" "materials/pstep_3.wav"
 }
@@ -68,6 +68,23 @@ All values of a property must be on the same line. You can add any number of cus
 Sounds that do not exist are skipped. If none of a list exists, the material keeps the sounds of its `base`, or takes those of `default`. That is why `snow` sounds like dirt until you add sounds for it: Half-Life has none.
 
 If no `"default"` block exists in the file, a built-in fallback with concrete sounds is used. Four materials are used by the game itself and have built-in values as well: `slosh` (shallow water), `wade` (deeper water), `ladder` and `flesh` (hits on characters).
+
+### Impact particles (`gfx/particles/effects.json`)
+
+The names in `impact_parts` are effects of this file. A bullet or a crowbar that hits the surface plays all of them.
+A shot from the air into water adds `water_spray` and `water_mist` and a splash sound.
+
+Each effect sets `count`, `texture`, `velocity`, `accel`, `color`, `alpha`, `radius`, `length`, their changes per
+second (`...Velocity`), `flags` (`Bounce`, `Stretch`, `Friction`, `Additive`, `Light`, `NotInWater`, `Underwater`,
+`Instant`) and `useNormal`. A range is written as `"a..b"`. Two more keys:
+
+| Key | What it does |
+|-----|--------------|
+| `normalSpeed` | Added speed away from the surface that was hit |
+| `light` | A short light: `[ red, green, blue, radius, seconds ]`, colours 0–1 |
+
+The path of a particle is `velocity * t + accel * 13.3 * t²` with the default gravity, so `accel` -30 falls about
+like a real object.
 
 ### Texture list (`sound/materials.json`)
 

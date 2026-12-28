@@ -79,6 +79,7 @@ typedef struct client_renderer_api_s
 	void	(*Lightning)( const struct lightning_params_t &params );
 	void	(*SetAirDust)( const struct airdust_params_t &params );
 	void	(*GunSmoke)( const Vector &pos, int count );
+	void	(*ParticleEffect)( const char *name, const Vector &pos, const Vector &normal );	// of gfx/particles/effects.json
 
 	// weather
 	void	(*SetupRain)( const rain_params_t &params );

@@ -1167,6 +1167,7 @@ void CreateDecal( const Vector &p, const Vector &n, float ang, const char *sz, i
 void UTIL_CreateAurora( cl_entity_t *ent, const char *file, int attachment, float lifetime = 0.0f );
 void UTIL_RemoveAurora( cl_entity_t *ent );
 void R_GunSmoke( const Vector &pos, int count );
+void R_ParticleEffect( const char *name, const Vector &pos, const Vector &normal );
 bool R_GetPostFxEnabled( void );
 void R_SetPostFxEnabled( bool enabled );
 struct ImDrawData;

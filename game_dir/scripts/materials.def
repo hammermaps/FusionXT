@@ -9,7 +9,7 @@
 {
 	"type"	"C"
 	"impact_decal"	"shot"
-	"impact_parts"	"test_impact" "test_smoke"
+	"impact_parts"	"test_impact" "test_smoke" "concrete_chips"
 	"impact_sound"	"debris/concrete1.wav" "debris/concrete2.wav" "debris/concrete3.wav" "debris/concrete4.wav"
 	"step_sound"	"materials/pstep_1.wav" "materials/pstep_2.wav" "materials/pstep_3.wav" "materials/pstep_4.wav" "materials/pstep_5.wav" "materials/pstep_6.wav"
 }

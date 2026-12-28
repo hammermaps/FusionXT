@@ -93,6 +93,11 @@ public:
 	RandomRange	bounce;
 	RandomRange	frame;
 	RandomRange	count;		// particle count
+	RandomRange	normalSpeed;	// added speed away from the surface
+
+	Vector		lightColor;	// a short light at the effect, none with radius 0
+	float		lightRadius;
+	float		lightTime;
 
 	int		normal;		// how to use normal
 	int		flags;		// particle flags
@@ -140,5 +145,6 @@ public:
 };
 
 extern CQuakePartSystem	g_pParticles;
+void R_ParticleEffect( const char *name, const Vector &pos, const Vector &normal );
 
 #endif//GL_RPART_H

@@ -376,6 +376,8 @@ void CQuakePartSystem :: ParsePartInfos( const char *filename )
 					"length": { "$ref": "#/definitions/value" }, "lengthVelocity": { "$ref": "#/definitions/value" },
 					"rotation": { "$ref": "#/definitions/value" }, "bounceFactor": { "$ref": "#/definitions/value" },
 					"frame": { "$ref": "#/definitions/value" }, "count": { "$ref": "#/definitions/value" },
+					"normalSpeed": { "$ref": "#/definitions/value" },
+					"light": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number" } },
 					"flags": { "type": "array", "items": { "type": "string" } },
 					"useNormal": { "enum": [ "ignore", "ofs", "dir", "ofs+dir", "dir+ofs" ] }
 				},
@@ -450,6 +452,21 @@ void CQuakePartSystem :: CreateEffect( const char *name, const Vector &origin, c
 
 	int count = bound( 1, pInfo->count.Random(), 1024 ); // don't alloc too many particles
 
+	// the pellets of one shot share their light
+	static Vector lastLight;
+	static float lastLightTime;
+
+	if( pInfo->lightRadius > 0.0f && ( fabs( tr.time - lastLightTime ) > 0.02f || ( origin - lastLight ).Length() > 64.0f ))
+	{
+		lastLight = origin;
+		lastLightTime = tr.time;
+
+		CDynLight *light = CL_AllocDlight( 0 );
+		R_SetupLightParams( light, origin + normal * 8.0f, g_vecZero, pInfo->lightRadius, 0.0f, LIGHT_OMNI, DLF_SOFT | DLF_NOSHADOWS );
+		R_SetDlightColor( light, pInfo->lightColor );
+		R_SetDlightDie( light, GET_CLIENT_TIME() + pInfo->lightTime );
+	}
+
 	for( int i = 0; i < count; i++ )
 	{
 		if( pInfo->m_pSprite )
@@ -489,6 +506,8 @@ void CQuakePartSystem :: CreateEffect( const char *name, const Vector &origin, c
 			src.m_vecVelocity.y = pInfo->velocity[1].Random();
 			src.m_vecVelocity.z = pInfo->velocity[2].Random();
 		}
+
+		src.m_vecVelocity += normal * pInfo->normalSpeed.Random();
 
 		src.m_vecAccel.x = pInfo->accel[0].Random();
 		src.m_vecAccel.y = pInfo->accel[1].Random();
@@ -565,6 +584,7 @@ void CQuakePartSystem :: ParsePartInfo( CQuakePartInfo *info, const rapidjson::V
 		{ "length", &CQuakePartInfo::length }, { "lengthVelocity", &CQuakePartInfo::lengthVel },
 		{ "rotation", &CQuakePartInfo::rotation }, { "bounceFactor", &CQuakePartInfo::bounce },
 		{ "frame", &CQuakePartInfo::frame }, { "count", &CQuakePartInfo::count },
+		{ "normalSpeed", &CQuakePartInfo::normalSpeed },
 	};
 
 	for( const auto &property : effect.GetObject( ))
@@ -598,6 +618,12 @@ void CQuakePartSystem :: ParsePartInfo( CQuakePartInfo *info, const rapidjson::V
 			ReadRangeVector( value, info->color );
 		else if( !Q_stricmp( key, "colorVelocity" ))
 			ReadRangeVector( value, info->colorVel );
+		else if( !Q_stricmp( key, "light" ))
+		{
+			info->lightColor = Vector( value[0].GetFloat(), value[1].GetFloat(), value[2].GetFloat( ));
+			info->lightRadius = value[3].GetFloat();
+			info->lightTime = value[4].GetFloat();
+		}
 		else if( !Q_stricmp( key, "flags" ))
 			info->flags = ReadParticleFlags( value );
 		else if( !Q_stricmp( key, "useNormal" ))
@@ -660,7 +686,8 @@ void CQuakePartSystem :: Update( void )
 
 	GL_DepthMask( GL_FALSE );
 
-	float gravity = tr.frametime * tr.gravity;
+	// fixed share: the path of a particle must not depend on the frame rate (as at 60 pictures a second)
+	float gravity = tr.gravity / 60.0f;
 
 	for( pCur = m_pActiveParticles; pCur != NULL; pCur = pNext )
 	{
@@ -1031,4 +1058,9 @@ facade for the client code
 void R_GunSmoke( const Vector &pos, int count )
 {
 	g_pParticles.GunSmoke( pos, count );
+}
+
+void R_ParticleEffect( const char *name, const Vector &pos, const Vector &normal )
+{
+	g_pParticles.CreateEffect( name, pos, normal );
 }

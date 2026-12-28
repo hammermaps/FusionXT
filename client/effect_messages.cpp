@@ -317,6 +317,23 @@ static int __MsgFunc_Streaks( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+// a bullet hits a material: the particle effects of the material, names parted by spaces
+static int __MsgFunc_Impact( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+		const Vector origin = ReadCoords();
+		Vector normal;
+		for( int i = 0; i < 3; i++ )
+			normal[i] = READ_BYTE() / 127.0f - 1.0f;
+		char names[128];
+		Q_strncpy( names, READ_STRING(), sizeof( names ));
+	END_READ();
+
+	for( char *name = strtok( names, " " ); name; name = strtok( NULL, " " ))
+		RendererAPI().ParticleEffect( name, origin + normal, normal );
+	return 1;
+}
+
 static int __MsgFunc_Splash( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -684,6 +701,7 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( DLight );
 	HOOK_MESSAGE( Streaks );
 	HOOK_MESSAGE( Splash );
+	HOOK_MESSAGE( Impact );
 	HOOK_MESSAGE( SpriteShot );
 	HOOK_MESSAGE( Fog );
 	HOOK_MESSAGE( Lightning );
