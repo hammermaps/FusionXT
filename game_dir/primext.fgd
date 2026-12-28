@@ -2340,6 +2340,20 @@
 	]
 ]
 
+@PointClass base(Targetname) color(255 255 128) = env_elight : "Light which follows an entity (Half-Life: Decay)"
+[
+	target(target_destination) : "Entity which carries the light"
+	message(string) : "Position, if there is no target"
+	rendercolor(color255) : "Color (R G B)" : "255 255 255"
+	renderamt(integer) : "Radius" : 80
+	health(string) : "Duration (0 = until triggered)" : "0"
+	spawnflags(flags) =
+	[
+		1 : "Only once" : 0
+		2 : "Start on" : 0
+	]
+]
+
 @PointClass base(Targetname, Angles) = env_streak : "Burst of tracers"
 [
 	count(integer) : "Count" : 20
@@ -3554,6 +3568,15 @@
 		-16: "Make ladder"
 	]
 	_minlight(string) : "Minimum light level"
+]
+
+@SolidClass base(Targetname, Parent, Reflection, RenderFields, ZHLT) = func_illusionary_toggle : "Fake wall which can be switched off"
+[
+	_minlight(string) : "Minimum light level"
+	spawnflags(flags) =
+	[
+		1 : "Start switched off" : 0
+	]
 ]
 
 @SolidClass base(Targetname, Reflection, Parent) = func_ladder : "Ladder" []
