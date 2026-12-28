@@ -78,6 +78,7 @@ extern cvar_t *r_dof_fstop;
 extern cvar_t *r_dof_debug;
 extern cvar_t *r_allow_mirrors;
 extern cvar_t *r_allow_portals;
+extern cvar_t *r_portal_effect;
 extern cvar_t *r_allow_screens;
 extern cvar_t *r_allow_3dsky;
 extern cvar_t *r_sky_occlude;

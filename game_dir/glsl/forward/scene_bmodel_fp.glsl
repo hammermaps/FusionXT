@@ -49,6 +49,9 @@ uniform vec4		u_RenderColor;
 uniform vec4		u_LiquidColor;	// rgb - colour of the liquid, a - how much of it covers the ground
 uniform vec4		u_FogParams;
 uniform float		u_RealTime;
+#if defined( PORTAL_SURFACE )
+uniform float		u_PortalEffect;	// strength of the shimmer, 0 is off
+#endif
 uniform float		u_zFar;
 
 #if defined( APPLY_TERRAIN )
@@ -162,7 +165,22 @@ void main( void )
 #endif // LIQUID_SURFACE
 
 // compute the result term
-#if defined( PLANAR_REFLECTION ) || defined( PORTAL_SURFACE )
+#if defined( PORTAL_SURFACE )
+	// A shimmer and a glowing rim, or a portal looks like a mere opening.
+	// The portal texture covers the face exactly, so its coordinates run from 0 to 1 over it.
+	vec2 portalPos = fract( var_TexDiffuse );
+	float portalEdge = min( min( portalPos.x, 1.0 - portalPos.x ), min( portalPos.y, 1.0 - portalPos.y ));
+	float portalWave = sin( portalPos.y * 34.0 + u_RealTime * 3.1 ) + sin( portalPos.x * 23.0 - u_RealTime * 2.3 );
+	vec4 portalCoords = var_TexMirror;
+	portalCoords.xy += vec2( portalWave, -portalWave ) * ( 0.003 * u_PortalEffect * portalCoords.w );
+	albedo = reflectmap2D( u_ColorMap, portalCoords, N, gl_FragCoord.xyz, u_RefractScale );
+
+	float portalRim = 1.0 - smoothstep( 0.0, 0.14, portalEdge + 0.015 * portalWave );
+	float portalRing = max( 0.0, sin( length(( portalPos - 0.5 ) * vec2( 1.0, 1.2 )) * 30.0 - u_RealTime * 2.6 ));
+	vec3 portalGlow = vec3( 0.10, 0.45, 1.0 ) * ( portalRim * ( 0.75 + 0.25 * sin( u_RealTime * 2.0 )) + 0.05 * portalRing * portalRing );
+	albedo.rgb *= mix( vec3( 1.0 ), vec3( 0.86, 0.95, 1.12 ), min( u_PortalEffect, 1.0 ));
+	albedo.rgb += portalGlow * u_PortalEffect;
+#elif defined( PLANAR_REFLECTION )
 	albedo = reflectmap2D( u_ColorMap, var_TexMirror, N, gl_FragCoord.xyz, u_RefractScale );
 #elif defined( APPLY_TERRAIN )
 	albedo = TerrainMixDiffuse( u_ColorMap, vec_TexDiffuse, mask0, mask1, mask2, mask3 );

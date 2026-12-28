@@ -98,7 +98,10 @@ world_shader_result_t World_ResolveForwardShader( const world_surface_t &surface
 	const int rendermode = e ? e->curstate.rendermode : kRenderNormal;
 	const int iuser1 = e ? e->curstate.iuser1 : 0;
 
-	if(( FBitSet( mat->flags, BRUSH_FULLBRIGHT ) || R_FullBright() || mirror ) && !FBitSet( mat->flags, BRUSH_LIQUID ))
+	// the captured picture of a portal is lit already, like the one of a mirror
+	const bool portal_view = surf_portal && surface.subview;
+
+	if(( FBitSet( mat->flags, BRUSH_FULLBRIGHT ) || R_FullBright() || mirror || portal_view ) && !FBitSet( mat->flags, BRUSH_LIQUID ))
 		fullbright = true;
 
 	if( rendermode == kRenderTransAdd )
@@ -665,6 +668,9 @@ void World_BindSurfaceUniforms( word hProgram, const world_surface_t &surface, b
 			break;
 		case UT_LERPFACTOR:
 			u->SetValue( surface.lerp_factor );
+			break;
+		case UT_PORTALEFFECT:
+			u->SetValue( r_portal_effect->value );
 			break;
 		case UT_REFRACTSCALE:
 			u->SetValue( bound( 0.0f, mat->impl->refractScale, 1.0f ));

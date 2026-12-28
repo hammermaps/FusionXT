@@ -78,6 +78,7 @@ cvar_t *r_dof_debug;
 cvar_t *r_pvs_radius;
 cvar_t *r_allow_mirrors;
 cvar_t *r_allow_portals;
+cvar_t *r_portal_effect;
 cvar_t *r_allow_screens;
 cvar_t *r_allow_3dsky;
 cvar_t *r_sky_occlude;
@@ -348,6 +349,7 @@ void R_InitializeConVars()
 	r_lightstyles = CVAR_REGISTER("gl_lightstyles", "1", FCVAR_ARCHIVE);
 	r_allow_mirrors = CVAR_REGISTER("gl_allow_mirrors", "1", FCVAR_ARCHIVE);
 	r_allow_portals = CVAR_REGISTER("gl_allow_portals", "1", FCVAR_ARCHIVE);
+	r_portal_effect = CVAR_REGISTER("r_portal_effect", "1", FCVAR_ARCHIVE);	// shimmer on portals, 0..2
 	r_allow_screens = CVAR_REGISTER("gl_allow_screens", "1", FCVAR_ARCHIVE);
 	r_allow_3dsky = CVAR_REGISTER("gl_allow_3dsky", "1", FCVAR_ARCHIVE);
 	r_sky_occlude = CVAR_REGISTER( "r_sky_occlude", "1", FCVAR_ARCHIVE );

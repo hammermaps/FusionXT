@@ -299,6 +299,7 @@ static uniformTable_t glsl_uniformTable[] =
 { "u_HdrProbeEnabled",	UT_HDRPROBEENABLED,	0 },
 { "u_SunRefract",		UT_SUNREFRACT,		UFL_GLOBAL_PARM },
 { "u_LerpFactor",		UT_LERPFACTOR,		0 },
+{ "u_PortalEffect",		UT_PORTALEFFECT,		UFL_GLOBAL_PARM },
 { "u_RefractScale",		UT_REFRACTSCALE,		0 },
 { "u_ReflectScale",		UT_REFLECTSCALE,		0 },
 { "u_SwayHeight",		UT_SWAYHEIGHT,			0 },

@@ -402,14 +402,41 @@ int R_AllocateSubviewTexture(const CViewport &viewport, texFlags_t texFlags)
 		break;
 	}
 
-	if( i == tr.num_subview_used )
+	if( i == tr.num_subview_used && i == MAX_SUBVIEW_TEXTURES )
 	{
-		if( i == MAX_SUBVIEW_TEXTURES )
+		// The pool is full of captures of other sizes, e.g. those of the cubemaps which are built
+		// while the map loads. Make a new one in the slot which was not used for the longest time.
+		int oldest = -1;
+
+		for( int k = 0; k < tr.num_subview_used; k++ )
 		{
-			ALERT( at_error, "R_AllocSubviewTexture: texture limit exceeded (per frame)!\n" );
+			if( tr.subviewTextures[k].texframe != tr.realframecount && ( oldest < 0 || tr.subviewTextures[k].texframe < tr.subviewTextures[oldest].texframe ))
+				oldest = k;
+		}
+
+		if( oldest < 0 )
+		{
+			ALERT( at_aiconsole, "R_AllocSubviewTexture: texture limit exceeded (per frame)!\n" );
 			return 0;	// disable
 		}
 
+		i = oldest;
+		FREE_TEXTURE( tr.subviewTextures[i].texturenum );
+		tr.subviewTextures[i].texturenum = CREATE_TEXTURE( va( "*subview%i", i ), viewport.GetWidth(), viewport.GetHeight(), NULL, texFlags );
+		tr.subviewTextures[i].texframe = tr.realframecount;
+
+		if( GL_Support( R_FRAMEBUFFER_OBJECT ))
+		{
+			// same place in the list of framebuffers
+			const int count = tr.num_framebuffers;
+			R_FreeFrameBuffer( tr.subviewTextures[i].framebuffer );
+			tr.num_framebuffers = tr.subviewTextures[i].framebuffer;
+			tr.subviewTextures[i].framebuffer = R_AllocFrameBuffer( viewport );
+			tr.num_framebuffers = count;
+		}
+	}
+	else if( i == tr.num_subview_used )
+	{
 		// create new mirror texture
 		tr.subviewTextures[i].texturenum = CREATE_TEXTURE( va( "*subview%i", i ), viewport.GetWidth(), viewport.GetHeight(), NULL, texFlags ); 
 		tr.subviewTextures[i].texframe = tr.realframecount; // now used
