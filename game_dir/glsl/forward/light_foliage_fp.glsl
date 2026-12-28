@@ -56,7 +56,8 @@ void main( void )
 		discard;
 #endif
 
-	vec4 albedo = colormap2D( u_ColorMap, var_TexDiffuse );
+	vec4 albedo = texture( u_ColorMap, var_TexDiffuse );
+	albedo.rgb = ConvertSRGBToLinear( FoliageEdgeColor( albedo ));
 	FoliageAlphaTest( albedo.a );
 #if defined( APPLY_WEATHER )
 	albedo.rgb = FoliageWeather( albedo.rgb, FoliageNormal( ));

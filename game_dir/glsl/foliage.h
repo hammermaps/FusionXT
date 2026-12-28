@@ -101,6 +101,17 @@ void FoliageFade( void )
 #endif
 }
 
+// The background of the views taken from far trees is transparent black, filtering mixes
+// it into the edges: the color has to be divided by the coverage again
+vec3 FoliageEdgeColor( const in vec4 texel )
+{
+#if defined( FOLIAGE_IMPOSTOR )
+	return min( texel.rgb / max( texel.a, 0.05 ), vec3( 1.0 ));
+#else
+	return texel.rgb;
+#endif
+}
+
 void FoliageAlphaTest( float alpha )
 {
 #if defined( FOLIAGE_MASKED )
