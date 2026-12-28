@@ -52,7 +52,7 @@ public:
 	virtual void	*CreateBodyFromEntity( CBaseEntity *pEntity ) = 0;
 	virtual void	MakeDebris( CBaseEntity *pEntity ) = 0;
 	// a ball which bounces and rolls, of the kind of debris: the player kicks it away
-	virtual void	*CreateSphereBody( CBaseEntity *pEntity, float radius, float restitution ) = 0;
+	virtual void	*CreateSphereBody( CBaseEntity *pEntity, float radius, float restitution, bool projectile = false ) = 0;
 	virtual void	*CreateBoxFromEntity( CBaseEntity *pObject ) = 0;
 	virtual void	*CreateKinematicBodyFromEntity( CBaseEntity *pEntity ) = 0;
 	virtual void	*CreateStaticBodyFromEntity( CBaseEntity *pObject ) = 0;

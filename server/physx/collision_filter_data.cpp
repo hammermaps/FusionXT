@@ -25,6 +25,7 @@ enum ColllisionFlags : PxU32
 	CharacterActor = (1 << 3),
 	VehicleActor = (1 << 4),
 	RopeActor = (1 << 5),
+	ProjectileActor = (1 << 6),
 };
 
 CollisionFilterData::CollisionFilterData() :
@@ -33,7 +34,8 @@ CollisionFilterData::CollisionFilterData() :
 	m_monsterFlag(false),
 	m_characterFlag(false),
 	m_vehicleFlag(false),
-	m_ropeFlag(false)
+	m_ropeFlag(false),
+	m_projectileFlag(false)
 {
 }
 
@@ -45,6 +47,7 @@ CollisionFilterData::CollisionFilterData(const physx::PxFilterData &data)
 	m_characterFlag = data.word0 & ColllisionFlags::CharacterActor;
 	m_vehicleFlag = data.word0 & ColllisionFlags::VehicleActor;
 	m_ropeFlag = data.word0 & ColllisionFlags::RopeActor;
+	m_projectileFlag = data.word0 & ColllisionFlags::ProjectileActor;
 }
 
 bool CollisionFilterData::HasConveyorFlag() const
@@ -66,5 +69,6 @@ PxFilterData CollisionFilterData::ToNativeType() const
 	filterData.word0 |= m_characterFlag ? ColllisionFlags::CharacterActor : 0;
 	filterData.word0 |= m_vehicleFlag ? ColllisionFlags::VehicleActor : 0;
 	filterData.word0 |= m_ropeFlag ? ColllisionFlags::RopeActor : 0;
+	filterData.word0 |= m_projectileFlag ? ColllisionFlags::ProjectileActor : 0;
 	return filterData;
 }

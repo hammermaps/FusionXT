@@ -22,6 +22,7 @@
 #include "soundent.h"
 #include "entity_templates.h"
 #include "func_break.h"
+#include "game.h"
 
 LINK_ENTITY_TO_CLASS( grenade, CGrenade );
 
@@ -35,7 +36,107 @@ BEGIN_DATADESC( CGrenade )
 	DEFINE_FUNCTION( Detonate ),
 	DEFINE_FUNCTION( DetonateUse ),
 	DEFINE_FUNCTION( TumbleThink ),
+	DEFINE_FIELD( m_bBody, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_vecLastOrigin, FIELD_POSITION_VECTOR ),
 END_DATADESC()
+
+#define GRENADE_RADIUS	3.0f
+#define GRENADE_BOUNCE	0.35f
+
+bool CGrenade :: BecomeBody( void )
+{
+	if( g_physics_grenades.value <= 0.0f || !WorldPhysic->Initialized( ) || UTIL_PointContents( GetAbsOrigin( )) == CONTENTS_SOLID )
+		return false;
+
+	// PhysX uses radians
+	SetLocalAvelocity( Vector( RANDOM_FLOAT( -12.0f, 12.0f ), RANDOM_FLOAT( 6.0f, 18.0f ), RANDOM_FLOAT( -6.0f, 6.0f )));
+	if( !WorldPhysic->CreateSphereBody( this, GRENADE_RADIUS, GRENADE_BOUNCE, true ))
+	{
+		SetLocalAvelocity( g_vecZero );
+		return false;
+	}
+
+	pev->movetype = MOVETYPE_PHYSIC;
+	pev->solid = SOLID_NOT;	// hits of monsters are traced, see BodyHitsMonsters
+	m_vecLastOrigin = GetAbsOrigin();
+	m_bBody = true;
+	return true;
+}
+
+void CGrenade :: LeaveBody( void )
+{
+	if( !m_bBody )
+		return;
+
+	WorldPhysic->RemoveBody( edict( ));
+	m_iActorType = ACTOR_INVALID;
+	m_pUserData = NULL;
+	pev->movetype = MOVETYPE_NONE;
+	m_bBody = false;
+}
+
+// PhysX lets a ball roll on for a long way, a grenade is heavy at one end and soon lies still
+void CGrenade :: BrakeOnGround( void )
+{
+	const Vector velocity = GetAbsVelocity();
+	if( velocity.Length() < 1.0f || fabs( velocity.z ) > 60.0f )
+		return;
+
+	TraceResult tr;
+	UTIL_TraceLine( GetAbsOrigin(), GetAbsOrigin() - Vector( 0, 0, GRENADE_RADIUS + 3.0f ), ignore_monsters, edict(), &tr );
+	if( tr.flFraction == 1.0f || tr.vecPlaneNormal.z < 0.7f )
+		return;	// in the air or on a slope, where it rolls down
+
+	const Vector braked = velocity * 0.82f;
+	SetAbsVelocity( braked );
+	WorldPhysic->SetVelocity( this, braked );
+	const Vector spin = GetLocalAvelocity() * 0.82f;
+	SetLocalAvelocity( spin );
+	WorldPhysic->SetAvelocity( this, spin );
+}
+
+void CGrenade :: BodyHitsMonsters( void )
+{
+	const Vector start = m_vecLastOrigin;
+	m_vecLastOrigin = GetAbsOrigin();
+
+	const Vector velocity = GetAbsVelocity();
+	if( velocity.Length() < 60.0f )
+		return;
+
+	TraceResult tr;
+	UTIL_TraceLine( start, m_vecLastOrigin, dont_ignore_monsters, pev->owner, &tr );
+	CBaseEntity *pHit = tr.flFraction < 1.0f ? CBaseEntity::Instance( tr.pHit ) : NULL;
+	if( !pHit || pHit->edict() == pev->owner || !( pHit->IsPlayer() || pHit->MyMonsterPointer( )))
+		return;
+
+	gpGlobals->v_forward = velocity.Normalize();	// direction of the little damage
+	BounceTouch( pHit );
+	if( pev->movetype != MOVETYPE_PHYSIC )
+		return;	// it went off
+
+	const Vector normal = tr.vecPlaneNormal;
+	const Vector bounced = ( velocity - normal * ( 2.0f * DotProduct( velocity, normal ))) * GRENADE_BOUNCE;
+	m_vecLastOrigin = tr.vecEndPos + normal * GRENADE_RADIUS;
+	SetAbsOrigin( m_vecLastOrigin );
+	WorldPhysic->SetOrigin( this, m_vecLastOrigin );
+	SetAbsVelocity( bounced );
+	WorldPhysic->SetVelocity( this, bounced );
+}
+
+int CGrenade :: Restore( CRestore &restore )
+{
+	const int status = BaseClass::Restore( restore );
+
+	// the saved values would give a hull of the model
+	if( status && m_bBody )
+	{
+		WorldPhysic->RemoveBody( edict( ));
+		m_iActorType = ACTOR_INVALID;
+		m_pUserData = WorldPhysic->CreateSphereBody( this, GRENADE_RADIUS, GRENADE_BOUNCE, true );
+	}
+	return status;
+}
 
 //
 // Grenade Explode
@@ -51,6 +152,7 @@ void CGrenade::Explode( Vector vecSrc, Vector vecAim )
 // UNDONE: temporary scorching for PreAlpha - find a less sleazy permenant solution.
 void CGrenade::Explode( TraceResult *pTrace, int bitsDamageType )
 {
+	LeaveBody();
 	pev->model = iStringNull;//invisible
 	pev->solid = SOLID_NOT;// intangible
 
@@ -286,11 +388,14 @@ void CGrenade::BounceTouch( CBaseEntity *pOther )
 
 		pev->sequence = RANDOM_LONG( 1, 1 );
 	}
-	else
+	else if( !m_bBody || GetAbsVelocity().Length() > 60.0f )
 	{
-		// play bounce sound
+		// play bounce sound, a body also reports every touch while rolling out
 		BounceSound();
 	}
+
+	if( m_bBody )
+		return;	// the body turns it
 
 	pev->framerate = GetAbsVelocity().Length() / 200.0;
 
@@ -346,6 +451,15 @@ void CGrenade :: TumbleThink( void )
 	StudioFrameAdvance( );
 	SetNextThink( 0.1 );
 
+	if( m_bBody )
+	{
+		BrakeOnGround();
+		BodyHitsMonsters();
+	}
+
+	if( pev->movetype == MOVETYPE_NONE && !pev->model )
+		return;	// went off on a monster
+
 	if( pev->dmgtime - 1 < gpGlobals->time )
 	{
 		CSoundEnt::InsertSound( bits_SOUND_DANGER, GetAbsOrigin() + GetAbsVelocity() * (pev->dmgtime - gpGlobals->time), 400, 0.1 );
@@ -356,7 +470,7 @@ void CGrenade :: TumbleThink( void )
 		SetThink( &CGrenade::Detonate );
 	}
 
-	if( pev->waterlevel != 0 )
+	if( pev->waterlevel != 0 && !m_bBody )
 	{
 		Vector vecVelocity = GetAbsVelocity();
 		vecVelocity *= 0.5f;
@@ -445,6 +559,13 @@ CGrenade * CGrenade:: ShootTimed( entvars_t *pevOwner, Vector vecStart, Vector v
 
 	SET_MODEL( pGrenade->edict(), "models/w_grenade.mdl" );
 	pGrenade->pev->dmg = gSkillData.plrDmgHandGrenade;
+
+	// one which is only dropped at once stays as it was
+	if( time >= 0.1f && pGrenade->BecomeBody( ))
+	{
+		pGrenade->pev->sequence = 0;
+		pGrenade->pev->framerate = 0.0f;
+	}
 
 	return pGrenade;
 }

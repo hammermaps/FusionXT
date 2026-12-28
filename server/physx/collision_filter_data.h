@@ -36,6 +36,10 @@ public:
 	bool HasVehicleFlag() const { return m_vehicleFlag; }
 	void SetVehicleFlag(bool state) { m_vehicleFlag = state; }
 
+	// thrown things: their body passes characters and monsters, the game traces those hits itself
+	bool HasProjectileFlag() const { return m_projectileFlag; }
+	void SetProjectileFlag(bool state) { m_projectileFlag = state; }
+
 	bool HasRopeFlag() const { return m_ropeFlag; }
 	void SetRopeFlag(bool state) { m_ropeFlag = state; }
 
@@ -48,4 +52,5 @@ private:
 	bool m_characterFlag;
 	bool m_vehicleFlag;
 	bool m_ropeFlag;
+	bool m_projectileFlag;
 };

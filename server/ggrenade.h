@@ -55,6 +55,13 @@ public:
 	void DetonateUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void TumbleThink( void );
 
+	// a PhysX ball which flies like the engine's toss, but bounces and rolls
+	bool BecomeBody( void );
+	void LeaveBody( void );
+	void BodyHitsMonsters( void );
+	void BrakeOnGround( void );
+	virtual int Restore( CRestore &restore );
+
 	DECLARE_DATADESC();
 
 	virtual void BounceSound( void );
@@ -63,5 +70,7 @@ public:
 	virtual BOOL IsProjectile( void ) { return TRUE; }
 	virtual void Explode( TraceResult *pTrace, int bitsDamageType );
 
+	bool m_bBody;
+	Vector m_vecLastOrigin;	// monsters are traced from here
 	BOOL m_fRegisteredSound;// whether or not this grenade has issued its DANGER sound to the world sound list yet.
 };

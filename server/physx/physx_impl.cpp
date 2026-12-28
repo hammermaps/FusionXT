@@ -233,7 +233,8 @@ void CPhysicPhysX :: InitPhysic( void )
 			CollisionFilterData fd2(filterData1);
 			if (fd1.HasDebrisFlag() || fd2.HasDebrisFlag())
 			{
-				if (fd1.HasDebrisFlag() == fd2.HasDebrisFlag() || fd1.HasMonsterFlag() || fd2.HasMonsterFlag())
+				if (fd1.HasDebrisFlag() == fd2.HasDebrisFlag() || fd1.HasMonsterFlag() || fd2.HasMonsterFlag()
+					|| (fd1.HasProjectileFlag() && fd2.HasCharacterFlag()) || (fd2.HasProjectileFlag() && fd1.HasCharacterFlag()))
 					return PxFilterFlag::eSUPPRESS;
 				pairFlags = PxPairFlag::eCONTACT_DEFAULT | PxPairFlag::eDETECT_CCD_CONTACT | PxPairFlag::eNOTIFY_TOUCH_FOUND;
 			}
@@ -341,6 +342,7 @@ void CPhysicPhysX :: Update( float flTimeDelta )
 		m_flAccumulator -= stepSize;
 		m_holdableController->ApplyForces();
 		ApplyWaterForces();	// a force lasts for one step
+		ApplyProjectileForces();
 		StepVehicles( stepSize );
 		m_pScene->simulate(stepSize);
 		m_pScene->fetchResults(true);
@@ -1318,7 +1320,7 @@ void *CPhysicPhysX :: CreateBodyFromEntity( CBaseEntity *pObject )
 	return pActor;
 }
 
-void *CPhysicPhysX :: CreateSphereBody( CBaseEntity *pObject, float radius, float restitution )
+void *CPhysicPhysX :: CreateSphereBody( CBaseEntity *pObject, float radius, float restitution, bool projectile )
 {
 	if( !m_pScene || radius <= 0.0f )
 		return NULL;
@@ -1338,6 +1340,7 @@ void *CPhysicPhysX :: CreateSphereBody( CBaseEntity *pObject, float radius, floa
 
 	CollisionFilterData filterData;
 	filterData.SetDebrisFlag( true );
+	filterData.SetProjectileFlag( projectile );
 	pShape->setSimulationFilterData( filterData.ToNativeType( ));
 
 	PxRigidBodyExt::updateMassAndInertia( *pActor, k_DefaultDensity );
@@ -1346,7 +1349,8 @@ void *CPhysicPhysX :: CreateSphereBody( CBaseEntity *pObject, float radius, floa
 	pActor->setMaxLinearVelocity( CVAR_GET_FLOAT( "sv_maxvelocity" ));
 	pActor->setMaxDepenetrationVelocity( 100.0f );
 	pActor->setMaxAngularVelocity( 40.0f );
-	pActor->setAngularDamping( 0.2f );
+	pActor->setAngularDamping( projectile ? 2.0f : 0.2f );	// a grenade soon stops rolling
+	pActor->setAngularVelocity( pObject->GetLocalAvelocity( ));
 	pActor->setRigidBodyFlag( PxRigidBodyFlag::eENABLE_CCD, true );
 	pActor->userData = pObject->edict();
 
@@ -2487,6 +2491,35 @@ void CPhysicPhysX::HandleEvents()
 	}
 }
 
+// thrown bodies keep the gravity of their entity and are slowed down by water
+void CPhysicPhysX::ApplyProjectileForces()
+{
+	const PxU32 count = m_pScene->getNbActors( PxActorTypeFlag::eRIGID_DYNAMIC );
+	if( !count )
+		return;
+
+	m_actorList.resize( count );
+	m_pScene->getActors( PxActorTypeFlag::eRIGID_DYNAMIC, m_actorList.data(), count );
+
+	for( PxActor *pActor : m_actorList )
+	{
+		PxRigidDynamic *pBody = pActor->is<PxRigidDynamic>();
+		PxShape *pShape = nullptr;
+		if( !pBody || !pBody->userData || pBody->getShapes( &pShape, 1 ) < 1 )
+			continue;
+		// a force would wake a body which has come to rest
+		if( !CollisionFilterData( pShape->getSimulationFilterData( )).HasProjectileFlag() || pBody->isSleeping( ))
+			continue;
+
+		const entvars_t &pev = reinterpret_cast<edict_t*>( pBody->userData )->v;
+		const float gravity = pev.gravity != 0.0f ? pev.gravity : 1.0f;
+		PxVec3 acceleration = m_pScene->getGravity() * ( gravity - 1.0f );
+		if( pev.waterlevel > 0 )
+			acceleration -= pBody->getLinearVelocity() * 6.9f;	// half the speed after a tenth of a second
+		pBody->addForce( acceleration, PxForceMode::eACCELERATION );
+	}
+}
+
 void CPhysicPhysX::ApplyWaterForces()
 {
 	auto &waterContactPairs = m_eventHandler->getWaterContactPairs();
@@ -2498,6 +2531,10 @@ void CPhysicPhysX::ApplyWaterForces()
 
 		if (!entity || !dynamicActor || !triggerActor)
 			continue;
+
+		PxShape *pShape = nullptr;
+		if (dynamicActor->getShapes(&pShape, 1) == 1 && CollisionFilterData(pShape->getSimulationFilterData()).HasProjectileFlag())
+			continue;	// see ApplyProjectileForces
 
 		if (!FBitSet(dynamicActor->getRigidBodyFlags(), PxRigidBodyFlag::eKINEMATIC))
 		{

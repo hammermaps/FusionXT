@@ -52,7 +52,7 @@ public:
 	void	RemoveBody( edict_t *pEdict );
 	void	*CreateBodyFromEntity( CBaseEntity *pEntity );
 	void	MakeDebris( CBaseEntity *pEntity );
-	void	*CreateSphereBody( CBaseEntity *pEntity, float radius, float restitution );
+	void	*CreateSphereBody( CBaseEntity *pEntity, float radius, float restitution, bool projectile = false );
 	void	*CreateBoxFromEntity( CBaseEntity *pObject );
 	void	*CreateKinematicBodyFromEntity( CBaseEntity *pEntity );
 	void	*CreateStaticBodyFromEntity( CBaseEntity *pObject );
@@ -117,6 +117,8 @@ private:
 	bool TracingStateChanges(physx::PxActor *actor) const;
 	void HandleEvents();
 	void ApplyWaterForces();
+	void ApplyProjectileForces();
+	std::vector<physx::PxActor*> m_actorList;	// scratch space of ApplyProjectileForces
 	void StepVehicles( float dt );
 	void ClearVehicles();
 
