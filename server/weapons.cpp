@@ -1011,6 +1011,8 @@ void CBasePlayerAmmo :: DefaultTouch( CBaseEntity *pOther )
 
 	if( added )
 	{
+		SUB_UseTargets( pOther, USE_TOGGLE, 0 );
+
 		if ( g_pGameRules->AmmoShouldRespawn( this ) == GR_AMMO_RESPAWN_YES )
 		{
 			Respawn();

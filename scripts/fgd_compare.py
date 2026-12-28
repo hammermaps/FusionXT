@@ -111,6 +111,8 @@ def read_keys():
     for text in texts:
         for name, cls in re.findall(r"LINK_ENTITY_TO_CLASS\s*\(\s*(\w+)\s*,\s*(\w+)", text):
             entities[name.lower()] = cls
+        for name, base in re.findall(r"\busing\s+(\w+)\s*=\s*(\w+)\s*<", text):
+            bases[name] = base
         for m in re.finditer(r"\bclass\s+(\w+)\s*(?:final\s*)?(?::\s*public\s+(\w+))?[^;{()]*\{", text):
             if m.group(2):
                 bases[m.group(1)] = m.group(2)
@@ -131,7 +133,7 @@ def read_keys():
     members = {}
     for path in (ROOT / "server").rglob("*.cpp"):
         text = strip_code(path.read_text(encoding="latin-1"))
-        for cls in re.findall(r"\b(?:bool|BOOL)\s+(\w+)\s*::\s*KeyValue\s*\(\s*KeyValueData", text):
+        for cls in re.findall(r"\b(?:bool|BOOL)\s+(\w+)\s*::\s*KeyValue\s*\(\s*(?:const\s+)?KeyValueData", text):
             members[cls] = {s.lower() for s in re.findall(r'"([A-Za-z_]\w*)"', text)}
     holders = {}
     for text in texts:
@@ -167,11 +169,28 @@ def all_strings(folders=("server", "client", "game_shared", "xash3d/engine")):
     return found
 
 
+def named_in_sources(classes):
+    """Literals of the source files of each class: keys which are read through a table are found there."""
+    found = {cls: set() for cls in classes}
+    for folder in ("server", "game_shared"):
+        for path in (ROOT / folder).rglob("*.cpp"):
+            text = strip_code(path.read_text(encoding="latin-1"))
+            here = set(re.findall(r"\b(\w+)\s*::\s*\w+\s*\(", text))
+            here.update(re.findall(r"LINK_ENTITY_TO_CLASS\s*\(\s*\w+\s*,\s*(\w+)", text))
+            here &= found.keys()
+            if here:
+                literals = {s.lower() for s in re.findall(r'"([A-Za-z_]\w*)"', text)}
+                for cls in here:
+                    found[cls] |= literals
+    return found
+
+
 def check_keys(ours, wanted):
     entities, bases, keys = read_keys()
     generic = read_generic()
     anywhere = all_strings()
     compiler = all_strings(("utils/common", "utils/pxcsg", "utils/pxbsp", "utils/pxvis", "utils/pxrad"))
+    named = named_in_sources(set(entities.values()) | set(bases.values()))
     unread, dead, unlisted = [], [], []
     for name in sorted(wanted(set(ours) & set(entities))):
         cls, own, chain = entities[name], set(), []
@@ -182,7 +201,8 @@ def check_keys(ours, wanted):
         listed = {k.lower() for k in ours[name]} - {"spawnflags"}
         # target1, delay1 and so on are found by their beginning
         numbered = {k for k in listed if re.sub(r"\d+$", "", k) in own}
-        for key in sorted(listed - own - generic - numbered - compiler):
+        by_table = set().union(*(named.get(c, set()) for c in chain))
+        for key in sorted(listed - own - generic - numbered - compiler - by_table):
             (unread if key in anywhere else dead).append(f"{name} ({entities[name]}): {key}")
         # keys of the base classes of all entities are not to be listed for each
         common = keys.get("CBaseEntity", set()) | keys.get("CBaseDelay", set()) | keys.get("CBaseMonster", set())

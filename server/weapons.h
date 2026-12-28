@@ -176,9 +176,9 @@ protected:
 	void PrintState( void );
 };
 
-class CBasePlayerAmmo : public CBaseEntity
+class CBasePlayerAmmo : public CBaseDelay	// delay and killtarget of its target
 {
-	DECLARE_CLASS( CBasePlayerAmmo, CBaseEntity );
+	DECLARE_CLASS( CBasePlayerAmmo, CBaseDelay );
 public:
 	virtual void Spawn( void );
 	virtual bool WantsPhysicsBody( void ) { return true; }
