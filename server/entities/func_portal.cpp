@@ -14,13 +14,56 @@ GNU General Public License for more details.
 */
 
 #include "func_portal.h"
+#include "shake.h"
 
 // =================== FUNC_PORTAL ==============================================
 
 LINK_ENTITY_TO_CLASS( func_portal, CFuncPortal );
 
+static const sound_script_default_t SOUND_PASS = { "Portal.Pass", CHAN_STATIC, { "debris/beamstart2.wav" }, 130.0f, 0.6f };
+
+BEGIN_DATADESC( CFuncPortal )
+	DEFINE_KEYFIELD( m_flRange, FIELD_FLOAT, "range" ),
+	DEFINE_KEYFIELD( m_bEffect, FIELD_BOOLEAN, "effect" ),
+END_DATADESC()
+
+// Every portal in view draws its own scene, walls in between don't prevent that.
+void CFuncPortal :: VisThink( void )
+{
+	bool wanted = m_flRange <= 0.0f;
+
+	for( int i = 1; i <= gpGlobals->maxClients && !wanted; i++ )
+	{
+		CBaseEntity *pPlayer = UTIL_PlayerByIndex( i );
+		wanted = pPlayer && ( pPlayer->GetAbsOrigin() - GetAbsOrigin()).Length() < m_flRange;
+	}
+
+	if( !wanted )
+	{
+		pev->effects |= EF_NODRAW;
+		SetCameraVisibility( FALSE );
+		SetNextThink( 0.1f );
+		return;
+	}
+
+	if( FBitSet( pev->effects, EF_NODRAW ))
+	{
+		pev->effects &= ~EF_NODRAW;
+		SetCameraVisibility( TRUE );
+	}
+	CFuncMonitor::VisThink();
+}
+
+void CFuncPortal :: Precache( void )
+{
+	if( m_bEffect )
+		PrecacheSoundScript( SOUND_PASS );
+}
+
 void CFuncPortal :: Spawn( void )
 {
+	Precache();
+
 	pev->solid = SOLID_TRIGGER;
 	pev->movetype = MOVETYPE_NONE;
 	pev->effects |= EF_PORTAL;
@@ -66,6 +109,16 @@ void CFuncPortal :: KeyValue( KeyValueData *pkvd )
 	if( FStrEq( pkvd->szKeyName, "firetarget" ))
 	{
 		pev->netname = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "effect" ))
+	{
+		m_bEffect = Q_atoi( pkvd->szValue ) != 0;
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "range" ))
+	{
+		m_flRange = Q_atof( pkvd->szValue );
 		pkvd->fHandled = TRUE;
 	}
 	else CBaseDelay::KeyValue( pkvd );
@@ -149,6 +202,16 @@ void CFuncPortal :: Touch( CBaseEntity *pOther )
 //		UTIL_TraceHull( ptNewOrigin, ptNewOrigin, dont_ignore_monsters, head_hull, pOther->edict(), &tr );
 		UTIL_TraceEntity( pOther, ptNewOrigin, ptNewOrigin, &tr );
 
+		// a floor a bit higher on this side shall not close the passage
+		for( int lift = 4; ( tr.fAllSolid || tr.fStartSolid ) && lift <= 16; lift += 4 )
+		{
+			Vector higher = ptNewOrigin + Vector( 0, 0, lift );
+			UTIL_TraceEntity( pOther, higher, higher, &tr );
+
+			if( !tr.fAllSolid && !tr.fStartSolid )
+				ptNewOrigin = higher;
+		}
+
 		// make sure what is enough space here
 		if( tr.fAllSolid || tr.fStartSolid )
 		{
@@ -188,6 +251,14 @@ void CFuncPortal :: Touch( CBaseEntity *pOther )
           
 	ChangeCamera( pev->target ); // update PVS
 	pOther->pev->flags &= ~FL_ONGROUND;
+
+	if( m_bEffect )
+	{
+		pOther->EmitSoundScript( SOUND_PASS.name );	// who passed hears it where the portal led to
+
+		if( pOther->IsPlayer( ))
+			UTIL_ScreenFade( pOther, Vector( 110, 190, 255 ), 0.5f, 0.05f, 210, FFADE_IN );
+	}
 
 	if( FBitSet( pev->spawnflags, SF_PORTAL_CLIENTONLYFIRE ) && !pOther->IsPlayer() )
 		return;

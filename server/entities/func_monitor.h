@@ -43,7 +43,7 @@ public:
 	virtual int ObjectCaps( void );
 	BOOL OnControls( CBaseEntity *pTest );
 	void Activate( void );
-	void VisThink( void );
+	virtual void VisThink( void );
 	void SetCameraVisibility( bool fEnable );
 
 	DECLARE_DATADESC();

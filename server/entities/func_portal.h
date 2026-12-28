@@ -25,6 +25,7 @@ class CFuncPortal : public CFuncMonitor
 	DECLARE_CLASS( CFuncPortal, CFuncMonitor );
 public:
 	void Spawn( void );
+	void Precache( void );
 	void Touch ( CBaseEntity *pOther );
 	void KeyValue( KeyValueData *pkvd );
 	virtual int ObjectCaps( void ) { return CBaseEntity :: ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
@@ -34,6 +35,11 @@ public:
 	virtual BOOL IsPortal( void ) { return TRUE; }
 	void StartMessage( CBasePlayer *pPlayer ) {};
 	void Activate( void );
+	void VisThink( void ) override;
+	DECLARE_DATADESC();
+private:
+	float m_flRange;	// only drawn while a player is this close, 0 is always
+	bool m_bEffect;		// flash and sound for who passes
 };
 
 class CInfoPortalDest : public CPointEntity

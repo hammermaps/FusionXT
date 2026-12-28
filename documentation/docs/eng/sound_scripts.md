@@ -123,6 +123,7 @@ Sounds in the column "Based on" pass on their changes: `NPC.AttackHit` changes t
 | | `PitWorm.AttackHit` | `NPC.AttackHit` |
 | monster_geneworm | `GeneWorm.` `Idle`, `Die`, `Entry`, `Attack1`, `Attack2`, `Attack3`, `BeamAttack`, `BigPain1`, `BigPain2`, `BigPain3`, `BigPain4`, `EyePain`, `LaunchSpawn` | |
 | env_genewormspawn | `GeneWorm.Spawn` | |
+| func_portal with `effect` 1 | `Portal.Pass` | |
 | trigger_geneworm_hit | `GeneWorm.AttackHit` | `NPC.AttackHit` |
 | xen_tree | `XenTree.AttackHit`, `XenTree.AttackMiss` | `NPC.*` |
 | monster_zombie | `Zombie.` `Idle`, `Alert`, `Attack`, `Pain` | |

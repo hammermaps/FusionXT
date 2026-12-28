@@ -3714,6 +3714,12 @@
 [
 	target(target_destination) : "Destination (info_portal_destination)"
 	firetarget(target_destination) : "Fire on Pass Thru"
+	range(integer) : "Only drawn while a player is this close (0 = always)" : 0
+	effect(choices) : "Flash and sound on passing" : 0 =
+	[
+		0 : "No (seamless)"
+		1 : "Yes"
+	]
 	//landmark(target_destination) : "Landmark"	//legacy
 	spawnflags(flags) =
 	[

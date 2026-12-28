@@ -1404,6 +1404,10 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 	if ( ( ent->v.effects == EF_NODRAW ) && ( ent != host ) )
 		return 0;
 
+	// a portal or a screen which is off keeps its flag, the client would still draw its view
+	if ( FBitSet( ent->v.effects, EF_NODRAW ) && FBitSet( ent->v.effects, EF_PORTAL|EF_SCREEN ))
+		return 0;
+
 	// Ignore ents without valid / visible models
 	if ( !ent->v.modelindex || !STRING( ent->v.model ) )
 		return 0;

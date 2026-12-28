@@ -14,6 +14,13 @@ A brush entity for creating portals that players and all other game entities can
 - **`Non Solid`** - Enable/disable brush collision
 - **`Destination`** - Name of the **info_portal_destination** (the point where entities teleport)
 - **`Fire on Pass Thru`** - Activates a target when something successfully passes through the portal
+- **`effect`** - 1: who passes hears a sound (sound script `Portal.Pass`) and a player sees a short blue flash. 0 keeps the
+  passage seamless.
+- **`range`** - The portal is only drawn while a player is closer than this (0 = always). Every portal in view draws the scene
+  once more, also behind walls of the same room: give the portals of a map with many of them a range. Passing works as usual.
+
+The surface of a portal shimmers and has a glowing rim, so it is not taken for a plain opening. The console variable
+`r_portal_effect` sets its strength (1 by default, 0 turns it off for seamless portals).
 
 ## Spawnflags
 
