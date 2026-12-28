@@ -1224,6 +1224,7 @@ NOTE:  Do not cache the values of pas and pvs, as they depend on reusable memory
 */
 void SetupVisibility( edict_t *pViewEntity, edict_t *pClient, unsigned char **pvs, unsigned char **pas )
 {
+	ZoneScoped;
 	Vector org;
 	edict_t *pView = pClient;
 
@@ -1398,6 +1399,7 @@ we could also use the pas/ pvs that we set in SetupVisibility, if we wanted to. 
 */
 int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *host, int hostflags, int player, unsigned char *pSet )
 {
+	ZoneScoped;
 	int	i;
 
 	// don't send if flagged for NODRAW and it's not the host getting the message

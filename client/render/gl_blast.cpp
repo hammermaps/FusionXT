@@ -404,6 +404,35 @@ static void AddBubble( const Vector &origin, float radius, float alpha, const Ve
 		Vector4D( 0.45f * ( 0.4f + light.x ), 0.6f * ( 0.4f + light.y ), 0.7f * ( 0.4f + light.z ), 0.55f * alpha ), kRenderTransAdd );
 }
 
+// half a ball of water: clear in the middle of the view, blue towards its rim
+static void AddWaterDome( const Vector &center, float radius, float height, float alpha, const Vector &light )
+{
+	constexpr int SLICES = 24, RINGS = 6;
+	const bool inside = ( GetVieworg() - center ).Length() < radius;
+	const Vector color( 0.08f + 0.15f * light.x, 0.42f + 0.2f * light.y, 0.9f + 0.1f * light.z );
+	const auto point = [&]( int slice, int ring )
+	{
+		const float yaw = slice * M_PI * 2.0f / SLICES;
+		const float up = ring * M_PI * 0.5f / RINGS;
+		return center + Vector( cosf( yaw ) * cosf( up ) * radius, sinf( yaw ) * cosf( up ) * radius, sinf( up ) * height );
+	};
+
+	for( int ring = 0; ring < RINGS; ring++ )
+	{
+		for( int slice = 0; slice < SLICES; slice++ )
+		{
+			Vector points[4] = { point( slice, ring ), point( slice + 1, ring ), point( slice + 1, ring + 1 ), point( slice, ring + 1 ) };
+			const Vector middle = ( points[0] + points[1] + points[2] + points[3] ) * 0.25f;
+			Vector normal = middle - center;
+			normal.z *= ( radius * radius ) / Q_max( height * height, 1.0f );
+			const float rim = 1.0f - fabs( DotProduct( normal.Normalize(), ( GetVieworg() - middle ).Normalize( )));
+			if( inside )
+				std::swap( points[1], points[3] );
+			AddPoints( points, PARTICLE_PLAIN, 0.0f, 0.0f, 4.0f, Vector4D( color.x, color.y, color.z, ( 0.3f + 0.6f * rim * rim ) * alpha ), kRenderTransTexture );
+		}
+	}
+}
+
 // under water: a gas bubble which swells and falls together, bubbles which rise, silt from the ground,
 // and near the surface a fountain with spray and rings
 static void AddWaterBlast( const blast_t &blast, float age )
@@ -494,38 +523,81 @@ static void AddWaterBlast( const blast_t &blast, float age )
 		return;
 
 	const Vector top( blast.origin.x, blast.origin.y, blast.surface );
-	const Vector foam = Vector( 0.6f, 0.66f, 0.7f );
-	const Vector white( foam.x * ( 0.6f + light.x ), foam.y * ( 0.6f + light.y ), foam.z * ( 0.6f + light.z ));
+	const Vector foam( 0.62f, 0.72f, 0.85f );
+	const Vector white( foam.x * ( 0.55f + light.x ), foam.y * ( 0.55f + light.y ), foam.z * ( 0.55f + light.z ));
+	const float speed = set.fountain_speed * sqrtf( size ) * sqrtf( power );
 
-	// the column
+	// the surface bulges up to a blue dome which bursts
+	if( t < set.dome_time && set.dome_radius > 0.0f )
+	{
+		const float part = t / set.dome_time;
+		const float radius = set.dome_radius * size * ( 0.35f + 0.65f * sqrtf( part ));
+		const float height = radius * ( 0.25f + 0.6f * sinf( part * M_PI ));
+		AddWaterDome( top, radius, height, power * ( 1.0f - part * part ), light );
+	}
+
+	// the dense heart of the burst, wide and low
 	for( int i = 0; i < set.column; i++ )
 	{
 		const int number = 2500 + i * 6;
-		const float life = 0.8f + 1.0f * Random( blast, number );
+		const float life = 0.7f + 0.8f * Random( blast, number );
 		if( t >= life )
 			continue;
 
 		const float part = t / life;
 		const float yaw = Random( blast, number + 1 ) * M_PI * 2.0f;
-		const float speed = set.fountain_speed * ( 0.23f + 0.77f * Random( blast, number + 2 )) * sqrtf( size ) * sqrtf( power );
-		const float spread = 26.0f * Random( blast, number + 3 ) * size * ( 1.0f + 2.0f * part );
-		const float height = Q_max( speed * t - 300.0f * t * t, 0.0f );
-		const float radius = ( 18.0f + 34.0f * sqrtf( part )) * size;
-		AddQuad( top + Vector( cosf( yaw ) * spread, sinf( yaw ) * spread, height + radius * 0.4f ), radius, yaw + t, PARTICLE_SMOKE, part,
-			Random( blast, number + 4 ), 6.0f, Vector4D( white.x, white.y, white.z, 0.85f * ( 1.0f - part * part )), kRenderTransTexture );
+		const float reach = Random( blast, number + 2 );
+		const float out = speed * 0.28f * reach * ( 1.0f - expf( -4.0f * t ));
+		const float height = Q_max( speed * ( 0.2f + 0.3f * ( 1.0f - reach ) * Random( blast, number + 3 )) * ( 1.0f - expf( -5.0f * t )) - 110.0f * t * t, 0.0f );
+		const float radius = ( 9.0f + 20.0f * sqrtf( part )) * size;
+		AddQuad( top + Vector( cosf( yaw ) * out, sinf( yaw ) * out, height + radius * 0.3f ), radius, yaw + t, PARTICLE_SMOKE, part,
+			Random( blast, number + 4 ), 6.0f, Vector4D( white.x, white.y, white.z, 0.5f * ( 1.0f - part * part )), kRenderTransTexture );
 	}
 
-	// spray which flies out and falls back
+	// spikes thrown to all sides and up, thick at the foot and pointed at the head
+	for( int i = 0; i < set.jets; i++ )
+	{
+		const int number = 3600 + i * 5;
+		const float yaw = ( i + 0.8f * Random( blast, number )) * M_PI * 2.0f / set.jets * 3.0f;	// three turns around
+		const float tilt = DEG2RAD( 18.0f + 66.0f * Random( blast, number + 1 ));
+		const float thrust = speed * ( 0.55f + 0.45f * Random( blast, number + 2 )) * ( 0.75f + 0.25f * sinf( tilt ));
+		const Vector out( cosf( yaw ) * cosf( tilt ), sinf( yaw ) * cosf( tilt ), 0.0f );
+		const float rise = sinf( tilt );
+		const auto position = [&]( float at ) { return top + out * ( thrust * at * 0.8f ) + Vector( 0.0f, 0.0f, Q_max( thrust * rise * at - 400.0f * at * at, 0.0f )); };
+
+		const float fade = Q_max( 1.0f - t / 1.2f, 0.0f ) * power;
+		if( fade <= 0.0f || thrust * rise * t - 400.0f * t * t <= 0.0f )
+			continue;
+
+		// many overlapping puffs, big at the foot and small at the point, make a solid finger
+		for( int k = 0; k < 20; k++ )
+		{
+			const float along = k / 19.0f;
+			const float at = t * ( 0.15f + 0.85f * along );
+			const float radius = ( 5.0f + 17.0f * ( 1.0f - along ) * ( 1.0f - along ) + 6.0f * t ) * size;
+			AddQuad( position( at ), radius, yaw + k * 1.7f, PARTICLE_SMOKE, Q_min( t * 0.5f, 1.0f ), Random( blast, number + 3 ) + k * 0.13f, 6.0f,
+				Vector4D( white.x, white.y, white.z, fade ), kRenderTransTexture );
+			if( k % 3 == 0 )
+				AddQuad( position( at ), radius * 0.6f, 0.0f, PARTICLE_FLASH, 0.0f, 0.0f, 6.0f,
+					Vector4D( white.x * 0.5f, white.y * 0.55f, white.z * 0.65f, 0.6f * fade ), kRenderTransAdd );
+		}
+		AddStreak( position( t * 1.12f ), position( t * 0.95f ), 2.0f * size, Vector4D( white.x, white.y, white.z, fade ));
+	}
+
+	// fine drops all around it, further out than the spikes
 	for( int i = 0; i < set.spray; i++ )
 	{
-		const int number = 3000 + i * 5;
+		const int number = 4000 + i * 5;
 		const float yaw = Random( blast, number ) * M_PI * 2.0f;
-		const float speed = set.fountain_speed * ( 0.3f + 0.7f * Random( blast, number + 1 )) * sqrtf( size ) * sqrtf( power );
-		const float side = ( 20.0f + 130.0f * Random( blast, number + 2 )) * size;
-		const auto position = [&]( float at ) { return top + Vector( cosf( yaw ) * side * at, sinf( yaw ) * side * at, speed * at - 400.0f * at * at ); };
-		if( speed * t - 400.0f * t * t <= 0.0f )
+		const float tilt = DEG2RAD( 8.0f + 80.0f * Random( blast, number + 1 ));
+		const float thrust = speed * ( 0.35f + 0.85f * Random( blast, number + 2 ));
+		const float height = thrust * sinf( tilt ) * t - 400.0f * t * t;
+		if( height <= 0.0f || t >= 1.6f )
 			continue;
-		AddStreak( position( t ), position( Q_max( t - 0.035f, 0.0f )), 1.6f, Vector4D( white.x, white.y, white.z, power ));
+		const float side = thrust * cosf( tilt ) * t;
+		const float big = Random( blast, number + 3 );
+		AddQuad( top + Vector( cosf( yaw ) * side, sinf( yaw ) * side, height ), ( 1.4f + 3.2f * big * big ) * size, 0.0f, PARTICLE_FLASH, 0.0f, 0.0f, 2.0f,
+			Vector4D( white.x, white.y, white.z, power * ( 1.0f - t / 1.6f )), kRenderTransAdd );
 	}
 
 	// rings which run over the water

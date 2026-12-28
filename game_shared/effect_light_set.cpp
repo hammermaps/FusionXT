@@ -49,7 +49,10 @@ static const char *SCHEMA = R"({
 				"column": { "type": "integer", "minimum": 0, "maximum": 300 },
 				"spray": { "type": "integer", "minimum": 0, "maximum": 500 },
 				"rings": { "type": "integer", "minimum": 0, "maximum": 10 },
-				"wave_radius": { "type": "number", "minimum": 0, "maximum": 3000 }
+				"wave_radius": { "type": "number", "minimum": 0, "maximum": 3000 },
+				"jets": { "type": "integer", "minimum": 0, "maximum": 32 },
+				"dome_radius": { "type": "number", "minimum": 0, "maximum": 1000 },
+				"dome_time": { "type": "number", "minimum": 0.1, "maximum": 4 }
 			},
 			"additionalProperties": false
 		}
@@ -118,6 +121,9 @@ bool CEffectLightSet::Read( std::string_view text, std::string_view fileName, st
 			count( "spray", m_water.spray );
 			count( "rings", m_water.rings );
 			number( "wave_radius", m_water.wave_radius );
+			count( "jets", m_water.jets );
+			number( "dome_radius", m_water.dome_radius );
+			number( "dome_time", m_water.dome_time );
 		}
 	}
 	for( const std::string &message : errorList.Messages( ))

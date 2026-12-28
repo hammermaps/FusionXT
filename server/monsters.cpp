@@ -40,6 +40,7 @@
 #include "gamerules.h"
 #include "player.h"
 #include "material.h"
+#include "profiler.h"
 
 #define MONSTER_CUT_CORNER_DIST		8 // 8 means the monster's bounding box is contained without the box of the node in WC
 
@@ -346,6 +347,7 @@ BOOL CBaseMonster :: FValidateHintType ( short sHint )
 //=========================================================
 void CBaseMonster :: Look ( int iDistance )
 {
+	ZoneScoped;
 	int	iSighted = 0;
 
 	// DON'T let visibility information from last frame sit around!
@@ -589,6 +591,7 @@ void CBaseMonster::GlowShellUpdate( void )
 
 void CBaseMonster :: MonsterThink ( void )
 {
+	ZoneScoped;
 	GlowShellUpdate();
 	pev->nextthink = gpGlobals->time + 0.1;// keep monster thinking.
 
@@ -1396,6 +1399,7 @@ void CBaseMonster :: SetSequenceByName ( char *szSequence )
 #define	LOCAL_STEP_SIZE	16
 int CBaseMonster :: CheckLocalMove ( const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pTarget, float *pflDist )
 {
+	ZoneScoped;
 	Vector	vecStartPos;// record monster's position before trying the move
 	float	flYaw;
 	float	flDist;
@@ -1868,6 +1872,7 @@ BOOL CBaseMonster :: FTriangulate ( const Vector &vecStart , const Vector &vecEn
 
 void CBaseMonster :: Move ( float flInterval ) 
 {
+	ZoneScoped;
 	float		flWaypointDist;
 	float		flCheckDist;
 	float		flDist;// how far the lookahead check got before hitting an object.

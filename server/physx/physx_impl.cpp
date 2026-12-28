@@ -47,6 +47,8 @@ GNU General Public License for more details.
 #include <thread>
 #include <fmt/format.h>
 
+#include "profiler.h"
+
 #if defined (HAS_PHYSIC_VEHICLE)
 #include "NxVehicle.h"
 #include "vehicles/NxParser.h"
@@ -326,6 +328,7 @@ void CPhysicPhysX :: FreePhysic( void )
 
 void CPhysicPhysX :: Update( float flTimeDelta )
 {
+	ZoneScoped;
 	if( !m_pScene || GET_SERVER_STATE() != SERVER_ACTIVE )
 		return;
 

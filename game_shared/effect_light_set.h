@@ -32,10 +32,13 @@ struct water_blast_t
 	int	silt = 14;		// clouds of murky water
 	float	fountain_depth = 220.0f;	// deeper explosions throw up nothing
 	float	fountain_speed = 680.0f;	// of the fastest part of the column
-	int	column = 48;
-	int	spray = 80;
+	int	column = 36;		// puffs of the heart of the fountain
+	int	spray = 320;		// fine drops
 	int	rings = 3;
 	float	wave_radius = 420.0f;	// of the pressure wave
+	int	jets = 18;		// spikes of water thrown to all sides
+	float	dome_radius = 140.0f;	// blue dome of water over a shallow explosion
+	float	dome_time = 0.8f;
 };
 
 // color of a sprite as a light and how much of it every frame gives

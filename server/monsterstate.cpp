@@ -25,6 +25,7 @@
 #include "animation.h"
 #include "saverestore.h"
 #include "soundent.h"
+#include "profiler.h"
 
 //=========================================================
 // SetState
@@ -66,6 +67,7 @@ void CBaseMonster :: SetState ( MONSTERSTATE State )
 //=========================================================
 void CBaseMonster :: RunAI ( void )
 {
+	ZoneScoped;
 	// to test model's eye height
 	//UTIL_ParticleEffect ( EyePosition(), g_vecZero, 255, 10 );
 

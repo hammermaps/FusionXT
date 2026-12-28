@@ -31,6 +31,7 @@
 #include	"build.h"
 #include "filesystem_utils.h"
 #include "sv_materials.h"
+#include "profiler.h"
 
 // Holds engine functionality callbacks
 enginefuncs_t g_engfuncs;
@@ -311,6 +312,7 @@ void DispatchKeyValue( edict_t *pentKeyvalue, KeyValueData *pkvd )
 BOOL gTouchDisabled = FALSE;
 void DispatchTouch( edict_t *pentTouched, edict_t *pentOther )
 {
+	ZoneScoped;
 	if ( gTouchDisabled )
 		return;
 
@@ -332,6 +334,7 @@ void DispatchUse( edict_t *pentUsed, edict_t *pentOther )
 
 void DispatchThink( edict_t *pent )
 {
+	ZoneScoped;
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE(pent);
 
 	if (pEntity)

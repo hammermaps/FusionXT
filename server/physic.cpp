@@ -33,6 +33,7 @@ GNU General Public License for more details.
 #include "pm_shared.h"
 #include "player.h"
 #include "sv_materials.h"
+#include "profiler.h"
 
 #define MOVE_EPSILON	0.01f
 #define MAX_CLIP_PLANES	5
@@ -517,6 +518,7 @@ static bool Physics_DeferPusher( CBaseEntity *pEntity )
 
 int DispatchPhysicsEntity( edict_t *pEdict )
 {
+	ZoneScoped;
 	if( s_pEdictBase && s_bFrameStarted )
 	{
 		if( FBitSet( pEdict->v.effects, EF_MERGE_VISIBILITY ))
