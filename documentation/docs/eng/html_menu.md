@@ -1,7 +1,11 @@
 # HTML main menu (experimental)
 
-The start page of the main menu can be drawn from `ui/html/menu.html` in the game
-folder. All other menu pages stay as they are. Linux only so far.
+The main menu can be drawn from `ui/html/` in the game folder (`menu.html`,
+`menu.css`, `menu.js`): start page, new game, load and save, settings and
+multiplayer. Linux only so far. The menu texts of these pages are German.
+
+Not in the HTML pages yet: touch and gyroscope settings, spray logos and custom
+games. "Settings → Game" opens the usual menu for them.
 
 ## Setup
 
@@ -20,18 +24,30 @@ The page is drawn by a program of its own, without network access and limited to
 local files. Its background is transparent, so the background map of the game
 shows through. Avoid animations over the whole page: CEF draws them on the CPU.
 
-The page asks the game for something with `console.log("fusionxt:<command>")`:
+The page asks the game for something with `console.log("fusionxt:<command>")`.
+It can't run console commands of its own, and it reads and writes only the
+settings listed in `g_settings` (`mainui/html/HtmlPages.cpp`), because it shows
+names which servers and saved games give.
 
 | Command | Effect |
 | --- | --- |
-| `play <map>` | loads the map |
-| `have <map> <map> …` | asks which of these maps the game has |
-| `resume` | closes the menu while a game runs |
-| `menu_newgame`, `menu_loadgame`, `menu_multiplayer`, `menu_options`, `menu_quit` | opens that page of the usual menu |
+| `play <skill> <map>`, `newgame <skill>`, `hazard <skill>` | starts a single player game |
+| `resume`, `quit` | back to the game, end it |
+| `saves`, `load <name>`, `save <name>`, `delete <name>` | saved games |
+| `cvars <name> …`, `set <name> <value>`, `apply` | reads, sets and stores settings |
+| `keys`, `grab <action>`, `unbind <action>`, `keydefaults` | key bindings, only actions of `gfx/shell/kb_act.lst` |
+| `modes`, `vidmode <number>`, `vidsize <width> <height>` | video modes |
+| `quality <low\|medium\|high\|ultra\|check>` | levels of the graphics quality |
+| `servers <lan\|internet>`, `connect <address> <protocol>` | server browser |
+| `maps`, `host <map> <players> <mode>` | own server: 0 deathmatch, 1 teams, 2 cooperative |
+| `models` | player models |
+| `have <map> …` | which of these maps the game has |
+| `text <0\|1>` | text input for a field |
+| `menu_options`, `menu_multiplayer`, `menu_loadgame`, `menu_touch` | a page of the usual menu |
 
-The game calls `gameState()` in the page with what has changed:
-`{ ingame: true }` when a game starts or ends, `{ have: ["c0a0"] }` as the answer
-to `have`. The answer is cut off at about 230 characters.
+The game calls `gameState()` in the page with what has changed, e.g.
+`{ ingame: true }` or `{ open: true }` when the menu comes back. Lists come as
+`{ saves: [...], first: true }`, long ones in several parts with `first: false`.
 
 ## Story tiles
 
@@ -46,5 +62,6 @@ show content of other people, so they are not part of the repository.
 
 ## Keyboard and gamepad
 
-Arrows and the direction pad move to the next button that way, Enter and the A
-button press it. Escape, B and Start go back to a running game.
+Arrows and the direction pad move to the next control that way, Enter and the A
+button press it; left and right change a slider. Escape, B and Start close a
+list or a question, then go back to the start page, then to the running game.

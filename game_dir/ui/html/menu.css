@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%;overflow:hidden;font-family:sans-serif;color:#eee;background:transparent;user-select:none}
+body{background:linear-gradient(100deg,#0b0806f2 0%,#0b0806cc 34%,#0b080688 75%);font-size:2.3vh}
+h1{position:absolute;left:5vw;top:3vh;margin:0;font-size:7vh;letter-spacing:.04em;white-space:nowrap}
+h1 span{color:#ff8a1e}
+h1 small{font-size:2.8vh;margin-left:2vw;color:#ffb05c;letter-spacing:0}
+.page nav{position:absolute;left:5vw;top:14vh;width:24vw}
+.page main{position:absolute;left:33vw;right:3vw;top:12vh;bottom:7vh;overflow-y:auto;padding:1vh;scroll-padding:8vh}
+::-webkit-scrollbar{width:1vh}
+::-webkit-scrollbar-thumb{background:#ff8a1e99;border-radius:.5vh}
+
+button,input{font:inherit;color:inherit;background:#000a;border:1px solid #ff8a1e66;border-radius:.8vh;outline:none}
+button{cursor:pointer;padding:.8vh 1.2vw}
+button:hover,button:focus{background:#ff8a1e;color:#140a02}
+button:disabled{opacity:.4;cursor:default}
+nav button{display:block;width:100%;text-align:left;font-size:3.1vh;padding:1.1vh 2vw;margin:.8vh 0}
+nav button.on{border-color:#ff8a1e;color:#ffb05c}
+nav button.on:hover,nav button.on:focus{color:#140a02}
+input[type=text],input[type=password]{padding:.8vh 1vw;width:100%;user-select:text}
+input:focus{border-color:#ff8a1e;background:#1a0f06}
+
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:24vh;align-content:start;gap:2vh;top:11vh}
+#tiles button{display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:2vh;font-size:2.8vh;
+	text-shadow:0 .2vh .6vh #000;border-width:.35vh;background:linear-gradient(160deg,#3b2a1ee6,#120d0ae6) center/cover}
+#tiles button:hover,#tiles button:focus{border-color:#ff8a1e;color:#ffb05c;transform:scale(1.02)}
+#tiles small{font-size:1.9vh;opacity:.8}
+
+h2{font-size:2.6vh;color:#ffb05c;margin:2.2vh 0 1vh;border-bottom:1px solid #ff8a1e44;padding-bottom:.4vh}
+h2:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:1.5vw;padding:.5vh 1vw;margin:.3vh 0;background:#0007;border-radius:.8vh;min-height:5.4vh}
+.row>label{flex:1}
+.row>.control{width:24vw;display:flex;align-items:center;gap:1vw}
+.control input[type=range]{flex:1;accent-color:#ff8a1e;background:transparent;border:0;height:3vh}
+.control input[type=range]:focus{outline:2px solid #ff8a1e;border-radius:1vh}
+.control output{width:5vw;text-align:right;font-variant-numeric:tabular-nums}
+.hue input[type=range]{appearance:none;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);height:1.4vh;border-radius:1vh}
+.hue input[type=range]::-webkit-slider-thumb{appearance:none;width:1.4vh;height:3vh;background:#fff;border:1px solid #000;border-radius:.4vh}
+.toggle{min-width:8vw}
+.toggle.on{background:#ff8a1ecc;color:#140a02}
+.drop{position:relative;width:100%}
+.drop>button{width:100%;text-align:left}
+.drop>button::after{content:"▾";float:right}
+.drop ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:.3vh 0 0;padding:.4vh;list-style:none;max-height:36vh;overflow-y:auto;
+	background:#160f0a;border:1px solid #ff8a1e;border-radius:.8vh}
+.drop li button{width:100%;text-align:left;border:0;background:transparent}
+.drop li button:hover,.drop li button:focus{background:#ff8a1e}
+.buttons{display:flex;gap:1vw;flex-wrap:wrap;margin:1vh 0}
+
+.item{display:flex;align-items:center;gap:1.5vw;width:100%;text-align:left;margin:.5vh 0;background:#0008}
+.item img{height:9vh;width:16vh;object-fit:cover;border-radius:.5vh;background:#222}
+.item .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{display:block;opacity:.7;font-size:1.8vh}
+.line{display:flex;gap:1vw;align-items:stretch}
+.line .item{flex:1}
+.empty{opacity:.6;padding:2vh}
+
+#dialog{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:10}
+#dialog>div{background:#160f0a;border:1px solid #ff8a1e;border-radius:1vh;padding:3vh 3vw;min-width:34vw;text-align:center}
+#dialog p{margin:0 0 3vh;font-size:3vh;white-space:pre-line}
+#dialog div div{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap}
+#dialog button{font-size:2.6vh;min-width:9vw}

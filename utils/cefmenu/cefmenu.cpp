@@ -31,7 +31,7 @@ static void SendCommand( const std::string &text )
 	message_t message = {};
 	message.type = MSG_COMMAND;
 	snprintf( message.text, sizeof( message.text ), "%s", text.c_str( ));
-	send( SOCKET_FD, &message, sizeof( message ), MSG_NOSIGNAL );
+	send( SOCKET_FD, &message, MessageSize( message ), MSG_NOSIGNAL );
 }
 
 class Menu : public CefClient, public CefRenderHandler, public CefLifeSpanHandler, public CefDisplayHandler,
@@ -264,8 +264,8 @@ int main( int argc, char **argv )
 	CefRefPtr<Menu> menu( new Menu );
 
 	// the size comes first
-	message_t message;
-	if( recv( SOCKET_FD, &message, sizeof( message ), 0 ) == (ssize_t)sizeof( message ))
+	message_t message = {};
+	if( recv( SOCKET_FD, &message, sizeof( message ), 0 ) >= (ssize_t)MESSAGE_HEADER )
 		menu->Handle( message );
 
 	CefWindowInfo window;
@@ -278,8 +278,11 @@ int main( int argc, char **argv )
 	for( ;; )
 	{
 		const ssize_t size = recv( SOCKET_FD, &message, sizeof( message ), MSG_DONTWAIT );
-		if( size == (ssize_t)sizeof( message ))
+		if( size >= (ssize_t)MESSAGE_HEADER )
 		{
+			// only as much as the string is sent
+			const size_t length = (size_t)size - MESSAGE_HEADER;
+			message.text[length < sizeof( message.text ) ? length : sizeof( message.text ) - 1] = 0;
 			menu->Handle( message );
 			continue;
 		}

@@ -1,0 +1,638 @@
+"use strict";
+// The page asks the game with console.log("fusionxt:<command>"), the game answers
+// with gameState(). Names of servers and saved games go into textContent only.
+const send = command => console.log("fusionxt:" + command);
+const $ = selector => document.querySelector(selector);
+
+function el(tag, props = {}, ...children) {
+	const node = document.createElement(tag);
+	Object.assign(node, props);
+	node.append(...children.filter(child => child !== null));
+	return node;
+}
+
+const game = { ingame: false, have: [], saves: [], keys: [], modes: [], models: [], maps: [], servers: new Map(), cvars: {} };
+let page = "home";
+let tab = "";
+
+// ------------------------------------------------------------------ dialog
+
+let dialogClose = null;
+
+function dialog(text, buttons, closed) {
+	$("#dialog p").textContent = text;
+	$("#dialog div div").replaceChildren(...buttons.map(([label, action]) => el("button", {
+		textContent: label,
+		onclick: () => { closeDialog(); if (action) action(); },
+	})));
+	dialogClose = closed || null;
+	const back = document.activeElement;
+	$("#dialog").hidden = false;
+	$("#dialog button:last-child").focus();
+	$("#dialog").back = back;
+}
+
+function closeDialog() {
+	if ($("#dialog").hidden)
+		return;
+	$("#dialog").hidden = true;
+	const back = $("#dialog").back;
+	if (back && back.isConnected)
+		back.focus();
+}
+
+function difficulty(title, start, training) {
+	const buttons = [["Leicht", () => start(1)], ["Normal", () => start(2)], ["Schwer", () => start(3)]];
+	if (training)
+		buttons.push(["Training", () => send("hazard 2")]);
+	buttons.push(["Abbrechen", null]);
+	const run = () => dialog(title + "\nSchwierigkeit wählen", buttons);
+	if (game.ingame)
+		dialog("Das laufende Spiel geht verloren.", [["Weiter", run], ["Abbrechen", null]]);
+	else
+		run();
+}
+
+// ------------------------------------------------------------------ controls
+
+const value = name => game.cvars[name] ?? "";
+const number = name => parseFloat(value(name)) || 0;
+
+function set(name, v) {
+	game.cvars[name] = String(v);
+	send("set " + name + " " + v);
+}
+
+function row(label, control) {
+	return el("div", { className: "row" }, el("label", { textContent: label }), el("div", { className: "control" }, control));
+}
+
+// o: cvar, min, max, step, scale (shown = value * scale), unit
+function slider(label, o) {
+	const scale = o.scale || 1;
+	const show = v => o.zero && v === 0 ? o.zero : (Math.round(v * scale * 100) / 100) + (o.unit || "");
+	const output = el("output", { textContent: show(number(o.cvar)) });
+	const input = el("input", { type: "range", min: o.min, max: o.max, step: o.step, value: number(o.cvar) });
+	input.oninput = () => { output.textContent = show(+input.value); set(o.cvar, +input.value); };
+	const node = row(label, input);
+	if (!o.hue)
+		node.lastChild.append(output);
+	else
+		node.lastChild.classList.add("hue");
+	return node;
+}
+
+function toggle(label, cvar, on = 1, read = () => number(cvar) !== 0, write = state => set(cvar, state ? on : 0)) {
+	const button = el("button", { className: "toggle" });
+	const show = state => { button.textContent = state ? "Ein" : "Aus"; button.classList.toggle("on", state); };
+	button.onclick = () => { const state = !button.classList.contains("on"); show(state); write(state); };
+	show(read());
+	return row(label, button);
+}
+
+// a list to choose from; CEF draws no popups without a window, so it is part of the page
+function drop(entries, current, choose) {
+	const chosen = entries.find(entry => entry[0] == current);
+	const button = el("button", { textContent: chosen ? chosen[1] : String(current) });
+	const list = el("ul", { hidden: true });
+	const box = el("div", { className: "drop" }, button, list);
+	button.onclick = () => {
+		if (!list.hidden) {
+			list.hidden = true;
+			return;
+		}
+		closeDrops();
+		list.hidden = false;
+		list.replaceChildren(...entries.map(([v, text]) => el("li", {}, el("button", {
+			textContent: text,
+			onclick: () => { list.hidden = true; button.textContent = text; button.focus(); choose(v); },
+		}))));
+		const at = entries.findIndex(entry => entry[0] == current);
+		list.children[Math.max(at, 0)]?.firstChild.focus();
+		list.scrollIntoView({ block: "nearest" });
+	};
+	return box;
+}
+
+const closeDrops = () => document.querySelectorAll(".drop ul").forEach(list => list.hidden = true);
+
+function choice(label, cvar, entries, after) {
+	return row(label, drop(entries, number(cvar), v => { set(cvar, v); if (after) after(v); }));
+}
+
+function text(label, cvar, type = "text", limit = 31) {
+	const input = el("input", { type, value: value(cvar), maxLength: limit });
+	input.oninput = () => set(cvar, input.value);
+	return row(label, input);
+}
+
+const head = title => el("h2", { textContent: title });
+const action = (label, onclick) => el("button", { textContent: label, onclick });
+const empty = words => el("div", { className: "empty", textContent: words });
+
+// ------------------------------------------------------------------ settings
+
+let oldMode = null;	// of the video mode, to go back to
+
+function keep(revert) {
+	let seconds = 10;
+	const ask = () => dialog("Anzeige so behalten?\nZurück in " + seconds + " Sekunden",
+		[["Zurück", revert], ["Behalten", null]], revert);
+	ask();
+	const timer = setInterval(() => {
+		if ($("#dialog").hidden) {
+			clearInterval(timer);
+			return;
+		}
+		if (--seconds <= 0) {
+			clearInterval(timer);
+			closeDialog();
+			revert();
+			return;
+		}
+		$("#dialog p").textContent = "Anzeige so behalten?\nZurück in " + seconds + " Sekunden";
+	}, 1000);
+}
+
+const levels = [["low", "Niedrig"], ["medium", "Mittel"], ["high", "Hoch"], ["ultra", "Ultra"]];
+
+// the mode of the window as it is, the page is as big as that
+function currentMode() {
+	const size = innerWidth + "x" + innerHeight;
+	const mode = game.modes.find(mode => mode.title.startsWith(size));
+	return mode ? mode.id : size;
+}
+
+const settings = {
+	display: ["Anzeige", () => {
+		const windows = [[0, "Fenster"], [1, "Vollbild"], [2, "Randlos"]];
+		return [
+			head("Bildschirm"),
+			row("Auflösung", drop(game.modes.map(mode => [mode.id, mode.title]), currentMode(), id => {
+				// back to the size the window has, whatever vid_mode says
+				const width = innerWidth, height = innerHeight;
+				send("vidmode " + id);
+				keep(() => send("vidsize " + width + " " + height));
+			})),
+			row("Fenstermodus", drop(windows, number("fullscreen"), mode => {
+				const before = number("fullscreen");
+				set("fullscreen", mode);
+				keep(() => { set("fullscreen", before); render(); });
+			})),
+			toggle("Vertikale Synchronisation", "gl_vsync"),
+			slider("Bildraten-Grenze", { cvar: "fps_max", min: 0, max: 240, step: 1, zero: "ohne" }),
+			head("Bild"),
+			slider("Gamma", { cvar: "gamma", min: 1.8, max: 3, step: 0.05 }),
+			slider("Helligkeit", { cvar: "brightness", min: 0, max: 3, step: 0.1 }),
+			slider("Größe der Anzeige (HUD)", { cvar: "hud_scale", min: 0, max: 3, step: 0.25, zero: "Auto" }),
+		];
+	}],
+	graphics: ["Grafikqualität", () => {
+		const level = Math.round(number("r_quality_level"));
+		return [
+			head("Stufe"),
+			el("div", { className: "buttons" }, ...levels.map(([command, label], i) => {
+				const button = action(label, () => { send("quality " + command); load(); });
+				button.classList.toggle("toggle", true);
+				button.classList.toggle("on", level === i + 1);
+				return button;
+			})),
+			slider("Renderauflösung", { cvar: "r_render_scale", min: 0.5, max: 1, step: 0.05, scale: 100, unit: " %" }),
+			choice("Schatten", "r_shadows", [[0, "Aus"], [1, "Hart"], [4, "Weich"]]),
+			choice("Schattenauflösung", "gl_shadowmap_size", [[512, "Niedrig"], [1024, "Mittel"], [2048, "Hoch"]]),
+			choice("Dynamische Lichter", "r_light_budget", [[4, "4"], [8, "8"], [16, "16"], [0, "Unbegrenzt"]]),
+			choice("Sichtweite Gras", "r_grass_fade_dist", [[1024, "Nah"], [2048, "Mittel"], [4096, "Weit"]],
+				v => set("r_grass_fade_start", v / 2)),
+			toggle("Physikalisch basierte Materialien", "r_lighting_brdf"),
+			toggle("Relief-Mapping", "gl_parallax", 2),
+			toggle("Überstrahlen (Bloom)", "r_bloom"),
+			toggle("Tiefenunschärfe", "r_dof"),
+			toggle("Sonnenstrahlen", "gl_sunshafts"),
+			toggle("Spiegelnde Pfützen", "gl_realtime_puddles"),
+			toggle("Gras", "r_grass"),
+			toggle("Schatten des Grases", "r_grass_shadows"),
+			head("Explosionen"),
+			toggle("Neue Explosionseffekte", "r_blast_effects"),
+			slider("Größe", { cvar: "r_blast_scale", min: 0.25, max: 2, step: 0.05, scale: 100, unit: " %" }),
+			slider("Erschütterung", { cvar: "r_blast_feel", min: 0, max: 1, step: 0.05, scale: 100, unit: " %" }),
+			choice("Variante", "r_blast_variant", [[0, "Zufall"], [1, "Feurig"], [2, "Erdig"], [3, "Säule"], [4, "Immer gleich"]]),
+			toggle("Blitz", "r_blast_flash"),
+			toggle("Druckwelle", "r_blast_wave"),
+			toggle("Feuerball", "r_blast_fire"),
+			toggle("Glühende Splitter", "r_blast_sparks"),
+			toggle("Rauch und Erde", "r_blast_dust"),
+			toggle("Staubwelle am Boden", "r_blast_ring"),
+			toggle("Fliegende Brocken", "r_blast_chunks"),
+			toggle("Unter Wasser", "r_blast_water"),
+			toggle("Liegenbleibende Stücke", "sv_blast_debris"),
+		];
+	}],
+	sound: ["Ton", () => [
+		head("Lautstärke"),
+		slider("Effekte", { cvar: "volume", min: 0, max: 1, step: 0.05, scale: 100, unit: " %" }),
+		slider("Musik", { cvar: "MP3Volume", min: 0, max: 1, step: 0.05, scale: 100, unit: " %" }),
+		slider("Anzugstimme", { cvar: "suitvolume", min: 0, max: 1, step: 0.05, scale: 100, unit: " %" }),
+		head("Weiteres"),
+		toggle("Untertitel", "cl_subtitles"),
+		toggle("Pfeifen nach Explosionen", "r_blast_ringing"),
+		toggle("Raumklang-Effekte", "room_off", 0, () => number("room_off") === 0, on => set("room_off", on ? 0 : 1)),
+		toggle("Alpha-Raumklang", "dsp_coeff_table"),
+		toggle("Stumm ohne Fokus", "snd_mute_losefocus"),
+		toggle("Vibration", "vibration_enable"),
+		slider("Stärke der Vibration", { cvar: "vibration_length", min: 0, max: 5, step: 0.25 }),
+	]],
+	keys: ["Tasten", () => {
+		const nodes = [el("div", { className: "buttons" },
+			action("Standard wiederherstellen", () => dialog("Alle Tasten auf Standard setzen?",
+				[["Ja", () => send("keydefaults")], ["Nein", null]])))];
+		for (const key of game.keys) {
+			if (key.head !== undefined) {
+				nodes.push(head(key.head));
+				continue;
+			}
+			const bind = el("button", { textContent: [key.key, key.other].filter(Boolean).join(" / ") || "—" });
+			bind.style.flex = "1";
+			bind.onclick = () => { bind.textContent = "Taste drücken … (Esc bricht ab)"; send("grab " + key.action); };
+			const clear = action("✕", () => send("unbind " + key.action));
+			clear.title = "Belegung löschen";
+			const node = row(key.label, bind);
+			node.lastChild.append(clear);
+			node.dataset.action = key.action;
+			nodes.push(node);
+		}
+		return nodes;
+	}],
+	mouse: ["Maus und Gamepad", () => {
+		const sign = (label, cvar) => toggle(label, cvar, 1, () => number(cvar) < 0,
+			on => set(cvar, on ? -Math.abs(number(cvar) || 1) : Math.abs(number(cvar) || 1)));
+		const speed = (label, cvar) => {
+			const input = slider(label, { cvar, min: -1, max: 1, step: 0.05, scale: 100, unit: " %" });
+			return input;
+		};
+		return [
+			head("Maus"),
+			slider("Empfindlichkeit", { cvar: "sensitivity", min: 0.5, max: 20, step: 0.5 }),
+			sign("Maus umkehren", "m_pitch"),
+			toggle("Rohdaten der Maus", "m_rawinput"),
+			toggle("Maus glätten", "look_filter"),
+			toggle("Fadenkreuz", "crosshair"),
+			toggle("Zielhilfe", "sv_aim"),
+			toggle("Blick federt zurück", "lookspring"),
+			toggle("Seitwärts mit der Maus", "lookstrafe"),
+			head("Gamepad"),
+			toggle("Gamepad benutzen", "joy_enable"),
+			toggle("Bildschirmtastatur", "osk_enable"),
+			speed("Seitwärts", "joy_side"),
+			speed("Vorwärts", "joy_forward"),
+			speed("Blick hoch und runter", "joy_pitch"),
+			speed("Blick links und rechts", "joy_yaw"),
+		];
+	}],
+	game: ["Spiel", () => [
+		head("Verbindung"),
+		toggle("Dateien von Servern laden", "cl_allowdownload"),
+		slider("Befehle je Sekunde", { cvar: "cl_cmdrate", min: 20, max: 100, step: 1 }),
+		slider("Updates je Sekunde", { cvar: "cl_updaterate", min: 20, max: 100, step: 1 }),
+		slider("Netzrate", { cvar: "rate", min: 5000, max: 100000, step: 2500 }),
+		head("Menü"),
+		row("Menü aus HTML", action("Zum alten Menü wechseln", () => dialog(
+			"Zum alten Menü wechseln?\nZurück mit \"ui_html 1\" in der Konsole.", [["Ja", () => set("ui_html", 0)], ["Nein", null]]))),
+		row("Touch und Gyroskop", action("Altes Einstellungsmenü", () => send("menu_options"))),
+	]],
+};
+
+const playerTab = () => [
+	head("Spieler"),
+	text("Name", "name"),
+	row("Figur", drop(game.models.map(model => [model.name, model.name]), value("model"), name => set("model", name))),
+	slider("Farbe oben", { cvar: "topcolor", min: 0, max: 255, step: 1, hue: true }),
+	slider("Farbe unten", { cvar: "bottomcolor", min: 0, max: 255, step: 1, hue: true }),
+	toggle("Detaillierte Figuren", "cl_himodels"),
+	head("Sprache"),
+	toggle("Sprachchat", "voice_modenable"),
+	slider("Mikrofon", { cvar: "voice_transmit_scale", min: 0.5, max: 2, step: 0.1 }),
+	slider("Andere Spieler", { cvar: "voice_scale", min: 0.5, max: 2, step: 0.1 }),
+];
+
+// the cvars a tab shows are asked for when it opens
+const wanted = {
+	display: "vid_mode fullscreen gl_vsync fps_max gamma brightness hud_scale",
+	graphics: "r_quality_level r_render_scale r_shadows gl_shadowmap_size r_light_budget r_grass_fade_dist r_lighting_brdf "
+		+ "gl_parallax r_bloom r_dof gl_sunshafts gl_realtime_puddles r_grass r_grass_shadows r_blast_effects r_blast_scale "
+		+ "r_blast_feel r_blast_variant r_blast_flash r_blast_wave r_blast_fire r_blast_sparks r_blast_dust r_blast_ring "
+		+ "r_blast_chunks r_blast_water sv_blast_debris",
+	sound: "volume MP3Volume suitvolume cl_subtitles r_blast_ringing room_off dsp_coeff_table snd_mute_losefocus vibration_enable vibration_length",
+	mouse: "sensitivity m_pitch m_rawinput look_filter crosshair sv_aim lookspring lookstrafe joy_enable osk_enable joy_side joy_forward joy_pitch joy_yaw",
+	game: "cl_allowdownload cl_cmdrate cl_updaterate rate",
+	player: "name model topcolor bottomcolor cl_himodels voice_modenable voice_transmit_scale voice_scale",
+	host: "hostname maxplayers sv_password",
+	join: "password",
+};
+
+// ------------------------------------------------------------------ multiplayer
+
+let where = "lan";
+const host = { map: "", players: 8, mode: 0 };
+
+function join(server) {
+	const go = () => send("connect " + server.address + " " + server.protocol);
+	if (!server.password) {
+		go();
+		return;
+	}
+	const input = el("input", { type: "password", maxLength: 16 });
+	input.oninput = () => set("password", input.value);
+	dialog("Kennwort für " + (server.name || server.address), [["Verbinden", go], ["Abbrechen", null]]);
+	$("#dialog p").append(input);
+	input.focus();
+}
+
+function refresh(place) {
+	where = place;
+	game.servers.clear();
+	send("servers " + place);
+	render();
+}
+
+const multiplayer = {
+	join: ["Spiel suchen", () => {
+		const servers = [...game.servers.values()].sort((a, b) => b.players - a.players || a.ping - b.ping);
+		return [
+			el("div", { className: "buttons" },
+				action("Lokales Netz", () => refresh("lan")), action("Internet", () => refresh("internet"))),
+			head(where === "lan" ? "Server im lokalen Netz" : "Server im Internet"),
+			...(servers.length ? servers.map(server => {
+				const button = el("button", { className: "item", onclick: () => join(server) },
+					el("span", { className: "grow", textContent: (server.password ? "🔒 " : "") + server.name }),
+					el("span", { textContent: server.map }),
+					el("span", { textContent: server.players + " / " + server.max }),
+					el("span", { textContent: server.ping + " ms" }));
+				button.dataset.address = server.address;
+				return button;
+			}) : [empty("Noch keine Antwort. „Lokales Netz“ oder „Internet“ sucht.")]),
+		];
+	}],
+	host: ["Spiel eröffnen", () => {
+		const maps = game.maps.map(map => [map.name, map.title === map.name ? map.name : map.name + " – " + map.title]);
+		if (!host.map && maps.length)
+			host.map = maps[0][0];
+		return [
+			head("Server"),
+			row("Karte", drop(maps, host.map, map => host.map = map)),
+			row("Spielart", drop([[0, "Jeder gegen jeden"], [1, "Mannschaften"], [2, "Gemeinsam (Koop)"]], host.mode, mode => host.mode = mode)),
+			row("Spieler", drop([2, 4, 8, 12, 16, 24, 32].map(n => [n, String(n)]), host.players, n => host.players = n)),
+			text("Servername", "hostname", "text", 63),
+			text("Kennwort (leer: ohne)", "sv_password", "password", 16),
+			el("div", { className: "buttons" }, action("Starten", () => {
+				if (host.map)
+					send("host " + host.map + " " + host.players + " " + host.mode);
+			})),
+		];
+	}],
+	player: ["Spieler", playerTab],
+};
+
+// ------------------------------------------------------------------ saved games
+
+function saveItem(save, saving) {
+	const picture = el("img", {});
+	if (save.picture)
+		picture.src = "../../save/" + save.name + ".bmp?" + Date.now();
+	const title = (save.type === "quick" ? "Schnellspeicher: " : save.type === "autosave" ? "Automatisch: " : "") + save.title;
+	const open = el("button", { className: "item" }, picture,
+		el("span", { className: "grow" }, el("span", { textContent: title }), el("small", { textContent: save.name })),
+		el("span", {}, el("span", { textContent: save.date }), el("small", { textContent: save.played })));
+	open.onclick = () => {
+		if (saving)
+			dialog("Diesen Spielstand überschreiben?", [["Ja", () => send("save " + save.name)], ["Nein", null]]);
+		else
+			send("load " + save.name);
+	};
+	const remove = action("✕", () => dialog("Spielstand \"" + save.name + "\" löschen?",
+		[["Löschen", () => send("delete " + save.name)], ["Behalten", null]]));
+	remove.title = "Löschen";
+	return el("div", { className: "line" }, open, remove);
+}
+
+// ------------------------------------------------------------------ pages
+
+const titles = { home: "", load: "Laden", save: "Speichern", settings: "Einstellungen", multiplayer: "Mehrspieler" };
+
+function sidebar(tabs) {
+	const nav = $("#" + page + " nav");
+	nav.replaceChildren(...Object.entries(tabs).map(([name, entry]) => {
+		const button = action(entry[0], () => openTab(name));
+		button.classList.toggle("on", name === tab);
+		button.dataset.tab = name;
+		return button;
+	}), action("‹ Zurück", () => show("home")));
+}
+
+function render() {
+	if (page === "home")
+		return;
+
+	// the focus stays where it was
+	const focused = document.activeElement;
+	const all = [...$("#" + page).querySelectorAll("button, input")];
+	const at = all.indexOf(focused);
+	const main = $("#" + page + " main");
+	const scroll = main.scrollTop;
+
+	if (page === "load" || page === "save") {
+		sidebar({});
+		const items = game.saves.map(save => saveItem(save, page === "save"));
+		if (page === "save")
+			items.unshift(el("button", { className: "item", textContent: "+ Neuer Spielstand", onclick: () => send("save new") }));
+		main.replaceChildren(...(items.length ? items : [empty("Keine Spielstände.")]));
+	} else {
+		const tabs = page === "settings" ? settings : multiplayer;
+		sidebar(tabs);
+		main.replaceChildren(...tabs[tab][1]());
+	}
+
+	main.scrollTop = scroll;
+	if (at >= 0) {
+		const now = [...$("#" + page).querySelectorAll("button, input")];
+		now[Math.min(at, now.length - 1)]?.focus();
+	}
+}
+
+function load() {
+	if (wanted[tab])
+		send("cvars " + wanted[tab]);
+}
+
+function openTab(name) {
+	tab = name;
+	if (name === "display")
+		send("modes");
+	if (name === "keys")
+		send("keys");
+	if (name === "player")
+		send("models");
+	if (name === "host")
+		send("maps");
+	if (name === "graphics")
+		send("quality check");
+	load();
+	$("#" + page + " main").scrollTop = 0;
+	render();
+	if (name === "join" && !game.servers.size)
+		refresh("lan");
+}
+
+function show(name) {
+	if (name === "newgame") {
+		difficulty("Neues Spiel", skill => send("newgame " + skill), game.have.includes("t0a0"));
+		return;
+	}
+	if (page === "settings" || page === "multiplayer")
+		send("apply");
+	closeDialog();
+	page = name;
+	for (const section of document.querySelectorAll(".page"))
+		section.hidden = section.id !== name;
+	$("#where").textContent = titles[name];
+	document.activeElement?.blur();
+
+	if (name === "load" || name === "save")
+		send("saves");
+	if (name === "settings")
+		openTab("display");
+	else if (name === "multiplayer")
+		openTab("join");
+	else
+		render();
+}
+
+// ------------------------------------------------------------------ the game
+
+function gameState(state) {
+	if ("open" in state) {
+		closeDialog();
+		if (page !== "home")
+			show("home");
+	}
+	if ("ingame" in state) {
+		game.ingame = state.ingame;
+		$("#resume").hidden = !state.ingame;
+		$("#savegame").hidden = !state.ingame;
+	}
+
+	let changed = false;
+	for (const name of ["have", "saves", "keys", "modes", "models", "maps"]) {
+		if (name in state) {
+			game[name] = state.first ? state[name] : game[name].concat(state[name]);
+			changed = true;
+		}
+	}
+	if ("have" in state) {
+		const have = game.have.map(map => map.name ?? map);
+		game.have = have;
+		for (const tile of document.querySelectorAll("[data-map]"))
+			tile.hidden = !have.includes(tile.dataset.map);
+	}
+	if ("cvars" in state) {
+		for (const cvar of state.cvars)
+			game.cvars[cvar.name] = cvar.value;
+		changed = true;
+	}
+	if ("server" in state) {
+		game.servers.set(state.server.address, state.server);
+		changed = page === "multiplayer" && tab === "join";
+	}
+	if ("grabbed" in state)
+		changed = true;
+	// lists which are still coming must not close an open list or take a text field away
+	if (changed && !document.querySelector(".drop ul:not([hidden])") && document.activeElement?.type !== "text" && document.activeElement?.type !== "password")
+		render();
+}
+
+for (const tile of document.querySelectorAll("[data-map]")) {
+	const url = "stories/" + tile.dataset.map + ".jpg";
+	const picture = new Image();
+	picture.onload = () => tile.style.backgroundImage = "linear-gradient(#0000 35%,#000d),url(" + url + ")";
+	picture.src = url;
+	tile.onclick = () => difficulty(tile.firstChild.textContent, skill => send("play " + skill + " " + tile.dataset.map));
+}
+$("#resume").onclick = () => send("resume");
+$("#quit").onclick = () => dialog("Spiel beenden?", [["Beenden", () => send("quit")], ["Bleiben", null]]);
+for (const button of document.querySelectorAll("[data-page]"))
+	button.onclick = () => show(button.dataset.page);
+// a new video mode
+addEventListener("resize", () => render());
+send("have t0a0 " + [...document.querySelectorAll("[data-map]")].map(tile => tile.dataset.map).join(" "));
+
+// text fields need the text input of the game
+document.addEventListener("focusin", event => {
+	if (event.target.type === "text" || event.target.type === "password")
+		send("text 1");
+});
+document.addEventListener("focusout", event => {
+	if (event.target.type === "text" || event.target.type === "password")
+		send("text 0");
+});
+document.addEventListener("click", event => {
+	if (!event.target.closest(".drop"))
+		closeDrops();
+});
+
+// ------------------------------------------------------------------ keys and gamepad
+
+function back() {
+	const open = document.querySelector(".drop ul:not([hidden])");
+	if (open) {
+		open.hidden = true;
+		open.previousSibling.focus();
+	} else if (!$("#dialog").hidden) {
+		const closed = dialogClose;
+		closeDialog();
+		if (closed)
+			closed();
+	} else if (page !== "home") {
+		show("home");
+	} else if (game.ingame) {
+		send("resume");
+	}
+}
+
+// arrows (and the pad of a gamepad) move the focus to the next control that way
+document.addEventListener("keydown", event => {
+	if (event.key === "Escape") {
+		event.preventDefault();
+		back();
+		return;
+	}
+	const way = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[event.key];
+	if (!way)
+		return;
+	const from = document.activeElement;
+	// sliders and text fields take left and right themselves
+	if (way[0] && from?.tagName === "INPUT")
+		return;
+	event.preventDefault();
+
+	const scope = document.querySelector(".drop ul:not([hidden])") || (!$("#dialog").hidden && $("#dialog")) || $("#" + page);
+	const all = [...scope.querySelectorAll("button, input")].filter(node => node.offsetParent && !node.disabled);
+	if (!all.includes(from)) {
+		all[0]?.focus();
+		return;
+	}
+	const middle = node => {
+		const box = node.getBoundingClientRect();
+		return [box.x + box.width / 2, box.y + box.height / 2];
+	};
+	const [x, y] = middle(from);
+	let best = null, score = Infinity;
+	for (const node of all) {
+		const [bx, by] = middle(node);
+		const along = (bx - x) * way[0] + (by - y) * way[1];
+		const across = Math.abs((bx - x) * way[1]) + Math.abs((by - y) * way[0]);
+		if (node !== from && along > 1 && along + across * 3 < score) {
+			best = node;
+			score = along + across * 3;
+		}
+	}
+	best?.focus();
+});

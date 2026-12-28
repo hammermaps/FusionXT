@@ -1,108 +1,34 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>FusionXT</title><style>
-*{box-sizing:border-box}
-[hidden]{display:none !important}
-html,body{margin:0;height:100%;overflow:hidden;font-family:sans-serif;color:#eee;background:transparent;user-select:none}
-body{background:linear-gradient(100deg,#0b0806f2 0%,#0b0806cc 34%,#0b080633 75%)}
-nav{position:absolute;left:5vw;top:12vh;width:26vw}
-h1{font-size:8vh;margin:0 0 4vh;letter-spacing:.04em}h1 span{color:#ff8a1e}
-button{font:inherit;color:inherit;cursor:pointer;background:#000a;border:1px solid #ff8a1e66;border-radius:.8vh;outline:none}
-nav button{display:block;width:100%;text-align:left;font-size:3.4vh;padding:1.3vh 2vw;margin:1vh 0}
-main{position:absolute;left:36vw;right:3vw;top:11vh;bottom:7vh;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:24vh;
-	align-content:start;gap:2vh;padding:1vh;overflow-y:auto;scroll-padding:1vh}
-::-webkit-scrollbar{width:1vh}
-::-webkit-scrollbar-thumb{background:#ff8a1e99;border-radius:.5vh}
-main button{display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:2vh;
-	font-size:2.8vh;text-shadow:0 .2vh .6vh #000;border-width:.35vh;
-	background:linear-gradient(160deg,#3b2a1ee6,#120d0ae6) center/cover}
-main button:hover,main button:focus{border-color:#ff8a1e;color:#ffb05c;transform:scale(1.02)}
-nav button:hover,nav button:focus{background:#ff8a1e;color:#140a02}
-small{font-size:1.9vh;opacity:.75}
-</style></head><body>
-<nav>
-	<h1>Fusion<span>XT</span></h1>
-	<button data-command="resume" id="resume" hidden>Weiter spielen</button>
-	<button data-command="menu_newgame">Neues Spiel</button>
-	<button data-command="menu_loadgame">Laden</button>
-	<button data-command="menu_multiplayer">Mehrspieler</button>
-	<button data-command="menu_options">Einstellungen</button>
-	<button data-command="menu_quit">Beenden</button>
-</nav>
-<!-- a tile shows up if the game has its map; picture: stories/<map>.jpg -->
-<main>
-	<button data-map="c0a0" hidden>Half-Life<small>Black Mesa</small></button>
-	<button data-map="of0a0" hidden>Opposing Force<small>Corporal Shephard</small></button>
-	<button data-map="ba_tram1" hidden>Blue Shift<small>Barney Calhoun</small></button>
-	<button data-map="asmapin" hidden>Azure Sheep<small>Eine weitere Schicht</small></button>
-	<button data-map="cold_start" hidden>Kalter Start<small>Eigene Kampagne in der Wüste</small></button>
-	<button data-map="testcenter" hidden>Testzentrum<small>Funktionen zum Ausprobieren</small></button>
-	<button data-map="weather_demo" hidden>Wetter<small>Regen, Schnee, Gewitter</small></button>
-</main>
-<script>
-"use strict";
-let ingame = false;
-const tiles = [...document.querySelectorAll("button[data-map]")];
-const send = command => console.log("fusionxt:" + command);
+<html lang="de"><head><meta charset="utf-8"><title>FusionXT</title><link rel="stylesheet" href="menu.css"></head><body>
+<h1>Fusion<span>XT</span><small id="where"></small></h1>
 
-// the game calls this with what has changed
-function gameState(state) {
-	if ("ingame" in state) {
-		ingame = state.ingame;
-		document.getElementById("resume").hidden = !ingame;
-	}
-	if ("have" in state) {
-		for (const tile of tiles)
-			tile.hidden = !state.have.includes(tile.dataset.map);
-	}
-}
+<section id="home" class="page">
+	<nav>
+		<button id="resume" hidden>Weiter spielen</button>
+		<button id="savegame" data-page="save" hidden>Speichern</button>
+		<button data-page="newgame">Neues Spiel</button>
+		<button data-page="load">Laden</button>
+		<button data-page="multiplayer">Mehrspieler</button>
+		<button data-page="settings">Einstellungen</button>
+		<button id="quit">Beenden</button>
+	</nav>
+	<!-- a tile shows up if the game has its map; picture: stories/<map>.jpg -->
+	<main id="tiles">
+		<button data-map="c0a0" hidden>Half-Life<small>Black Mesa</small></button>
+		<button data-map="of0a0" hidden>Opposing Force<small>Corporal Shephard</small></button>
+		<button data-map="ba_tram1" hidden>Blue Shift<small>Barney Calhoun</small></button>
+		<button data-map="asmapin" hidden>Azure Sheep<small>Eine weitere Schicht</small></button>
+		<button data-map="cold_start" hidden>Kalter Start<small>Eigene Kampagne in der Wüste</small></button>
+		<button data-map="testcenter" hidden>Testzentrum<small>Funktionen zum Ausprobieren</small></button>
+		<button data-map="weather_demo" hidden>Wetter<small>Regen, Schnee, Gewitter</small></button>
+	</main>
+</section>
 
-for (const tile of tiles) {
-	const url = "stories/" + tile.dataset.map + ".jpg";
-	const picture = new Image();
-	picture.onload = () => tile.style.backgroundImage = "linear-gradient(#0000 35%,#000d),url(" + url + ")";
-	picture.src = url;
-}
-send("have " + tiles.map(tile => tile.dataset.map).join(" "));
+<section id="load" class="page" hidden><nav></nav><main class="rows"></main></section>
+<section id="save" class="page" hidden><nav></nav><main class="rows"></main></section>
+<section id="settings" class="page" hidden><nav></nav><main class="rows"></main></section>
+<section id="multiplayer" class="page" hidden><nav></nav><main class="rows"></main></section>
 
-document.addEventListener("click", event => {
-	const button = event.target.closest("button");
-	if (button)
-		send(button.dataset.map ? "play " + button.dataset.map : button.dataset.command);
-});
-
-// arrows (and the pad of a gamepad) move the focus to the next button that way
-document.addEventListener("keydown", event => {
-	if (event.key === "Escape" && ingame) {
-		send("resume");
-		return;
-	}
-	const way = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[event.key];
-	if (!way)
-		return;
-	event.preventDefault();
-	const all = [...document.querySelectorAll("button:not([hidden])")];
-	const from = document.activeElement;
-	if (!all.includes(from)) {
-		all[0].focus();
-		return;
-	}
-	const middle = button => {
-		const box = button.getBoundingClientRect();
-		return [box.x + box.width / 2, box.y + box.height / 2];
-	};
-	const [x, y] = middle(from);
-	let best = null, score = Infinity;
-	for (const button of all) {
-		const [bx, by] = middle(button);
-		const along = (bx - x) * way[0] + (by - y) * way[1];
-		const across = Math.abs((bx - x) * way[1]) + Math.abs((by - y) * way[0]);
-		if (button !== from && along > 1 && along + across * 3 < score) {
-			best = button;
-			score = along + across * 3;
-		}
-	}
-	if (best)
-		best.focus();
-});
-</script>
+<div id="dialog" hidden><div><p></p><div></div></div></div>
+<script src="menu.js"></script>
 </body></html>
