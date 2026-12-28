@@ -283,8 +283,11 @@ void CStudioModelRenderer :: AddBlendSequence( int oldseq, int newseq, float pre
 	mstudioseqdesc_t *poldseqdesc = (mstudioseqdesc_t *)((byte *)m_pStudioHeader + m_pStudioHeader->seqindex) + oldseq;
 	mstudioseqdesc_t *pnewseqdesc = (mstudioseqdesc_t *)((byte *)m_pStudioHeader + m_pStudioHeader->seqindex) + newseq;
 
+	// the bone setup may still be on another model, its sequences are not ours
+	m_boneSetup.SetStudioPointers( m_pStudioHeader, m_pModelInstance->m_poseparameter );
+
 	// sequence has changed, hold the previous sequence info
-	if( oldseq != newseq && !FBitSet( pnewseqdesc->flags, STUDIO_SNAP ))
+	if( oldseq != newseq && oldseq >= 0 && oldseq < m_pStudioHeader->numseq && !FBitSet( pnewseqdesc->flags, STUDIO_SNAP ))
 	{
 		mstudioblendseq_t	*pseqblending;
 

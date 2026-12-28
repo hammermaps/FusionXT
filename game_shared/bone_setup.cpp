@@ -1049,7 +1049,8 @@ int CStudioBoneSetup :: LocalMaxFrame( int sequence )
 		maxFrame -= 1;
 
 	// FIXME: why does the weights sometimes not exactly add it 1.0 and this sometimes rounds down?
-	return (maxFrame + 0.01);
+	// callers divide by it: a sequence which is not there must not give 0
+	return Q_max( (int)(maxFrame + 0.01), 1 );
 }
 
 //-----------------------------------------------------------------------------
