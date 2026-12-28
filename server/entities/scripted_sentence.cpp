@@ -340,7 +340,15 @@ BOOL CScriptedSentence :: StartSentence( CBaseMonster *pTarget )
 
 		if( m_iFollowAction == 1 && !pSpeaker->IsFollowing( ))
 		{
-			CBaseEntity *pPlayer = UTIL_PlayerByIndex( 1 );
+			// the nearest one who is alive
+			CBaseEntity *pPlayer = NULL;
+			for( int i = 1; i <= gpGlobals->maxClients; i++ )
+			{
+				CBaseEntity *other = UTIL_PlayerByIndex( i );
+				if( other && other->IsAlive() && ( !pPlayer || ( other->GetAbsOrigin() - pTarget->GetAbsOrigin()).Length()
+					< ( pPlayer->GetAbsOrigin() - pTarget->GetAbsOrigin()).Length( )))
+					pPlayer = other;
+			}
 			if( pPlayer && pSpeaker->CanFollow( ))
 				pSpeaker->StartFollowing( pPlayer );
 		}
