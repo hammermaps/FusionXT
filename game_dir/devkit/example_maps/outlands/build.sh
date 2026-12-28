@@ -10,6 +10,7 @@ TOOLS="${TOOLS:-$ROOT/mod/sdk}"
 python3 "$HERE/make.py" "$MAPS/outlands.map"
 # the lamps of Half-Life shine through their textures
 cp "$ROOT/game_dir/devkit/lights.rad" "$MAPS/outlands.rad"
+cp "$HERE/../cold_start_foliage.json" "$MAPS/outlands_foliage.json"
 for tool in "pxcsg -format pxwm" pxbsp pxvis pxrad; do
 	"$TOOLS"/$tool "$MAPS/outlands" > "$MAPS/outlands.build" 2>&1 || { echo "$tool failed, see $MAPS/outlands.build"; exit 1; }
 done

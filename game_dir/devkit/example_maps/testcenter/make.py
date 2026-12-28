@@ -64,6 +64,7 @@ ABOUT = {
     "weather_test": "Regen, Schnee, Nebel und Wolken.",
     "env_sky": "3D-Himmel.",
     "env_sky_scale": "3D-Himmel mit Maßstab und Nebel.",
+    "outlands": "Die Spirit-Demos und cold_start als eine Welt, zu Fuß.",
 }
 
 # who comes through the portal steps out this much beside the start point of the map
@@ -401,7 +402,9 @@ def main():
     wads = {"develops.wad", "zhlt.wad", "testcenter.wad"}
     pictures = {}
 
-    names = AREAS + LEVELS
+    # built by outlands/build.sh from data which is not ours: a niche only if it is there
+    levels = LEVELS + (["outlands"] if (output.parent / "outlands.map").exists() else [])
+    names = AREAS + levels
     count = (len(names) + 1) // 2
     length = count * PITCH
     outer = CORRIDOR + NICHE + 16
@@ -443,7 +446,7 @@ def main():
 
     world.append(board(99, -1, -320, pictures, board_picture("Testzentrum",
         "Jede Nische im Gang führt durch ein Portal in eine Testkarte. Die Tafel daneben sagt, was sie prüft.",
-        ["func_portal x%d" % (2 * len(AREAS)), "trigger_changelevel x%d" % len(LEVELS)])))
+        ["func_portal x%d" % (2 * len(AREAS)), "trigger_changelevel x%d" % len(levels)])))
 
     arena(length, world, entities)
 
@@ -455,7 +458,7 @@ def main():
         y = index // 2 * PITCH + 240
         out = 0 if side > 0 else 180		# the direction into the niche
         back_wall = side * (outer - 16)
-        source = read_map(MAPS / (name + ".map"))
+        source = read_map((output.parent if name == "outlands" else MAPS) / (name + ".map"))
         change = index >= len(AREAS)
 
         world.append(board(index, side, y - PITCH // 2, pictures,
@@ -520,7 +523,7 @@ def main():
         lines.append("}")
     output.write_text("\n".join(lines) + "\n", encoding="latin-1")
     write_wad(output.parent.parent / "testcenter.wad", pictures)
-    print("%s: %d areas, %d map changes, %d entities" % (output, len(AREAS), len(LEVELS), len(entities) + 1))
+    print("%s: %d areas, %d map changes, %d entities" % (output, len(AREAS), len(levels), len(entities) + 1))
 
 
 if __name__ == "__main__":

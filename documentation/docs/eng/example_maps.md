@@ -34,7 +34,9 @@ ground dynamic lights ([env_dynlight](./entities/env_dynlight.md)) flicker and p
 
 ## outlands
 
-The demo maps of Spirit of Half-Life as one world which is walked through: the court of `spiritdemo` opens into a path to the canyon of `weathdemo`, and the hall of `gruntbattledemo` lies behind the service door beside its start room. Built by `game_dir/devkit/example_maps/outlands/build.sh` from `external/spirit-of-half-life` into `mod/primext/maps`; the data is not ours and is not part of the repository.
+The demo maps of Spirit of Half-Life as one world which is walked through: the court of `spiritdemo` leads through a cave to the canyon of `weathdemo`, the hall of `gruntbattledemo` lies behind the service door beside its start room, and a corridor leads from that room to the store hall of `cold_start`. Every connection is marked at both ends with a frame in yellow and black. Built by `game_dir/devkit/example_maps/outlands/build.sh` from `external/spirit-of-half-life` into `mod/primext/maps`; the data is not ours and is not part of the repository.
+
+A pair of portals shortens each long way: from the first room to the canyon and back, and from the start room of `weathdemo` to the store hall and back. The dust of `cold_start` (`env_airdust` named `cold_dust`) is switched on and off by triggers in its corridor. The test center has a niche which leads here, when `outlands` was built before it.
 
 ## tram_station
 A tram station below the facility: the car of the monorail hangs from its rail over the pit, yokes on both sides carry the rail
