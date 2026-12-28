@@ -6,6 +6,7 @@
 //
 @SolidClass = worldspawn : "World entity"
 [
+	sky_ground(string) : "Height of the ground below the sky box (empty = none)" : ""
 	startsuit(choices) : "Player has the suit from the start" : 0 = [ 0 : "No" 1 : "Yes" ]
 	message(string) : "Map Description / Title"
 	freeroam(choices) : "Monsters wander between the nodes" : 0 =
@@ -3468,10 +3469,14 @@
 	]
 ]
 
-@SolidClass base(Door, Fire, Parent, ZHLT) = func_door : "Basic door" []
+@SolidClass base(Door, Fire, Parent, ZHLT) = func_door : "Basic door"
+[
+	healthvalue(integer) : "Health given to the player who opens it (0 to 255)" : 0
+]
 
 @SolidClass base(Door, Fire, Parent, ZHLT) = func_door_rotating : "Rotating door" 
 [
+	healthvalue(integer) : "Health given to the player who opens it (0 to 255)" : 0
 	spawnflags(flags) =
 	[
 		2 : "Reverse Dir" : 0
@@ -4012,6 +4017,19 @@
 
 @SolidClass base(Targetname, Global, Reflection, RenderFields, ZHLT, SoundRadius, MoverBlocking) = func_tracktrain : "Track Train" 
 [
+	acceltype(choices) : "Change of speed between two path_tracks" : 2 =
+	[
+		0 : "At once"
+		1 : "Linear"
+		2 : "Ease in and out"
+	]
+	orientation(choices) : "Turns" : 1 =
+	[
+		0 : "Not at all"
+		1 : "At the path_tracks"
+		2 : "Blended between them, linear"
+		3 : "Blended between them, eased"
+	]
 	spawnflags(flags) =
 	[
 		1 : "No Pitch (X-rot)" : 0
@@ -8037,6 +8055,9 @@
 @PointClass base(Monster, Sequence) size(-6 -6 0, 6 6 6) studio("models/leech.mdl") = monster_leech : "Leech" []
 @PointClass base(Monster, Sequence) size(-16 -16 -32, 16 16 32) studio("models/miniturret.mdl") = monster_miniturret : "Mini Auto Turret"
 [
+	maxsleep(string) : "Seconds it stays awake after the last sight (0 = 15)" : "0"
+	searchspeed(integer) : "Speed while searching (0 = usual)" : 0
+	turnrate(integer) : "Turn speed (0 = usual)" : 0
 	orientation(Choices) : "Orientation" : 0 =
 	[
 		0 : "Floor Mount"
@@ -8238,6 +8259,14 @@
 ]
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 72) studio("models/sentry.mdl") = monster_sentry : "Sentry Turret Gun"
 [
+	orientation(choices) : "Orientation" : 0 =
+	[
+		0 : "Floor"
+		1 : "Ceiling"
+	]
+	maxsleep(string) : "Seconds it stays awake after the last sight (0 = 15)" : "0"
+	searchspeed(integer) : "Speed while searching (0 = usual)" : 0
+	turnrate(integer) : "Turn speed (0 = usual)" : 0
 	spawnflags(Flags) = 
 	[
 		32 : "Autostart" : 0
@@ -8302,6 +8331,9 @@
 ]
 @PointClass base(Monster, Sequence) size(-32 -32 -32, 32 32 32) studio("models/turret.mdl") = monster_turret : "Auto Turret"
 [
+	maxsleep(string) : "Seconds it stays awake after the last sight (0 = 15)" : "0"
+	searchspeed(integer) : "Speed while searching (0 = usual)" : 0
+	turnrate(integer) : "Turn speed (0 = usual)" : 0
 	orientation(Choices) : "Orientation" : 0 =
 	[
 		0 : "Floor Mount"
@@ -8853,6 +8885,12 @@
 
 @PointClass base(Targetname, Parent, Angles) size(16 16 16) iconsprite("sprites/fgd/rail.spr") = path_track : "Train Track Path"
 [
+	type(choices) : "View of the train at this point" : 1 =
+	[
+		0 : "Unchanged"
+		1 : "Along the path"
+		2 : "The angles of this entity"
+	]
 	spawnflags(Flags) =
 	[
 		1: "Disabled" : 0

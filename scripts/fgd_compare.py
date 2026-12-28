@@ -62,13 +62,16 @@ def read_fgd(path):
                 keys[key] += 1
                 i += 1
             i += 1
-        classes[name] = (kind, bases, keys)
-        order.append(name)
+        # the base class "Light" and the entity "light" are two classes
+        key = "@" + name if kind == "@baseclass" else name
+        classes[key] = (kind, bases, keys)
+        order.append(key)
 
     def collect(name, seen=()):
         result = {}
         if name in classes and name not in seen:
             for base in classes[name][1]:
+                base = "@" + base if "@" + base in classes else base
                 result.update(collect(base, seen + (name,)))
             result.update(classes[name][2])
         return result
