@@ -836,6 +836,7 @@ void CL_FindNearestCubeMapForSurface( const Vector &pos, const msurface_t *surf,
 void CL_FindTwoNearestCubeMapForSurface( const Vector &pos, const msurface_t *surf, mcubemap_t **result1, mcubemap_t **result2 );
 Vector CL_GetCubemapSideViewangles(int side);
 void CL_BuildCubemaps_f( void );
+void R_RefreshCubemaps( void );
 void R_InitCubemaps();
 void R_InitCubemapShaders();
 void Mod_LoadCubemaps(const byte *base, const dlump_t *l);
@@ -1025,6 +1026,7 @@ void R_RestoreSkyDepth( void );
 void R_CopySceneDepth( void );
 void R_UpdateSkyCube( void );
 void R_FreeSkyCube( void );
+void R_ResetSkyChange( void );
 TextureHandle R_SkyCube( void ); // null without a seamless sky
 void R_CheckSkyPortal(cl_entity_t *skyPortal);
 

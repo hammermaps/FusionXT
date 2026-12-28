@@ -6,6 +6,7 @@
 #include "gl_common.h"
 #include "gl_local.h"
 #include "gl_sky_clouds.h"
+#include "gl_world.h"
 #include "gl_shader.h"
 #include "gl_cvars.h"
 #include "gl_debug.h"
@@ -436,8 +437,32 @@ converts a new sky, the sides have hard edges between
 them because each one is filtered on its own
 =================
 */
+static std::string g_skyShown;	// first side of the sky the map shows
+
+void R_ResetSkyChange( void )
+{
+	g_skyShown.clear();
+}
+
+// env_skyzone or sv_skyname changed the sky: the engine has loaded other textures
+static void R_CheckSkyChange( void )
+{
+	for( int i = 0; i < 6; i++ )
+		tr.skyboxTextures[i] = TextureHandle::GetSkyboxTextures( i );
+
+	if( !tr.skyboxTextures[0].Initialized( ))
+		return;
+
+	const char *name = gRenderfuncs.GL_TextureName( tr.skyboxTextures[0].ToInt( ));
+	if( !g_skyShown.empty() && g_skyShown != name && FBitSet( world->features, WORLD_HAS_SKYBOX ))
+		R_RefreshCubemaps();	// the reflections show the sky
+	g_skyShown = name;
+}
+
 void R_UpdateSkyCube( void )
 {
+	R_CheckSkyChange();
+
 	const char *name = tr.skyboxTextures[0].Initialized() ? gRenderfuncs.GL_TextureName( tr.skyboxTextures[0].ToInt( )) : "";
 	if( !CVAR_TO_BOOL( r_sky_seamless ) || !name[0] )
 	{

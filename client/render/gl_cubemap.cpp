@@ -22,6 +22,8 @@ GNU General Public License for more details.
 #include "gl_decals.h"
 #include <mathlib.h>
 #include "gl_world.h"
+
+static int g_refreshCubemap = -1;	// see R_RefreshCubemaps
 #include "gl_cvars.h"
 #include "gl_debug.h"
 #include "gl_viewport.h"
@@ -659,6 +661,39 @@ static void GL_RenderCubemap(mcubemap_t *cubemap)
 	}
 }
 
+// g_refreshCubemap, after a change of the sky: 0 = the default cubemap, then one probe after another, -1 = done
+
+void R_RefreshCubemaps( void )
+{
+	g_refreshCubemap = 0;
+}
+
+// renders one cubemap again, so that a change of the sky does not stop the game
+static void GL_RefreshNextCubemap( void )
+{
+	const int index = g_refreshCubemap++;
+	if( index > world->num_cubemaps )
+	{
+		g_refreshCubemap = -1;
+		return;
+	}
+
+	mcubemap_t *cm = index ? &world->cubemaps[index - 1] : &world->defaultCubemap;
+	const int oldFBO = glState.frameBuffer;
+
+	R_PushRefState();
+	// the default cubemap is a picture of the sky alone
+	world->build_default_cubemap = index == 0;
+	GL_RenderCubemap( cm );
+	world->build_default_cubemap = false;
+	GL_CreateCubemapSpecularIBL( cm );
+	GL_FilterCubemapSpecularIBL( cm );
+	tr.fClearScreen = false;
+	R_PopRefState();
+	GL_BindFBO( oldFBO );
+	GL_BindShader( NULL );
+}
+
 /*
 ==================
 GL_LoadAndRebuildCubemaps
@@ -674,7 +709,12 @@ void GL_LoadAndRebuildCubemaps(RefParams refParams)
 
 	bool realtimeBaking = CVAR_TO_BOOL(r_cubemap_realtime);
 	if (!world->loading_cubemaps && !realtimeBaking)
+	{
+		if (g_refreshCubemap >= 0 && !RP_CUBEPASS())
+			GL_RefreshNextCubemap();
 		return; // job is done
+	}
+	g_refreshCubemap = -1;	// all of them are built below
 
 	if (RP_CUBEPASS())
 		return; // already in cubemap-rendering mode
@@ -738,6 +778,8 @@ Mod_LoadCubemaps
 */
 void Mod_LoadCubemaps(const byte *base, const dlump_t *l)
 {
+	R_ResetSkyChange();
+	g_refreshCubemap = -1;
 	int count;
 	dcubemap_t *in = (dcubemap_t *)(base + l->fileofs);
 	mcubemap_t *out = world->cubemaps;
@@ -789,6 +831,8 @@ void Mod_SetupPxwmCubemaps( const std::vector<pxwm::Cubemap> &cubemaps, bool has
 {
 	if( !world ) return;
 
+	R_ResetSkyChange();
+	g_refreshCubemap = -1;
 	Mod_FreeCubemaps();
 	world->num_cubemaps = 0;
 

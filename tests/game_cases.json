@@ -159,6 +159,21 @@
  {"name": "coop_rules", "map": "coop_test", "args": "+maxplayers 2 +coop 1", "steps": ["-|sleep 3|developer 1|entity_inspect player|entity_inspect decay_player1_dead|kill|sleep 2|entity_inspect decay_player1_dead|sleep 0.5"], "expect": ["pos=-128 -500", "decay_player1_dead[\\s\\S]*state=OFF[\\s\\S]*decay_player1_dead[\\s\\S]*state=ON"], "forbid": ["NULL Ent", "no precache", "Couldn't load model"]},
  {"name": "vorti_hands", "map": "coop_test", "steps": ["-|sleep 3|developer 1|god|give weapon_vorti|sleep 1|weapon_vorti|setpos 0 -600 40|setang 8 90 0|sleep 1|entity_create monster_zombie origin \"0 -350 8\" angles \"0 270 0\" targetname z|sleep 0.2|entity_set z health 5000|notarget|+attack2|sleep 2.5|-attack2|sleep 1|entity_inspect z|sleep 0.5"], "expect": ["health=49[0-9]{2}\\."], "forbid": ["NULL Ent", "no precache", "Couldn't load model"]},
  {
+  "name": "skyzone",
+  "map": "skyzone_demo",
+  "steps": [
+   "-|noclip|setpos -250 0 40|sleep 1|setvel 1200 0 0|sleep 2|sv_skyname|entity_inspect zone",
+   "-|setpos 250 0 40|sleep 1|setvel -1200 0 0|sleep 2|sv_skyname",
+   "-|entity_fire zone on|sleep 1|sv_skyname|entity_fire zone off|sleep 1|sv_skyname|entity_check"
+  ],
+  "expect": [
+   "\"sv_skyname\" is \"prime\"",
+   "\"sv_skyname\" is \"cs_dusk\"",
+   "state=ON",
+   "entity_check: 0 problems"
+  ]
+ },
+ {
   "name": "sohl",
   "map": "sohl_demo",
   "steps": [

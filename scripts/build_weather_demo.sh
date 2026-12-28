@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compiles the demos of the weather and of the entities taken from Spirit of
-# Half-Life into the staged game: maps weather_test and sohl_demo. Needs the built compilers.
+# Half-Life into the staged game: maps weather_test, sohl_demo and skyzone_demo. Needs the built compilers.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MOD="${MOD:-$ROOT/mod}"
@@ -12,7 +12,7 @@ if [[ ! -x "$TOOLS/pxcsg" || ! -d "$MOD/primext" ]]; then
 fi
 
 mkdir -p "$MOD/primext/maps"
-for name in weather_test sohl_demo; do
+for name in weather_test sohl_demo skyzone_demo; do
 	cp "$ROOT/game_dir/devkit/example_maps/$name.map" "$MOD/primext/maps/"
 	cd "$MOD/primext/maps"
 	map="$PWD/$name"

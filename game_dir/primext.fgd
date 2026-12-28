@@ -2210,6 +2210,22 @@
 	material(string) : "Material of scripts/*.mat" : ""
 ]
 
+@SolidClass base(Targetname, Target, Angles) = env_skyzone : "Change the sky (zone)"
+[
+	skyname(string) : "Sky (gfx/env/<name>)" : ""
+	backsky(string) : "Sky when walking against the angles (empty = one direction)" : ""
+	backtarget(target_destination) : "Fired when switched to the back sky"
+	master(string) : "Master" : ""
+]
+
+@PointClass base(Targetname, Target) color(120 180 255) size(16 16 16) = env_skyzone : "Change the sky (switched by triggers)"
+[
+	skyname(string) : "Sky (gfx/env/<name>)" : ""
+	backsky(string) : "Sky for off / second toggle" : ""
+	backtarget(target_destination) : "Fired when switched to the back sky"
+	master(string) : "Master" : ""
+]
+
 @PointClass base(Targetname, Target) color(180 200 255) size(16 16 16) = env_thunderbolt : "Stroke of lightning"
 [
 	rate(string) : "Strokes per minute (0 = one for each trigger)" : "0"
