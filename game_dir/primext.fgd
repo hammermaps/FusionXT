@@ -5947,7 +5947,7 @@
 	]
 ]
 
-@PointClass base(Targetname, Parent) size(-4 -4 -4, 4 4 4) color(200 100 60) iconsprite("sprites/fgd/info_portal.spr") = info_portal_destination : "Portal Exit"
+@PointClass base(Targetname, Parent, Angles) size(-4 -4 -4, 4 4 4) color(200 100 60) iconsprite("sprites/fgd/info_portal.spr") = info_portal_destination : "Portal Exit. The angles are the direction in which one comes out"
 []
 
 // info_smoothvalue
