@@ -143,6 +143,16 @@ matdef_t *COM_DefaultMatdef()
 	return com_defaultmat;
 }
 
+matdef_t *COM_MatdefByLetter( char letter )
+{
+	for( matdef_t &mat : com_matdef )
+	{
+		if( letter && Q_strchr( mat.types, letter ))
+			return &mat;
+	}
+	return NULL;
+}
+
 matdef_t *COM_BuiltinMatdef(matdef_builtin_e type)
 {
 	COM_InitMatdef(); // the client has not read the files yet if its renderer is off

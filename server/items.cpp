@@ -124,7 +124,12 @@ void CItem::ItemTouch( CBaseEntity *pOther )
 	if( IsLockedByMaster( pOther ))
 		return;
 
-	if (MyTouch( pPlayer ))
+	const template_pickup_t *pickup = EntityTemplates_Pickup( this );
+	pPlayer->BeginPickup( pickup );
+	const BOOL taken = MyTouch( pPlayer );
+	pPlayer->EndPickup( taken != FALSE );
+
+	if( taken )
 	{
 		SUB_UseTargets( pOther, USE_TOGGLE, 0 );
 		SetParent( 0 );

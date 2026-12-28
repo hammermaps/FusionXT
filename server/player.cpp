@@ -53,6 +53,7 @@
 #include "fx_flags.h"
 #include <algorithm>
 #include "safe_string.h"
+#include "entity_templates.h"
 
 // #define DUCKFIX
 
@@ -2584,6 +2585,14 @@ void CBasePlayer::CheckSuitUpdate()
 
 void CBasePlayer::SetSuitUpdate(char *name, int fgroup, int iNoRepeatTime)
 {
+	if( m_pPickup && name && !fgroup && !m_pPickup->suitSentence.empty( ))
+	{
+		name = (char *)m_pPickup->suitSentence.c_str();
+		if( m_pPickup->suitSentenceInterval >= 0.0f )
+			iNoRepeatTime = (int)m_pPickup->suitSentenceInterval;
+		m_bPickupSpoke = true;
+	}
+
 	int i;
 	int isentence;
 	int iempty = -1;

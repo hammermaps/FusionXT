@@ -145,3 +145,13 @@ CBaseEntity *EntityTemplates_CreateChild( CBaseEntity *owner, const char *defaul
 // the same, spawned at a place; pentOwner becomes pev->owner
 CBaseEntity *EntityTemplates_SpawnChild( CBaseEntity *owner, const char *defaultClass, const Vector &origin, const Vector &angles, edict_t *pentOwner = nullptr );
 void EntityTemplates_PrecacheChildren( CBaseEntity *owner, const char *defaultClass );
+
+// "pickup": what a player sees and hears who takes the item
+struct template_pickup_t
+{
+	std::string	hudSprite;		// instead of the class name in the history of the HUD
+	std::string	suitSentence;	// instead of that of the item
+	float		suitSentenceInterval = -1.0f;	// seconds until it may be said again
+};
+const template_pickup_t *EntityTemplates_Pickup( const CBaseEntity *item );	// NULL: nothing of its own
+char EntityTemplates_Material( const CBaseEntity *entity );	// "material", 0 without it

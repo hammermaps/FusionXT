@@ -173,6 +173,10 @@ template with `ent_template`:
 | `collision_box` | `{ "mins": [...], "maxs": [...] }`: the box around the entity that triggers and hit tests start with, apart from the size used for moving (`size`). |
 | `size_for_grapple` | What the barnacle grapple does with it: `no`, `small` (pulled to the player), `medium`, `large` or `fixed` (the player is pulled). |
 | `displayname` | Name shown when the player looks at it; the key `displayname` of the map comes first. |
+| `material` | Letter of a [material](working_with_materials.md): hits on the body sound like it, for example `M` for a metal body instead of flesh. |
+| `primary_weapon` | Size of the magazine of soldiers: `[ { "weapons": 8, "max_clip": 20 }, { "max_clip": 50 } ]`. The first entry counts whose bits are all set in the key `weapons` of the soldier; without `weapons` it fits every soldier. |
+| `pickup` | Items: `hud_sprite` is the picture shown when it is taken (a name of `hud.txt`, such as `item_healthkit`), `suit_sentence` what the suit says, `suit_sentence_interval` the seconds until it may say that again. |
+| `autoprecache_sounds`, `autoprecache_soundscripts` | `true`: the sound files or sound scripts that the events of the model name are loaded with the map, for models with sounds of their own. |
 
 ## Children
 

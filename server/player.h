@@ -440,6 +440,11 @@ public:
 
 	void CheckSuitUpdate();
 	void SetSuitUpdate(char *name, int fgroup, int iNoRepeat);
+	// while an item is taken, "pickup" of its template decides picture and sentence
+	void BeginPickup( const struct template_pickup_t *pickup );
+	void EndPickup( bool taken );
+	const struct template_pickup_t *m_pPickup;
+	bool m_bPickupSpoke;
 	void UpdateGeigerCounter( void );
 	void CheckTimeBasedDamage( void );
 

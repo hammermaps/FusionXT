@@ -25,6 +25,8 @@
 #include <set>
 #include "grapple_target.h"
 #include "soundent.h"
+#include "studio.h"
+#include "scriptevent.h"
 
 static const char *TEMPLATES_FILE = "templates/entities.json";
 
@@ -109,6 +111,11 @@ static std::vector<EHANDLE> g_launched;
 		std::optional<box_t>	collisionBox;
 		std::optional<int>	grappleSize;
 		std::string		displayName;
+		char			material = 0;	// letter of a material, for hits
+		bool			precacheModelSounds = false;	// "autoprecache_sounds": sounds named by events of the model
+		bool			precacheModelScripts = false;	// "autoprecache_soundscripts"
+		std::optional<template_pickup_t>	pickup;
+		std::vector<std::pair<int, int>>	magazines;	// "primary_weapon": bits of "weapons" and shots
 		std::vector<std::pair<int, int>>	hitgroupBlood;	// hit group and color
 		std::vector<template_gib_t>	gibs;		// "gib_disposition"
 		std::map<int, template_melee_t>	melee;		// "trace_hull_attacks" by animation event
@@ -257,6 +264,7 @@ static std::vector<EHANDLE> g_launched;
 		"sound_replacement", "precached_sounds", "precached_soundscripts", "speech_prefix", "npc_behavior", "take_damage", "trace_attack", "pain", "passive_regeneration", "active_regeneration", "regeneration_resource", "power_shield", "cloaking", "loot_drop", "equipment_drop", "skill",
 		"children",
 		"trace_hull_attacks", "check_melee_attack1", "check_melee_attack2", "leap_attack", "jumping", "projectile", "supply", "pressure_wave", "gib_disposition", "soundmask", "squad_capability", "open_door_capability", "collision_box", "size_for_grapple", "displayname",
+		"material", "pickup", "primary_weapon", "autoprecache_sounds", "autoprecache_soundscripts",
 	};
 
 	std::map<std::string, entity_template_t, config::NoCase> g_templates;
@@ -518,6 +526,33 @@ static std::vector<EHANDLE> g_launched;
 			}
 			if( value.HasMember( "displayname" ))
 				result.displayName = value["displayname"].GetString();
+			if( value.HasMember( "material" ))
+				result.material = value["material"].GetString()[0];
+			if( value.HasMember( "autoprecache_sounds" ))
+				result.precacheModelSounds = value["autoprecache_sounds"].GetBool();
+			if( value.HasMember( "autoprecache_soundscripts" ))
+				result.precacheModelScripts = value["autoprecache_soundscripts"].GetBool();
+			if( value.HasMember( "pickup" ))
+			{
+				const rapidjson::Value &pickup = value["pickup"];
+				template_pickup_t data = result.pickup.value_or( template_pickup_t( ));
+				if( pickup.HasMember( "hud_sprite" ))
+					data.hudSprite = pickup["hud_sprite"].GetString();
+				if( pickup.HasMember( "suit_sentence" ))
+					data.suitSentence = pickup["suit_sentence"].GetString();
+				if( pickup.HasMember( "suit_sentence_interval" ))
+					data.suitSentenceInterval = pickup["suit_sentence_interval"].GetFloat();
+				result.pickup = data;
+			}
+			if( value.HasMember( "primary_weapon" ))
+			{
+				result.magazines.clear();
+				for( const auto &item : value["primary_weapon"].GetArray( ))
+				{
+					if( item.HasMember( "max_clip" ))
+						result.magazines.emplace_back( item.HasMember( "weapons" ) ? item["weapons"].GetInt() : 0, item["max_clip"].GetInt( ));
+				}
+			}
 			if( value.HasMember( "field_of_view" ))
 				ReadFieldOfView( name, value["field_of_view"], result );
 			if( value.HasMember( "size" ))
@@ -1266,6 +1301,34 @@ CTemplateSpawn::CTemplateSpawn( CBaseEntity *entity )
 	}
 }
 
+// the sounds that the events of the sequences name, so a replaced model can bring its own
+static void PrecacheModelSounds( CBaseEntity *entity, const entity_template_t &source )
+{
+	const studiohdr_t *header = (studiohdr_t *)GET_MODEL_PTR( entity->edict( ));
+	if( !header )
+		return;
+
+	const mstudioseqdesc_t *sequences = (mstudioseqdesc_t *)((byte *)header + header->seqindex );
+	for( int i = 0; i < header->numseq; i++ )
+	{
+		const mstudioevent_t *events = (mstudioevent_t *)((byte *)header + sequences[i].eventindex );
+		for( int j = 0; j < sequences[i].numevents; j++ )
+		{
+			const mstudioevent_t &event = events[j];
+			if( event.event != SCRIPT_EVENT_SOUND && event.event != SCRIPT_EVENT_SOUND_VOICE && event.event != 5004 )
+				continue;
+			const char *name = event.options;
+			if( !name[0] || name[0] == '!' )
+				continue;
+			const bool isFile = Q_strchr( name, '.' ) && ( Q_stristr( name, ".wav" ) || Q_stristr( name, ".ogg" ) || Q_stristr( name, ".mp3" ));
+			if( isFile && source.precacheModelSounds )
+				UTIL_PrecacheSound( STRING( ALLOC_STRING( name )));
+			else if( !isFile && source.precacheModelScripts )
+				CBaseEntity::PrecacheSoundScript( { STRING( ALLOC_STRING( name )), CHAN_AUTO, {} } );
+		}
+	}
+}
+
 void CTemplateSpawn::Finish( CBaseEntity *entity )
 {
 	const entity_template_t *source = TemplateOf( entity );
@@ -1280,6 +1343,9 @@ void CTemplateSpawn::Finish( CBaseEntity *entity )
 	}
 	if( source->size )
 		UTIL_SetSize( entity->pev, source->size->mins, source->size->maxs );
+
+	if( source->precacheModelSounds || source->precacheModelScripts )
+		PrecacheModelSounds( entity, *source );
 
 	if( !source->displayName.empty() && FStringNull( entity->m_iszDisplayName ))
 		entity->m_iszDisplayName = ALLOC_STRING( source->displayName.c_str( ));
@@ -1303,6 +1369,14 @@ void CTemplateSpawn::Finish( CBaseEntity *entity )
 				ClearBits( monster->m_afCapability, bits_CAP_SQUAD );
 		}
 		if( source->blood ) monster->m_bloodColor = *source->blood;
+		for( const auto &[weapons, shots] : source->magazines )
+		{
+			if(( monster->pev->weapons & weapons ) == weapons )
+			{
+				monster->SetMagazine( shots );
+				break;
+			}
+		}
 		if( source->fieldOfView ) monster->m_flFieldOfView = *source->fieldOfView;
 		if( source->regenerationResource )
 			monster->m_flRegenResource = PickValue( *source->regenerationResource, monster->pev->health );
@@ -2192,4 +2266,16 @@ void EntityTemplates_LeapPunch( const CBaseEntity *monster, CBaseEntity *hurt )
 	const entity_template_t *source = TemplateOf( monster );
 	if( source && source->leapPunch && hurt->IsPlayer( ))
 		hurt->pev->punchangle = *source->leapPunch;
+}
+
+const template_pickup_t *EntityTemplates_Pickup( const CBaseEntity *item )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return source && source->pickup ? &*source->pickup : nullptr;
+}
+
+char EntityTemplates_Material( const CBaseEntity *entity )
+{
+	const entity_template_t *source = entity ? TemplateOf( entity ) : nullptr;
+	return source ? source->material : 0;
 }

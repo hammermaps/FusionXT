@@ -81,6 +81,7 @@ matdef_t *COM_MatDefFromSurface(msurface_t *surf, const Vector &pointOnSurf);
 matdef_t *COM_FindMatdef(const char *name);
 matdef_t *COM_LookupMatdef(const char *name);	// NULL if there is none
 matdef_t *COM_DefaultMatdef();
+matdef_t *COM_MatdefByLetter( char letter );	// the first material with that letter, NULL if there is none
 matdef_t *COM_BuiltinMatdef(matdef_builtin_e type);
 const char *COM_MatdefStepSound(const matdef_t *mat, bool leftFoot, int random);	// NULL if there are no sounds
 void COM_DumpMatdefs(const char *filter);

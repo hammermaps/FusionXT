@@ -236,6 +236,7 @@ public:
 	int	m_iDesiredSkin;		// 1: light, 2: dark, 0: as chosen
 	BOOL	m_fFirstEncounter;// only put on the handsign show in the squad's first encounter.
 	int	m_cClipSize;
+	void SetMagazine( int shots ) override { m_cClipSize = m_cAmmoLoaded = shots; }
 
 	int	m_iBrassShell;
 	int	m_iShotgunShell;

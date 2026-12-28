@@ -457,6 +457,7 @@ public:
 	virtual void StepSound( void );
 	
 	virtual void StopFollowing( BOOL clearSchedule ) {}
+	virtual void SetMagazine( int shots ) {}	// monsters that reload, see "primary_weapon"
 
 	inline void	Remember( int iMemory ) { m_afMemory |= iMemory; }
 	inline void	Forget( int iMemory ) { m_afMemory &= ~iMemory; }

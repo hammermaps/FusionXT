@@ -26,6 +26,7 @@
 #include "talkmonster.h"
 #include "gamerules.h"
 #include "material.h"
+#include "entity_templates.h"
 #include "user_messages.h"
 #include "sentence_set.h"
 #include <string>
@@ -1657,7 +1658,12 @@ float TEXTURETYPE_PlaySound(TraceResult *ptr, Vector vecSrc, Vector vecEnd, int 
 
 	if (!pEntity) return 0.0f; // noting to hit?
 
-	if (pEntity->Classify() != CLASS_NONE && pEntity->Classify() != CLASS_MACHINE)
+	const char material = EntityTemplates_Material( pEntity );
+	if( material && ( pMat = COM_MatdefByLetter( material )) != NULL )
+	{
+		// the template says what the body is made of
+	}
+	else if (pEntity->Classify() != CLASS_NONE && pEntity->Classify() != CLASS_MACHINE)
 	{
 		// hit body
 		if (iBulletType == BULLET_PLAYER_CROWBAR)

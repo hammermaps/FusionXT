@@ -16,6 +16,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "skill_values.h"
 #include "user_messages.h"
 #include "entity_sounds.h"
+#include "entity_templates.h"
 
 CBasePlayer *UTIL_TargetPlayer( CBaseEntity *pActivator, bool mustBeAlive )
 {
@@ -139,7 +140,7 @@ void CBasePlayer::NotifyPickup( const char *className )
 	if( m_bHidePickups )
 		return;
 	MESSAGE_BEGIN( MSG_ONE, gmsgItemPickup, NULL, pev );
-		WRITE_STRING( className );
+		WRITE_STRING( m_pPickup && !m_pPickup->hudSprite.empty() ? m_pPickup->hudSprite.c_str() : className );
 	MESSAGE_END();
 }
 
@@ -150,4 +151,19 @@ void CBasePlayer::NotifyWeaponPickup( int id )
 	MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pev );
 		WRITE_BYTE( id );
 	MESSAGE_END();
+}
+
+void CBasePlayer::BeginPickup( const template_pickup_t *pickup )
+{
+	m_pPickup = pickup;
+	m_bPickupSpoke = false;
+}
+
+void CBasePlayer::EndPickup( bool taken )
+{
+	const template_pickup_t *pickup = m_pPickup;
+	// an item without a sentence of its own says that of the template
+	if( pickup && taken && !m_bPickupSpoke && !pickup->suitSentence.empty( ))
+		SetSuitUpdate( (char *)pickup->suitSentence.c_str(), FALSE, Q_max( 0, (int)pickup->suitSentenceInterval ));
+	m_pPickup = nullptr;
 }
