@@ -113,6 +113,8 @@ def read_keys():
             entities[name.lower()] = cls
         for name, base in re.findall(r"\busing\s+(\w+)\s*=\s*(\w+)\s*<", text):
             bases[name] = base
+        for base, name in re.findall(r"\btypedef\s+(\w+)\s*<[^;]*>\s*(\w+)\s*;", text):
+            bases[name] = base
         for m in re.finditer(r"\bclass\s+(\w+)\s*(?:final\s*)?(?::\s*public\s+(\w+))?[^;{()]*\{", text):
             if m.group(2):
                 bases[m.group(1)] = m.group(2)
@@ -205,7 +207,7 @@ def check_keys(ours, wanted):
         for key in sorted(listed - own - generic - numbered - compiler - by_table):
             (unread if key in anywhere else dead).append(f"{name} ({entities[name]}): {key}")
         # keys of the base classes of all entities are not to be listed for each
-        common = keys.get("CBaseEntity", set()) | keys.get("CBaseDelay", set()) | keys.get("CBaseMonster", set())
+        common = keys.get("CBaseEntity", set()) | keys.get("CBaseDelay", set()) | keys.get("CBaseMonster", set()) | keys.get("CBaseToggle", set())
         missing = sorted(own - listed - generic - common)
         if missing:
             unlisted.append(f"{name} ({entities[name]}): {' '.join(missing)}")
