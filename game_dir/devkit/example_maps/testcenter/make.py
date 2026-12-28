@@ -311,6 +311,62 @@ def write_wad(path, pictures):
     path.write_bytes(data)
 
 
+def arena(y0, world, entities):
+    """A fight which never ends behind the end of the corridor, watched through a window."""
+    def wall(low, high, texture=WALL):
+        world.append(box(low, high, texture))
+
+    window, back, side, top = y0 + 192, y0 + 1248, 560, 384
+    wall((-CORRIDOR - 16, y0, -16), (CORRIDOR + 16, window, 0), FLOOR)	# the gallery
+    wall((-CORRIDOR - 16, y0, 192), (CORRIDOR + 16, window, 208))
+    for x in (-1, 1):
+        wall((min(x * CORRIDOR, x * (CORRIDOR + 16)), y0 + 16, 0), (max(x * CORRIDOR, x * (CORRIDOR + 16)), window, 192))
+        wall((min(x * 96, x * side), window + 16, -16), (max(x * 96, x * side), back, 0), FLOOR)	# both sides of the trench
+        wall((min(x * side, x * (side + 16)), window, -144), (max(x * side, x * (side + 16)), back, top))
+        for place in (440, 650, 860):		# cover, between the fighters
+            wall((x * 224 - 16, y0 + place - 40, 0), (x * 224 + 16, y0 + place + 40, 44), "DEV_064_OR_032X")
+    wall((-side, window + 16, -144), (side, back, -128), "DEV_064_OR_000X")
+    wall((-side, window, -144), (side, window + 16, 40))		# below the window
+    wall((-side, window, 192), (side, window + 16, top))
+    wall((-side, window, 40), (-CORRIDOR, window + 16, 192))
+    wall((CORRIDOR, window, 40), (side, window + 16, 192))
+    wall((-side - 16, back, -144), (side + 16, back + 16, top))
+    wall((-side, window, top), (side, back, top + 16), "SKY")
+    entities.append(entity("func_wall", [box((-CORRIDOR, window + 6, 40), (CORRIDOR, window + 10, 192), "DEV_064_GR_032X")],
+                           rendermode="2", renderamt="0"))	# unseen: beams do not show through glass
+
+    for place in (340, 540, 760, 960):
+        entities.append(entity("monster_human_grunt_ally", origin=vector((-300, y0 + place, 4)), angles="0 0 0", invulnerable=1,
+                               weapons=1))
+    for place, kind in ((340, "monster_alien_grunt"), (540, "monster_alien_slave"), (760, "monster_alien_slave"), (960, "monster_alien_grunt")):
+        entities.append(entity(kind, origin=vector((300, y0 + place, 4)), angles="0 180 0", invulnerable=1))
+
+    # arcs of lightning over the trench, each strikes again and again
+    for i, place in enumerate((420, 1100)):
+        for end, x in (("a", -90), ("b", 90)):
+            entities.append(entity("info_landmark", targetname="arc%d%s" % (i, end), origin=vector((x, y0 + place, 180))))
+        entities.append(entity("env_beam", origin=vector((0, y0 + place, 180)), LightningStart="arc%da" % i, LightningEnd="arc%db" % i,
+                               texture="sprites/laserbeam.spr", life="0.55", StrikeTime="%.1f" % (0.7 + 0.6 * i), BoltWidth="45",
+                               NoiseAmplitude="40", renderamt="255", rendercolor="90 160 255", spawnflags=1))
+
+    # explosions in the trench: two managers which start each other
+    for i, place in enumerate((600, 900)):
+        entities.append(entity("env_explosion", targetname="boom%d" % i, origin=vector((0, y0 + place, -96)), iMagnitude="70", spawnflags=3))
+    entities.append(entity("trigger_auto", target="booms_a", delay="3"))
+    for name, boom, then in (("booms_a", "boom0", "booms_b"), ("booms_b", "boom1", "booms_a")):
+        entities.append(([["classname", "multi_manager"], ["targetname", name], [boom, "1"], [then, "4"]], []))
+
+    fan = [box((-120, y0 + 720 - 12, top - 40), (120, y0 + 720 + 12, top - 32), "DEV_064_OR_032X"),
+           box((-12, y0 + 720 - 120, top - 40), (12, y0 + 720 + 120, top - 32), "DEV_064_OR_032X"),
+           around((0, y0 + 720, top - 36), (8, 8, 4), "ORIGIN")]
+    entities.append(entity("func_rotating", fan, speed="140", spawnflags=1, rendercolor="0 0 0"))
+
+    for place in (300, 720, 1140):
+        for x in (-360, 360):
+            entities.append(entity("light", origin=vector((x, y0 + place, 280)), _light="255 236 214 260"))
+    entities.append(entity("light", origin=vector((0, y0 + 96, 160)), _light="255 244 230 160"))
+
+
 def entity_names(entities):
     """The classes of a map without the usual ones, with their count."""
     usual = {"worldspawn", "info_player_start", "info_player_coop", "light", "light_spot", "light_environment"}
@@ -355,10 +411,11 @@ def main():
     def wall(low, high, texture=WALL):
         world.append(box(low, high, texture))
 
-    wall((-outer, -hall - 16, -16), (outer, length + 16, 0), FLOOR)
-    wall((-outer, -hall - 16, 192), (outer, length + 16, 208))
+    wall((-outer, -hall - 16, -16), (outer, length, 0), FLOOR)
+    wall((-outer, -hall - 16, 192), (outer, length, 208))
     wall((-outer, -hall - 16, 0), (outer, -hall, 192))
-    wall((-outer, length, 0), (outer, length + 16, 192))
+    for side in (-1, 1):		# the end of the corridor is open to the gallery of the arena
+        wall((min(side * CORRIDOR, side * outer), length, 0), (max(side * CORRIDOR, side * outer), length + 16, 192))
     for side in (-1, 1):
         def across(x0, x1, y0, y1, z0, z1, texture=WALL, side=side):
             wall((min(side * x0, side * x1), y0, z0), (max(side * x0, side * x1), y1, z1), texture)
@@ -387,6 +444,8 @@ def main():
     world.append(board(99, -1, -320, pictures, board_picture("Testzentrum",
         "Jede Nische im Gang führt durch ein Portal in eine Testkarte. Die Tafel daneben sagt, was sie prüft.",
         ["func_portal x%d" % (2 * len(AREAS)), "trigger_changelevel x%d" % len(LEVELS)])))
+
+    arena(length, world, entities)
 
     cells = [(col, row) for row in (-1, 0, 1, 2, -2, 3) for col in (-1, 1, -2, 2)]
 
