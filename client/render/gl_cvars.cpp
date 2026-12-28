@@ -52,6 +52,7 @@ cvar_t *r_blast_ring;
 cvar_t *r_blast_chunks;
 cvar_t *r_blast_variant;
 cvar_t *r_blast_scale;
+cvar_t *r_blast_water;
 cvar_t *r_lightmap_budget;
 cvar_t *r_texture_budget;
 cvar_t *r_geometry_budget;
@@ -267,6 +268,7 @@ void R_InitializeConVars()
 	r_blast_chunks = CVAR_REGISTER("r_blast_chunks", "1", FCVAR_ARCHIVE);
 	r_blast_variant = CVAR_REGISTER("r_blast_variant", "0", FCVAR_ARCHIVE);
 	r_blast_scale = CVAR_REGISTER("r_blast_scale", "1", FCVAR_ARCHIVE);
+	r_blast_water = CVAR_REGISTER("r_blast_water", "1", FCVAR_ARCHIVE);
 	r_lightmap_budget = CVAR_REGISTER("r_lightmap_budget", "0", FCVAR_ARCHIVE);
 	r_texture_budget = CVAR_REGISTER("r_texture_budget", "0", FCVAR_ARCHIVE);
 	r_geometry_budget = CVAR_REGISTER("r_geometry_budget", "0", FCVAR_ARCHIVE);

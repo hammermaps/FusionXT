@@ -52,6 +52,7 @@ extern cvar_t *r_blast_ring;
 extern cvar_t *r_blast_chunks;
 extern cvar_t *r_blast_variant;
 extern cvar_t *r_blast_scale;
+extern cvar_t *r_blast_water;
 extern cvar_t *r_lightmap_budget;
 extern cvar_t *r_texture_budget;
 extern cvar_t *r_geometry_budget;

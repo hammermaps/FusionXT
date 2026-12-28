@@ -40,6 +40,9 @@ struct blast_t
 	int		seed = 0;
 	float	floor = 0.0f;	// height of the ground below
 	bool	grounded = false;	// the ground is close: dust runs along it
+	bool	water = false;		// under water
+	bool	open = false;		// air above that water, at "surface"
+	float	surface = 0.0f;
 };
 
 static blast_t g_blasts[MAX_BLASTS];
@@ -244,6 +247,21 @@ static float RoomFit( const Vector &origin )
 	return bound( 0.35f, Q_min( ceiling * 1.5f, around ) / 300.0f, 1.0f );
 }
 
+// height of the water above a place, false if it is deep or ends below a ceiling
+static bool FindSurface( const Vector &origin, float &surface )
+{
+	for( float rise = 8.0f; rise <= 512.0f; rise += 8.0f )
+	{
+		Vector point = origin + Vector( 0.0f, 0.0f, rise );
+		const int contents = POINT_CONTENTS( point );
+		if( contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA )
+			continue;
+		surface = point.z - 4.0f;
+		return contents == CONTENTS_EMPTY;
+	}
+	return false;
+}
+
 bool Blast_Start( const Vector &origin, float scale )
 {
 	const float time = GET_CLIENT_TIME();
@@ -263,12 +281,14 @@ bool Blast_Start( const Vector &origin, float scale )
 	g_feel.last[oldest].time = time;
 	g_feel.last[oldest].drawn = false;
 
-	if( POINT_CONTENTS( (Vector &)origin ) != CONTENTS_EMPTY )
+	const int contents = POINT_CONTENTS( (Vector &)origin );
+	const bool water = contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA;
+	if( contents != CONTENTS_EMPTY && !water )
 		return false;
 
 	Feel( origin, size, time, true );
 
-	if( !CVAR_TO_BOOL( r_blast_effects ))
+	if( !CVAR_TO_BOOL( r_blast_effects ) || ( water && !CVAR_TO_BOOL( r_blast_water )))
 		return false;
 	g_feel.last[oldest].drawn = true;
 
@@ -294,8 +314,12 @@ bool Blast_Start( const Vector &origin, float scale )
 	slot->start = time;
 	slot->size = size;
 	slot->seed = RANDOM_LONG( 0, 0xFFFF );
+	slot->water = water;
+	slot->open = water && FindSurface( origin, slot->surface );
+	if( slot->open )
+		slot->light = R_ParticleMapLight( Vector( origin.x, origin.y, slot->surface + 16.0f ));
 	// without the fireball the sprite of the game shows the fire
-	return CVAR_TO_BOOL( r_blast_fire );
+	return water || CVAR_TO_BOOL( r_blast_fire );
 }
 
 // 0 - 1, always the same for one blast and number
@@ -370,6 +394,142 @@ bool Blast_HidesSmoke( const cl_entity_t *entity )
 	return false;
 }
 
+// a glassy bubble: it bends what is behind it and catches a little light
+static void AddBubble( const Vector &origin, float radius, float alpha, const Vector &light )
+{
+	AddQuad( origin, radius, 0.0f, PARTICLE_SHOCKWAVE, 0.0f, 0.0f, 8.0f, Vector4D( 1.0f, 1.0f, 1.0f, alpha ), kRenderTransTexture );
+	AddQuad( origin, radius, 0.0f, PARTICLE_FLASH, 0.0f, 0.0f, 8.0f,
+		Vector4D( 0.45f * ( 0.4f + light.x ), 0.6f * ( 0.4f + light.y ), 0.7f * ( 0.4f + light.z ), 0.55f * alpha ), kRenderTransAdd );
+}
+
+// under water: a gas bubble which swells and falls together, bubbles which rise, silt from the ground,
+// and near the surface a fountain with spray and rings
+static void AddWaterBlast( const blast_t &blast, float age )
+{
+	const float wanted = bound( 0.2f, r_blast_scale->value, 2.0f );
+	const float size = 0.7f * sqrtf( blast.size ) * wanted;
+	const float ceiling = blast.open ? blast.surface - 4.0f : blast.origin.z + 4096.0f;
+	const Vector dynamic = R_ParticleDynamicLight( blast.origin );
+	const Vector light( Q_min( blast.light.x + dynamic.x, 0.9f ), Q_min( blast.light.y + dynamic.y, 0.9f ), Q_min( blast.light.z + dynamic.z, 0.9f ));
+
+	if( age < 0.1f && CVAR_TO_BOOL( r_blast_flash ))
+	{
+		const float part = age / 0.1f;
+		AddQuad( blast.origin, ( 60.0f + 80.0f * part ) * size, 0.0f, PARTICLE_FLASH, part, 0.0f, 48.0f,
+			Vector4D( 0.7f, 0.85f, 1.0f, 1.0f - part ), kRenderTransAdd );
+	}
+
+	// the burning gas glows for a moment
+	if( age < 0.45f && CVAR_TO_BOOL( r_blast_fire ))
+	{
+		const float part = age / 0.45f;
+		AddQuad( blast.origin, ( 40.0f + 60.0f * part ) * size, 0.0f, PARTICLE_FLASH, part, 0.0f, 32.0f,
+			Vector4D( 1.0f, 0.5f, 0.15f, 1.0f - part ), kRenderTransAdd );
+	}
+
+	// the gas bubble pulses three times, each time weaker, and climbs while it does
+	if( age < 1.1f )
+	{
+		const float pulse = fabsf( sinf( age / 1.1f * 3.0f * M_PI ));
+		const float radius = ( 20.0f + 95.0f * sqrtf( pulse ) * ( 1.0f - 0.6f * age / 1.1f )) * size;
+		const Vector origin = blast.origin + Vector( 0.0f, 0.0f, 60.0f * age * age );
+		if( origin.z < ceiling )
+			AddBubble( origin, radius, 0.9f * ( 1.0f - 0.5f * age / 1.1f ), light );
+	}
+
+	for( int i = 0; i < 120; i++ )
+	{
+		const int number = 1500 + i * 6;
+		const float t = age - 0.5f * Random( blast, number );
+		const float life = 1.5f + 2.5f * Random( blast, number + 1 );
+		if( t <= 0.0f || t >= life )
+			continue;
+
+		const float yaw = Random( blast, number + 2 ) * M_PI * 2.0f;
+		const float spread = ( 10.0f + 90.0f * Random( blast, number + 3 )) * size * ( 1.0f - expf( -6.0f * t ));
+		const float wobble = 3.0f * sinf( t * 9.0f + yaw * 3.0f );
+		const float radius = 2.0f + 6.0f * Random( blast, number + 4 ) * Random( blast, number + 4 );
+		const Vector origin = blast.origin + Vector( cosf( yaw ) * spread + wobble, sinf( yaw ) * spread - wobble,
+			( Random( blast, number + 5 ) - 0.4f ) * spread + ( 30.0f + 14.0f * radius ) * t );
+		if( origin.z < ceiling )
+			AddBubble( origin, radius, Q_min(( life - t ) * 2.0f, 1.0f ), light );
+	}
+
+	// murky water around it, more of it from the ground
+	for( int i = 0; i < ( CVAR_TO_BOOL( r_blast_dust ) ? 14 : 0 ); i++ )
+	{
+		const int number = 2000 + i * 6;
+		const float part = age / LIFETIME;
+		const float yaw = Random( blast, number ) * M_PI * 2.0f;
+		const float spread = ( 20.0f + 80.0f * Random( blast, number + 1 )) * size * ( 1.0f - expf( -4.0f * age ));
+		const float base = blast.grounded ? blast.floor + 12.0f : blast.origin.z - 24.0f;
+		const float radius = ( 24.0f + 46.0f * sqrtf( part )) * size;
+		const Vector origin( blast.origin.x + cosf( yaw ) * spread, blast.origin.y + sinf( yaw ) * spread,
+			Q_min( base + 40.0f * Random( blast, number + 2 ) * size + 6.0f * age, ceiling - radius * 0.5f ));
+		AddQuad( origin, radius, yaw + age * 0.15f, PARTICLE_SMOKE, part, Random( blast, number + 3 ), 40.0f,
+			Vector4D( 0.17f * ( 0.25f + light.x ), 0.2f * ( 0.25f + light.y ), 0.17f * ( 0.25f + light.z ),
+				( blast.grounded ? 0.8f : 0.45f ) * Q_min( age * 5.0f, 1.0f ) * ( 1.0f - part )), kRenderTransTexture );
+	}
+
+	if( !blast.open )
+		return;
+
+	// close below the surface the water is thrown up
+	const float depth = blast.surface - blast.origin.z;
+	const float power = bound( 0.0f, 1.0f - depth / ( 220.0f * size ), 1.0f );
+	const float t = age - 0.04f - depth / 1500.0f;
+	if( power <= 0.0f || t <= 0.0f )
+		return;
+
+	const Vector top( blast.origin.x, blast.origin.y, blast.surface );
+	const Vector foam = Vector( 0.6f, 0.66f, 0.7f );
+	const Vector white( foam.x * ( 0.6f + light.x ), foam.y * ( 0.6f + light.y ), foam.z * ( 0.6f + light.z ));
+
+	// the column
+	for( int i = 0; i < 48; i++ )
+	{
+		const int number = 2500 + i * 6;
+		const float life = 0.8f + 1.0f * Random( blast, number );
+		if( t >= life )
+			continue;
+
+		const float part = t / life;
+		const float yaw = Random( blast, number + 1 ) * M_PI * 2.0f;
+		const float speed = ( 160.0f + 520.0f * Random( blast, number + 2 )) * sqrtf( size ) * sqrtf( power );
+		const float spread = 26.0f * Random( blast, number + 3 ) * size * ( 1.0f + 2.0f * part );
+		const float height = Q_max( speed * t - 300.0f * t * t, 0.0f );
+		const float radius = ( 18.0f + 34.0f * sqrtf( part )) * size;
+		AddQuad( top + Vector( cosf( yaw ) * spread, sinf( yaw ) * spread, height + radius * 0.4f ), radius, yaw + t, PARTICLE_SMOKE, part,
+			Random( blast, number + 4 ), 6.0f, Vector4D( white.x, white.y, white.z, 0.85f * ( 1.0f - part * part )), kRenderTransTexture );
+	}
+
+	// spray which flies out and falls back
+	for( int i = 0; i < 80; i++ )
+	{
+		const int number = 3000 + i * 5;
+		const float yaw = Random( blast, number ) * M_PI * 2.0f;
+		const float speed = ( 200.0f + 480.0f * Random( blast, number + 1 )) * sqrtf( size ) * sqrtf( power );
+		const float side = ( 20.0f + 130.0f * Random( blast, number + 2 )) * size;
+		const auto position = [&]( float at ) { return top + Vector( cosf( yaw ) * side * at, sinf( yaw ) * side * at, speed * at - 400.0f * at * at ); };
+		if( speed * t - 400.0f * t * t <= 0.0f )
+			continue;
+		AddStreak( position( t ), position( Q_max( t - 0.035f, 0.0f )), 1.6f, Vector4D( white.x, white.y, white.z, power ));
+	}
+
+	// rings which run over the water
+	for( int i = 0; i < 3; i++ )
+	{
+		const float part = ( t - 0.25f * i ) / 1.6f;
+		if( part <= 0.0f || part >= 1.0f )
+			continue;
+
+		const float radius = ( 40.0f + 260.0f * sqrtf( part )) * size;
+		const Vector at = top + Vector( 0.0f, 0.0f, 1.0f );
+		const Vector points[4] = { at + Vector( -radius, -radius, 0 ), at + Vector( -radius, radius, 0 ), at + Vector( radius, radius, 0 ), at + Vector( radius, -radius, 0 ) };
+		AddPoints( points, PARTICLE_SHOCKWAVE, part, 0.0f, 0.0f, Vector4D( 1.0f, 1.0f, 1.0f, power * ( 1.0f - part )), kRenderTransTexture );
+	}
+}
+
 void Blast_AddToDrawList( void )
 {
 	if( !CVAR_TO_BOOL( r_blast_effects ))
@@ -383,6 +543,11 @@ void Blast_AddToDrawList( void )
 			continue;
 
 		const float age = time - blast.start;
+		if( blast.water )
+		{
+			AddWaterBlast( blast, age );
+			continue;
+		}
 		// big ones grow slower than their sprite
 		const int variant = (int)r_blast_variant->value;
 		const bool uniform = variant == BLAST_UNIFORM;

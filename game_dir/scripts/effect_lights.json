@@ -13,7 +13,7 @@
 		"sprites/blast.spr": { "radius": 320, "brightness": 6.2, "shadows": true, "blast": true },
 		"sprites/xfireball3.spr": { "radius": 320, "brightness": 6.2, "shadows": true, "blast": true },
 		"sprites/mushroom.spr": { "radius": 320, "brightness": 6.2, "shadows": true, "blast": true },
-		"sprites/wxplo1.spr": { "radius": 280, "brightness": 3.8 },
+		"sprites/wxplo1.spr": { "radius": 280, "brightness": 3.8, "blast": true },
 		"sprites/fexplo1.spr": { "radius": 380, "brightness": 5 },
 		"sprites/xflare1.spr": { "radius": 380, "brightness": 5 },
 		"sprites/xflare2.spr": { "radius": 380, "brightness": 5 },

@@ -14,6 +14,7 @@ view, blur the sight and leave a ringing in the ears. Each part can be switched 
 |---|---|
 | `r_blast_effects` | all of it |
 | `r_blast_fire`, `r_blast_sparks`, `r_blast_dust`, `r_blast_chunks`, `r_blast_ring`, `r_blast_wave`, `r_blast_flash` | single parts |
+| `r_blast_water` | explosions under water: a pulsing gas bubble, rising bubbles, silt and, close to the surface, a fountain with spray and rings (0: only the sprite) |
 | `r_blast_feel`, `r_blast_ringing` | what the player feels and hears |
 | `r_blast_variant`, `r_blast_scale` | which variant, how large |
 | `sv_blast_debris` | pieces of the ground as bodies |
