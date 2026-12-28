@@ -4,6 +4,15 @@
 
 Sentry Turret Gun (a point entity).
 
+## Keys
+
+| Key | Type | Meaning | Default |
+| --- | --- | --- | --- |
+| `orientation` | choices | Orientation: 0 = Floor, 1 = Ceiling | 0 |
+| `maxsleep` | string | Seconds it stays awake after the last sight (0 = 15) | 0 |
+| `searchspeed` | integer | Speed while searching (0 = usual) | 0 |
+| `turnrate` | integer | Turn speed (0 = usual) | 0 |
+
 ## Spawnflags
 
 | Flag | Meaning |

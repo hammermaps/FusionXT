@@ -8,6 +8,7 @@ Rotating door (a brush entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `healthvalue` | integer | Health given to the player who opens it (0 to 255) | 0 |
 | `distance` | integer | Distance (deg) | 90 |
 
 ## Spawnflags

@@ -18,7 +18,6 @@ Special Door For BM Tram (a brush entity).
 | `lip` | integer | Lip | 9 |
 | `target` | target_destination | Target |  |
 | `delay` | integer | Delay before fire |  |
-| `locked_sound` | choices | Locked Sound: 0 = None, 2 = Access Denied, 8 = Small zap, 10 = Buzz, 11 = Buzz Off, 12 = Latch Locked | 0 |
 
 ## Spawnflags
 

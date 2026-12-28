@@ -8,6 +8,9 @@ Auto Turret (a point entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `maxsleep` | string | Seconds it stays awake after the last sight (0 = 15) | 0 |
+| `searchspeed` | integer | Speed while searching (0 = usual) | 0 |
+| `turnrate` | integer | Turn speed (0 = usual) | 0 |
 | `orientation` | Choices | Orientation: 0 = Floor Mount, 1 = Ceiling Mount | 0 |
 
 ## Spawnflags

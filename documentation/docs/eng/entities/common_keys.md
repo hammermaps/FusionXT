@@ -333,6 +333,7 @@ Includes [Recharger](#recharger), [Angles](#angles), [Reflection](#reflection).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `invulnerable` | choices | Takes no damage: 0 = No, 1 = Yes | 0 |
 | `freeroam` | choices | Wandering between nodes: 0 = As the map says, 1 = Never, 2 = Always | 0 |
 | `health` | integer | Initial Health (0 = normal) |  |
 | `model` | studio | Custom Model |  |
@@ -353,6 +354,9 @@ Includes [Recharger](#recharger), [Angles](#angles), [Reflection](#reflection).
 | `soundmask` | integer | Heard sounds. 0 usual, -1 none, otherwise the sum of 1 combat, 2 world, 4 player, 8 carcass, 16 meat, 32 danger, 64 garbage. With 1024 these are removed from the usual ones | 0 |
 | `minhullsize` | string | Size, smallest corner. -16 -16 0, empty is the usual size |  |
 | `maxhullsize` | string | Size, biggest corner |  |
+| `size_for_grapple` | choices | Size for the grapple: 0 = As usual, -1 = Not a target, 1 = Small, 2 = Medium, 3 = Large, 4 = Fixed | 0 |
+| `ent_template` | string | Template (templates/entities.json) |  |
+| `scale` | string | Scale |  |
 
 ### Spawnflags
 
@@ -396,6 +400,7 @@ Includes [Target](#target), [Targetname](#targetname), [Reflection](#reflection)
 | `soundmask` | integer | Heard sounds. 0 usual, -1 none, otherwise the sum of 1 combat, 2 world, 4 player, 8 carcass, 16 meat, 32 danger, 64 garbage. With 1024 these are removed from the usual ones | 0 |
 | `minhullsize` | string | Size, smallest corner. -16 -16 0, empty is the usual size |  |
 | `maxhullsize` | string | Size, biggest corner |  |
+| `scale` | string | Scale |  |
 
 ### Spawnflags
 
@@ -554,7 +559,7 @@ Includes [Monster](#monster), [TalkMonster](#talkmonster).
 | `m_iszEntity` | string | Target Monster. Name or class, or !activator |  |
 | `m_iszPlay` | string | Action Animation |  |
 | `m_iszIdle` | string | Idle Animation |  |
-| `m_fMoveTo` | choices | Move to Position: 0 = No, 1 = Walk, 2 = Run, 4 = Instantaneous, 5 = No - Turn to Face, 6 = No - Instant turn (turns at once and stays, as in Spirit of Half-Life), 7 = Instantaneous, when the script begins | 0 |
+| `m_fMoveTo` | choices | Move to Position: 0 = No, 1 = Walk, 2 = Run, 4 = Instantaneous, 5 = No - Turn to Face, 6 = No - Instant turn, 7 = Instantaneous, when the script begins | 0 |
 | `m_iszMoveTarget` | string | Move target. Empty is this script |  |
 | `moveto_radius` | string | Stop within this distance of the move target | 0 |
 | `m_iszAttack` | string | Turn target. Name or class, or !activator. Empty is this script |  |
@@ -633,7 +638,12 @@ Includes [Targetname](#targetname), [Targetx](#targetx), [Parent](#parent), [Ang
 | `UnUseSentence` | String | Un-Use Sentence |  |
 | `RefusalSentence` | String | Refusal Sentence |  |
 | `master` | target_destination | Master (prevents following) |  |
+| `alert_friends` | choices | Killed by the player: tell friends: 0 = Default, 1 = Always, 2 = Only if not in a fight, 3 = Never | 0 |
+| `alertable_by_friends` | choices | Turns against the player when a friend is killed: 0 = Depends on the tolerance, 1 = Yes, 2 = No | 0 |
+| `voicepitch` | integer | Voice pitch, 100 is normal (0 = as usual) | 0 |
+| `suspicious` | choices | Hostile to the player from the start: 0 = No, 1 = Yes | 0 |
 | `SpeakAs` | string | Speech Group |  |
+| `tolerance` | integer | Hits of the player it forgives (0 = usual) | 0 |
 
 ### Spawnflags
 

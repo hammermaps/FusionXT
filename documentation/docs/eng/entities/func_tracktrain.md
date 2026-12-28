@@ -8,6 +8,8 @@ Track Train (a brush entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `acceltype` | choices | Change of speed between two path_tracks: 0 = At once, 1 = Linear, 2 = Ease in and out | 2 |
+| `orientation` | choices | Turns: 0 = Not at all, 1 = At the path_tracks, 2 = Blended between them, linear, 3 = Blended between them, eased | 1 |
 | `target` | target_destination | First stop target |  |
 | `master` | target_destination | Master |  |
 | `sounds` | choices | Sound: 0 = None, 1 = Rail 1, 2 = Rail 2, 3 = Rail 3, 4 = Rail 4, 5 = Rail 6, 6 = Rail 7 | 0 |
