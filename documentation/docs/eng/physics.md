@@ -14,6 +14,7 @@ description: "What PhysX moves in PrimeXT-GM and how to switch it on."
 | Gibs | automatic near players | `sv_physics_gibs` (most at once, 0 = none) |
 | Lying ammunition and weapons | automatic | `sv_physics_items` |
 | Thrown hand grenades, spores and satchel charges | automatic: grenades bounce and roll, spores bounce, satchels tumble, lie flat and swim | `sv_physics_grenades` (0 = flight of the engine) |
+| Blast of explosions | monsters, items and bodies are thrown away, big ones less, walls shield; players are pushed by the damage as before | `sv_blast_push` (strength, 0 = off) |
 | Ejected shells and spark sources | automatic | `sv_physics_shells` |
 | Pieces thrown up by explosions | automatic | `sv_blast_debris` |
 | Dry bushes in the wind | [env_tumbleweed](./entities/env_tumbleweed.md) | |

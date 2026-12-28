@@ -50,6 +50,8 @@ public:
 	virtual bool	Initialized( void ) = 0;
 	virtual void	RemoveBody( struct edict_s *pEdict ) = 0;
 	virtual void	*CreateBodyFromEntity( CBaseEntity *pEntity ) = 0;
+	// throws a body away, big ones less than small ones
+	virtual void	BlastPush( CBaseEntity *pEntity, const Vector &velocity ) = 0;
 	virtual void	MakeDebris( CBaseEntity *pEntity, bool projectile = false ) = 0;
 	// a ball which bounces and rolls, of the kind of debris: the player kicks it away
 	virtual void	*CreateSphereBody( CBaseEntity *pEntity, float radius, float restitution, bool projectile = false ) = 0;

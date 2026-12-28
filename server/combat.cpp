@@ -1292,6 +1292,70 @@ float CBaseMonster :: DamageForce( float damage )
 // only damage ents that can clearly be seen by the explosion!
 
 	
+// The pressure of an explosion throws loose things and monsters away from it. Players are pushed
+// by the damage they take (see CBaseMonster::TakeDamage).
+static void BlastPush( const Vector &vecSrc, entvars_t *pevInflictor, float flDamage, float flRadius )
+{
+	const float scale = g_blast_push.value;
+	if( scale <= 0.0f || flRadius <= 0.0f || flDamage <= 0.0f )
+		return;
+
+	const bool inWater = UTIL_PointContents( vecSrc ) == CONTENTS_WATER;
+	CBaseEntity *pEntity = NULL;
+
+	while(( pEntity = UTIL_FindEntityInSphere( pEntity, vecSrc, flRadius )) != NULL )
+	{
+		if( pEntity->pev == pevInflictor || pEntity->IsPlayer( ))
+			continue;
+
+		CBaseMonster *pMonster = pEntity->MyMonsterPointer();
+		const bool walker = pMonster && pEntity->pev->movetype == MOVETYPE_STEP && !FBitSet( pEntity->pev->flags, FL_FLY );
+		// lying items which are no body, the engine lets them fly and land
+		const bool pickup = pEntity->pev->movetype == MOVETYPE_TOSS && pEntity->pev->solid == SOLID_TRIGGER;
+		if( !pEntity->IsRigidBody() && !walker && !pickup )
+			continue;
+		// whoever plays a scene stays where the scene wants them
+		if( walker && ( pMonster->m_pCine || pMonster->m_MonsterState == MONSTERSTATE_SCRIPT ))
+			continue;
+		if( inWater != ( pEntity->pev->waterlevel > ( inWater ? 0 : 2 )))
+			continue;
+
+		// walls shield
+		// a little above the middle, flat things lie in the floor's way
+		const Vector target = pEntity->Center() + Vector( 0.0f, 0.0f, 8.0f );
+		TraceResult tr;
+		UTIL_TraceLine( vecSrc, target, ignore_monsters, ENT( pevInflictor ), &tr );
+		if( tr.flFraction < 1.0f && tr.pHit != pEntity->edict( ))
+			continue;
+
+		const float distance = ( target - vecSrc ).Length();
+		const float speed = flDamage * ( 1.0f - Q_min( distance / flRadius, 1.0f )) * 5.0f * scale;
+		if( speed < 20.0f )
+			continue;
+
+		Vector direction = distance > 1.0f ? ( target - vecSrc ) / distance : Vector( 0.0f, 0.0f, 1.0f );
+		direction.z += 0.5f;	// lift it, friction would eat a push along the floor
+		direction = direction.Normalize();
+
+		if( pEntity->IsRigidBody( ))
+		{
+			WorldPhysic->BlastPush( pEntity, direction * Q_min( speed, 700.0f ));
+			continue;
+		}
+
+		// by size: a soldier gets the full push, a gargantua hardly moves
+		const Vector size = pEntity->pev->size;
+		const float share = walker ? bound( 0.05f, ( 32.0f * 32.0f * 72.0f ) / Q_max( size.x * size.y * size.z, 1.0f ), 1.3f ) : 1.0f;
+		const float push = Q_min( speed * share, 450.0f );
+		if( push < 60.0f )
+			continue;
+
+		ClearBits( pEntity->pev->flags, FL_ONGROUND );
+		pEntity->pev->groundentity = NULL;
+		pEntity->SetAbsVelocity( pEntity->GetAbsVelocity() + direction * push );
+	}
+}
+
 void RadiusDamage( Vector vecSrc, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, float flRadius, int iClassIgnore, int bitsDamageType )
 {
 	CBaseEntity *pEntity = NULL;
@@ -1368,6 +1432,9 @@ void RadiusDamage( Vector vecSrc, entvars_t *pevInflictor, entvars_t *pevAttacke
 			}
 		}
 	}
+
+	if( bitsDamageType & DMG_BLAST )
+		BlastPush( vecSrc, pevInflictor, flDamage, flRadius );
 }
 
 

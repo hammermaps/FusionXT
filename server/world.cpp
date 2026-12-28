@@ -71,6 +71,7 @@ public:
 	virtual void	RemoveBody( struct edict_s *pEdict ) {}
 	virtual void	RemoveBody( const void *pBody ) {}
 	virtual void	*CreateBodyFromEntity( CBaseEntity *pEntity ) { return NULL; }
+	virtual void	BlastPush( CBaseEntity *pEntity, const Vector &velocity ) {}
 	virtual void	MakeDebris( CBaseEntity *pEntity, bool projectile ) {}
 	virtual void	*CreateSphereBody( CBaseEntity *pEntity, float radius, float restitution, bool projectile ) { return NULL; }
 	virtual int		CreateRope( const Vector *points, const Vector *velocities, const float *lengths, int count ) { return 0; }

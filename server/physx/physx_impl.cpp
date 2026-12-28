@@ -1362,6 +1362,23 @@ void *CPhysicPhysX :: CreateSphereBody( CBaseEntity *pObject, float radius, floa
 	return pActor;
 }
 
+void CPhysicPhysX :: BlastPush( CBaseEntity *pEntity, const Vector &velocity )
+{
+	PxActor *pActor = ActorFromEntity( pEntity );
+	PxRigidDynamic *pBody = pActor ? pActor->is<PxRigidDynamic>() : nullptr;
+	if( !pBody || pBody->getRigidBodyFlags().isSet( PxRigidBodyFlag::eKINEMATIC ))
+		return;
+
+	// a piece of 16 units gets the full speed
+	const PxVec3 size = pBody->getWorldBounds().getDimensions();
+	const float volume = Q_max( size.x * size.y * size.z, 1.0f );
+	const float share = bound( 0.15f, cbrtf( 4096.0f / volume ), 1.2f );
+
+	pBody->addForce( PxVec3( velocity * share ), PxForceMode::eVELOCITY_CHANGE );
+	pBody->addTorque( PxVec3( RANDOM_FLOAT( -1.0f, 1.0f ), RANDOM_FLOAT( -1.0f, 1.0f ), RANDOM_FLOAT( -1.0f, 1.0f )) * ( 8.0f * share ),
+		PxForceMode::eVELOCITY_CHANGE );
+}
+
 // Turns a body into debris that disturbs nobody and settles soon
 void CPhysicPhysX :: MakeDebris( CBaseEntity *pEntity, bool projectile )
 {

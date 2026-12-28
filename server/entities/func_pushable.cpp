@@ -452,8 +452,6 @@ void CPushable :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector ve
 			factor = 4000.0f;
 		else if( FBitSet( bitsDamageType, DMG_BULLET ))
 			factor = 1000.0f;
-		else if( FBitSet( bitsDamageType, DMG_BLAST ))
-			factor = 30000.0f;
 		if( factor > 0.0f )
 			WorldPhysic->AddImpulse( this, vecDir, ptr->vecEndPos - vecDir, factor );
 	}
