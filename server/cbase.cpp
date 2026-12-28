@@ -12,6 +12,7 @@
 *   without written permission from Valve LLC.
 *
 ****/
+#include <vector>
 #include	"extdll.h"
 #include	"util.h"
 #include	"cbase.h"
@@ -532,30 +533,48 @@ void CBaseEntity::SetLocalAvelocity( const Vector &vecAvelocity )
 TouchLinks
 ====================
 */
+// all triggers of the nodes which the box reaches, in the order in which they were visited
+static void CollectTriggers( const Vector &entmins, const Vector &entmaxs, areanode_t *node, std::vector<edict_t *> &list )
+{
+	for( link_t *l = node->trigger_edicts.next; l != &node->trigger_edicts; l = l->next )
+		list.push_back( EDICT_FROM_AREA( l ));
+
+	if( node->axis == -1 ) return;
+
+	if( entmaxs[node->axis] > node->dist )
+		CollectTriggers( entmins, entmaxs, node->children[0], list );
+	if( entmins[node->axis] < node->dist )
+		CollectTriggers( entmins, entmaxs, node->children[1], list );
+}
+
 void CBaseEntity::TouchLinks( edict_t *ent, const Vector &entmins, const Vector &entmaxs, const Vector *pPrevOrigin, areanode_t *node )
 {
 	edict_t *touch;
-	link_t *l, *next;
 	CBaseEntity *pTouch, *pEnt;
 	Vector test, offset;
 
 	pEnt = CBaseEntity::Instance( ent );
 
-	// touch linked edicts
-	for( l = node->trigger_edicts.next; l != &node->trigger_edicts; l = next )
+	// A touch may move, add or remove triggers (a portal, an item which is picked up), so the
+	// lists must not be walked while touches run. TouchLinks is not nested, the semaphore of RelinkEntity.
+	static std::vector<edict_t *> triggers;
+	triggers.clear();
+	CollectTriggers( entmins, entmaxs, node, triggers );
+
+	for( size_t i = 0; i < triggers.size(); i++ )
 	{
-		next = l->next;
-		touch = EDICT_FROM_AREA( l );
+		touch = triggers[i];
+
+		if( touch->free )
+			continue;	// removed by an earlier touch
+
 		pTouch = CBaseEntity::Instance( touch );
 
 		if( !pTouch )
 		{
-			if( !touch->free )
-			{
-				ALERT( at_error, "bad entity in trigger list!\n" );
-				SetBits( touch->v.flags, FL_KILLME ); // let the engine kill invalid entity
-			}
-			break;
+			ALERT( at_error, "bad entity in trigger list!\n" );
+			SetBits( touch->v.flags, FL_KILLME ); // let the engine kill invalid entity
+			continue;
 		}
 
 		if( pTouch == pEnt || pTouch->pev->solid != SOLID_TRIGGER ) // disabled ?
@@ -610,14 +629,6 @@ void CBaseEntity::TouchLinks( edict_t *ent, const Vector &entmins, const Vector 
       		gpGlobals->time = PHYSICS_TIME();
 		DispatchTouch( touch, ent );
 	}
-	
-	// recurse down both sides
-	if( node->axis == -1 ) return;
-	
-	if( entmaxs[node->axis] > node->dist )
-		TouchLinks( ent, entmins, entmaxs, pPrevOrigin, node->children[0] );
-	if( entmins[node->axis] < node->dist )
-		TouchLinks( ent, entmins, entmaxs, pPrevOrigin, node->children[1] );
 }
 
 /*
