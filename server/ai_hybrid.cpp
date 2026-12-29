@@ -28,6 +28,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_team_fail", "-1", FCVAR_SERVER },
 	{ "ai_team_medic", "-1", FCVAR_SERVER },
 	{ "ai_team_revive", "-1", FCVAR_SERVER },
+	{ "ai_team_hud", "-1", FCVAR_SERVER },
 };
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 

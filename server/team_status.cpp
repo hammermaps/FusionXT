@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "talkmonster.h"
 #include "player.h"
 #include "user_messages.h"
+#include "ai_hybrid.h"
 #include <string>
 #include <vector>
 
@@ -54,7 +55,9 @@ void CBasePlayer::UpdateTeamStatus( void )
 	m_flNextTeamUpdate = gpGlobals->time + 0.25f;
 
 	std::vector<team_entry_t> team;
-	for( int i = gpGlobals->maxClients + 1; i < gpGlobals->maxEntities && (int)team.size() < TEAM_SHOWN; i++ )
+	// without the switch the team is empty, so the HUD shows nothing
+	const bool shown = AI_Setting( AI_EXT_HUD ) != 0;
+	for( int i = gpGlobals->maxClients + 1; shown && i < gpGlobals->maxEntities && (int)team.size() < TEAM_SHOWN; i++ )
 	{
 		edict_t *edict = INDEXENT( i );
 		if( !edict || edict->free || !FBitSet( edict->v.flags, FL_MONSTER ))

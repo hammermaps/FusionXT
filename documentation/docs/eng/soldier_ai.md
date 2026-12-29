@@ -23,6 +23,7 @@ decision to the map.
 | `ai_team_size` n | how many may follow the player, 0 = as usual, 5 with `ai_extensions` |
 | `ai_team_fail` 0/1 | the mission fails if one of the team dies |
 | `ai_team_revive` n | each medic gets a fallen teammate back up n times, 3 with `ai_extensions` |
+| `ai_team_hud` | the team with its health at the top of the screen |
 | `ai_team_medic` 0/1 | the medic never runs out and heals everybody fully |
 
 ## Decisions
@@ -171,7 +172,8 @@ cover, nodes and 20 soldiers; `entity_fire second` adds 20 more.
 
 ### Team in the HUD
 
-The team members are shown at the top of the screen with name and health, a
-fallen one with the time that is left, the medic with a dot for each revive.
+With `ai_team_hud` (or `ai_extensions`) the team members are shown at the top of
+the screen with name and health, a fallen
+one with the time that is left, the medic with a dot for each revive.
 The name is the role, or the key `teamname` of the monster; names and `DOWN` can
 be translated in `messages.<language>.json`. `cl_teamhud 0` hides it.
