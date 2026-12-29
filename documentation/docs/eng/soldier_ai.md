@@ -200,3 +200,5 @@ spot.
 	"sound": "buttons/blip1.wav"
 }
 ```
+
+A teammate who has arrived at the spot is shown as waiting.
