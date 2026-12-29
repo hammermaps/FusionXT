@@ -227,6 +227,7 @@ inline void AI_AssignRoles( const AIMember *members, int count, int *roles )
 #define AI_GRENADE_AFTER	1.5f	// seconds without contact
 #define AI_GRENADE_UNTIL	6.0f	// later the place is too uncertain
 #define AI_GRENADE_PAUSE	10.0f	// for the whole squad
+#define AI_FRIEND_BLAST		0.25f	// share of the damage of a grenade of the own side
 #define AI_GRENADE_FLIGHT	5.5f	// until it has gone off, nobody goes there before
 #define AI_GRENADE_KEEP_AWAY	320.0f
 #define AI_GRENADE_NEAR		256.0f	// to the thrower and to friends

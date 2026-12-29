@@ -547,6 +547,14 @@ int CHGrunt :: TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, floa
 {
 	Forget( bits_MEMORY_INCOVER );
 
+	// ai_hybrid: the grenades of the own side hurt less
+	if (( bitsDamageType & DMG_BLAST ) && AI_Active( this ) && pevInflictor && FClassnameIs( pevInflictor, "grenade" ))
+	{
+		CBaseEntity *attacker = pevAttacker ? CBaseEntity::Instance( pevAttacker ) : NULL;
+		if ( attacker && attacker->MyMonsterPointer() && attacker->Classify() == Classify( ))
+			flDamage *= AI_FRIEND_BLAST;
+	}
+
 	return CSquadMonster :: TakeDamage ( pevInflictor, pevAttacker, flDamage, bitsDamageType );
 }
 

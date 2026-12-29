@@ -48,6 +48,8 @@ not while retreating and only when the way of the grenade is clear.
 With `ai_hybrid` every grenade throw of a soldier, also from the old combat
 schedules, is announced: only one grenade per place at a time, none where a
 friend of any squad stands, and nobody walks there before it has exploded.
+Soldiers with `ai_hybrid` take only a quarter of the damage of grenades of their
+own side.
 
 ## Choosing cover
 
