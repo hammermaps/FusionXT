@@ -37,6 +37,7 @@ struct AIState
 void AI_RegisterVariables( void );
 bool AI_Active( CBaseMonster *monster );
 void AI_Think( CBaseMonster *monster );
+bool AI_HybridOn( void );
 // an own place for a follower beside or behind its leader, false if it may stay where it is
 bool AI_FollowPlace( CBaseMonster *monster, CBaseEntity *leader, Vector &place );
 // an own grenade is about to go off near the place

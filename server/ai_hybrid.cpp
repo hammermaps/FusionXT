@@ -515,6 +515,11 @@ static void AI_Decide( CBaseMonster *monster, float unseen )
 		monster->ClearSchedule();	// the others wait for the running one to end
 }
 
+bool AI_HybridOn( void )
+{
+	return ai_hybrid.value != 0.0f;
+}
+
 void AI_Think( CBaseMonster *monster )
 {
 	if( ai_hybrid.value != 0.0f )

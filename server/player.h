@@ -151,6 +151,14 @@ public:
 	float		m_flStopExtraSoundTime;
 	
 	float		m_flFlashLightTime;	// Time until next battery draw/Recharge
+	// the trail for followers, see follow_trail.h
+	Vector		m_vecTrail[256];
+	int		m_iTrailFlags[256];
+	int		m_iTrailCount;		// all points so far, the slot is count % size
+	int		m_iTrailFirst;		// older ones do not lead to the player
+	Vector		m_vecTrailGround;
+	bool		m_bTrailAir;
+	bool		m_bTrailBroken;
 	int		m_iFlashBattery;		// Flashlight Battery Draw
 
 	int		m_afButtonLast;

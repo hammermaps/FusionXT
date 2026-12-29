@@ -77,6 +77,7 @@ enum
 	SCHED_MOVE_AWAY,		// Try to get out of the player's way
 	SCHED_MOVE_AWAY_FOLLOW,	// same, but follow afterward
 	SCHED_MOVE_AWAY_FAIL,	// Turn back toward player
+	SCHED_TLK_FOLLOW_TRAIL,	// ai_hybrid: walks the way of the lost leader
 
 	LAST_TALKMONSTER_SCHEDULE,		// MUST be last
 };
@@ -98,6 +99,7 @@ enum
 	TASK_TLK_EYECONTACT,	// maintain eyecontact with person who I'm talking to
 	TASK_TLK_IDEALYAW,		// set ideal yaw to face who I'm talking to
 	TASK_FACE_PLAYER,		// Face the player
+	TASK_TLK_FOLLOW_TRAIL,
 
 	LAST_TALKMONSTER_TASK,			// MUST be last
 };
@@ -171,6 +173,20 @@ public:
 	void			StopFollowing( BOOL clearSchedule, bool speak );
 	void			StartFollowing( CBaseEntity *pLeader, bool speak = true );
 	void AIFollow( void ) override;	// ai_hybrid: keeps out of the way of its leader
+	// walking the trail of the leader, see talk_trail.cpp
+	bool			StartTrail( CBasePlayer *leader );
+	void			RunTrail( void );
+	bool			Duck( bool duck );	// false: no room to stand up
+	void			TrailJump( const Vector &goal );
+	bool			ComradeAt( const Vector &spot );
+	bool			HopOffHead( void );
+	int			m_iTrailNext;
+	bool			m_bTrailDucked;
+	float			m_flTrailJump;		// start of the jump, 0 on the ground
+	Vector			m_vecTrailSpeed;	// forward speed of the jump
+	Vector			m_vecTrailGoal;		// where it lands
+	Vector			m_vecTrailSeen;		// where it was a second ago
+	float			m_flTrailBlocked;
 	void			ApplyCustomSentences( void );
 
 	enum FOLLOW_RESULT { FOLLOW_REFUSED = 0, FOLLOW_BUSY, FOLLOW_NO_CHANGE, FOLLOW_STARTED, FOLLOW_STOPPED };

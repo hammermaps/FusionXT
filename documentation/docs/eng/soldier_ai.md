@@ -65,6 +65,13 @@ beam takes another way over the nodes.
 
 ## Followers
 
+With `ai_hybrid` 1 up to five guards or soldiers follow one player. One which
+is left behind (it gets no nearer, or the player is far and out of sight) walks
+the way the player went: it ducks where the player ducked and jumps where the
+player jumped or dropped down, so shafts and low obstacles don't stop it.
+Models with a crawl animation crawl, others walk with a lowered hull. The trail
+holds about 12000 units; teleporting or flying breaks it.
+
 With `ai_hybrid` 1 everyone who follows the player (guards, scientists, allied
 soldiers) keeps out of the way: standing around, one which is closer than 80
 units, crowds another one or blocks a door or passage walks to a place of its

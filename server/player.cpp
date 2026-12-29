@@ -54,6 +54,8 @@
 #include <algorithm>
 #include "safe_string.h"
 #include "entity_templates.h"
+#include "ai_utility.h"
+#include "follow_trail.h"
 
 // #define DUCKFIX
 
@@ -91,6 +93,11 @@ extern CGraph	WorldGraph;
 
 // Global Savedata for player
 BEGIN_DATADESC( CBasePlayer )
+	DEFINE_ARRAY( m_vecTrail, FIELD_POSITION_VECTOR, AI_TRAIL_SIZE ),
+	DEFINE_ARRAY( m_iTrailFlags, FIELD_INTEGER, AI_TRAIL_SIZE ),
+	DEFINE_FIELD( m_iTrailCount, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iTrailFirst, FIELD_INTEGER ),
+	DEFINE_FIELD( m_vecTrailGround, FIELD_POSITION_VECTOR ),
 	DEFINE_FIELD( m_iszStepSet, FIELD_STRING ),
 	DEFINE_FIELD( m_flFlashLightTime, FIELD_TIME ),
 	DEFINE_FIELD( m_iFlashBattery, FIELD_INTEGER ),
@@ -2893,6 +2900,8 @@ void CBasePlayer::PostThink()
 	SetAbsVelocity( pev->velocity );
 
 	WorldPhysic->MoveCharacter( this );
+
+	AI_RecordTrail( this );
 
 	// Handle Tank controlling
 	if ( m_pTank != NULL )

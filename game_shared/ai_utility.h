@@ -302,3 +302,19 @@ inline float AI_FollowAngle( int place )
 	static const float angles[AI_FOLLOW_PLACES] = { 180.0f, 135.0f, -135.0f, 90.0f, -90.0f, 160.0f, -160.0f };
 	return angles[place % AI_FOLLOW_PLACES];
 }
+
+// followers walk the trail of the player
+#define AI_TRAIL_SIZE		256		// points, about 12000 units of way
+#define AI_TRAIL_SPACING	48.0f
+#define AI_TRAIL_DUCKED		1
+#define AI_TRAIL_LEAP		2		// the way to this point went through the air
+#define AI_TEAM_FOLLOWERS	4		// others besides the first one with ai_hybrid
+
+// speed of a jump over "distance" which ends "rise" higher, "over" above the higher end
+inline void AI_Ballistic( float distance, float rise, float over, float gravity, float &forward, float &up )
+{
+	const float apex = ( rise > 0.0f ? rise : 0.0f ) + over;
+	up = sqrtf( 2.0f * gravity * apex );
+	const float time = up / gravity + sqrtf( 2.0f * ( apex - rise ) / gravity );
+	forward = distance / time;
+}

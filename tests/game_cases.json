@@ -278,5 +278,22 @@
 			"ai [0-9]+: makes room",
 			"target=\"player\""
 		]
-	}
+	},
+ {
+  "name": "ai_trail",
+  "map": "follow_test",
+  "steps": [
+   "-|sleep 6|noclip|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|notarget|entity_create monster_barney targetname guard0 origin \"-144 -640 4\" angles \"0 90 0\"|entity_create monster_barney targetname guard1 origin \"-48 -640 4\" angles \"0 90 0\"|entity_create monster_barney targetname guard2 origin \"48 -640 4\" angles \"0 90 0\"|entity_create monster_barney targetname guard3 origin \"144 -640 4\" angles \"0 90 0\"|sleep 2|entity_fire guard0 on|entity_fire guard1 on|entity_fire guard2 on|entity_fire guard3 on",
+   "-|setpos 0 -400 36|setang 0 90 0|sleep 3|+duck|sleep 0.5|+forward|sleep 4|-forward|-duck|+forward|sleep 0.3|+jump|sleep 0.3|-jump|sleep 1.2|-forward|sleep 30",
+   "-|developer 1|entity_inspect guard0|entity_inspect guard1|entity_inspect guard2|entity_inspect guard3|sleep 1"
+  ],
+  "expect": [
+   "ai [0-9]+: follows the trail",
+   "ai [0-9]+: jumps to"
+  ],
+  "forbid": [
+   "origin=-?[0-9.]+ (-[0-9.]+|[0-3]?[0-9]?[0-9]\\.[0-9]+) ",
+   "origin=-?[0-9.]+ -?[0-9.]+ [3-9][0-9]\\."
+  ]
+ }
 ]

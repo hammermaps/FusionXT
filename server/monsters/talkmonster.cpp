@@ -26,6 +26,7 @@
 #include	"soundent.h"
 #include	"animation.h"
 #include "ai_hybrid.h"
+#include "player.h"
 
 //=========================================================
 // Talking monster base class
@@ -36,6 +37,8 @@ float	CTalkMonster::g_talkWaitTime = 0;		// time delay until it's ok to speak: u
 // NOTE: m_voicePitch & m_szGrp should be fixed up by precache each save/restore
 
 BEGIN_DATADESC( CTalkMonster )
+	DEFINE_FIELD( m_iTrailNext, FIELD_INTEGER ),
+	DEFINE_FIELD( m_bTrailDucked, FIELD_BOOLEAN ),
 	DEFINE_KEYFIELD( m_iFollowPolicy, FIELD_INTEGER, "followage_policy" ),
 	DEFINE_KEYFIELD( m_iFollowFailPolicy, FIELD_INTEGER, "followfailpolicy" ),
 	DEFINE_FIELD( m_bitsSaid, FIELD_INTEGER ),
@@ -373,6 +376,23 @@ static Schedule_t slFollowNearestNode[] =
 	},
 };
 
+static Task_t tlFollowTrail[] =
+{
+	{ TASK_STOP_MOVING,					(float)0 },
+	{ TASK_TLK_FOLLOW_TRAIL,			(float)0 },
+};
+
+static Schedule_t slFollowTrail[] =
+{
+	{
+		tlFollowTrail,
+		ARRAYSIZE( tlFollowTrail ),
+		bits_COND_NEW_ENEMY | bits_COND_HEAVY_DAMAGE,
+		0,
+		"FollowTrail"
+	},
+};
+
 DEFINE_CUSTOM_SCHEDULES( CTalkMonster )
 {
 	slIdleResponse,
@@ -387,6 +407,7 @@ DEFINE_CUSTOM_SCHEDULES( CTalkMonster )
 	&slTlkIdleWatchClient[ 1 ],
 	slTlkIdleEyecontact,
 	slFollowNearestNode,
+	slFollowTrail,
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CTalkMonster, CBaseMonster );
@@ -408,6 +429,8 @@ void CTalkMonster :: StartTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
 	{
+		case TASK_TLK_FOLLOW_TRAIL:
+			break;
 	case TASK_TLK_SPEAK:
 		// ask question or make statement
 		FIdleSpeak();
@@ -529,6 +552,9 @@ void CTalkMonster :: RunTask( Task_t *pTask )
 {
 	switch( pTask->iTask )
 	{
+	case TASK_TLK_FOLLOW_TRAIL:
+		RunTrail();
+		break;
 	case TASK_TLK_CLIENT_STARE:
 	case TASK_TLK_LOOK_AT_CLIENT:
 
@@ -1322,11 +1348,32 @@ int CTalkMonster :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker,
 
 void CTalkMonster::AIFollow( void )
 {
-	// only while it stands around next to its leader
-	if( gpGlobals->time < m_AI.nextDecision || !IsFollowing() || !m_hTargetEnt->IsPlayer() || IsMoving()
-		|| m_hEnemy != NULL || m_pCine || ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT ))
+	if( m_pSchedule == slFollowTrail )
+		return;
+	if( m_bTrailDucked )
+		Duck( false );	// as soon as there is room
+	if( IsFollowing() && HopOffHead( ))
+		return;
+
+	if( gpGlobals->time < m_AI.nextDecision || !IsFollowing() || !m_hTargetEnt->IsPlayer() || m_pCine
+		|| ( m_hEnemy != NULL && HasConditions( bits_COND_SEE_ENEMY ))
+		|| ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT && m_MonsterState != MONSTERSTATE_COMBAT ))
 		return;
 	m_AI.nextDecision = gpGlobals->time + 1.0f;
+
+	// left behind: it does not get nearer, or the leader is far away and out of sight
+	const float distance = ( m_hTargetEnt->GetAbsOrigin() - GetAbsOrigin( )).Length();
+	const bool stalled = distance > 200.0f && ( GetAbsOrigin() - m_vecTrailSeen ).Length2D() < 32.0f;
+	m_vecTrailSeen = GetAbsOrigin();
+	if( stalled || m_bTrailDucked || ( distance > 320.0f && !FVisible( m_hTargetEnt )))
+	{
+		if( StartTrail( static_cast<CBasePlayer *>( (CBaseEntity *)m_hTargetEnt )))
+			return;
+	}
+
+	// only while it stands around next to its leader
+	if( IsMoving() || m_hEnemy != NULL )
+		return;
 
 	Vector place;
 	if( !AI_FollowPlace( this, m_hTargetEnt, place ))
@@ -1344,7 +1391,8 @@ Schedule_t* CTalkMonster :: GetScheduleOfType ( int Type )
 		// a follow schedule has failed
 		if( IsFollowing() && m_pSchedule && FStrEq( m_pSchedule->pName, "Follow" ))
 		{
-			if( m_iFollowFailPolicy == FOLLOW_FAIL_STOP )
+			// with ai_hybrid it finds its leader again by the trail
+			if( m_iFollowFailPolicy == FOLLOW_FAIL_STOP && !AI_HybridOn( ))
 				StopFollowing( FALSE );
 			else if( m_iFollowFailPolicy == FOLLOW_FAIL_NEAREST && WorldGraph.m_fGraphPresent )
 			{
@@ -1367,6 +1415,9 @@ Schedule_t* CTalkMonster :: GetScheduleOfType ( int Type )
 
 	case SCHED_MOVE_AWAY_FAIL:
 		return slMoveAwayFail;
+
+	case SCHED_TLK_FOLLOW_TRAIL:
+		return slFollowTrail;
 
 	case SCHED_TARGET_FACE:
 		// speak during 'use'
@@ -1616,7 +1667,7 @@ void CTalkMonster :: FollowerUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 		}
 		else if ( CanFollow() )
 		{
-			LimitFollowers( pCaller, MaxFollowers( ));
+			LimitFollowers( pCaller, AI_HybridOn() ? Q_max( MaxFollowers(), AI_TEAM_FOLLOWERS ) : MaxFollowers( ));
 
 			if ( m_afMemory & bits_MEMORY_PROVOKED )
 				ALERT( at_console, "I'm not following you, you evil person!\n" );
@@ -1655,7 +1706,7 @@ CTalkMonster::FOLLOW_RESULT CTalkMonster :: ScriptedFollow( CBaseEntity *pPlayer
 	if ( HasMemory( bits_MEMORY_PROVOKED ))
 		return FOLLOW_REFUSED;
 
-	LimitFollowers( pPlayer, MaxFollowers( ));
+	LimitFollowers( pPlayer, AI_HybridOn() ? Q_max( MaxFollowers(), AI_TEAM_FOLLOWERS ) : MaxFollowers( ));
 	StartFollowing( pPlayer, false );
 	SetBits( m_bitsSaid, bit_saidHelloPlayer );
 	return FOLLOW_STARTED;

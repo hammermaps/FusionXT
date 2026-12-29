@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // g++ -std=c++17 -fsanitize=address -Igame_shared tests/ai_utility_test.cpp -o ai_utility_test && ./ai_utility_test
 #include <cassert>
 #include <cstdio>
+#include <initializer_list>
 
 #include "ai_utility.h"
 
@@ -124,6 +125,15 @@ int main()
 	// places of followers are behind and beside, never in front
 	for( int i = 0; i < 16; i++ )
 		assert( AI_FollowAngle( i ) >= 90.0f || AI_FollowAngle( i ) <= -90.0f );
+
+	// a jump reaches its target: flat, up and down
+	for( float rise : { 0.0f, 40.0f, -128.0f } )
+	{
+		float forward, up;
+		AI_Ballistic( 200.0f, rise, 56.0f, 800.0f, forward, up );
+		const float time = 200.0f / forward;
+		assert( fabsf( up * time - 400.0f * time * time - rise ) < 0.5f );
+	}
 
 	std::puts( "ai_utility_test: ok" );
 	return 0;
