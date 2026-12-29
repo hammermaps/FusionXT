@@ -283,3 +283,13 @@ Exit status is `0` when no errors were found; `1` if errors exist, or if warning
 - **Video does not play:** ensure the engine was built with FFmpeg, use `.webm`/`.mp4`/`.avi`, and check that the movie filename extension is passed to `func_screenmovie`.
 
 See also: [Supported Formats](./supported_formats.md), [Engine Limits](./engine_limits.md), [Working with Textures](./working_with_textures.md), [Working with Materials](./working_with_materials.md), [func_screenmovie](./entities/func_screenmovie.md) and [pxstudiomdl](./tools/pxstudiomdl.md).
+
+## Sounds as Ogg Vorbis
+
+`scripts/convert_sounds.py` converts every WAV below `mod/*/sound` to Ogg
+Vorbis, about half the size; `stage_mod.sh` runs it at the end (`SOUND_OGG=0`
+keeps the WAV files). Maps and code keep asking for `x.wav`, the engine then
+takes `x.ogg`. A WAV in any search path would win over an Ogg, so all of them
+are converted. Loop points (`cue` chunk) become the `LOOPSTART` comment, rate
+and length stay the same. The originals move to `build/sound_originals`;
+`--restore` brings them back.

@@ -326,3 +326,8 @@ if compgen -G "$ROOT/build/menu_stories/*.jpg" >/dev/null; then
 	mkdir -p "$MOD/primext/ui/html/stories"
 	cp "$ROOT"/build/menu_stories/*.jpg "$MOD/primext/ui/html/stories/"
 fi
+
+# sounds as Ogg Vorbis, the WAV originals go to build/sound_originals (SOUND_OGG=0: keep WAV)
+if [ "${SOUND_OGG:-1}" != 0 ]; then
+	python3 "$ROOT/scripts/convert_sounds.py"
+fi
