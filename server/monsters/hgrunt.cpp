@@ -330,7 +330,7 @@ BOOL CHGrunt :: CheckRangeAttack1 ( float flDot, float flDist )
 	if( m_fStandingGround && m_flStandGroundRange >= flDist )
 		m_fStandingGround = false;
 
-	if ( !HasConditions( bits_COND_ENEMY_OCCLUDED ) && flDist <= 2048 && flDot >= 0.5 && NoFriendlyFire() )
+	if ( !HasConditions( bits_COND_ENEMY_OCCLUDED ) && flDist <= 2048 && flDot >= 0.5 && NoFriendlyFire() && !HoldsFire( ))
 	{
 		TraceResult	tr;
 
@@ -697,6 +697,13 @@ Vector CHGrunt :: GetGunPosition( )
 //=========================================================
 // Shoot
 //=========================================================
+bool CHGrunt :: HoldsFire( void )
+{
+	// sine of the half cone of the rifle, the shotgun spreads a bit wider
+	return AI_Active( this ) && m_hEnemy != NULL && !InScriptedAction()
+		&& AI_FriendInFire( this, GetGunPosition(), m_vecEnemyLKP, HasWeapon( HGRUNT_9MMAR ) ? 0.087f : 0.13f );
+}
+
 void CHGrunt :: Shoot ( void )
 {
 	FireShot( { 1, VECTOR_CONE_10DEGREES, 2048, BULLET_MONSTER_MP5, 4, 0, m_iBrassShell, TE_BOUNCE_SHELL } );	// +-5 degrees
@@ -787,6 +794,9 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		case HGRUNT_AE_BURST1:
 		{
+			if ( HoldsFire( ))
+				break;
+
 			if ( HasWeapon( HGRUNT_9MMAR ))
 			{
 				Shoot();
@@ -807,7 +817,8 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		case HGRUNT_AE_BURST2:
 		case HGRUNT_AE_BURST3:
-			Shoot();
+			if ( !HoldsFire( ))
+				Shoot();
 			break;
 
 		case HGRUNT_AE_KICK:
@@ -2088,9 +2099,12 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 
 // ai_hybrid: wait for the own grenade
 			if (( m_AI.action == AI_ACTION_ATTACK || m_AI.action == AI_ACTION_SEARCH ) && AI_Active( this )
-				&& !HasConditions( bits_COND_NEW_ENEMY | bits_COND_SEE_ENEMY | bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE )
+				&& !HasConditions( bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE )
 				&& AI_GrenadeNear( m_vecEnemyLKP ) )
-				return GetScheduleOfType( SCHED_GRUNT_WAIT_FACE_ENEMY );
+			{
+				// shoots from where it is instead of getting closer
+				return GetScheduleOfType( HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) ? SCHED_RANGE_ATTACK1 : SCHED_GRUNT_WAIT_FACE_ENEMY );
+			}
 
 // ai_hybrid: the role in the squad
 			if ( m_AI.action == AI_ACTION_ATTACK && AI_Active( this ) && !HasConditions( bits_COND_NEW_ENEMY | bits_COND_NO_AMMO_LOADED

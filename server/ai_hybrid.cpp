@@ -237,6 +237,24 @@ static Vector AI_PresumedPosition( CBaseMonster *monster )
 	return tr.fStartSolid ? start : Vector( tr.vecEndPos );
 }
 
+bool AI_FriendInFire( CBaseMonster *shooter, const Vector &from, const Vector &target, float spread )
+{
+	CBaseEntity *list[64];
+	const Vector middle = ( from + target ) * 0.5f;
+	const float radius = ( target - from ).Length() * 0.5f + AI_FRIEND_BEHIND;
+	const int count = UTIL_MonstersInSphere( list, ARRAYSIZE( list ), middle, radius );
+	for( int i = 0; i < count; i++ )
+	{
+		CBaseEntity *other = list[i];
+		const Vector origin = other->GetAbsOrigin();
+		if( other == shooter || !other->IsAlive() || other->Classify() != shooter->Classify() || fabs( origin.z - middle.z ) > 128.0f )
+			continue;
+		if( AI_InLineOfFire( from.x, from.y, target.x, target.y, origin.x, origin.y, spread ))
+			return true;
+	}
+	return false;
+}
+
 // grenades on their way, not saved: they are gone after a few seconds
 static struct { Vector spot; float until; int thrower; } g_grenades[16];
 static int g_nextGrenade;
@@ -282,7 +300,7 @@ bool AI_ClaimGrenade( CBaseMonster *thrower, const Vector &target )
 	for( int i = 0; i < count; i++ )
 	{
 		CBaseMonster *other = list[i]->MyMonsterPointer();
-		if( other && other != thrower && AI_Active( other ) && !other->HasConditions( bits_COND_SEE_ENEMY )
+		if( other && other != thrower && AI_Active( other )
 			&& ( other->m_AI.action == AI_ACTION_ATTACK || other->m_AI.action == AI_ACTION_SEARCH ) && other->IsMoving( ))
 			other->ClearSchedule();
 	}
@@ -449,12 +467,16 @@ bool AI_FlankSpot( CBaseMonster *monster )
 		return false;
 	front = front.Normalize();
 
-	// the two flankers take different sides
-	const float side = ( AI_SquadPlace( monster ) & 1 ) ? 1.0f : -1.0f;
-	const Vector wanted = enemy - front * AI_FLANK_BACK + Vector( -front.y, front.x, 0.0f ) * ( side * AI_FLANK_SIDE );
+	// the side it is on already, so it does not cross the line of fire
+	const Vector left( -front.y, front.x, 0.0f );
+	const float offset = DotProduct( monster->GetAbsOrigin() - squad->MySquadLeader()->GetAbsOrigin(), left );
+	const float side = fabs( offset ) > AI_BODY_RADIUS ? ( offset > 0.0f ? 1.0f : -1.0f )
+		: (( AI_SquadPlace( monster ) & 1 ) ? 1.0f : -1.0f );
+	const Vector wanted = enemy - front * AI_FLANK_BACK + left * ( side * AI_FLANK_SIDE );
 
 	const int node = WorldGraph.FindNearestNode( wanted, monster );
-	if( node == NO_NODE )
+	// a node on the other side would lead through the fire
+	if( node == NO_NODE || DotProduct( WorldGraph.Node( node ).m_vecOrigin - enemy, left ) * side < 0.0f )
 		return false;
 	AI_SetGoal( monster, WorldGraph.Node( node ).m_vecOrigin );
 	if( ai_hybrid_debug.value != 0.0f )

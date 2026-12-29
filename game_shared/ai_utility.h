@@ -5,6 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
 
+#include <math.h>
+
 // what the new AI wants a monster to do in a fight, the schedules decide how
 enum AIAction : int
 {
@@ -234,4 +236,20 @@ inline bool AI_WantsGrenade( int action, float unseen, float distance, bool laun
 {
 	return action != AI_ACTION_RETREAT && unseen >= AI_GRENADE_AFTER && unseen <= AI_GRENADE_UNTIL
 		&& distance > AI_GRENADE_NEAR && distance <= AI_GRENADE_FAR * ( launcher ? 2.0f : 1.0f );
+}
+
+#define AI_FRIEND_WIDTH		24.0f	// half a soldier and a bit
+#define AI_FRIEND_BEHIND	96.0f	// bullets go on behind the target
+
+// would a shot from a to b with the spread (sine of the half cone) hit someone at p, seen from above
+inline bool AI_InLineOfFire( float ax, float ay, float bx, float by, float px, float py, float spread )
+{
+	const float dx = bx - ax, dy = by - ay;
+	const float length = sqrtf( dx * dx + dy * dy );
+	if( length < 1.0f )
+		return false;
+	const float along = (( px - ax ) * dx + ( py - ay ) * dy ) / length;
+	if( along <= 0.0f || along > length + AI_FRIEND_BEHIND )
+		return false;
+	return fabsf(( px - ax ) * dy - ( py - ay ) * dx ) / length < AI_FRIEND_WIDTH + along * spread;
 }

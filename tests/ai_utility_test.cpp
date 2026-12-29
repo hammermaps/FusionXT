@@ -107,6 +107,13 @@ int main()
 	assert( !AI_WantsGrenade( AI_ACTION_RETREAT, 2.0f, 500.0f, false ));
 	assert( !AI_WantsGrenade( AI_ACTION_COVER, 2.0f, 1500.0f, false ) && AI_WantsGrenade( AI_ACTION_COVER, 2.0f, 1500.0f, true ));
 
+	// line of fire: in front, beside, behind the shooter, far behind the target, spread grows
+	assert( AI_InLineOfFire( 0, 0, 500, 0, 200, 0, 0.09f ));
+	assert( !AI_InLineOfFire( 0, 0, 500, 0, 200, 80, 0.09f ));
+	assert( !AI_InLineOfFire( 0, 0, 500, 0, -50, 0, 0.09f ));
+	assert( AI_InLineOfFire( 0, 0, 500, 0, 560, 0, 0.09f ) && !AI_InLineOfFire( 0, 0, 500, 0, 700, 0, 0.09f ));
+	assert( !AI_InLineOfFire( 0, 0, 500, 0, 100, 50, 0.09f ) && AI_InLineOfFire( 0, 0, 500, 0, 400, 50, 0.09f ));
+
 	std::puts( "ai_utility_test: ok" );
 	return 0;
 }

@@ -31,6 +31,9 @@ While attacking, the leader gives its squad roles every six seconds:
 | flank | up to two run to the side of the enemy, only when two others stay in front |
 | reserve | the rest and the badly hurt do not charge after a hidden enemy |
 
+A soldier with a comrade of any squad in the line of fire holds its fire and
+looks for a free line. Flankers stay on the side of that line they are on.
+
 What one member knows about the enemy, the whole squad knows. Searching soldiers
 take places of their own around the presumed spot.
 

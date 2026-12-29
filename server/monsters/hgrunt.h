@@ -227,6 +227,7 @@ protected:
 		int shell, shellSound;	// model and TE_BOUNCE_*
 	};
 	void FireShot( const shot_t &shot );	// one shot at the enemy
+	bool HoldsFire( void );		// ai_hybrid: a friend is in the way
 
 	void Speak( int sentence );
 

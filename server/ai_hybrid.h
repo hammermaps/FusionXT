@@ -39,6 +39,8 @@ bool AI_Active( CBaseMonster *monster );
 void AI_Think( CBaseMonster *monster );
 // an own grenade is about to go off near the place
 bool AI_GrenadeNear( const Vector &spot );
+// a friend of any squad would be hit by a shot at the target
+bool AI_FriendInFire( CBaseMonster *shooter, const Vector &from, const Vector &target, float spread );
 // every throw asks first: one grenade per place, no friend there, the others stay away
 bool AI_ClaimGrenade( CBaseMonster *thrower, const Vector &target );
 // own place of the searcher around the presumed enemy, into the goal
