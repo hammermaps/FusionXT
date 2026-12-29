@@ -323,10 +323,20 @@
 		"name": "ai_ride",
 		"map": "train_test",
 		"steps": [
-			"-|sleep 6|developer 1|god|notarget|noclip|setpos -1150 0 70|setang 15 0 0|entity_create monster_human_grunt_ally targetname a origin \"-850 -50 28\" angles \"0 180 0\" teammate 1 weapons 3|sleep 2|team_order 0 0|sleep 2",
+			"-|sleep 6|developer 1|god|notarget|noclip|setpos -1150 0 70|setang 15 0 0|entity_create monster_human_grunt_ally targetname a origin \"-850 -50 20\" angles \"0 180 0\" teammate 1 weapons 3|sleep 2|team_order 0 0|sleep 2",
 			"-|entity_fire train|sleep 2|+forward|sleep 0.3|-forward|sleep 5",
 			"-|entity_inspect player|entity_inspect a|sleep 1"
 		],
-		"expect": ["origin=-?[0-9.]+ -?[0-9.]+ 60\\.0", "origin=-?[0-9.]+ -?[0-9.]+ 24\\.0[0-9] angles"]
+		"expect": ["origin=-?[0-9.]+ -?[0-9.]+ 52\\.0", "origin=-?[0-9.]+ -?[0-9.]+ 16\\.0[0-9] angles"]
+	},
+	{
+		"name": "team_gather",
+		"map": "train_test",
+		"steps": [
+			"-|sleep 6|developer 1|god|notarget|noclip|setpos -1150 0 70|setang 20 0 0|entity_create monster_human_grunt_ally targetname a origin \"-700 -230 4\" angles \"0 180 0\" teammate 1 weapons 3|sleep 2",
+			"-|entity_fire gather|sleep 12",
+			"-|entity_inspect train|entity_inspect a|sleep 1"
+		],
+		"expect": ["velocity=120\\.0", "origin=-?[0-9.]+ -?[0-9.]+ 16\\.0[0-9] angles=0\\.00 [0-9.]+ 0\\.00"]
 	}
 ]

@@ -566,12 +566,12 @@ int AI_Setting( AIExtension extension )
 
 void AI_Think( CBaseMonster *monster )
 {
-	if( AI_Setting( AI_EXT_TRAIL ) || AI_Setting( AI_EXT_ROOM ))
+	if( AI_Setting( AI_EXT_TRAIL ) || AI_Setting( AI_EXT_ROOM ) || monster->Summoned( ))
 		monster->AIFollow();
 	if(( AI_Setting( AI_EXT_SOLDIERS ) || AI_Setting( AI_EXT_FAIL ) || AI_Setting( AI_EXT_MEDIC ) || AI_Setting( AI_EXT_REVIVE ))
 		&& monster->IsAlive() && monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine )
 		monster->AIDuty();
-	if( AI_Setting( AI_EXT_ORDERS ) && monster->IsAlive( ))
+	if(( AI_Setting( AI_EXT_ORDERS ) || monster->Summoned( )) && monster->IsAlive( ))
 		monster->AIOrder();
 	if( AI_Setting( AI_EXT_WOUNDS ) && monster->IsAlive( ))
 		monster->AIWounds();

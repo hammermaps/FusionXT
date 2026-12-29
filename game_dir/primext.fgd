@@ -9784,6 +9784,26 @@
 
 @SolidClass base(Trigger) = trigger_once : "Trigger: Activate once" []
 
+@SolidClass base(Targetname) = trigger_team_gather : "Trigger: Call the team here, then fire"
+[
+	target(target_destination) : "Fire when all are there"
+	fail_target(target_destination) : "Fire when the time is up"
+	master(string) : "Master"
+	spot(target_destination) : "Places (targetname, blank = in the zone)"
+	timeout(string) : "Seconds to wait (0 = forever)" : "20"
+	message(string) : "Message while waiting"
+	spawnflags(flags) =
+	[
+		1 : "Teleport the team at once" : 0
+		2 : "Start when the player enters" : 0
+		4 : "Do not wait for the player" : 0
+		8 : "Only once" : 0
+		16 : "Teleport who is late" : 0
+		32 : "Stay there until switched off" : 0
+		64 : "Crouch there (with 32)" : 0
+	]
+]
+
 @PointClass base(Targetname, Parent) iconsprite("sprites/fgd/trigger_onsight.spr") = trigger_onsight : "Trigger when A sees B"
 [
 	master(string) : "Master" 

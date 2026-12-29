@@ -200,6 +200,10 @@ public:
 	float			m_flNextWoundCover;
 	bool			m_bSlowed;		// not saved
 	void			GiveOrder( int order, const Vector &spot, CBaseEntity *player );
+	// trigger_team_gather: walks or is put to the place, whatever the story switches say
+	void			Summon( const Vector &spot, CBaseEntity *player, bool atOnce );
+	bool			Summoned( void ) const override { return m_bSummoned; }
+	bool			m_bSummoned;		// has been called by the map once
 	int			m_iOrder;		// team_order_t
 	Vector			m_vecOrder;
 	int			m_iOrderTries;	// not saved		// key "teamname": shown in the HUD instead of the role

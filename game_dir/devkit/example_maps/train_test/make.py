@@ -6,6 +6,7 @@
 usage: make.py [output.map]
 
 In the game: entity_fire train   starts the wagon, again stops it.
+             entity_fire gather  calls the team onto it and then starts it.
 """
 
 import sys
@@ -52,9 +53,13 @@ def main():
         entities.append(entity("info_node", origin=vector((x, -200, 24))))
 
     # the wagon: a floor of 384 by 192, built around the origin brush at its start
-    wagon = [box((-1192, -96, 8), (-808, 96, 24), MARK), box((-1008, -8, 8), (-992, 8, 24), "ORIGIN")]
+    wagon = [box((-1192, -96, 8), (-808, 96, 16), MARK), box((-1008, -8, 8), (-992, 8, 24), "ORIGIN")]
     entities.append(entity("func_tracktrain", wagon, targetname="train", target="stop1", speed="120",
                            startspeed="0", wheels="256", height="4", sounds="0"))
+    # calls the team onto the wagon and starts it when all are there
+    zone = [box((-1192, -96, 16), (-808, 96, 112), "AAATRIGGER")]
+    entities.append(entity("trigger_team_gather", zone, targetname="gather", target="train", timeout="20",
+                           spawnflags="16", message="Waiting for the team"))
     stops = (-1000, -600, 0, 600, 1000)
     for i, x in enumerate(stops):
         keys = {"targetname": "stop%d" % (i + 1), "origin": vector((x, 0, 12))}

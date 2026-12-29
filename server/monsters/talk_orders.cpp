@@ -76,6 +76,25 @@ void CTalkMonster::GiveOrder( int order, const Vector &spot, CBaseEntity *player
 	}
 }
 
+void CTalkMonster::Summon( const Vector &spot, CBaseEntity *player, bool atOnce )
+{
+	m_bSummoned = true;
+	if( !atOnce )
+	{
+		GiveOrder( ORDER_MOVE, spot, player );
+		return;
+	}
+
+	if( !m_bDown )
+	{
+		GiveOrder( ORDER_WAIT, spot, player );
+		m_vecOrder = spot;
+		RouteClear();
+		ClearSchedule();
+	}
+	UTIL_SetOrigin( this, spot + Vector( 0, 0, 1 ));
+}
+
 // "team_order <order> <teammate or 0 for all> [x y z]"
 void Team_Order( CBasePlayer *player, int order, int only, const Vector &spot )
 {

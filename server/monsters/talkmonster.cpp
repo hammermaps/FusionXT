@@ -50,6 +50,7 @@ BEGIN_DATADESC( CTalkMonster )
 	DEFINE_FIELD( m_iOrder, FIELD_INTEGER ),
 	DEFINE_FIELD( m_vecOrder, FIELD_POSITION_VECTOR ),
 	DEFINE_FIELD( m_bOrderDucked, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bSummoned, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flNextWoundCover, FIELD_TIME ),
 	DEFINE_FIELD( m_iTeammate, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bJoined, FIELD_BOOLEAN ),
@@ -1388,7 +1389,7 @@ void CTalkMonster::AIDuty( void )
 // stands within it.
 bool CTalkMonster::IsRidingWithPlayer( void )
 {
-	if( m_pCine || !AI_Setting( AI_EXT_TRAIL ))
+	if( m_pCine || ( !AI_Setting( AI_EXT_TRAIL ) && !m_bSummoned ))
 		return false;
 
 	const Vector feet = GetAbsOrigin();
@@ -1469,7 +1470,7 @@ Schedule_t *CTalkMonster::OrderSchedule( void )
 		return GetScheduleOfType( SCHED_TAKE_COVER_FROM_ENEMY );
 	}
 
-	if( !m_iOrder || m_bDown || m_pCine || !AI_Setting( AI_EXT_ORDERS ) || m_iOrderTries >= 3
+	if( !m_iOrder || m_bDown || m_pCine || ( !AI_Setting( AI_EXT_ORDERS ) && !m_bSummoned ) || m_iOrderTries >= 3
 		|| ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT )
 		|| HasConditions( bits_COND_NEW_ENEMY | bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_HEAR_SOUND )
 		|| ( m_vecOrder - GetAbsOrigin( )).Length2D() <= 48.0f )

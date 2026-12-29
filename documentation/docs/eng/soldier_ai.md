@@ -150,6 +150,9 @@ again when the ride is over or the player gets off. The trail of the player is
 not recorded on the way. Part of `ai_follow_trail`. Test map:
 `devkit/example_maps/train_test/build.sh`, game case `ai_ride`.
 
+A map can call the team to a lift, train or scene with
+[trigger_team_gather](entities/trigger_team_gather.md).
+
 ## Choosing cover
 
 Without the new AI a soldier takes the first node which hides it. With it, up
