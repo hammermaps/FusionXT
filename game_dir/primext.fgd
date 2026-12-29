@@ -537,6 +537,13 @@
 ]
 @BaseClass = TalkMonster
 [
+	teammate(choices) : "Member of the player's team" : "" =
+	[
+		"" : "By following (soldiers, new AI)"
+		1 : "Always"
+		0 : "Never"
+	]
+	teamname(string) : "Name in the team display (empty = the role)" : ""
 	followage_policy(choices) : "Follows the player" : 0 =
 	[
 		0 : "When used"
