@@ -30,6 +30,16 @@ A voice is learned once from all its recordings and stored as a small file
   characters whose sounds are in `mod/primext/sound` or `mod/valve/sound`.
 - "Aus Dateien lernen": an own voice from recordings you choose.
 
+With the German games installed (`*_german` folders of Half-Life in Steam, or
+`HALF_LIFE_DIR`) the voices also exist as `<name>_de`, learned from the German
+recordings. German lines use them by themselves; they sound much closer than
+the English voice speaking German. The German soldiers of Half-Life are a few
+robot lines, so `hgrunt_de` has to be chosen.
+
+`scripts/voice_dialogue.py compare original.wav spoken.wav` gives length, pitch
+and a likeness of the speakers. The likeness is only a rough hint: different
+speakers can reach 0.9. Judge by ear.
+
 ## Speaking
 
 Pick the NPC, type the text (one recording per line), choose German or English,

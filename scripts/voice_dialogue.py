@@ -78,11 +78,43 @@ def runtime_python():
 	return None
 
 
-def voice_clips(folder):
+def german_sources():
+	"""the sound folders of the German games, voices ending on _de come from there"""
+	found = []
+	games = [os.environ.get("HALF_LIFE_DIR", ""), "~/.steam/steam/steamapps/common/Half-Life",
+		"~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Half-Life",
+		"C:/Program Files (x86)/Steam/steamapps/common/Half-Life"]
+	for game in games:
+		if game and os.path.isdir(os.path.expanduser(game)):
+			found = glob.glob(os.path.join(os.path.expanduser(game), "*_german", "sound"))
+			break
+	return found
+
+
+def voice_clips(folder, german=False):
 	clips = []
-	for source in SOURCES:
+	for source in german_sources() if german else SOURCES:
 		clips += glob.glob(os.path.join(source, folder, "*.wav"))
 	return clips
+
+
+def voice_folder(name):
+	"""(folder, german) of a voice of the game, None for an own one"""
+	german = name.endswith("_de")
+	base = name[:-3] if german else name
+	return (VOICES[base][1], german) if base in VOICES else None
+
+
+def voice_for_language(name, lang):
+	"""the German recordings for German lines, if the game has a full set of them"""
+	if lang == "de" and voice_folder(name) and not name.endswith("_de"):
+		if os.path.exists(profile_file(name + "_de")):
+			return name + "_de"
+		folder = VOICES[name][1]
+		# the German soldiers of Half-Life are a few robot lines: not by itself
+		if 2 * len(voice_clips(folder, True)) > max(1, len(voice_clips(folder))):
+			return name + "_de"
+	return name
 
 
 def profile_file(name):
@@ -119,10 +151,10 @@ def join_clips(clips, target, seconds=25.0, tmp_clips=None):
 
 
 def game_clips(name):
-	if name not in VOICES:
-		fail("unknown voice '%s': known are %s, others are learned from files" % (name, ", ".join(VOICES)))
-	folder = VOICES[name][1]
-	clips = [c for c in sorted(set(voice_clips(folder))) if not NOT_SPEECH.search(os.path.basename(c))]
+	if not voice_folder(name):
+		fail("unknown voice '%s': known are %s (and _de), others are learned from files" % (name, ", ".join(VOICES)))
+	folder, german = voice_folder(name)
+	clips = [c for c in sorted(set(voice_clips(folder, german))) if not NOT_SPEECH.search(os.path.basename(c))]
 	if not clips:
 		fail("no sounds in the folder sound/" + folder)
 	return clips
@@ -241,6 +273,22 @@ class Speaker:
 		self.model.conds.save(profile_file(name))
 		return len(clips)
 
+	def likeness(self, one, other):
+		"""how much two recordings sound like the same speaker (cosine), their lengths and pitch"""
+		import librosa
+		import numpy
+		result = {}
+		embeds = []
+		for key, path in (("original", one), ("spoken", other)):
+			audio = librosa.load(path, sr=16000)[0]
+			embed = self.model.ve.embeds_from_wavs([audio], sample_rate=16000).mean(axis=0)
+			embeds.append(embed / numpy.linalg.norm(embed))
+			pitch = librosa.yin(audio, fmin=60, fmax=400, sr=16000)
+			loud = librosa.feature.rms(y=audio)[0][:len(pitch)]
+			result[key] = {"seconds": round(len(audio) / 16000, 1), "pitch": int(numpy.median(pitch[:len(loud)][loud > loud.mean()]))}
+		result["likeness"] = round(float(numpy.dot(*embeds)), 2)
+		return result
+
 	def record(self, text, sample, target, lang, radio, exaggeration=0.5, cfg=0.5, seed=1, rate=22050):
 		"""writes the game sound, returns its length in seconds"""
 		import soundfile
@@ -296,6 +344,7 @@ def serve(args):
 				continue
 			sample = request.get("sample")
 			if not sample:
+				request["voice"] = voice_for_language(request["voice"], request.get("lang", "de"))
 				if not os.path.exists(profile_file(request["voice"])):
 					answer(status="learning", device=speaker.device)
 					speaker.learn(request["voice"])
@@ -319,7 +368,7 @@ def speak(args):
 	samples = {}
 	for name in names:
 		for line in data["dialogues"][name]["lines"]:
-			samples.setdefault(line["speaker"], voices.get(line["speaker"], "grunt"))
+			samples.setdefault(line["speaker"], voice_for_language(voices.get(line["speaker"], "grunt"), args.lang))
 
 	speaker = Speaker(args.device)
 	print("speech model on " + speaker.device)
@@ -354,6 +403,9 @@ def main():
 	v.add_argument("--list", action="store_true", help="only tell which there are, as JSON")
 	v.add_argument("--name", help="only this one")
 	commands.add_parser("fetch", help="download the speech model")
+	c = commands.add_parser("compare", help="an original recording against a spoken one")
+	c.add_argument("original")
+	c.add_argument("spoken")
 	n = commands.add_parser("learn", help="store voice profiles")
 	n.add_argument("name", nargs="?", help="default: all voices with game sounds")
 	n.add_argument("files", nargs="*", help="recordings of this voice, default: the game sounds")
@@ -388,8 +440,13 @@ def main():
 	if args.command == "voices":
 		if args.list:
 			own = [os.path.basename(f)[:-6] for f in sorted(glob.glob(os.path.join(HOME, "voices", "*.voice")))]
-			known = [(name, label, bool(voice_clips(folder))) for name, (label, folder) in VOICES.items()]
-			known += [(name, name.capitalize(), False) for name in own if name not in VOICES]
+			known = []
+			for name, (label, folder) in VOICES.items():
+				known.append((name, label, bool(voice_clips(folder))))
+				if voice_clips(folder, True) or name + "_de" in own:
+					known.append((name + "_de", label + ", deutsch", bool(voice_clips(folder, True))))
+			listed = [name for name, _, _ in known]
+			known += [(name, name.capitalize(), False) for name in own if name not in listed]
 			print(json.dumps([{"id": name, "name": label, "available": clips or name in own, "learned": name in own,
 				"sample": voice_file(name)} for name, label, clips in known]))
 			return
@@ -403,8 +460,13 @@ def main():
 	elif args.command == "learn":
 		in_speech_environment()
 		speaker = Speaker(args.device)
-		for name in [args.name] if args.name else [n for n, (_, folder) in VOICES.items() if voice_clips(folder)]:
+		everyone = [n for n, (_, folder) in VOICES.items() if voice_clips(folder)]
+		everyone += [n + "_de" for n, (_, folder) in VOICES.items() if voice_clips(folder, True)]
+		for name in [args.name] if args.name else everyone:
 			print("%s: learned from %d recordings -> %s" % (name, speaker.learn(name, args.files), profile_file(name)))
+	elif args.command == "compare":
+		in_speech_environment()
+		print(json.dumps(Speaker("auto").likeness(args.original, args.spoken)))
 	elif args.command == "models":
 		print(json.dumps([x["id"] for x in llm(args.url, "/models")["data"] if "embed" not in x["id"]]))
 	elif args.command == "serve":
