@@ -391,5 +391,16 @@
 			"origin=664\\.00 0\\.00 128\\.00",
 			"origin=[56][0-9]{2}\\.[0-9]+ -?[0-9]+\\.[0-9]+ 128\\.0[0-9] "
 		]
+	},
+	{
+		"name": "team_lift",
+		"map": "train_test",
+		"steps": [
+			"-|sleep 6|developer 1|god|notarget|noclip|setpos 1240 250 70|setang 20 200 0|entity_create monster_human_grunt_ally targetname a origin \"900 100 4\" teammate 1 weapons 3|sleep 2|team_order 0 0|sleep 2|entity_fire liftgather|sleep 12|entity_inspect player|entity_inspect a|sleep 1"
+		],
+		"expect": [
+			"origin=1240\\.00 250\\.00 180\\.0",
+			"origin=1[12][0-9]{2}\\.[0-9]+ [0-9]+\\.[0-9]+ 144\\.0"
+		]
 	}
 ]
