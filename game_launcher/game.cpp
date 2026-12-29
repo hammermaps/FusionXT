@@ -28,7 +28,6 @@ GNU General Public License for more details.
 #endif
 
 #define GAMEDIR	"primext"
-#define DISABLE_MENU_CHANGEGAME
 #define ENGINE_LIBRARY OS_LIB_PREFIX "xash." OS_LIB_EXT
 
 #if XASH_WIN32 == 1
@@ -185,12 +184,14 @@ int Sys_Start(void)
 {
 	pfnChangeGame_t pfnChangeGame = NULL;
 
+	// loaded first: switching the game needs Host_Shutdown
+	Sys_LoadEngine();
+
 #ifndef DISABLE_MENU_CHANGEGAME
 	if (pfnShutdown)
 		pfnChangeGame = Sys_ChangeGame;
 #endif
 
-	Sys_LoadEngine();
 	int returnCode = pfnMain(szArgc, szArgv, GAMEDIR, 0, pfnChangeGame);
 	Sys_UnloadEngine();
 	return returnCode;

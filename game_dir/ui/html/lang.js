@@ -220,6 +220,7 @@ const english = {
 	// mods
 	"Mods": "Mods",
 	"läuft": "running",
+	"keine 64-Bit-Bibliotheken": "no 64 bit libraries",
 	"Wechseln": "Switch",
 	"Zu \"{0}\" wechseln?\nDas laufende Spiel geht verloren.": "Switch to \"{0}\"?\nThe running game will be lost.",
 };

@@ -520,10 +520,13 @@ function saveItem(save, saving) {
 const titles = { home: "", load: "Laden", save: "Speichern", settings: "Einstellungen", multiplayer: "Mehrspieler", mods: "Mods" };
 
 function modItem(mod) {
-	const item = el("button", { className: "item" },
+	// the icon the game brings; without one the space stays empty
+	const icon = el("img", { className: "icon", src: "../../../" + mod.dir + "/game.ico" });
+	icon.onerror = () => icon.style.visibility = "hidden";
+	const item = el("button", { className: "item" }, icon,
 		el("span", { className: "grow" }, el("span", { textContent: mod.title }), el("small", { textContent: mod.dir })),
-		el("span", { textContent: mod.active ? t("läuft") : mod.version }));
-	item.disabled = !!mod.active;
+		el("span", { textContent: mod.active ? t("läuft") : mod.missing ? t("keine 64-Bit-Bibliotheken") : mod.version }));
+	item.disabled = !!(mod.active || mod.missing);
 	item.onclick = () => dialog(t("Zu \"{0}\" wechseln?\nDas laufende Spiel geht verloren.", mod.title),
 		[["Wechseln", () => send("game " + mod.dir)], ["Bleiben", null]]);
 	return item;

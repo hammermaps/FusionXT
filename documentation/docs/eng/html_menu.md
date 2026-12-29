@@ -66,9 +66,21 @@ with the mouse, or select it and press left or right, to turn it.
 "Multiplayer → Player" also holds the spray logo. Logos with a palette can take
 a color.
 
-"Mods" shows up only if the engine can restart with another game and more than
-one is installed. `primext_run` has this switched off
-(`DISABLE_MENU_CHANGEGAME` in `game_launcher/game.cpp`).
+## Switching games
+
+"Mods" lists the installed games with their icon (`game.ico`). It shows up only
+if the launcher can restart the engine with another game and more than one is
+installed. A game without a client library for the engine is grayed out: the
+Half-Life files of Steam bring 32 bit libraries only, so `valve` needs a 64 bit
+build of its own (`cl_dlls/client_amd64.so`, `dlls/hl_amd64.so`).
+
+The other game has no HTML pages. Its main menu is built from
+`resource/GameMenu.res` with the background of `resource/BackgroundLayout.txt`
+and the animated title, as the Steam games look. A game without that file gets
+the menu of the WON version. FusionXT itself takes only a `GameMenu.res` of its
+own folder, none of `valve`.
+
+"Change game" in that menu (hidden while a game runs) leads back.
 
 ## Story tiles
 
