@@ -85,6 +85,11 @@ traps. Medic and engineer are support: they never lead or flank, they don't
 search and they take cover when they see the enemy. A soldier who follows the player does not
 search or flank on his own and takes cover within 512 units of the player.
 
+## Ducking
+
+Soldiers and guards also take cover which hides them only when ducked, and
+duck while they wait in cover. Ducked, their eyes are lower too.
+
 ## Followers
 
 With `ai_follow_trail` 1 one which

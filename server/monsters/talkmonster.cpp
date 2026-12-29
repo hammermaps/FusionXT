@@ -40,6 +40,8 @@ float	CTalkMonster::g_talkWaitTime = 0;		// time delay until it's ok to speak: u
 BEGIN_DATADESC( CTalkMonster )
 	DEFINE_FIELD( m_iTrailNext, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bTrailDucked, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bCoverDucked, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_flStandView, FIELD_FLOAT ),
 	DEFINE_KEYFIELD( m_iFollowPolicy, FIELD_INTEGER, "followage_policy" ),
 	DEFINE_KEYFIELD( m_iFollowFailPolicy, FIELD_INTEGER, "followfailpolicy" ),
 	DEFINE_FIELD( m_bitsSaid, FIELD_INTEGER ),
@@ -1351,7 +1353,7 @@ void CTalkMonster::AIFollow( void )
 {
 	if( m_pSchedule == slFollowTrail )
 		return;
-	if( m_bTrailDucked )
+	if( m_bTrailDucked && !m_bCoverDucked )
 		Duck( false );	// as soon as there is room
 	if( FBitSet( pev->flags, FL_ONGROUND ))
 		pev->iuser1 &= ~CF_BORROW_JUMP;	// a jump cut off by another schedule
@@ -1368,7 +1370,7 @@ void CTalkMonster::AIFollow( void )
 	const float distance = ( m_hTargetEnt->GetAbsOrigin() - GetAbsOrigin( )).Length();
 	const bool stalled = distance > 200.0f && ( GetAbsOrigin() - m_vecTrailSeen ).Length2D() < 32.0f;
 	m_vecTrailSeen = GetAbsOrigin();
-	if( AI_Setting( AI_EXT_TRAIL ) && ( stalled || m_bTrailDucked || ( distance > 320.0f && !FVisible( m_hTargetEnt ))))
+	if( AI_Setting( AI_EXT_TRAIL ) && ( stalled || ( m_bTrailDucked && !m_bCoverDucked ) || ( distance > 320.0f && !FVisible( m_hTargetEnt ))))
 	{
 		if( StartTrail( static_cast<CBasePlayer *>( (CBaseEntity *)m_hTargetEnt )))
 			return;

@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "ai_hybrid.h"
 #include "pose_borrow.h"
 
+#define TRAIL_EYES		30.0f
 #define TRAIL_REACHED		16.0f	// narrow openings leave this much room
 #define TRAIL_ARRIVED		112.0f	// to the leader
 #define TRAIL_OVER		56.0f	// height of a jump over the higher end
@@ -49,6 +50,18 @@ bool CTalkMonster::Duck( bool duck )
 
 	m_bTrailDucked = duck;
 	UTIL_SetSize( pev, Vector( -16, -16, 0 ), duck ? TRAIL_LOW : TRAIL_STAND );
+	// the eyes go down as well, or it would still see over its cover
+	if( duck )
+	{
+		m_flStandView = pev->view_ofs.z;
+		pev->view_ofs.z = TRAIL_EYES;
+	}
+	else
+	{
+		pev->view_ofs.z = m_flStandView;
+		m_bCoverDucked = false;
+		m_Activity = ACT_RESET;	// the own crouching sequence may still run
+	}
 	if( duck )
 		DuckPose( false );
 	else pev->iuser1 &= ~CF_BORROW_MASK;
@@ -122,6 +135,36 @@ bool CTalkMonster::HopOffHead( void )
 	SetAbsOrigin( origin + Vector( 0, 0, 4 ));
 	SetAbsVelocity( away.Normalize() * 180.0f + Vector( 0, 0, 180 ));
 	return true;
+}
+
+// ducks behind cover which hides it only that way, and whenever it waits there
+void CTalkMonster::AIPosture( void )
+{
+	const bool hides = ( m_AI.action == AI_ACTION_COVER || m_AI.action == AI_ACTION_RETREAT ) && m_hEnemy != NULL && !IsMoving()
+		&& ( m_Activity == ACT_IDLE || m_Activity == ACT_IDLE_ANGRY || m_bCoverDucked )
+		&& ( m_IdealActivity == ACT_IDLE || m_IdealActivity == ACT_IDLE_ANGRY );
+	bool low = false;
+	if( hides )
+	{
+		TraceResult tr;
+		UTIL_TraceLine( GetAbsOrigin() + Vector( 0, 0, TRAIL_EYES ), m_vecEnemyLKP + m_hEnemy->pev->view_ofs,
+			ignore_monsters, ignore_glass, edict(), &tr );
+		low = tr.flFraction != 1.0f;
+	}
+
+	if( low )
+	{
+		if( !m_bTrailDucked && Duck( true ))
+		{
+			m_bCoverDucked = true;
+			if( ai_hybrid_debug.value != 0.0f )
+				ALERT( at_console, "ai %i: ducks\n", entindex( ));
+		}
+		if( m_bCoverDucked )
+			DuckPose( false );
+	}
+	else if( m_bCoverDucked )
+		Duck( false );
 }
 
 // the newest point it can walk to, so it takes no detour of the leader

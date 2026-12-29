@@ -180,6 +180,10 @@ public:
 	void			RunTrail( void );
 	bool			Duck( bool duck );	// false: no room to stand up
 	void			DuckPose( bool moving );	// own animation or the legs of the player
+	bool			AICanDuck( void ) const override { return true; }
+	void			AIPosture( void ) override;
+	bool			m_bCoverDucked;
+	float			m_flStandView;		// eye height while ducked
 	void			TrailJump( const Vector &goal );
 	bool			ComradeAt( const Vector &spot );
 	bool			HopOffHead( void );

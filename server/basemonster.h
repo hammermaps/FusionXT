@@ -223,6 +223,8 @@ public:
 	// new AI, see ai_hybrid.h
 	virtual bool HybridAICapable( void ) const { return false; }
 	virtual bool AISupport( void ) const { return false; }	// stays back and in cover
+	virtual bool AICanDuck( void ) const { return false; }
+	virtual void AIPosture( void ) {}	// ai_hybrid: ducks in cover
 	// followers: not in the way of their leader
 	virtual void AIFollow( void ) {}
 	virtual float AIAmmo( void ) const { return 1.0f; }	// 0 - 1 of the magazine

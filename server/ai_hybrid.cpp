@@ -568,6 +568,7 @@ void AI_Think( CBaseMonster *monster )
 	}
 
 	AI_UpdateMemory( monster );
+	monster->AIPosture();
 
 	const bool urgent = monster->HasConditions( bits_COND_NEW_ENEMY | bits_COND_HEAVY_DAMAGE );
 	AIState &state = monster->m_AI;
@@ -699,7 +700,9 @@ bool AI_FindCover( CBaseMonster *monster, const Vector &threat, const Vector &vi
 			continue;
 		TraceResult tr;
 		traces++;
-		UTIL_TraceLine( origin + monster->pev->view_ofs, eyes, ignore_monsters, ignore_glass, monster->edict(), &tr );
+		// who can duck takes low cover as well
+		const Vector head = monster->AICanDuck() ? Vector( 0, 0, 30 ) : monster->pev->view_ofs;
+		UTIL_TraceLine( origin + head, eyes, ignore_monsters, ignore_glass, monster->edict(), &tr );
 		if( tr.flFraction == 1.0f )
 			continue;
 
