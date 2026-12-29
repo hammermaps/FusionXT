@@ -16,6 +16,7 @@ GNU General Public License for more details.
 
 #include "const.h"
 #include "mathlib.h"
+#include "wounds.h"
 #if defined( LENS_DROPS )
 #include "lens_drops.h"
 #endif
@@ -231,5 +232,6 @@ void main()
 	color = ApplyFilmGrain(color);
 	color = ApplyVignette(color);
 	color = ConvertLinearToSRGB(color); // gamma-correction
+	color = ApplyWounds(color, var_TexCoord);
 	gl_FragColor = vec4(color, 1.0);
 }

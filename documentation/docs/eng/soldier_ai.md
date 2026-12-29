@@ -208,7 +208,7 @@ the teammate goes after by itself; fighting, healing and reviving come first.
 
 ### Wounds
 
-With `ai_wounds` red edges close in on the screen of the player below 60 health,
+With `ai_wounds` red edges with veins, like in a bloodshot eye, close in on the screen of the player below 60 health,
 pulse below 25 and flash on a hit. `cl_woundfx` (0 to 1) sets their strength.
 Human soldiers below 35 percent of their health move more slowly and, in a
 fight, go for cover every few seconds.

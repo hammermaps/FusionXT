@@ -78,6 +78,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	R_SetSkyClouds,
 	R_SetSkyAurora,
 	R_SetNightVision,
+	R_SetWounds,
 	R_SetFlashlightBattery,
 	R_GetPostFxEnabled,
 	R_SetPostFxEnabled,

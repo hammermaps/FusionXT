@@ -24,6 +24,19 @@ namespace
 {
 	constexpr float NIGHT_VISION_FADE = 0.3f;	// seconds
 
+	float g_wounds[2];
+
+	// loaded when the first wound shows
+	int WoundMap( void )
+	{
+		static TextureHandle picture;
+		if( g_wounds[0] <= 0.0f )
+			return tr.blackTexture.ToInt();
+		if( !picture.Initialized( ))
+			picture = LOAD_TEXTURE( "gfx/wounds/veins.tga", NULL, 0, TF_CLAMP );
+		return picture.Initialized() ? picture.ToInt() : tr.blackTexture.ToInt();
+	}
+
 	cvar_t *r_nightvision_noise, *r_nightvision_range, *r_nightvision_tube;
 
 	struct NightVision
@@ -58,6 +71,13 @@ void R_SetNightVision( bool active )
 void R_NightVisionNewMap( void )
 {
 	g_nightVision = NightVision();
+	R_SetWounds( 0.0f, 0.0f );
+}
+
+void R_SetWounds( float amount, float strength )
+{
+	g_wounds[0] = bound( 0.0f, amount, 1.0f );
+	g_wounds[1] = bound( 0.0f, strength, 1.0f );
 }
 
 static CBasePostEffects	post;
@@ -772,6 +792,12 @@ void V_RenderPostEffect( word hProgram, TextureHandle screenMap )
 			u->SetValue( lens[0], lens[1], lens[2], lens[3] );
 			break;
 		}
+		case UT_WOUNDMAP:
+			u->SetValue( WoundMap( ));
+			break;
+		case UT_WOUNDS:
+			u->SetValue( g_wounds[0], g_wounds[1], (float)fmod( tr.time, 1000.0 ), 0.0f );
+			break;
 		case UT_NIGHTVISION:
 			u->SetValue( g_nightVision.amount, bound( 0.0f, r_nightvision_noise->value, 2.0f ),
 				Q_max( r_nightvision_range->value, 0.0f ), bound( 0.0f, r_nightvision_tube->value, 2.0f ));

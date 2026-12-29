@@ -271,6 +271,8 @@ static uniformTable_t glsl_uniformTable[] =
 { "u_AuroraLower",		UT_AURORALOWER,		0 },
 { "u_AuroraUpper",		UT_AURORAUPPER,		0 },
 { "u_NightVision",		UT_NIGHTVISION,		0 },
+{ "u_Wounds",			UT_WOUNDS,		0 },
+{ "u_WoundMap",			UT_WOUNDMAP,		UFL_TEXTURE_UNIT },
 { "u_WeatherParams",	UT_WEATHERPARAMS,		UFL_GLOBAL_PARM },
 { "u_MistParams",		UT_MISTPARAMS,		UFL_GLOBAL_PARM },
 { "u_ModelShadow",		UT_MODELSHADOW,		0 },

@@ -88,6 +88,7 @@ typedef struct client_renderer_api_s
 	void	(*SetSkyClouds)( const sky_clouds_t &params );
 	void	(*SetSkyAurora)( const sky_aurora_t &params );
 	void	(*SetNightVision)( bool active );
+	void	(*SetWounds)( float amount, float strength );	// red edges with veins, amount 0 to 1
 	void	(*SetFlashlightBattery)( float battery );	// 0 to 1
 
 	// post effects
