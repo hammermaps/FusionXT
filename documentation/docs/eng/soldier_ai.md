@@ -34,6 +34,18 @@ While attacking, the leader gives its squad roles every six seconds:
 What one member knows about the enemy, the whole squad knows. Searching soldiers
 take places of their own around the presumed spot.
 
+## Grenades
+
+A soldier with hand grenades or a grenade launcher also uses them on an enemy it
+no longer sees: between 1.5 and 6 seconds after the last contact it throws at the
+presumed place (where the enemy was seen, plus where it was heading). Only one
+per squad every 10 seconds, not closer than 256 units to itself or to friends,
+not while retreating and only when the way of the grenade is clear.
+
+With `ai_hybrid` every grenade throw of a soldier, also from the old combat
+schedules, is announced: only one grenade per place at a time, none where a
+friend of any squad stands, and nobody walks there before it has exploded.
+
 ## Choosing cover
 
 Without the new AI a soldier takes the first node which hides it. With it, up

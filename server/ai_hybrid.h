@@ -30,12 +30,17 @@ struct AIState
 	float		goalX;		// for TASK_GRUNT_GET_AI_PATH
 	float		goalY;
 	float		goalZ;
+	float		grenadeTime;	// next one, on the leader for the squad
 	const char	*debugSchedule;	// last one reported by ai_hybrid_debug, not saved
 };
 
 void AI_RegisterVariables( void );
 bool AI_Active( CBaseMonster *monster );
 void AI_Think( CBaseMonster *monster );
+// an own grenade is about to go off near the place
+bool AI_GrenadeNear( const Vector &spot );
+// every throw asks first: one grenade per place, no friend there, the others stay away
+bool AI_ClaimGrenade( CBaseMonster *thrower, const Vector &target );
 // own place of the searcher around the presumed enemy, into the goal
 void AI_SearchSpot( CBaseMonster *monster );
 // a place beside the enemy as seen from the squad, into the goal

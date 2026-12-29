@@ -227,20 +227,89 @@ static void AI_UpdateMemory( CBaseMonster *monster )
 	}
 }
 
+// where the lost enemy probably went
+static Vector AI_PresumedPosition( CBaseMonster *monster )
+{
+	const Vector start = monster->m_vecEnemyLKP;
+	const Vector guess = start + Vector( monster->m_AI.velocityX, monster->m_AI.velocityY, 0.0f ) * AI_GUESS_TIME;
+	TraceResult tr;
+	UTIL_TraceHull( start, guess, ignore_monsters, human_hull, monster->edict(), &tr );
+	return tr.fStartSolid ? start : Vector( tr.vecEndPos );
+}
+
+// grenades on their way, not saved: they are gone after a few seconds
+static struct { Vector spot; float until; int thrower; } g_grenades[16];
+static int g_nextGrenade;
+
+// a time of another map is farther ahead than a flight lasts
+static bool AI_GrenadePending( float until )
+{
+	return until > gpGlobals->time && until <= gpGlobals->time + AI_GRENADE_FLIGHT;
+}
+
+bool AI_GrenadeNear( const Vector &spot )
+{
+	for( const auto &grenade : g_grenades )
+	{
+		if( AI_GrenadePending( grenade.until ) && ( grenade.spot - spot ).Length() < AI_GRENADE_KEEP_AWAY )
+			return true;
+	}
+	return false;
+}
+
+bool AI_ClaimGrenade( CBaseMonster *thrower, const Vector &target )
+{
+	for( const auto &grenade : g_grenades )
+	{
+		if( AI_GrenadePending( grenade.until ) && ( grenade.spot - target ).Length() < AI_GRENADE_KEEP_AWAY )
+			return grenade.thrower == thrower->entindex();
+	}
+
+	// not into the own people, of this squad or another
+	CBaseEntity *list[64];
+	int count = UTIL_MonstersInSphere( list, ARRAYSIZE( list ), target, AI_GRENADE_NEAR );
+	for( int i = 0; i < count; i++ )
+	{
+		if( list[i] != thrower && list[i]->IsAlive() && list[i]->Classify() == thrower->Classify( ))
+			return false;
+	}
+
+	g_grenades[g_nextGrenade] = { target, gpGlobals->time + AI_GRENADE_FLIGHT, thrower->entindex() };
+	g_nextGrenade = ( g_nextGrenade + 1 ) % ARRAYSIZE( g_grenades );
+
+	// whoever is on the way there stops and decides again
+	count = UTIL_MonstersInSphere( list, ARRAYSIZE( list ), target, 1024.0f );
+	for( int i = 0; i < count; i++ )
+	{
+		CBaseMonster *other = list[i]->MyMonsterPointer();
+		if( other && other != thrower && AI_Active( other ) && !other->HasConditions( bits_COND_SEE_ENEMY )
+			&& ( other->m_AI.action == AI_ACTION_ATTACK || other->m_AI.action == AI_ACTION_SEARCH ) && other->IsMoving( ))
+			other->ClearSchedule();
+	}
+	return true;
+}
+
+// one of the squad may throw a grenade there
+static void AI_Grenade( CBaseMonster *monster, float unseen )
+{
+	CSquadMonster *squad = monster->MySquadMonsterPointer();
+	CBaseMonster *keeper = ( squad && squad->InSquad( )) ? squad->MySquadLeader() : monster;
+	if( gpGlobals->time < keeper->m_AI.grenadeTime || unseen < AI_GRENADE_AFTER || unseen > AI_GRENADE_UNTIL )
+		return;
+
+	// a searcher already has the presumed place
+	const Vector target = monster->m_AI.action == AI_ACTION_SEARCH ? Vector( monster->m_vecEnemyLKP ) : AI_PresumedPosition( monster );
+	if( !monster->AIThrowGrenade( target, monster->m_AI.action, unseen ))
+		return;
+	keeper->m_AI.grenadeTime = gpGlobals->time + AI_GRENADE_PAUSE;
+	if( ai_hybrid_debug.value != 0.0f )
+		ALERT( at_console, "ai %i: grenade at %.0f %.0f\n", monster->entindex(), target.x, target.y );
+}
+
 static void AI_StartSearch( CBaseMonster *monster )
 {
-	AIState &state = monster->m_AI;
-
 	// it probably kept going for a while
-	const Vector from = monster->m_vecEnemyLKP;
-	const Vector way( state.velocityX * AI_GUESS_TIME, state.velocityY * AI_GUESS_TIME, 0.0f );
-	if( way.Length() > 1.0f )
-	{
-		TraceResult tr;
-		UTIL_TraceHull( from, from + way, ignore_monsters, human_hull, monster->edict(), &tr );
-		if( !tr.fStartSolid )
-			monster->m_vecEnemyLKP = tr.vecEndPos;
-	}
+	monster->m_vecEnemyLKP = AI_PresumedPosition( monster );
 
 	AI_ShareGoal( monster );
 	monster->ClearSchedule();
@@ -451,7 +520,10 @@ void AI_Think( CBaseMonster *monster )
 		if( unseen > AI_SEARCH_TIME )
 			AI_GiveUp( monster );
 		else if( monster->m_MonsterState == MONSTERSTATE_COMBAT )
+		{
 			AI_Decide( monster, unseen );
+			AI_Grenade( monster, unseen );
+		}
 	}
 
 	const char *schedule = monster->m_pSchedule ? monster->m_pSchedule->pName : "";
@@ -568,7 +640,7 @@ bool AI_FindCover( CBaseMonster *monster, const Vector &threat, const Vector &vi
 		UTIL_TraceLine( origin + Vector( 0, 0, 16 ), eyes, ignore_monsters, ignore_glass, monster->edict(), &tr );
 		spot.bodyHidden = tr.flFraction != 1.0f;
 		spot.taken = AI_SpotTaken( monster, origin );
-		spot.danger = AI_SpotInDanger( origin );
+		spot.danger = AI_SpotInDanger( origin ) || AI_GrenadeNear( origin );
 		spot.retreat = monster->m_AI.action == AI_ACTION_RETREAT;
 		spots[count++] = { AI_ScoreCover( spot ), node.second };
 	}

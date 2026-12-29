@@ -72,14 +72,14 @@ def main():
                 entities.append(entity("info_node", origin=vector((x, y, 24))))
     # squads of four, the first one is flagged as leader and recruits the others of its name
     for i, (x, y) in enumerate(soldier_places(GRUNTS, -1344)):
-        keys = dict(origin=vector((x, y, 4)), angles="0 90 0", netname="alpha%d" % (i // 4), weapons="1")
+        keys = dict(origin=vector((x, y, 4)), angles="0 90 0", netname="alpha%d" % (i // 4), weapons="3")
         if i % 4 == 0:
             keys["spawnflags"] = "32"
         entities.append(entity("monster_human_grunt", **keys))
     for x, y in soldier_places(GRUNTS, -1056):
         entities.append(entity("monstermaker", origin=vector((x, y, 4)), angles="0 90 0", targetname="second",
                                monstertype="monster_human_grunt", monstercount="1", m_imaxlivechildren="1", netname="bravo",
-                               delay="0", weapons="1"))
+                               delay="0", weapons="3"))
 
     worldspawn = entity("worldspawn", world, mapversion="220", _format="pxwm", wad="develops.wad;zhlt.wad",
                         maxrange="8192")

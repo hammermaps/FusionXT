@@ -220,3 +220,18 @@ inline void AI_AssignRoles( const AIMember *members, int count, int *roles )
 		else roles[nearest] = AI_ROLE_RESERVE;
 	}
 }
+
+// a grenade at where the enemy is presumed, shortly after losing it
+#define AI_GRENADE_AFTER	1.5f	// seconds without contact
+#define AI_GRENADE_UNTIL	6.0f	// later the place is too uncertain
+#define AI_GRENADE_PAUSE	10.0f	// for the whole squad
+#define AI_GRENADE_FLIGHT	5.5f	// until it has gone off, nobody goes there before
+#define AI_GRENADE_KEEP_AWAY	320.0f
+#define AI_GRENADE_NEAR		256.0f	// to the thrower and to friends
+#define AI_GRENADE_FAR		1024.0f	// thrown by hand, the launcher shoots twice as far
+
+inline bool AI_WantsGrenade( int action, float unseen, float distance, bool launcher )
+{
+	return action != AI_ACTION_RETREAT && unseen >= AI_GRENADE_AFTER && unseen <= AI_GRENADE_UNTIL
+		&& distance > AI_GRENADE_NEAR && distance <= AI_GRENADE_FAR * ( launcher ? 2.0f : 1.0f );
+}

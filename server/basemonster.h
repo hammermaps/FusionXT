@@ -223,7 +223,9 @@ public:
 	// new AI, see ai_hybrid.h
 	virtual bool HybridAICapable( void ) const { return false; }
 	virtual float AIAmmo( void ) const { return 1.0f; }	// 0 - 1 of the magazine
-	virtual bool AICanRetreat( void ) const { return true; }	
+	virtual bool AICanRetreat( void ) const { return true; }
+	// throws or shoots a grenade at the place, if it has one and the way is clear
+	virtual bool AIThrowGrenade( const Vector &target, int action, float unseen ) { return false; }	
 	void Listen ( void );
 
 	virtual BOOL	IsAlive( void ) { return (pev->deadflag != DEAD_DEAD); }

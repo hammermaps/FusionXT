@@ -155,6 +155,7 @@ public:
 	bool HybridAICapable( void ) const override { return FClassnameIs( pev, "monster_human_grunt" ); }
 	float AIAmmo( void ) const override { return m_cClipSize > 0 ? Q_min( 1.0f, (float)m_cAmmoLoaded / m_cClipSize ) : 1.0f; }
 	bool AICanRetreat( void ) const override { return !m_fStandingGround; }
+	bool AIThrowGrenade( const Vector &target, int action, float unseen ) override;
 	void Spawn( void );
 	void Precache( void );
 	void SetYawSpeed ( void );

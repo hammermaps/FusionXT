@@ -99,6 +99,14 @@ int main()
 	AI_AssignRoles( many, 2, pair );
 	assert( pair[0] == AI_ROLE_ATTACK && pair[1] == AI_ROLE_SUPPRESS );
 
+	// grenades only shortly after the loss, not too near and not while retreating
+	assert( AI_WantsGrenade( AI_ACTION_ATTACK, 2.0f, 500.0f, false ));
+	assert( !AI_WantsGrenade( AI_ACTION_ATTACK, 0.0f, 500.0f, false ));
+	assert( !AI_WantsGrenade( AI_ACTION_SEARCH, 12.0f, 500.0f, false ));
+	assert( !AI_WantsGrenade( AI_ACTION_ATTACK, 2.0f, 100.0f, false ));
+	assert( !AI_WantsGrenade( AI_ACTION_RETREAT, 2.0f, 500.0f, false ));
+	assert( !AI_WantsGrenade( AI_ACTION_COVER, 2.0f, 1500.0f, false ) && AI_WantsGrenade( AI_ACTION_COVER, 2.0f, 1500.0f, true ));
+
 	std::puts( "ai_utility_test: ok" );
 	return 0;
 }

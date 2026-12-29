@@ -211,7 +211,7 @@
 		"name": "ai_scaffold",
 		"map": "ai_test",
 		"steps": [
-			"-|ai_hybrid 1|god|setpos 192 -576 40|sleep 5",
+			"-|sleep 6|ai_hybrid 1|god|setpos 192 -576 40|sleep 5",
 			"-|entity_fire second|sleep 5|save aicase|sleep 2|load aicase|sleep 6",
 			"-|developer 2|entity_inspect monster_human_grunt|sleep 1|developer 1|ai_stats|sleep 1"
 		],
@@ -221,7 +221,7 @@
 		"name": "ai_search",
 		"map": "ai_test",
 		"steps": [
-			"-|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 4",
+			"-|sleep 6|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 4",
 			"-|noclip|notarget|setpos 0 1300 40|sleep 8",
 			"-|sleep 18|developer 1|entity_inspect monster_human_grunt|sleep 1"
 		],
@@ -231,7 +231,7 @@
 		"name": "ai_wounded",
 		"map": "ai_test",
 		"steps": [
-			"-|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 6",
+			"-|sleep 6|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 6",
 			"-|entity_set monster_human_grunt health 12|give item_suit|give weapon_9mmAR|+attack|sleep 3|-attack|sleep 2"
 		],
 		"expect": ["ai [0-9]+: attack", "ai [0-9]+: retreat", "ai [0-9]+: cover", "ai [0-9]+: cover -?[0-9]+ -?[0-9]+, score"]
@@ -240,9 +240,18 @@
 		"name": "ai_squad",
 		"map": "ai_test",
 		"steps": [
-			"-|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 14",
+			"-|sleep 6|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 14",
 			"-|save ai_squad_test|sleep 2|load ai_squad_test|sleep 8|developer 1|entity_inspect monster_human_grunt|sleep 1"
 		],
 		"expect": ["ai [0-9]+: role suppress", "ai [0-9]+: role flank", "ai [0-9]+: flanks to", "role=flank"]
+	},
+	{
+		"name": "ai_grenade",
+		"map": "ai_test",
+		"steps": [
+			"-|sleep 6|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 10",
+			"-|noclip|notarget|setpos 0 1300 40|sleep 10"
+		],
+		"expect": ["ai [0-9]+: grenade at", "ai [0-9]+: searches"]
 	}
 ]

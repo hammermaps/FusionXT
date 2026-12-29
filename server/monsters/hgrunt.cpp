@@ -486,6 +486,25 @@ BOOL CHGrunt :: CheckRangeAttack2 ( float flDot, float flDist )
 }
 
 
+bool CHGrunt :: AIThrowGrenade( const Vector &target, int action, float unseen )
+{
+	const bool hand = HasWeapon( HGRUNT_HANDGRENADE ) != FALSE;
+	const bool launcher = !hand && HasWeapon( HGRUNT_GRENADELAUNCHER );
+	if (( !hand && !launcher ) || !AI_WantsGrenade( action, unseen, ( target - GetAbsOrigin( )).Length2D(), launcher ))
+		return false;
+
+	const Vector toss = hand ? VecCheckToss( pev, GetGunPosition(), target, 0.5 )
+		: VecCheckThrow( pev, GetGunPosition(), target, GrenadeSpeed(), 0.5 );
+	if( toss == g_vecZero || !AI_ClaimGrenade( this, target ) || !OccupySlot( bits_SLOTS_HGRUNT_GRENADE ))
+		return false;
+
+	m_vecTossVelocity = toss;
+	m_fThrowGrenade = TRUE;
+	m_flNextGrenadeCheck = gpGlobals->time + 6.0f;
+	ChangeSchedule( GetScheduleOfType( SCHED_RANGE_ATTACK2 ));
+	return true;
+}
+
 //=========================================================
 // TraceAttack - make sure we're not taking it in the helmet
 //=========================================================
@@ -948,6 +967,16 @@ void CHGrunt::PrecacheSounds( void )
 //=========================================================
 void CHGrunt :: StartTask ( Task_t *pTask )
 {
+	// ai_hybrid: every throw is announced
+	if (( pTask->iTask == TASK_GRUNT_FACE_TOSS_DIR || pTask->iTask == TASK_RANGE_ATTACK2 ) && AI_Active( this )
+		&& !AI_ClaimGrenade( this, m_vecEnemyLKP ))
+	{
+		m_fThrowGrenade = FALSE;
+		m_flNextGrenadeCheck = gpGlobals->time + 2.0f;
+		TaskFail();
+		return;
+	}
+
 	m_iTaskStatus = TASKSTATUS_RUNNING;
 
 	switch ( pTask->iTask )
@@ -2056,6 +2085,12 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 				const bool there = ( Vector( m_AI.goalX, m_AI.goalY, m_AI.goalZ ) - GetAbsOrigin( )).Length2D() < 48.0f;
 				return GetScheduleOfType( there ? SCHED_GRUNT_SEARCH_LOOK : SCHED_GRUNT_SEARCH );
 			}
+
+// ai_hybrid: wait for the own grenade
+			if (( m_AI.action == AI_ACTION_ATTACK || m_AI.action == AI_ACTION_SEARCH ) && AI_Active( this )
+				&& !HasConditions( bits_COND_NEW_ENEMY | bits_COND_SEE_ENEMY | bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE )
+				&& AI_GrenadeNear( m_vecEnemyLKP ) )
+				return GetScheduleOfType( SCHED_GRUNT_WAIT_FACE_ENEMY );
 
 // ai_hybrid: the role in the squad
 			if ( m_AI.action == AI_ACTION_ATTACK && AI_Active( this ) && !HasConditions( bits_COND_NEW_ENEMY | bits_COND_NO_AMMO_LOADED
