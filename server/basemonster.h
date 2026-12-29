@@ -22,6 +22,8 @@
 #include <optional>
 #include <string>
 
+#include "ai_hybrid.h"
+
 class CBaseMonster : public CBaseToggle
 {
 private:
@@ -216,7 +218,10 @@ public:
 
 	virtual CBaseMonster *MyMonsterPointer( void ) { return this; }
 	virtual void Look ( int iDistance );// basic sight function for monsters
-	virtual void RunAI ( void );// core ai function!	
+	virtual void RunAI ( void );// core ai function!
+	AIState			m_AI = {};
+	// new AI, see ai_hybrid.h
+	virtual bool HybridAICapable( void ) const { return false; }	
 	void Listen ( void );
 
 	virtual BOOL	IsAlive( void ) { return (pev->deadflag != DEAD_DEAD); }

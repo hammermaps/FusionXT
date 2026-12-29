@@ -155,6 +155,8 @@ BEGIN_DATADESC( CBaseMonster )
 	DEFINE_FIELD( m_spotMinDist, FIELD_FLOAT ),
 	DEFINE_FIELD( m_spotMaxDist, FIELD_FLOAT ),
 	DEFINE_FIELD( m_spotActivity, FIELD_INTEGER ),
+	DEFINE_FIELD( m_AI.action, FIELD_INTEGER ),
+	DEFINE_FIELD( m_AI.nextDecision, FIELD_TIME ),
 END_DATADESC()
 
 int CBaseMonster::Restore( CRestore &restore )
@@ -592,11 +594,14 @@ void CBaseMonster::GlowShellUpdate( void )
 void CBaseMonster :: MonsterThink ( void )
 {
 	ZoneScoped;
+	CAITimerScope thinkTimer( AI_TIME_MONSTER );
 	GlowShellUpdate();
 	pev->nextthink = gpGlobals->time + 0.1;// keep monster thinking.
 
-
-	RunAI();
+	{
+		CAITimerScope sensesTimer( AI_TIME_SENSES );
+		RunAI();
+	}
 	EntityTemplates_Regenerate( this );
 	EntityTemplates_RechargeShield( this );
 	EntityTemplates_Cloak( this );

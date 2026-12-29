@@ -206,5 +206,15 @@
       "-|entity_fire au|sleep 2|entity_inspect au"
     ],
     "expect": ["env_aurora \"au\" on, state OFF -> ON"]
-  }
+  },
+	{
+		"name": "ai_scaffold",
+		"map": "ai_test",
+		"steps": [
+			"-|ai_hybrid 1|god|setpos 192 -576 40|sleep 5",
+			"-|entity_fire second|sleep 5|save aicase|sleep 2|load aicase|sleep 6",
+			"-|developer 2|entity_inspect monster_human_grunt|sleep 1|developer 1|ai_stats|sleep 1"
+		],
+		"expect": ["ai=active action=0", "ai_stats: [0-9]+ steps"]
+	}
 ]

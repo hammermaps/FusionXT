@@ -48,6 +48,7 @@
 #include "user_messages.h"
 #include "beam.h"
 #include "profiler.h"
+#include "ai_hybrid.h"
 #include "worldformat/pxwm_c_api.h"
 #include "worldformat/pxwm_meta.h"
 #include <unordered_set>
@@ -772,6 +773,7 @@ void StartFrame( void )
 	gpGlobals->teamplay = teamplay.value;
 	g_ulFrameCount++;
 	EntityDebug_Frame();
+	AI_Frame();
 	EntityTemplates_Frame();
 }
 

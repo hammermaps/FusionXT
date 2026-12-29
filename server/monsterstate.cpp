@@ -107,6 +107,9 @@ void CBaseMonster :: RunAI ( void )
 		CheckAmmo();
 	}
 
+	// before the schedule, so a decision takes effect in this think
+	AI_Think( this );
+
 	FCheckAITrigger();
 
 	PrescheduleThink();

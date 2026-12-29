@@ -146,6 +146,8 @@ public:
 	}
 
 	bool IsDisplaceable( void ) const override { return true; }
+	// the heirs stay with the old AI until they are checked
+	bool HybridAICapable( void ) const override { return FClassnameIs( pev, "monster_human_grunt" ); }
 	void Spawn( void );
 	void Precache( void );
 	void SetYawSpeed ( void );

@@ -575,6 +575,7 @@ void GameDLLInit( void )
 	CVAR_REGISTER (&teamoverride);
 	static cvar_t npc_active_after_combat = { "npc_active_after_combat", "0", FCVAR_SERVER };
 	CVAR_REGISTER( &npc_active_after_combat );
+	AI_RegisterVariables();
 	CVAR_REGISTER (&defaultteam);
 	CVAR_REGISTER (&allowmonsters);
 
