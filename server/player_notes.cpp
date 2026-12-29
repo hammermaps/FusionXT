@@ -84,6 +84,85 @@ void CBasePlayer::AddJournalRecord( string_t section, string_t record, bool noti
 	SendJournalRecord( this, section, record, notify );
 }
 
+static bool Objective_Marker( string_t name, Vector &position )
+{
+	CBaseEntity *marker = FStringNull( name ) ? NULL : UTIL_FindEntityByTargetname( NULL, STRING( name ));
+	if( marker )
+		position = marker->Center();
+	return marker != NULL;
+}
+
+void CBasePlayer::SendObjective( int index, int state, bool notify )
+{
+	Vector marker( 0, 0, 0 );
+	const bool hasMarker = state == OBJECTIVE_OPEN && Objective_Marker( m_iszObjectiveMarkers[index], marker );
+	m_vecObjectiveSent[index] = marker;
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgObjective, NULL, pev );
+		WRITE_BYTE( state );
+		WRITE_BYTE( notify );
+		WRITE_STRING( STRING( m_iszObjectiveIds[index] ));
+		WRITE_STRING( STRING( m_iszObjectiveTexts[index] ));
+		WRITE_BYTE( hasMarker );
+		if( hasMarker )
+		{
+			WRITE_COORD( marker.x );
+			WRITE_COORD( marker.y );
+			WRITE_COORD( marker.z );
+		}
+	MESSAGE_END();
+}
+
+void CBasePlayer::SetObjective( string_t id, string_t text, int state, string_t marker, bool notify )
+{
+	int index = -1;
+	for( int i = 0; i < MAX_OBJECTIVES; i++ )
+	{
+		if( FStringNull( m_iszObjectiveIds[i] ))
+		{
+			if( index < 0 )
+				index = i;
+		}
+		else if( !Q_stricmp( STRING( m_iszObjectiveIds[i] ), STRING( id )))
+		{
+			index = i;
+			break;
+		}
+	}
+	if( index < 0 )
+	{
+		ALERT( at_warning, "objectives: at most %d at once, \"%s\" is ignored\n", MAX_OBJECTIVES, STRING( id ));
+		return;
+	}
+
+	const bool known = !FStringNull( m_iszObjectiveIds[index] );
+	m_iszObjectiveIds[index] = id;
+	if( !known || !FStringNull( text ))
+		m_iszObjectiveTexts[index] = text;
+	if( !known || !FStringNull( marker ))
+		m_iszObjectiveMarkers[index] = marker;
+	SendObjective( index, state, notify );
+
+	// finished ones are only shown, the client forgets them after a while
+	if( state != OBJECTIVE_OPEN )
+		m_iszObjectiveIds[index] = iStringNull;
+}
+
+void CBasePlayer::UpdateObjectives( void )
+{
+	if( gpGlobals->time < m_flNextObjectiveUpdate )
+		return;
+	m_flNextObjectiveUpdate = gpGlobals->time + 0.25f;
+
+	for( int i = 0; i < MAX_OBJECTIVES; i++ )
+	{
+		Vector marker;
+		if( !FStringNull( m_iszObjectiveIds[i] ) && Objective_Marker( m_iszObjectiveMarkers[i], marker )
+			&& ( marker - m_vecObjectiveSent[i] ).Length() > 8.0f )
+			SendObjective( i, OBJECTIVE_OPEN, false );
+	}
+}
+
 static void SendMessageBox( CBasePlayer *pPlayer, int index, const char *text )	// NULL closes it
 {
 	MESSAGE_BEGIN( MSG_ONE, gmsgMessageBox, NULL, pPlayer->pev );
@@ -144,6 +223,12 @@ void CBasePlayer::ResendNotes( void )
 		if( !FStringNull( m_iszJournalSections[i] ))
 			SendJournalRecord( this, m_iszJournalSections[i], m_iszJournalRecords[i], false );
 	}
+	for( int i = 0; i < MAX_OBJECTIVES; i++ )
+	{
+		if( !FStringNull( m_iszObjectiveIds[i] ))
+			SendObjective( i, OBJECTIVE_OPEN, false );
+	}
+	m_flNextObjectiveUpdate = 0.0f;
 	for( EHANDLE &box : m_hMessageBoxes )
 	{
 		if( box != NULL )

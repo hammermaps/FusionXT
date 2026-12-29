@@ -19,6 +19,7 @@
 #include "hud_notes.h"
 #include "monster_info.h"
 #include "utils.h"
+#include "objective_hud.h"
 
 #define MAX_LOGO_FRAMES 56
 
@@ -94,6 +95,8 @@ int CHud :: Redraw( float flTime, int intermission )
 			MonsterInfo_Draw();
 			HudNotes_Draw( m_flTimeDelta );
 		}
+		if( !intermission && !( m_iHideHUDDisplay & HIDEHUD_ALL ))
+			ObjectiveHud_Draw( m_flTimeDelta );	// soldiers without a suit have objectives too
 		Captions_Draw( m_flTimeDelta );	// also without the suit or with a hidden HUD
 	}
 

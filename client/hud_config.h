@@ -61,6 +61,21 @@ struct journal_config_t
 	bool	backgroundAdditive = false, frameAdditive = false;
 };
 
+// objectives.json, everything is optional
+struct objectives_config_t
+{
+	bool Read( std::string_view text, std::string_view fileName, config::ErrorList &errors );
+
+	std::string	header = "OBJECTIVES";	// name of a text or the text
+	float		x = 0.02f, y = 0.35f;	// parts of the screen
+	std::optional<hud_color_t> color, doneColor, failedColor;
+	float		doneTime = 6.0f;	// a finished one stays this long
+	std::string	soundNew, soundDone;
+	bool		distance = true;
+	bool		marker = true;
+	float		metersPerUnit = 0.0254f;
+};
+
 enum class inventory_place_t { TopLeft, TopRight, Bottom, Hide };
 
 struct inventory_look_t

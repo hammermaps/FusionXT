@@ -84,8 +84,19 @@ static void TestInventory()
 	assert( !looks.Find( "key" ) && looks.SpriteAlpha() == 175 );
 }
 
+static void TestObjectives( void )
+{
+	objectives_config_t config;
+	config::ErrorList errors;
+	assert( config.Read( "{ \"header\": \"Ziele\", \"x\": 0.5, \"done_color\": [1,2,3], \"show_marker\": false }", "o", errors ));
+	assert( errors.Messages().empty( ));
+	assert( config.header == "Ziele" && config.x == 0.5f && config.doneColor->rgb[2] == 3 && !config.marker && config.distance );
+	assert( !config.Read( "{ \"unknown\": 1 }", "o", errors ));
+}
+
 int main( int argc, char **argv )
 {
+	TestObjectives();
 	TestMessages();
 	TestJournal();
 	TestInventory();

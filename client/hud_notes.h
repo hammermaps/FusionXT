@@ -14,3 +14,6 @@ void HudNotes_Reset( void );
 void HudNotes_Draw( float timeDelta );
 bool HudNotes_KeyDown( int key, const char *binding );	// true: a message box has used the key
 bool HudNotes_JournalIsOpen( void );
+
+#include <string>
+std::string HudNotes_Text( const std::string &name );	// from messages.json or titles.txt

@@ -75,6 +75,27 @@ static const char *JOURNAL_SCHEMA = "{" COLOR_DEFINITIONS R"(
 	"additionalProperties": false
 })";
 
+static const char *OBJECTIVES_SCHEMA = "{" COLOR_DEFINITIONS R"(
+		"part": { "type": "number", "minimum": 0, "maximum": 1 }
+	},
+	"type": "object",
+	"properties": {
+		"header": { "type": "string" },
+		"x": { "$ref": "#/definitions/part" },
+		"y": { "$ref": "#/definitions/part" },
+		"color": { "$ref": "#/definitions/color" },
+		"done_color": { "$ref": "#/definitions/color" },
+		"failed_color": { "$ref": "#/definitions/color" },
+		"done_time": { "type": "number", "minimum": 0 },
+		"sound_new": { "type": "string" },
+		"sound_done": { "type": "string" },
+		"show_distance": { "type": "boolean" },
+		"show_marker": { "type": "boolean" },
+		"meters_per_unit": { "type": "number", "minimum": 0 }
+	},
+	"additionalProperties": false
+})";
+
 static const char *INVENTORY_SCHEMA = "{" COLOR_DEFINITIONS R"(
 		"item": {
 			"type": "object",
@@ -221,6 +242,27 @@ bool journal_config_t::Read( std::string_view text, std::string_view fileName, c
 		Get( render, "frame_alpha", frameAlpha );
 		Get( render, "frame_additive", frameAdditive );
 	}
+	return true;
+}
+
+bool objectives_config_t::Read( std::string_view text, std::string_view fileName, config::ErrorList &errors )
+{
+	rapidjson::Document document;
+	if( !config::ParseJson( document, text, OBJECTIVES_SCHEMA, fileName, errors ))
+		return false;
+
+	Get( document, "header", header );
+	Get( document, "x", x );
+	Get( document, "y", y );
+	Get( document, "color", color, fileName, errors );
+	Get( document, "done_color", doneColor, fileName, errors );
+	Get( document, "failed_color", failedColor, fileName, errors );
+	Get( document, "done_time", doneTime );
+	Get( document, "sound_new", soundNew );
+	Get( document, "sound_done", soundDone );
+	Get( document, "show_distance", distance );
+	Get( document, "show_marker", marker );
+	Get( document, "meters_per_unit", metersPerUnit );
 	return true;
 }
 

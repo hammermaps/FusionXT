@@ -130,6 +130,9 @@ BEGIN_DATADESC( CBasePlayer )
 	DEFINE_AUTO_ARRAY( m_iMaxAmmo, FIELD_INTEGER ),
 	DEFINE_AUTO_ARRAY( m_iszJournalSections, FIELD_STRING ),
 	DEFINE_AUTO_ARRAY( m_iszJournalRecords, FIELD_STRING ),
+	DEFINE_AUTO_ARRAY( m_iszObjectiveIds, FIELD_STRING ),
+	DEFINE_AUTO_ARRAY( m_iszObjectiveTexts, FIELD_STRING ),
+	DEFINE_AUTO_ARRAY( m_iszObjectiveMarkers, FIELD_STRING ),
 	DEFINE_AUTO_ARRAY( m_hMessageBoxes, FIELD_EHANDLE ),
 	DEFINE_AUTO_ARRAY( m_vecMessageBoxOrigins, FIELD_POSITION_VECTOR ),
 	DEFINE_AUTO_ARRAY( m_flMessageBoxDistances, FIELD_FLOAT ),
@@ -5060,6 +5063,7 @@ void CBasePlayer :: UpdateClientData( void )
 	SendAmmoUpdate();
 	SendInventory();
 	ObjectHints_Update( this );
+	UpdateObjectives();
 	CheckMessageBoxes();
 	if( m_bSendWeaponLimits )
 		SendWeaponLimits();

@@ -131,6 +131,7 @@ enum
 
 #define PLAYER_SEARCH_RADIUS	64.0f	// of the use key
 #define MAX_JOURNAL_SECTIONS	8
+#include "objective_state.h"
 #define MAX_MESSAGE_BOXES	8
 #define SPECIAL_ITEMS		3	// antidotes, syringes against radiation, adrenaline
 
@@ -432,6 +433,16 @@ public:
 	void CheckMessageBoxes( void );
 	string_t	m_iszJournalSections[MAX_JOURNAL_SECTIONS];
 	string_t	m_iszJournalRecords[MAX_JOURNAL_SECTIONS];
+
+	// open mission objectives, game_objective
+	void		SetObjective( string_t id, string_t text, int state, string_t marker, bool notify );
+	void		UpdateObjectives( void );	// follows markers which move
+	void		SendObjective( int index, int state, bool notify );
+	string_t	m_iszObjectiveIds[MAX_OBJECTIVES];
+	string_t	m_iszObjectiveTexts[MAX_OBJECTIVES];
+	string_t	m_iszObjectiveMarkers[MAX_OBJECTIVES];
+	Vector		m_vecObjectiveSent[MAX_OBJECTIVES];	// not saved, sent again
+	float		m_flNextObjectiveUpdate;
 	EHANDLE		m_hMessageBoxes[MAX_MESSAGE_BOXES];
 	Vector		m_vecMessageBoxOrigins[MAX_MESSAGE_BOXES];
 	float		m_flMessageBoxDistances[MAX_MESSAGE_BOXES];

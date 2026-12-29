@@ -10199,3 +10199,12 @@
 		2 : "Stay after a success" : 0
 	]
 ]
+
+@PointClass base(Targetname) = game_objective : "Mission objective in the HUD"
+[
+	netname(string) : "Name of the objective" : ""
+	message(string) : "Text or name of a text" : ""
+	action(choices) : "Action" : 0 = [ 0 : "Show" 1 : "Done" 2 : "Failed" 3 : "Remove" ]
+	marker(target_destination) : "Entity to point at"
+	spawnflags(flags) = [ 1 : "Repeatable" : 0  2 : "No sound" : 0 ]
+]

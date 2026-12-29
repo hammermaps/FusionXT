@@ -16,6 +16,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "hud_config.h"
 #include "hud_text.h"
 #include "inventory_hud.h"
+#include "objective_hud.h"
 #include <algorithm>
 #include <cctype>
 #include <map>
@@ -68,6 +69,11 @@ static std::string FindText( const std::string &name )
 		return *text;
 	const client_textmessage_t *title = name.empty() ? nullptr : TextMessageGet( name.c_str( ));
 	return title && title->pMessage ? title->pMessage : name;
+}
+
+std::string HudNotes_Text( const std::string &name )
+{
+	return FindText( name );
 }
 
 static std::string KeyName( const char *command )
@@ -390,6 +396,7 @@ void HudNotes_Init( void )
 	HOOK_MESSAGE( HudHint );
 	HOOK_MESSAGE( MessageBox );
 	HOOK_MESSAGE( Journal );
+	ObjectiveHud_Init();
 	gEngfuncs.pfnAddCommand( "messagebox_close", CloseMessageBox );
 	InventoryHud_Init();
 }
@@ -403,6 +410,7 @@ void HudNotes_Reset( void )
 	for( const journal_section_t &section : g_journal.sections )
 		g_pages.push_back({ &section, "", "", {}, 0 });
 	InventoryHud_Reset();
+	ObjectiveHud_Reset();
 }
 
 void HudNotes_VidInit( void )
@@ -429,5 +437,6 @@ void HudNotes_VidInit( void )
 		gEngfuncs.Con_Printf( "^1Error:^7 %s\n", message.c_str( ));
 
 	InventoryHud_VidInit();
+	ObjectiveHud_VidInit();
 	HudNotes_Reset();
 }
