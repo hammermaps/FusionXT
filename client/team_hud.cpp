@@ -94,16 +94,17 @@ void TeamHud_Draw( float timeDelta )
 	if( !TeamHud_Height( ))
 		return;
 
-	const hud_color_t background = {{ 8, 12, 18 }};
-	const hud_color_t white = {{ 235, 240, 245 }};
-	const hud_color_t green = {{ 90, 220, 110 }};
-	const hud_color_t amber = {{ 255, 180, 50 }};
-	const hud_color_t red = {{ 255, 75, 55 }};
-	const hud_color_t accent = {{ gHUD.m_color.r, gHUD.m_color.g, gHUD.m_color.b }};
+	// healthy in the colours of the menu, then yellow and red
+	const hud_color_t background = MENU_BACK;
+	const hud_color_t white = MENU_WHITE;
+	const hud_color_t healthy = MENU_ORANGE;
+	const hud_color_t hurt = {{ 255, 215, 60 }};
+	const hud_color_t red = {{ 255, 60, 45 }};
+	const hud_color_t accent = MENU_ORANGE;
 
 	const int lineHeight = HudText_LineHeight();
 	const int pad = lineHeight / 3 + 1;
-	const int gap = pad;
+	const int gap = pad + 2;
 	const int count = (int)g_team.size();
 	const int width = Q_min( lineHeight * 10, ( ScreenWidth * 7 / 10 - gap * ( count - 1 )) / count );
 	const int height = lineHeight * 2 + pad * 2;
@@ -119,14 +120,14 @@ void TeamHud_Draw( float timeDelta )
 
 		const bool down = ( member.flags & TEAM_FLAG_DOWN ) != 0;
 		const float pulse = 0.5f + 0.5f * sin( g_clock * 6.0f );
-		const hud_color_t color = down ? red : member.health > 60 ? green : member.health > 30 ? amber : red;
+		const hud_color_t color = down ? red : member.health > 60 ? healthy : member.health > 30 ? hurt : red;
 
-		Fill( x, y, width, height, background, 185 );
-		Fill( x, y, width, 2, color, 255 );
+		const bool chosen = g_choosing && ( g_chosen == 0 || g_chosen == member.entity );
+		MenuBox( x, y, width, height, 175, chosen, down ? red : MENU_ORANGE );
 		if( down )
-			Fill( x, y, width, height, red, 30 + 70 * pulse );
+			Fill( x + 2, y + 2, width - 4, height - 4, red, 30 + 70 * pulse );
 		else if( member.hit > 0.0f )
-			Fill( x, y, width, height, red, 130 * member.hit / HIT_TIME );
+			Fill( x + 2, y + 2, width - 4, height - 4, red, 130 * member.hit / HIT_TIME );
 
 		int textX = x + pad;
 		if( member.flags & TEAM_FLAG_MEDIC )
@@ -141,18 +142,11 @@ void TeamHud_Draw( float timeDelta )
 				Fill( x + width - pad - 4 - i * 6, y + height - pad - lineHeight - 1, 4, 4, accent, 230 );
 		}
 		const std::string name = g_choosing ? std::to_string( number ) + " " + member.name : member.name;
-		if( g_choosing && ( g_chosen == 0 || g_chosen == member.entity ))
-		{
-			Fill( x - 2, y - 2, width + 4, 2, accent, 255 );
-			Fill( x - 2, y + height, width + 4, 2, accent, 255 );
-			Fill( x - 2, y, 2, height, accent, 255 );
-			Fill( x + width, y, 2, height, accent, 255 );
-		}
-		Text( textX, y + pad, name, white, 1.0f );
+		Text( textX, y + pad, name, chosen ? accent : white, 1.0f );
 		static const char *const orders[] = { "", "WAIT", "MOVE", "COVER" };
 		const int order = ( member.flags >> 2 ) & 3;
 		if( !down && order )
-			Text( textX + HudText_Width( name ) + pad, y + pad, HudNotes_Text( orders[order] ), accent, 0.8f );
+			Text( textX + HudText_Width( name ) + pad, y + pad, HudNotes_Text( orders[order] ), MENU_LIGHT, 0.85f );
 
 		const std::string value = down ? HudNotes_Text( "DOWN" ) + " " + std::to_string( member.extra ) : std::to_string( member.health );
 		Text( x + width - pad - HudText_Width( value ), y + pad, value, color, 1.0f );

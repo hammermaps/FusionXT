@@ -288,9 +288,9 @@ void TeamOrders_AddEntities( void )
 	g_ghost.curstate.modelindex = index;
 	g_ghost.curstate.rendermode = kRenderTransAdd;
 	g_ghost.curstate.renderamt = 110;
-	g_ghost.curstate.rendercolor.r = g_valid ? 90 : 255;
-	g_ghost.curstate.rendercolor.g = g_valid ? 255 : 70;
-	g_ghost.curstate.rendercolor.b = g_valid ? 120 : 60;
+	g_ghost.curstate.rendercolor.r = 255;
+	g_ghost.curstate.rendercolor.g = g_valid ? 150 : 40;
+	g_ghost.curstate.rendercolor.b = g_valid ? 50 : 30;
 	g_ghost.curstate.scale = 1.0f;
 	g_ghost.curstate.framerate = 1.0f;
 	g_ghost.curstate.animtime = gEngfuncs.GetClientTime();
@@ -320,15 +320,14 @@ void TeamOrders_Draw( float timeDelta )
 	if( g_state == state_t::Closed )
 		return;
 
-	const hud_color_t accent = {{ gHUD.m_color.r, gHUD.m_color.g, gHUD.m_color.b }};
-	const hud_color_t background = {{ 8, 12, 18 }};
-	const hud_color_t white = {{ 235, 240, 245 }};
+	const hud_color_t accent = MENU_ORANGE;
+	const hud_color_t white = MENU_WHITE;
 	const int lineHeight = HudText_LineHeight();
 	const int cx = ScreenWidth / 2, cy = ScreenHeight / 2;
 
 	if( g_state == state_t::Ghost )
 	{
-		const hud_color_t color = g_valid ? hud_color_t{{ 90, 255, 120 }} : hud_color_t{{ 255, 70, 60 }};
+		const hud_color_t color = g_valid ? MENU_ORANGE : hud_color_t{{ 255, 60, 45 }};
 		DrawRing( g_spot, color );
 		std::string text = "Not possible here";
 		if( g_valid )
@@ -345,8 +344,7 @@ void TeamOrders_Draw( float timeDelta )
 		const std::string keys = HudNotes_Text( "Left: confirm   Right: cancel" );
 		const int width = Q_max( HudText_Width( text ), HudText_Width( keys )) + lineHeight * 2;
 		const int y = cy + ScreenHeight / 6;
-		Fill( cx - width / 2, y, width, lineHeight * 5 / 2, background, 185 );
-		Fill( cx - width / 2, y, width, 2, color, 255 );
+		MenuBox( cx - width / 2, y, width, lineHeight * 5 / 2, 175, false, color );
 		Text( cx - HudText_Width( text ) / 2, y + lineHeight / 4 + 2, text, color, 1.0f );
 		Text( cx - HudText_Width( keys ) / 2, y + lineHeight * 5 / 4 + 2, keys, white, 0.7f );
 		return;
@@ -354,7 +352,7 @@ void TeamOrders_Draw( float timeDelta )
 
 	const int count = (int)g_config.orders.size();
 	const int radius = ScreenHeight / 5;
-	const int boxHeight = lineHeight * 2;
+	const int boxHeight = lineHeight * 9 / 4;
 	int boxWidth = lineHeight * 8;
 	for( const team_order_entry_t &entry : g_config.orders )
 		boxWidth = Q_max( boxWidth, HudText_Width( HudNotes_Text( entry.label )) + lineHeight * 2 );
@@ -367,17 +365,15 @@ void TeamOrders_Draw( float timeDelta )
 		const bool chosen = i == g_chosen;
 		const std::string label = HudNotes_Text( g_config.orders[i].label );
 
-		Fill( x, y, boxWidth, boxHeight, chosen ? accent : background, chosen ? 90 : 190 );
-		Fill( x, y, boxWidth, 2, accent, chosen ? 255 : 120 );
-		Fill( x, y + boxHeight - 1, boxWidth, 1, accent, chosen ? 255 : 90 );
-		Text( x + ( boxWidth - HudText_Width( label )) / 2, y + lineHeight / 2, label, chosen ? white : accent, 1.0f );
+		MenuBox( x, y, boxWidth, boxHeight, chosen ? 215 : 170, chosen );
+		Text( x + ( boxWidth - HudText_Width( label )) / 2, y + ( boxHeight - lineHeight ) / 2, label, chosen ? accent : white, 1.0f );
 	}
 
 	const int member = Chosen();
 	const std::string whom = member < 0 ? HudNotes_Text( "Whole team" ) : std::to_string( member + 1 ) + " " + TeamHud_Name( member );
 	const std::string how = HudNotes_Text( "Mouse wheel or 0-6: who" );
-	Text( cx - HudText_Width( how ) / 2, cy + lineHeight, how, white, 0.55f );
-	Fill( cx - HudText_Width( whom ) / 2 - 8, cy - lineHeight / 2 - 3, HudText_Width( whom ) + 16, lineHeight + 6, background, 190 );
+	Text( cx - HudText_Width( how ) / 2, cy + lineHeight, how, MENU_LIGHT, 0.9f );
+	MenuBox( cx - HudText_Width( whom ) / 2 - 12, cy - lineHeight / 2 - 5, HudText_Width( whom ) + 24, lineHeight + 10, 175, false );
 	Text( cx - HudText_Width( whom ) / 2, cy - lineHeight / 2, whom, white, 1.0f );
 	// where the mouse points
 	const int px = cx + (int)( g_cursorX * radius * 0.6f ), py = cy + (int)( g_cursorY * radius * 0.6f );

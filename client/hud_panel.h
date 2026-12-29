@@ -56,3 +56,44 @@ inline void Rule( int x, int y, int width, int height, const hud_color_t &color,
 	for( int step = 0; step < STEPS; step++ )
 		Fill( x + width * step / STEPS, y, width * ( step + 1 ) / STEPS - width * step / STEPS, height, color, alpha * ( 1.0f - (float)step / STEPS ));
 }
+
+// the look of the main menu: dark rounded boxes with an orange frame
+inline const hud_color_t MENU_ORANGE = {{ 255, 138, 36 }};
+inline const hud_color_t MENU_LIGHT = {{ 255, 214, 150 }};
+inline const hud_color_t MENU_BACK = {{ 8, 8, 14 }};
+inline const hud_color_t MENU_WHITE = {{ 235, 235, 235 }};
+
+// pixels a row of a rounded box starts further in
+inline int MenuInset( int row, int height, int radius )
+{
+	const int edge = Q_min( row, height - 1 - row );
+	if( edge >= radius )
+		return 0;
+	const float up = radius - edge - 0.5f;
+	return radius - (int)( sqrt( Q_max( radius * radius - up * up, 0.0f )) + 0.5f );
+}
+
+// chosen: the thick bright frame of the menu entry under the mouse
+inline void MenuBox( int x, int y, int width, int height, float alpha, bool chosen, const hud_color_t &frame = MENU_ORANGE )
+{
+	const int radius = Q_min( Q_max( HudText_LineHeight() / 3, 4 ), height / 2 );
+	const int line = chosen ? 2 : 1;
+	const float strength = chosen ? 255.0f : 110.0f;
+
+	for( int row = 0; row < height; row++ )
+	{
+		const int inset = MenuInset( row, height, radius );
+		const int left = x + inset, size = width - inset * 2;
+		if( row < line || row >= height - line )
+		{
+			Fill( left, y + row, size, 1, frame, strength );
+			continue;
+		}
+		// the sides, along the curve as wide as it moves from row to row
+		const int next = MenuInset( row < height / 2 ? row - 1 : row + 1, height, radius );
+		const int side = Q_max( next - inset, line );
+		Fill( left, y + row, side, 1, frame, strength );
+		Fill( left + side, y + row, size - side * 2, 1, MENU_BACK, alpha );
+		Fill( left + size - side, y + row, side, 1, frame, strength );
+	}
+}
