@@ -21,12 +21,17 @@ struct AIState
 	float		lastContact;	// time the enemy was seen or heard, 0 = no enemy
 	float		velocityX;	// of the enemy at that time, to guess where it went
 	float		velocityY;
+	float		coverX;		// claimed cover, so others take another one
+	float		coverY;
+	float		coverTime;	// until then
 	const char	*debugSchedule;	// last one reported by ai_hybrid_debug, not saved
 };
 
 void AI_RegisterVariables( void );
 bool AI_Active( CBaseMonster *monster );
 void AI_Think( CBaseMonster *monster );
+// best of several nodes which hide from the threat, starts the way there
+bool AI_FindCover( CBaseMonster *monster, const Vector &threat, const Vector &viewOffset, float minDistance, float maxDistance );
 void AI_Frame( void );		// once per server step, closes the times of the step
 const char *AI_Describe( CBaseMonster *monster );
 

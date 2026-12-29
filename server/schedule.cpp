@@ -880,7 +880,13 @@ void CBaseMonster :: StartTask ( Task_t *pTask )
 			else
 				pCover = m_hEnemy;
 
-			if ( FindLateralCover( pCover->GetAbsOrigin(), pCover->pev->view_ofs ) )
+			// the new AI rates the nodes before it just steps aside
+			if ( AI_Active( this ) && FindCover( pCover->GetAbsOrigin(), pCover->pev->view_ofs, 0, CoverRadius() ) )
+			{
+				m_flMoveWaitFinished = gpGlobals->time + pTask->flData;
+				TaskComplete();
+			}
+			else if ( FindLateralCover( pCover->GetAbsOrigin(), pCover->pev->view_ofs ) )
 			{
 				// try lateral first
 				m_flMoveWaitFinished = gpGlobals->time + pTask->flData;

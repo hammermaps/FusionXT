@@ -234,6 +234,6 @@
 			"-|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 6",
 			"-|entity_set monster_human_grunt health 12|give item_suit|give weapon_9mmAR|+attack|sleep 3|-attack|sleep 2"
 		],
-		"expect": ["ai [0-9]+: attack", "ai [0-9]+: retreat", "ai [0-9]+: cover"]
+		"expect": ["ai [0-9]+: attack", "ai [0-9]+: retreat", "ai [0-9]+: cover", "ai [0-9]+: cover -?[0-9]+ -?[0-9]+, score"]
 	}
 ]

@@ -20,6 +20,13 @@ best; a running one gets a bonus and lasts a minimum time.
 | cover | hit while hurt, magazine nearly empty in sight of the enemy, or badly hurt and out of sight |
 | retreat | badly hurt (below 35 %) under fire, or the last one of its squad and hurt. Not while it holds its place (`standgroundrange`) |
 
+## Choosing cover
+
+Without the new AI a soldier takes the first node which hides it. With it, up
+to 16 nodes which block the sight of the enemy are rated: hidden from head to
+body, short way, distance to the enemy (more important for a retreat), not taken
+by another one and no grenade near.
+
 ## Memory and search
 
 A soldier without contact for 3 seconds (its own or that of its squad) stops

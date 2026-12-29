@@ -2392,6 +2392,9 @@ BOOL CBaseMonster :: FindCover ( Vector vecThreat, Vector vecViewOffset, float f
 		flMinDist = 0.5 * flMaxDist;
 	}
 
+	if( AI_Active( this ))
+		return AI_FindCover( this, vecThreat, vecViewOffset, flMinDist, flMaxDist );
+
 	if ( !WorldGraph.m_fGraphPresent || !WorldGraph.m_fGraphPointersSet )
 	{
 		ALERT ( at_aiconsole, "Graph not ready for findcover!\n" );

@@ -64,6 +64,24 @@ int main()
 	c.sinceDamage = 100.0f;
 	assert( AI_Choose( AI_ACTION_RETREAT, 1.0f, c ) == AI_ACTION_RETREAT );
 
+	// cover: near and hidden beats far, but not a taken or dangerous one
+	AICoverSpot nearSpot = { 100.0f, 784.0f, 600.0f, true, false, false, false };
+	AICoverSpot farSpot = nearSpot;
+	farSpot.pathLength = 700.0f;
+	assert( AI_ScoreCover( nearSpot ) > AI_ScoreCover( farSpot ));
+	AICoverSpot taken = nearSpot;
+	taken.taken = true;
+	assert( AI_ScoreCover( taken ) < AI_ScoreCover( farSpot ));
+	AICoverSpot grenade = nearSpot;
+	grenade.danger = true;
+	assert( AI_ScoreCover( grenade ) < AI_ScoreCover( taken ));
+	// a retreat prefers the distance
+	farSpot.threatDistance = 1200.0f;
+	farSpot.retreat = nearSpot.retreat = true;
+	nearSpot.threatDistance = 250.0f;
+	farSpot.pathLength = 500.0f;
+	assert( AI_ScoreCover( farSpot ) > AI_ScoreCover( nearSpot ));
+
 	std::puts( "ai_utility_test: ok" );
 	return 0;
 }

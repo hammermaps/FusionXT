@@ -115,3 +115,40 @@ inline int AI_Choose( int current, float age, const AIContext &c )
 		return current;
 	return best;
 }
+
+#define AI_COVER_SPOTS		16	// rated for one search
+#define AI_COVER_TRACES		64	// at most for finding them
+#define AI_COVER_SPOTS_BUSY	4	// when the server step has spent much on the AI already
+#define AI_STEP_BUSY_MS		0.2f
+#define AI_COVER_WAYS		4	// best spots a way is tried to, routes are expensive
+#define AI_COVER_TOO_NEAR	192.0f	// to the threat
+
+struct AICoverSpot
+{
+	float	pathLength;	// way there
+	float	maxPath;	// the longest one looked at
+	float	threatDistance;
+	bool	bodyHidden;	// not only the eyes
+	bool	taken;		// another one stands or goes there
+	bool	danger;		// a grenade or the like is near
+	bool	retreat;	// far from the threat matters more
+};
+
+inline float AI_Clamp01( float value )
+{
+	return value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+}
+
+inline float AI_ScoreCover( const AICoverSpot &spot )
+{
+	float score = spot.bodyHidden ? 0.3f : 0.0f;
+	score += 0.4f * ( 1.0f - AI_Clamp01( spot.maxPath > 0.0f ? spot.pathLength / spot.maxPath : 1.0f ));
+	score += ( spot.retreat ? 0.6f : 0.2f ) * AI_Clamp01(( spot.threatDistance - AI_COVER_TOO_NEAR ) / 800.0f );
+	if( spot.threatDistance < AI_COVER_TOO_NEAR )
+		score -= 0.4f;
+	if( spot.taken )
+		score -= 0.6f;
+	if( spot.danger )
+		score -= 1.0f;
+	return score;
+}

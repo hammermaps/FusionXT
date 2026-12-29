@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "monsters.h"
 #include "squadmonster.h"
 #include "soundent.h"
+#include "nodes.h"
 #include "ai_hybrid.h"
 #include "profiler.h"
 
@@ -300,6 +301,137 @@ void AI_Think( CBaseMonster *monster )
 		state.debugSchedule = schedule;
 		ALERT( at_console, "ai %i: state %i schedule \"%s\"\n", monster->entindex(), monster->m_MonsterState, schedule );
 	}
+}
+
+#define AI_CLAIM_TIME		8.0f
+#define AI_BODY_RADIUS		56.0f
+
+// someone stands there or a squad member is on the way
+static bool AI_SpotTaken( CBaseMonster *monster, const Vector &spot )
+{
+	CBaseEntity *list[4];
+	const int count = UTIL_MonstersInSphere( list, ARRAYSIZE( list ), spot, AI_BODY_RADIUS );
+	for( int i = 0; i < count; i++ )
+	{
+		if( list[i] != monster && list[i]->IsAlive( ))
+			return true;
+	}
+
+	CSquadMonster *squad = monster->MySquadMonsterPointer();
+	if( !squad || !squad->InSquad( ))
+		return false;
+
+	CSquadMonster *leader = squad->MySquadLeader();
+	for( int i = 0; i < MAX_SQUAD_MEMBERS; i++ )
+	{
+		CSquadMonster *member = leader->MySquadMember( i );
+		if( !member || member == squad || member->m_AI.coverTime < gpGlobals->time )
+			continue;
+		const Vector2D way( member->m_AI.coverX - spot.x, member->m_AI.coverY - spot.y );
+		if( way.Length() < AI_BODY_RADIUS )
+			return true;
+	}
+	return false;
+}
+
+static bool AI_SpotInDanger( const Vector &spot )
+{
+	for( int i = CSoundEnt::ActiveList(); i != SOUNDLIST_EMPTY; )
+	{
+		CSound *sound = CSoundEnt::SoundPointerForIndex( i );
+		if( !sound )
+			break;
+		if( FBitSet( sound->m_iType, bits_SOUND_DANGER ) && ( sound->m_vecOrigin - spot ).Length() < sound->m_iVolume )
+			return true;
+		i = sound->m_iNext;
+	}
+	return false;
+}
+
+bool AI_FindCover( CBaseMonster *monster, const Vector &threat, const Vector &viewOffset, float minDistance, float maxDistance )
+{
+	if( !WorldGraph.m_fGraphPresent || !WorldGraph.m_fGraphPointersSet )
+		return false;
+
+	ZoneScopedN( "AI_FindCover" );
+	CAITimerScope timer( AI_TIME_HYBRID );
+
+	if( maxDistance <= 0.0f )
+		maxDistance = 784.0f;
+	minDistance = Q_min( minDistance, maxDistance * 0.5f );
+
+	const int myNode = WorldGraph.FindNearestNode( monster->GetAbsOrigin(), monster );
+	if( myNode == NO_NODE )
+		return false;
+	int threatNode = WorldGraph.FindNearestNode( threat, monster );
+	if( threatNode == NO_NODE )
+		threatNode = myNode;
+	const int hull = WorldGraph.HullIndex( monster );
+
+	// the nearest ones first
+	static std::vector<std::pair<float, int>> nodes;
+	nodes.clear();
+	for( int i = 0; i < WorldGraph.m_cNodes; i++ )
+	{
+		const float distance = ( WorldGraph.Node( i ).m_vecOrigin - monster->GetAbsOrigin( )).Length();
+		if( distance >= minDistance && distance < maxDistance )
+			nodes.emplace_back( distance, i );
+	}
+	std::sort( nodes.begin(), nodes.end( ));
+
+	const Vector eyes = threat + viewOffset;
+	std::pair<float, int> spots[AI_COVER_SPOTS];
+	int count = 0, traces = 0;
+	// several soldiers looking in the same step share the time budget
+	const int limit = g_current.ms[AI_TIME_HYBRID] > AI_STEP_BUSY_MS ? AI_COVER_SPOTS_BUSY : AI_COVER_SPOTS;
+
+	for( const auto &node : nodes )
+	{
+		if( count >= limit || traces >= AI_COVER_TRACES )
+			break;
+
+		const Vector origin = WorldGraph.Node( node.second ).m_vecOrigin;
+		TraceResult tr;
+		traces++;
+		UTIL_TraceLine( origin + monster->pev->view_ofs, eyes, ignore_monsters, ignore_glass, monster->edict(), &tr );
+		if( tr.flFraction == 1.0f )
+			continue;
+
+		// not a way past the threat
+		const float path = WorldGraph.PathLength( myNode, node.second, hull, monster->m_afCapability );
+		if( myNode != threatNode && path > WorldGraph.PathLength( threatNode, node.second, hull, monster->m_afCapability ))
+			continue;
+		if( !monster->FValidateCover( origin ))
+			continue;
+
+		AICoverSpot spot;
+		spot.pathLength = path > 0.0f ? path : node.first;
+		spot.maxPath = maxDistance;
+		spot.threatDistance = ( origin - threat ).Length();
+		UTIL_TraceLine( origin + Vector( 0, 0, 16 ), eyes, ignore_monsters, ignore_glass, monster->edict(), &tr );
+		spot.bodyHidden = tr.flFraction != 1.0f;
+		spot.taken = AI_SpotTaken( monster, origin );
+		spot.danger = AI_SpotInDanger( origin );
+		spot.retreat = monster->m_AI.action == AI_ACTION_RETREAT;
+		spots[count++] = { AI_ScoreCover( spot ), node.second };
+	}
+
+	std::sort( spots, spots + count, []( const std::pair<float, int> &a, const std::pair<float, int> &b ) { return a.first > b.first; });
+
+	for( int i = 0; i < count && i < AI_COVER_WAYS; i++ )
+	{
+		const Vector origin = WorldGraph.Node( spots[i].second ).m_vecOrigin;
+		if( !monster->MoveToLocation( ACT_RUN, 0, origin ))
+			continue;
+
+		monster->m_AI.coverX = origin.x;
+		monster->m_AI.coverY = origin.y;
+		monster->m_AI.coverTime = gpGlobals->time + AI_CLAIM_TIME;
+		if( ai_hybrid_debug.value != 0.0f )
+			ALERT( at_console, "ai %i: cover %.0f %.0f, score %.2f of %i\n", monster->entindex(), origin.x, origin.y, spots[i].first, count );
+		return true;
+	}
+	return false;
 }
 
 const char *AI_Describe( CBaseMonster *monster )
