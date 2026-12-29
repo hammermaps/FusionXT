@@ -353,12 +353,17 @@ void CTalkMonster::RunTrail( void )
 		return;
 	}
 
-	m_IdealActivity = ( target - leader->GetAbsOrigin( )).Length() > 192.0f ? ACT_RUN : ACT_WALK;
+	// walking only at the pace of the walk, or the feet slide over the floor
+	const bool walks = !m_bTrailDucked && leader->GetAbsVelocity().Length2D() < 60.0f
+		&& ( target - leader->GetAbsOrigin( )).Length() <= 192.0f;
+	m_IdealActivity = walks ? ACT_WALK : ACT_RUN;
 	if( m_bTrailDucked )
 		DuckPose( true );
 
 	float speed = m_flGroundSpeed * pev->framerate;
-	speed = bound( m_bTrailDucked ? 100.0f : 150.0f, speed, 320.0f );
+	if( walks )
+		speed = bound( 30.0f, speed, 80.0f );
+	else speed = bound( m_bTrailDucked ? 100.0f : 150.0f, speed, 320.0f );
 	const float step = Q_min( speed * 0.1f, distance );
 
 	if( WALK_MOVE( edict(), UTIL_VecToYaw( way ), step, WALKMOVE_NORMAL ))
