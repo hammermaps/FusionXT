@@ -3904,6 +3904,24 @@ void CStudioModelRenderer :: RenderSolidStudioList( void )
 	}
 }
 
+// Additive drawing shows every layer of a model, so a ghost looks hollow. With
+// the depth of all its meshes written first, only the front surface is drawn.
+void CStudioModelRenderer :: RenderGhostDepth( CTransEntry *entry )
+{
+	pglColorMask( GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE );
+	GL_Blend( GL_FALSE );
+	GL_DepthMask( GL_TRUE );
+	if( m_iDrawModelType == DRAWSTUDIO_NORMAL )
+	{
+		GL_DepthRange( gldepthmin, gldepthmax );
+		GL_ClipPlane( true );
+	}
+
+	DrawSingleMesh( entry, true, false );
+
+	pglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
+}
+
 void CStudioModelRenderer :: RenderTransMesh( CTransEntry *entry )
 {
 	if( entry->m_bDrawType != DRAWTYPE_MESH )

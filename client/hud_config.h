@@ -95,7 +95,7 @@ struct team_orders_config_t
 	bool Read( std::string_view text, std::string_view fileName, config::ErrorList &errors );
 
 	std::vector<team_order_entry_t> orders;	// clockwise from the top
-	std::string	ghostModel = "models/hgrunt_opfor.mdl";
+	std::string	ghostModel;	// empty: like the soldier
 	std::string	sound;
 };
 

@@ -192,12 +192,13 @@ teammate the player looked at when opening the wheel. It holds until another
 one is given or the teammate is used; after a fight the soldier returns to the
 spot.
 
-`team_orders.json` (optional) sets the entries, the ghost and a sound:
+The ghost looks like the chosen soldier (for the whole team like the first
+one). `team_orders.json` (optional) sets the entries, a sound and, with
+`ghost_model`, a fixed model for the ghost:
 
 ```json
 {
 	"orders": [ { "order": "follow", "label": "Follow me" }, { "order": "move", "label": "Go there" } ],
-	"ghost_model": "models/hgrunt_opfor.mdl",
 	"sound": "buttons/blip1.wav"
 }
 ```

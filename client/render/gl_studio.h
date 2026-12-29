@@ -659,6 +659,7 @@ public:
 	void	RenderDynLightList( bool solid );
 
 	void	RenderTransMesh( CTransEntry *entry );
+	void	RenderGhostDepth( CTransEntry *entry );
 
 	void	BuildMeshListForLight( CDynLight *pl, bool solid );
 
@@ -705,6 +706,11 @@ inline void R_RenderSolidStudioList( void )
 	ZoneScoped;
 	GL_DEBUG_SCOPE();
 	g_StudioRenderer.RenderSolidStudioList();
+}
+
+inline void R_RenderGhostDepth( CTransEntry *entry )
+{
+	g_StudioRenderer.RenderGhostDepth( entry );
 }
 
 inline void R_RenderTransMesh( CTransEntry *entry )

@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "team_order.h"
 #include "gl_gpu_timer.h"
 #include "gl_common.h"
 #include "entity_types.h"
@@ -986,9 +987,24 @@ void R_RenderTransList( void )
 	// sorting by distance
 	RI->frame.trans_list.Sort( R_SortTransMeshes );
 
+	const cl_entity_t *ghost = NULL;
+
 	for( int i = 0; i < RI->frame.trans_list.Count(); i++ )
 	{
 		CTransEntry *entry = &RI->frame.trans_list[i];
+
+		// all meshes of a ghost follow each other: their depth before the first one
+		if( entry->m_bDrawType == DRAWTYPE_MESH && entry->m_pParentEntity != ghost
+			&& entry->m_pParentEntity->curstate.iuser4 == GHOST_ENTITY_MARK )
+		{
+			ghost = entry->m_pParentEntity;
+			for( int j = i; j < RI->frame.trans_list.Count(); j++ )
+			{
+				CTransEntry *mesh = &RI->frame.trans_list[j];
+				if( mesh->m_bDrawType == DRAWTYPE_MESH && mesh->m_pParentEntity == ghost )
+					R_RenderGhostDepth( mesh );
+			}
+		}
 
 		switch( entry->m_bDrawType )
 		{

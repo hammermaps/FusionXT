@@ -33,7 +33,7 @@ static int g_target;		// entity the order is for, 0: all
 static bool g_valid;
 static Vector g_spot;
 static float g_clock;
-static cl_entity_t g_ghost;
+static cl_entity_t g_ghost[2];	// the figure and the orange shimmer over it
 
 static void Close( void )
 {
@@ -269,35 +269,55 @@ void TeamOrders_AddEntities( void )
 	g_spot = trace.endpos;
 	g_valid = trace.plane.normal.z > 0.7f && CanStand( g_spot );
 
+	// it looks like the soldier the order is for, for the team like the first one
+	const cl_entity_t *soldier = gEngfuncs.GetEntityByIndex( g_target ? g_target : TeamHud_Entity( 0 ));
 	int index = 0;
-	model_t *model = gEngfuncs.CL_LoadModel( g_config.ghostModel.c_str(), &index );
+	model_t *model = nullptr;
+	if( !g_config.ghostModel.empty( ))
+		model = gEngfuncs.CL_LoadModel( g_config.ghostModel.c_str(), &index );
+	else if( soldier && soldier->model && soldier->model->type == mod_studio )
+	{
+		model = soldier->model;
+		index = soldier->curstate.modelindex;
+	}
+	if( !model )
+		model = gEngfuncs.CL_LoadModel( "models/hgrunt_opfor.mdl", &index );
 	if( !model )
 		return;
 
 	Vector angles;
 	gEngfuncs.GetViewAngles( angles );
-	// the renderer keeps its data by the handle, so the entity stays the same
+
+	// the renderer keeps its data by the handle, so the entities stay the same
 	static bool created;
-	if( !created || g_ghost.model != model )
+	for( int i = 0; i < 2; i++ )
 	{
-		g_ghost = cl_entity_t();
-		g_ghost.modelhandle = 0xFFFF;	// INVALID_HANDLE: the renderer makes its data
-		created = true;
+		cl_entity_t &ghost = g_ghost[i];
+		if( !created || ghost.model != model )
+		{
+			ghost = cl_entity_t();
+			ghost.modelhandle = 0xFFFF;	// INVALID_HANDLE: the renderer makes its data
+		}
+		ghost.model = model;
+		ghost.curstate.modelindex = index;
+		ghost.curstate.iuser4 = GHOST_ENTITY_MARK;
+		ghost.curstate.body = soldier ? soldier->curstate.body : 0;
+		ghost.curstate.skin = soldier ? soldier->curstate.skin : 0;
+		ghost.curstate.rendermode = i ? kRenderTransAdd : kRenderTransTexture;
+		ghost.curstate.renderamt = i ? 80 : 120;
+		ghost.curstate.rendercolor.r = 255;
+		ghost.curstate.rendercolor.g = g_valid ? 150 : 40;
+		ghost.curstate.rendercolor.b = g_valid ? 50 : 30;
+		ghost.curstate.scale = 1.0f;
+		ghost.curstate.framerate = 1.0f;
+		ghost.curstate.animtime = gEngfuncs.GetClientTime();
+		ghost.origin = ghost.curstate.origin = ghost.prevstate.origin = g_spot;
+		ghost.angles = ghost.curstate.angles = ghost.prevstate.angles = Vector( 0, angles.y, 0 );
+		ghost.latched.prevorigin = g_spot;
+		if( gEngfuncs.CL_CreateVisibleEntity( ET_NORMAL, &ghost ))
+			ghost.curstate.effects |= EF_FULLBRIGHT;	// cleared while adding
 	}
-	g_ghost.model = model;
-	g_ghost.curstate.modelindex = index;
-	g_ghost.curstate.rendermode = kRenderTransAdd;
-	g_ghost.curstate.renderamt = 110;
-	g_ghost.curstate.rendercolor.r = 255;
-	g_ghost.curstate.rendercolor.g = g_valid ? 150 : 40;
-	g_ghost.curstate.rendercolor.b = g_valid ? 50 : 30;
-	g_ghost.curstate.scale = 1.0f;
-	g_ghost.curstate.framerate = 1.0f;
-	g_ghost.curstate.animtime = gEngfuncs.GetClientTime();
-	g_ghost.origin = g_ghost.curstate.origin = g_ghost.prevstate.origin = g_spot;
-	g_ghost.angles = g_ghost.curstate.angles = g_ghost.prevstate.angles = Vector( 0, angles.y, 0 );
-	g_ghost.latched.prevorigin = g_spot;
-	gEngfuncs.CL_CreateVisibleEntity( ET_NORMAL, &g_ghost );
+	created = true;
 }
 
 // a flat ring on the ground
