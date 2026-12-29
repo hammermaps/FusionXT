@@ -228,6 +228,7 @@ public:
 	virtual void	AIOrder( void ) {}	// holds what the player has told it
 	virtual void	AIWounds( void ) {}	// moves slower when badly hurt
 	virtual Schedule_t *OrderSchedule( void ) { return NULL; }
+	virtual void AIFireMoving( void ) {}	// ai_moves: a shot while walking and facing the enemy
 	virtual void AIPosture( void ) {}	// ai_hybrid: ducks in cover
 	// followers: not in the way of their leader
 	virtual void AIFollow( void ) {}

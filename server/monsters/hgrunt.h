@@ -181,6 +181,8 @@ public:
 	Vector GetGunPosition( void );
 	virtual void Shoot ( void );
 	virtual void Shotgun ( void );
+	void AIFireMoving( void ) override;
+	float m_flMovingShot = 0.0f;
 	void PrescheduleThink ( void );
 	void GibMonster( void );
 	void SpeakSentence( void );

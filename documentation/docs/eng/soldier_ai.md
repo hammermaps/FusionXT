@@ -248,6 +248,10 @@ and the flash of a shot give the player away. Teammates are not affected.
 With `ai_moves 1` soldiers and guards who have their enemy in view keep facing
 it on short ways: the legs walk sideways or backwards, the upper body aims.
 Long ways are run as usual. No new animations are needed.
+While they walk like that, soldiers fire short bursts and guards single shots
+if the way to the enemy is free and no friend is in it. A guard (with
+`ai_hybrid`) who is hit behind low cover ducks for a moment and does not shoot
+meanwhile.
 
 ## Choosing cover
 

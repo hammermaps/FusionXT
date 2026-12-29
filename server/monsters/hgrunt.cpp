@@ -36,6 +36,8 @@
 #include "ai_traps.h"
 #include "team.h"
 
+extern cvar_t ai_hybrid_debug;
+
 int g_fGruntQuestion;				// true if an idle grunt asked a question. Cleared when someone answers.
 
 LINK_ENTITY_TO_CLASS( monster_human_grunt, CHGrunt );
@@ -312,6 +314,39 @@ BOOL CHGrunt :: CheckMeleeAttack1 ( float flDot, float flDist )
 // the base class, the HGrunt can attack when the enemy is
 // occluded (throw grenade over wall, etc). We must 
 // disqualify the machine gun attack if the enemy is occluded.
+// ai_moves: short bursts while walking with the enemy in view, there is no
+// animation event for it
+void CHGrunt::AIFireMoving( void )
+{
+	if( gpGlobals->time < m_flMovingShot || m_cAmmoLoaded <= 0 || m_hEnemy == NULL
+		|| !( HasWeapon( HGRUNT_9MMAR ) || HasWeapon( HGRUNT_SHOTGUN )) || HoldsFire() || !NoFriendlyFire( ))
+		return;
+
+	TraceResult tr;
+	const Vector muzzle = GetGunPosition();
+	UTIL_TraceLine( muzzle, m_hEnemy->BodyTarget( muzzle ), ignore_monsters, ignore_glass, edict(), &tr );
+	if( tr.flFraction != 1.0f )
+		return;
+
+	UTIL_MakeVectors( GetAbsAngles( ));
+	if( HasWeapon( HGRUNT_9MMAR ))
+	{
+		for( int i = 0; i < 3 && m_cAmmoLoaded > 0; i++ )
+			Shoot();
+		EmitSoundScript( SoundName( SOUND_OF_BURST ));
+		m_flMovingShot = gpGlobals->time + RANDOM_FLOAT( 0.6f, 1.0f );
+	}
+	else
+	{
+		Shotgun();
+		EmitSoundScript( SoundName( SOUND_OF_SHOT ));
+		m_flMovingShot = gpGlobals->time + RANDOM_FLOAT( 1.2f, 1.6f );
+	}
+	CSoundEnt::InsertSound( bits_SOUND_COMBAT, GetAbsOrigin(), 384, 0.3 );
+	if( ai_hybrid_debug.value != 0.0f )
+		ALERT( at_console, "ai %i: shoots on the move\n", entindex( ));
+}
+
 //=========================================================
 void CHGrunt::KeyValue( KeyValueData *pkvd )
 {

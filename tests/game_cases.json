@@ -287,7 +287,8 @@
    "moves|sleep 1"
   ],
   "expect": [
-   "ai [0-9]+: walks facing the enemy"
+   "ai [0-9]+: walks facing the enemy",
+   "ai [0-9]+: shoots on the move"
   ]
  },
  {

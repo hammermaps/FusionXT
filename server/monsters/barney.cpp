@@ -264,6 +264,9 @@ void CBarney :: SetYawSpeed ( void )
 //=========================================================
 BOOL CBarney :: CheckRangeAttack1 ( float flDot, float flDist )
 {
+	if( m_bCoverDucked )
+		return FALSE;	// keeps its head down
+
 	if ( flDist <= 1024 && flDot >= 0.5 )
 	{
 		if ( gpGlobals->time > m_checkAttackTime )
@@ -661,12 +664,57 @@ Schedule_t* CBarney :: GetScheduleOfType ( int Type )
 // the monster's current state and conditions. Then calls
 // monster's member function to get a pointer to a schedule
 // of the proper type.
+// ai_moves: single shots while walking with the enemy in view
+void CBarney::AIFireMoving( void )
+{
+	if( gpGlobals->time < m_flMovingShot || !m_fGunDrawn || m_hEnemy == NULL || !NoFriendlyFire( ))
+		return;
+
+	TraceResult tr;
+	const Vector muzzle = GetAbsOrigin() + Vector( 0, 0, 55 );
+	UTIL_TraceLine( muzzle, m_hEnemy->BodyTarget( muzzle ), ignore_monsters, ignore_glass, edict(), &tr );
+	if( tr.flFraction != 1.0f )
+		return;
+
+	BarneyFirePistol();
+	m_flMovingShot = gpGlobals->time + RANDOM_FLOAT( 0.6f, 1.0f );
+}
+
+// hit while standing behind something low: down for a moment, then back up
+void CBarney::CoverDuck( void )
+{
+	const bool hurt = pev->health < m_flSeenHealth;
+	m_flSeenHealth = pev->health;
+
+	if( m_bCoverDucked )
+	{
+		if( gpGlobals->time > m_flDuckUntil || IsMoving() || m_hEnemy == NULL || !IsAlive( ))
+			Duck( false );
+		else DuckPose( false );
+		return;
+	}
+
+	if( !hurt || m_bTrailDucked || IsMoving() || !IsAlive() || m_hEnemy == NULL || m_pCine )
+		return;
+
+	TraceResult tr;
+	UTIL_TraceLine( GetAbsOrigin() + Vector( 0, 0, 30 ), m_hEnemy->EyePosition(), ignore_monsters, ignore_glass, edict(), &tr );
+	if( tr.flFraction == 1.0f || !Duck( true ))
+		return;
+
+	m_bCoverDucked = true;
+	m_flDuckUntil = gpGlobals->time + RANDOM_FLOAT( 2.0f, 3.0f );
+	if( ai_hybrid_debug.value != 0.0f )
+		ALERT( at_console, "ai %i: ducks\n", entindex( ));
+}
+
 // ai_hybrid: takes on whoever threatens an unarmed one and stays with them
 void CBarney::AIDuty( void )
 {
 	CTalkMonster::AIDuty();
 	if( !AI_Setting( AI_EXT_SOLDIERS ))
 		return;
+	CoverDuck();
 	if( gpGlobals->time < m_dutyTime )
 		return;
 	m_dutyTime = gpGlobals->time + 0.5f;

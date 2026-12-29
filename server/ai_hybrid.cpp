@@ -607,6 +607,8 @@ bool AI_FaceWhileMoving( CBaseMonster *monster, const Vector &goal )
 			// the legs against where the body looks now, not where it will look
 			monster->pev->iuser1 = ( flags & ~CF_STRAFE_MASK ) | Borrow_PackStrafe( UTIL_AngleDiff( moving, monster->pev->angles.y ));
 			strafe = true;
+			if( fabsf( UTIL_AngleDiff( facing, monster->pev->angles.y )) < 15.0f )
+				monster->AIFireMoving();
 		}
 	}
 

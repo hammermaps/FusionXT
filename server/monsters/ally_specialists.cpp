@@ -42,6 +42,7 @@ class CAllySpecialist : public CAllyGrunt
 	DECLARE_CLASS( CAllySpecialist, CAllyGrunt );
 public:
 	void Shoot( void ) override;
+	void AIFireMoving( void ) override {}	// pistols only while standing
 
 	DECLARE_DATADESC();
 

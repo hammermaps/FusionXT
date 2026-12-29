@@ -61,6 +61,11 @@ public:
 	virtual int ObjectCaps( void ) { return BaseClass :: ObjectCaps() | FCAP_IMPULSE_USE; }
 	int TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType);
 	BOOL CheckRangeAttack1 ( float flDot, float flDist );
+	void AIFireMoving( void ) override;
+	void CoverDuck( void );		// ai_hybrid: behind low cover when hit
+	float m_flMovingShot = 0.0f;
+	float m_flDuckUntil = 0.0f;
+	float m_flSeenHealth = 0.0f;
 	
 	void DeclineFollowing( void );
 	void AIDuty( void ) override;		// protects the unarmed
