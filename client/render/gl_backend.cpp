@@ -263,8 +263,13 @@ bool GL_BackendStartFrame( ref_viewpass_t *rvp, RefParams params )
 	if( !g_fRenderInitialized )
 		return 0;
 
+	// a view without the world (the player preview of the menu) is drawn by the engine, which
+	// knows nothing of our vertex arrays: loading a model leaves them bound
 	if( !FBitSet( params, RP_DRAW_WORLD ))
+	{
+		GL_CleanupDrawState();
 		GL_Setup3D();
+	}
 
 	if( CVAR_TO_BOOL( r_finish ) && FBitSet( params, RP_DRAW_WORLD ))
 		pglFinish();
