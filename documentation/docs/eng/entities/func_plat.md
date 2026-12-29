@@ -8,15 +8,12 @@ Elevator (a brush entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `custommovesnd` | sound | Own move sound |  |
+| `customstopsnd` | sound | Own stop sound |  |
 | `height` | integer | Travel vert. altitude | 0 |
 | `width` | integer | Travel horiz. altitude | 0 |
 | `speed` | integer | Speed | 50 |
 | `_minlight` | string | Minimum light level |  |
-
-## More keys
-
-- **`custommovesnd`** - Sound file instead of the move sound preset
-- **`customstopsnd`** - Sound file instead of the stop sound preset
 
 ## Spawnflags
 

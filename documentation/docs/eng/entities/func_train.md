@@ -8,6 +8,9 @@ Moving platform (a brush entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `custommovesnd` | sound | Own move sound |  |
+| `customstopsnd` | sound | Own stop sound |  |
+| `soundpitch` | integer | Pitch of the move sound (100) |  |
 | `target` | target_destination | First Stop Target |  |
 | `netname` | target_destination | Fire when Crossing path_corner |  |
 | `movesnd` | choices | Move Sound: 0 = No Sound, 1 = big elev 1, 2 = big elev 2, 3 = tech elev 1, 4 = tech elev 2, 5 = tech elev 3, 6 = freight elev 1, 7 = freight elev 2, 8 = heavy elev, 9 = rack elev, 10 = rail elev, 11 = squeek elev, 12 = odd elev 1, 13 = odd elev 2 | 0 |
@@ -18,12 +21,6 @@ Moving platform (a brush entity).
 | `dmg` | integer | Damage on crush | 0 |
 | `volume` | string | Sound Volume 0.0 - 1.0 | 0.85 |
 | `_minlight` | string | Minimum light level |  |
-
-## More keys
-
-- **`custommovesnd`** - Sound file instead of the move sound preset
-- **`customstopsnd`** - Sound file instead of the stop sound preset
-- **`soundpitch`** - Pitch of the move sound
 
 ## Spawnflags
 

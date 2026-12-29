@@ -4,9 +4,11 @@
 
 Apache (a point entity).
 
-## More keys
+## Keys
 
-- **`rotorvolume`** - Volume of the rotor
+| Key | Type | Meaning | Default |
+| --- | --- | --- | --- |
+| `rotorvolume` | string | Rotor volume (0-1) |  |
 
 ## Spawnflags
 

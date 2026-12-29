@@ -8,13 +8,10 @@ Bubble Volume (a brush entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
+| `bubble_model` | sprite | Own bubble sprite |  |
 | `density` | integer | Bubble density | 2 |
 | `frequency` | integer | Bubble frequency | 2 |
 | `current` | integer | Speed of Current | 0 |
-
-## More keys
-
-- **`bubble_model`** - Sprite instead of the bubble
 
 ## Spawnflags
 
