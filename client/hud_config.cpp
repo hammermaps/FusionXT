@@ -91,7 +91,16 @@ static const char *OBJECTIVES_SCHEMA = "{" COLOR_DEFINITIONS R"(
 		"sound_done": { "type": "string" },
 		"show_distance": { "type": "boolean" },
 		"show_marker": { "type": "boolean" },
-		"meters_per_unit": { "type": "number", "minimum": 0 }
+		"meters_per_unit": { "type": "number", "minimum": 0 },
+		"width": { "$ref": "#/definitions/part" },
+		"text_color": { "$ref": "#/definitions/color" },
+		"background_color": { "$ref": "#/definitions/color" },
+		"background_alpha": { "$ref": "#/definitions/alpha" },
+		"show_banner": { "type": "boolean" },
+		"banner_time": { "type": "number", "minimum": 0 },
+		"banner_new": { "type": "string" },
+		"banner_done": { "type": "string" },
+		"banner_failed": { "type": "string" }
 	},
 	"additionalProperties": false
 })";
@@ -263,6 +272,15 @@ bool objectives_config_t::Read( std::string_view text, std::string_view fileName
 	Get( document, "show_distance", distance );
 	Get( document, "show_marker", marker );
 	Get( document, "meters_per_unit", metersPerUnit );
+	Get( document, "width", width );
+	Get( document, "text_color", textColor, fileName, errors );
+	Get( document, "background_color", backgroundColor, fileName, errors );
+	Get( document, "background_alpha", backgroundAlpha );
+	Get( document, "show_banner", banner );
+	Get( document, "banner_time", bannerTime );
+	Get( document, "banner_new", bannerNew );
+	Get( document, "banner_done", bannerDone );
+	Get( document, "banner_failed", bannerFailed );
 	return true;
 }
 

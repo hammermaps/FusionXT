@@ -74,6 +74,12 @@ struct objectives_config_t
 	bool		distance = true;
 	bool		marker = true;
 	float		metersPerUnit = 0.0254f;
+	float		width = 0.26f;	// of the panel, part of the screen
+	std::optional<hud_color_t> textColor, backgroundColor;
+	int		backgroundAlpha = 185;	// 0: no panel
+	bool		banner = true;	// announces changes in the middle of the screen
+	float		bannerTime = 4.0f;
+	std::string	bannerNew = "NEW OBJECTIVE", bannerDone = "OBJECTIVE COMPLETE", bannerFailed = "OBJECTIVE FAILED";
 };
 
 enum class inventory_place_t { TopLeft, TopRight, Bottom, Hide };

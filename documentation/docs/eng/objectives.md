@@ -43,6 +43,17 @@ Optional, in the game folder:
 	"done_time": 6,
 	"sound_new": "misc/talk.wav", "sound_done": "misc/talk.wav",
 	"show_distance": true, "show_marker": true,
-	"meters_per_unit": 0.0254
+	"meters_per_unit": 0.0254,
+	"width": 0.26,
+	"text_color": [235, 240, 245],
+	"background_color": [8, 12, 18], "background_alpha": 185,
+	"show_banner": true, "banner_time": 4,
+	"banner_new": "NEW OBJECTIVE",
+	"banner_done": "OBJECTIVE COMPLETE",
+	"banner_failed": "OBJECTIVE FAILED"
 }
 ```
+
+`color` is the accent of the panel, without it the colour of the HUD. The
+header and the three banner texts may be names of texts. `background_alpha` 0
+leaves the panel away.
