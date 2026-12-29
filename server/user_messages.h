@@ -85,6 +85,7 @@ extern int gmsgJournal;
 extern int gmsgObjective;
 extern int gmsgDialogue;
 extern int gmsgTeamStatus;
+extern int gmsgTeamOrders;
 extern int gmsgObjectHint;
 
 void LinkUserMessages();

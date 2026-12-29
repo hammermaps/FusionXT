@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 struct team_entry_t
 {
+	int		entity;
 	std::string	name;
 	int		health;	// percent
 	int		flags;
@@ -54,9 +55,19 @@ void CBasePlayer::UpdateTeamStatus( void )
 		return;
 	m_flNextTeamUpdate = gpGlobals->time + 0.25f;
 
+	const int orders = AI_Setting( AI_EXT_ORDERS ) != 0;
+	if( orders != m_iOrdersSent )
+	{
+		m_iOrdersSent = orders;
+		MESSAGE_BEGIN( MSG_ONE, gmsgTeamOrders, NULL, pev );
+			WRITE_BYTE( orders );
+		MESSAGE_END();
+	}
+
 	std::vector<team_entry_t> team;
-	// without the switch the team is empty, so the HUD shows nothing
-	const bool shown = AI_Setting( AI_EXT_HUD ) != 0;
+	// the orders need the members too, they show the cards only while choosing
+	const bool visible = AI_Setting( AI_EXT_HUD ) != 0;
+	const bool shown = visible || orders != 0;
 	for( int i = gpGlobals->maxClients + 1; shown && i < gpGlobals->maxEntities && (int)team.size() < TEAM_SHOWN; i++ )
 	{
 		edict_t *edict = INDEXENT( i );
@@ -70,10 +81,12 @@ void CBasePlayer::UpdateTeamStatus( void )
 			continue;
 
 		team_entry_t entry;
+		entry.entity = i;
 		entry.name = Team_RoleName( member );
 		entry.health = (int)( 100.0f * member->pev->health / Q_max( member->pev->max_health, 1.0f ) + 0.5f );
 		entry.health = bound( 0, entry.health, 100 );
 		entry.flags = FClassnameIs( member->pev, "monster_human_medic_ally" ) ? TEAM_FLAG_MEDIC : 0;
+		entry.flags |= ( member->m_iOrder & 3 ) << 2;
 		entry.extra = Q_min( member->RevivesLeft(), 255 );
 		if( member->IsDown( ))
 		{
@@ -84,17 +97,19 @@ void CBasePlayer::UpdateTeamStatus( void )
 		team.push_back( entry );
 	}
 
-	std::string state;
+	std::string state = visible ? "+" : "-";
 	for( const team_entry_t &entry : team )
-		state += entry.name + ':' + std::to_string( entry.health ) + ':' + std::to_string( entry.flags ) + ':' + std::to_string( entry.extra ) + ';';
+		state += std::to_string( entry.entity ) + entry.name + ':' + std::to_string( entry.health ) + ':' + std::to_string( entry.flags ) + ':' + std::to_string( entry.extra ) + ';';
 	if( state == m_sTeamSent )
 		return;
 	m_sTeamSent = state;
 
 	MESSAGE_BEGIN( MSG_ONE, gmsgTeamStatus, NULL, pev );
+		WRITE_BYTE( visible );
 		WRITE_BYTE( team.size( ));
 		for( const team_entry_t &entry : team )
 		{
+			WRITE_SHORT( entry.entity );
 			WRITE_STRING( entry.name.c_str( ));
 			WRITE_BYTE( entry.health );
 			WRITE_BYTE( entry.flags );

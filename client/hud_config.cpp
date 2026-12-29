@@ -7,6 +7,8 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 */
 
 #include "hud_config.h"
+#include "team_order.h"
+#include <cstring>
 
 #define COLOR_DEFINITIONS R"("definitions": {
 		"color": { "type": ["array", "string", "integer"], "items": { "type": "integer", "minimum": 0, "maximum": 255 }, "minItems": 3, "maxItems": 3 },
@@ -101,6 +103,28 @@ static const char *OBJECTIVES_SCHEMA = "{" COLOR_DEFINITIONS R"(
 		"banner_new": { "type": "string" },
 		"banner_done": { "type": "string" },
 		"banner_failed": { "type": "string" }
+	},
+	"additionalProperties": false
+})";
+
+static const char *ORDERS_SCHEMA = R"({
+	"type": "object",
+	"properties": {
+		"orders": {
+			"type": "array",
+			"maxItems": 8,
+			"items": {
+				"type": "object",
+				"properties": {
+					"order": { "type": "string", "enum": ["follow", "wait", "move", "cover"] },
+					"label": { "type": "string" }
+				},
+				"required": ["order", "label"],
+				"additionalProperties": false
+			}
+		},
+		"ghost_model": { "type": "string" },
+		"sound": { "type": "string" }
 	},
 	"additionalProperties": false
 })";
@@ -281,6 +305,37 @@ bool objectives_config_t::Read( std::string_view text, std::string_view fileName
 	Get( document, "banner_new", bannerNew );
 	Get( document, "banner_done", bannerDone );
 	Get( document, "banner_failed", bannerFailed );
+	return true;
+}
+
+team_orders_config_t::team_orders_config_t()
+{
+	orders = {{ ORDER_FOLLOW, "Follow me" }, { ORDER_MOVE, "Go there" }, { ORDER_WAIT, "Wait here" }, { ORDER_COVER, "Take cover there" }};
+}
+
+bool team_orders_config_t::Read( std::string_view text, std::string_view fileName, config::ErrorList &errors )
+{
+	rapidjson::Document document;
+	if( !config::ParseJson( document, text, ORDERS_SCHEMA, fileName, errors ))
+		return false;
+
+	if( document.HasMember( "orders" ))
+	{
+		static const char *const names[ORDER_COUNT] = { "follow", "wait", "move", "cover" };
+		orders.clear();
+		for( const auto &entry : document["orders"].GetArray( ))
+		{
+			team_order_entry_t order = { ORDER_FOLLOW, entry["label"].GetString() };
+			for( int i = 0; i < ORDER_COUNT; i++ )
+			{
+				if( !strcmp( entry["order"].GetString(), names[i] ))
+					order.order = i;
+			}
+			orders.push_back( std::move( order ));
+		}
+	}
+	Get( document, "ghost_model", ghostModel );
+	Get( document, "sound", sound );
 	return true;
 }
 

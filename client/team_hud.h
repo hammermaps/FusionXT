@@ -10,3 +10,9 @@ void TeamHud_Init( void );
 void TeamHud_Reset( void );
 void TeamHud_Draw( float timeDelta );
 int TeamHud_Height( void );	// space it takes, 0 without a team
+
+// choosing a member for an order: the cards are numbered and the chosen one stands out
+void TeamHud_Choose( bool choosing, int entity );	// entity 0: the whole team
+int TeamHud_Count( void );
+int TeamHud_Entity( int member );
+const char *TeamHud_Name( int member );

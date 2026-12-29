@@ -29,6 +29,7 @@
 #include "saverestore.h"
 #include "ropes/CRope.h"
 #include "player.h"
+#include "team.h"
 #include "monsters.h"
 #include "spectator.h"
 #include "client.h"
@@ -482,6 +483,14 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq(pcmd, "use" ) )
 	{
 		GetClassPtr((CBasePlayer *)pev)->SelectItem((char *)CMD_ARGV(1));
+	}
+	else if ( FStrEq( pcmd, "team_order" ))
+	{
+		if( CMD_ARGC() > 2 )
+		{
+			const Vector spot = CMD_ARGC() > 5 ? Vector( atof( CMD_ARGV( 3 )), atof( CMD_ARGV( 4 )), atof( CMD_ARGV( 5 ))) : g_vecZero;
+			Team_Order( GetClassPtr((CBasePlayer *)pev), atoi( CMD_ARGV( 1 )), atoi( CMD_ARGV( 2 )), spot );
+		}
 	}
 	else if ( FStrEq( pcmd, "close_messagebox" ))
 	{

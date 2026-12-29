@@ -49,6 +49,7 @@ enum AIExtension
 	AI_EXT_MEDIC,		// ai_team_medic: the medic never runs out and heals everybody fully
 	AI_EXT_REVIVE,		// ai_team_revive: how often each medic gets a fallen teammate back up
 	AI_EXT_HUD,		// ai_team_hud: the health of the team at the top of the screen
+	AI_EXT_ORDERS,		// ai_team_orders: the player tells the team what to do
 	AI_EXT_COUNT
 };
 int AI_Setting( AIExtension extension );

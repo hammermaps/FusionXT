@@ -43,6 +43,9 @@ BEGIN_DATADESC( CTalkMonster )
 	DEFINE_FIELD( m_bTrailDucked, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bCoverDucked, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_iszTeamName, FIELD_STRING ),
+	DEFINE_FIELD( m_iOrder, FIELD_INTEGER ),
+	DEFINE_FIELD( m_vecOrder, FIELD_POSITION_VECTOR ),
+	DEFINE_FIELD( m_flNextOrder, FIELD_TIME ),
 	DEFINE_FIELD( m_iTeammate, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bJoined, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bVisiting, FIELD_BOOLEAN ),
@@ -1385,7 +1388,7 @@ void CTalkMonster::AIFollow( void )
 {
 	if( m_pSchedule == slFollowTrail )
 		return;
-	if( m_bTrailDucked && !m_bCoverDucked )
+	if( m_bTrailDucked && !m_bCoverDucked && !m_iOrder )
 		Duck( false );	// as soon as there is room
 	if( FBitSet( pev->flags, FL_ONGROUND ))
 		pev->iuser1 &= ~CF_BORROW_JUMP;	// a jump cut off by another schedule
@@ -1668,6 +1671,7 @@ void CTalkMonster::StartFollowing( CBaseEntity *pLeader, bool speak )
 		m_IdealMonsterState = MONSTERSTATE_ALERT;
 
 	m_hTargetEnt = pLeader;
+	m_iOrder = 0;	// follows again, by use as well
 	if ( speak )
 		PlaySentence( m_szGrp[TLK_USE], RANDOM_FLOAT(2.8, 3.2), VOL_NORM, ATTN_IDLE );
 	m_hTalkTarget = m_hTargetEnt;

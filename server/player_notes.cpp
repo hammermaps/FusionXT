@@ -230,6 +230,7 @@ void CBasePlayer::ResendNotes( void )
 	}
 	m_flNextObjectiveUpdate = 0.0f;
 	m_flNextTeamUpdate = 0.0f;
+	m_iOrdersSent = -1;
 	m_sTeamSent = "?";	// send again, also an empty team
 	for( EHANDLE &box : m_hMessageBoxes )
 	{

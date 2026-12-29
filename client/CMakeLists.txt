@@ -30,6 +30,7 @@ list(APPEND CLDLL_SOURCES
 	"objective_hud.cpp"
 	"dialogue_hud.cpp"
 	"team_hud.cpp"
+	"team_orders_hud.cpp"
 	"hud_text.cpp"
 	"object_hints.cpp"
 	"monster_info.cpp"

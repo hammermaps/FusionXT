@@ -24,6 +24,7 @@ decision to the map.
 | `ai_team_fail` 0/1 | the mission fails if one of the team dies |
 | `ai_team_revive` n | each medic gets a fallen teammate back up n times, 3 with `ai_extensions` |
 | `ai_team_hud` | the team with its health at the top of the screen |
+| `ai_team_orders` | the player gives the team orders |
 | `ai_team_medic` 0/1 | the medic never runs out and heals everybody fully |
 
 ## Decisions
@@ -177,3 +178,25 @@ the screen with name and health, a fallen
 one with the time that is left, the medic with a dot for each revive.
 The name is the role, or the key `teamname` of the monster; names and `DOWN` can
 be translated in `messages.<language>.json`. `cl_teamhud 0` hides it.
+
+### Orders
+
+With `ai_team_orders` the middle mouse button (or a key bound to `+teamorder`)
+opens a wheel while it is held: follow me, go there, wait here, take cover
+there. The mouse chooses the order. While the wheel or the ghost is open the
+mouse wheel or the keys 1 to 6 choose a member of the team, 0 all (also as
+commands `teamorder_next` and `teamorder_member <n>`). The orders with a place show a ghost where the player
+looks; left confirms, right cancels. An order is for the whole team, or for the
+teammate the player looked at when opening the wheel. It holds until another
+one is given or the teammate is used; after a fight the soldier returns to the
+spot.
+
+`team_orders.json` (optional) sets the entries, the ghost and a sound:
+
+```json
+{
+	"orders": [ { "order": "follow", "label": "Follow me" }, { "order": "move", "label": "Go there" } ],
+	"ghost_model": "models/hgrunt_opfor.mdl",
+	"sound": "buttons/blip1.wav"
+}
+```

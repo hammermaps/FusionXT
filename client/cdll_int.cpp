@@ -42,6 +42,7 @@ extern bool g_bExternalRenderer;
 #include "visualizer/debug_visualizer.h"
 #include "render_api/renderer_callbacks.h"
 #include <memory>
+#include "team_orders_hud.h"
 
 int g_iXashEngineBuildNumber;
 cl_enginefunc_t gEngfuncs;
@@ -351,6 +352,8 @@ extern "C" void DLLEXPORT HUD_Frame( double time )
 
 extern "C" int DLLEXPORT HUD_Key_Event( int down, int keynum, const char *pszCurrentBinding )
 {
+	if (!g_ImGuiManager.IsCursorRequired() && TeamOrders_Key(down, keynum))
+		return 0;
 	if (down && !g_ImGuiManager.IsCursorRequired() && HudNotes_KeyDown(keynum, pszCurrentBinding))
 		return 0;
 	return g_ImGuiManager.KeyInput(down != 0, keynum, pszCurrentBinding) ? 1 : 0;

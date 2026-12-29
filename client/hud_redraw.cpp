@@ -22,6 +22,7 @@
 #include "objective_hud.h"
 #include "dialogue_hud.h"
 #include "team_hud.h"
+#include "team_orders_hud.h"
 
 #define MAX_LOGO_FRAMES 56
 
@@ -103,6 +104,7 @@ int CHud :: Redraw( float flTime, int intermission )
 			ObjectiveHud_Draw( m_flTimeDelta );
 			DialogueHud_Draw( m_flTimeDelta );
 			TeamHud_Draw( m_flTimeDelta );
+			TeamOrders_Draw( m_flTimeDelta );
 		}
 		Captions_Draw( m_flTimeDelta );	// also without the suit or with a hidden HUD
 	}

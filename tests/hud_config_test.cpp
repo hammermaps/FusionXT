@@ -84,6 +84,16 @@ static void TestInventory()
 	assert( !looks.Find( "key" ) && looks.SpriteAlpha() == 175 );
 }
 
+static void TestOrders( void )
+{
+	team_orders_config_t config;
+	config::ErrorList errors;
+	assert( config.orders.size() == 4 );
+	assert( config.Read( "{ \"orders\": [ { \"order\": \"cover\", \"label\": \"Deckung\" } ], \"sound\": \"a.wav\" }", "o", errors ));
+	assert( config.orders.size() == 1 && config.orders[0].order == 3 && config.sound == "a.wav" );
+	assert( !config.Read( "{ \"orders\": [ { \"order\": \"dance\", \"label\": \"x\" } ] }", "o", errors ));
+}
+
 static void TestObjectives( void )
 {
 	objectives_config_t config;
@@ -97,6 +107,7 @@ static void TestObjectives( void )
 int main( int argc, char **argv )
 {
 	TestObjectives();
+	TestOrders();
 	TestMessages();
 	TestJournal();
 	TestInventory();

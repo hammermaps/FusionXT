@@ -82,6 +82,23 @@ struct objectives_config_t
 	std::string	bannerNew = "NEW OBJECTIVE", bannerDone = "OBJECTIVE COMPLETE", bannerFailed = "OBJECTIVE FAILED";
 };
 
+// team_orders.json, everything is optional
+struct team_order_entry_t
+{
+	int		order;	// team_order_t
+	std::string	label;
+};
+
+struct team_orders_config_t
+{
+	team_orders_config_t();
+	bool Read( std::string_view text, std::string_view fileName, config::ErrorList &errors );
+
+	std::vector<team_order_entry_t> orders;	// clockwise from the top
+	std::string	ghostModel = "models/hgrunt_opfor.mdl";
+	std::string	sound;
+};
+
 enum class inventory_place_t { TopLeft, TopRight, Bottom, Hide };
 
 struct inventory_look_t

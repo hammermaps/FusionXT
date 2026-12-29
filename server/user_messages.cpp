@@ -38,6 +38,7 @@ int gmsgJournal = 0;
 int gmsgObjective = 0;
 int gmsgDialogue = 0;
 int gmsgTeamStatus = 0;
+int gmsgTeamOrders = 0;
 int gmsgObjectHint = 0;
 int gmsgInitHUD = 0;
 int gmsgShowGameTitle = 0;
@@ -167,6 +168,7 @@ void LinkUserMessages()
 	gmsgObjective = REG_USER_MSG("Objective", -1);
 	gmsgDialogue = REG_USER_MSG("Dialogue", -1);
 	gmsgTeamStatus = REG_USER_MSG("TeamStatus", -1);
+	gmsgTeamOrders = REG_USER_MSG("TeamOrders", 1);
 	gmsgObjectHint = REG_USER_MSG("ObjectHint", -1);
 	gmsgWeaponLimit = REG_USER_MSG("WeaponLimit", 4);
 	gmsgVisualFx = REG_USER_MSG("VisualFx", -1);

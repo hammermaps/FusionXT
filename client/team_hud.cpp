@@ -17,6 +17,7 @@ static constexpr float HIT_TIME = 0.8f;
 
 struct member_t
 {
+	int		entity = 0;
 	std::string	name;
 	int		health = 100;
 	int		flags = 0;
@@ -28,15 +29,19 @@ struct member_t
 static std::vector<member_t> g_team;
 static cvar_t *cl_teamhud;
 static float g_clock;
+static bool g_visible, g_choosing;
+static int g_chosen;
 
 static int __MsgFunc_TeamStatus( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
+	g_visible = READ_BYTE() != 0;
 	const int count = READ_BYTE();
 	std::vector<member_t> team( count );
 	for( int i = 0; i < count; i++ )
 	{
 		member_t &member = team[i];
+		member.entity = READ_SHORT();
 		member.name = HudNotes_Text( READ_STRING( ));
 		member.health = READ_BYTE();
 		member.flags = READ_BYTE();
@@ -56,9 +61,31 @@ static int __MsgFunc_TeamStatus( const char *pszName, int iSize, void *pbuf )
 
 int TeamHud_Height( void )
 {
-	if( g_team.empty() || !cl_teamhud || cl_teamhud->value == 0.0f )
+	const bool visible = g_visible && cl_teamhud && cl_teamhud->value != 0.0f;
+	if( g_team.empty() || ( !visible && !g_choosing ))
 		return 0;
 	return HudText_LineHeight() * 3;
+}
+
+void TeamHud_Choose( bool choosing, int entity )
+{
+	g_choosing = choosing;
+	g_chosen = entity;
+}
+
+int TeamHud_Count( void )
+{
+	return (int)g_team.size();
+}
+
+int TeamHud_Entity( int member )
+{
+	return member >= 0 && member < (int)g_team.size() ? g_team[member].entity : 0;
+}
+
+const char *TeamHud_Name( int member )
+{
+	return member >= 0 && member < (int)g_team.size() ? g_team[member].name.c_str() : "";
 }
 
 void TeamHud_Draw( float timeDelta )
@@ -83,8 +110,10 @@ void TeamHud_Draw( float timeDelta )
 	int x = ( ScreenWidth - width * count - gap * ( count - 1 )) / 2;
 	const int y = pad;
 
+	int number = 0;
 	for( member_t &member : g_team )
 	{
+		number++;
 		member.shown += ( member.health - member.shown ) * Q_min( timeDelta * 6.0f, 1.0f );
 		member.hit = Q_max( member.hit - timeDelta, 0.0f );
 
@@ -111,7 +140,19 @@ void TeamHud_Draw( float timeDelta )
 			for( int i = 0; !down && i < Q_min( member.extra, 5 ); i++ )
 				Fill( x + width - pad - 4 - i * 6, y + height - pad - lineHeight - 1, 4, 4, accent, 230 );
 		}
-		Text( textX, y + pad, member.name, white, 1.0f );
+		const std::string name = g_choosing ? std::to_string( number ) + " " + member.name : member.name;
+		if( g_choosing && ( g_chosen == 0 || g_chosen == member.entity ))
+		{
+			Fill( x - 2, y - 2, width + 4, 2, accent, 255 );
+			Fill( x - 2, y + height, width + 4, 2, accent, 255 );
+			Fill( x - 2, y, 2, height, accent, 255 );
+			Fill( x + width, y, 2, height, accent, 255 );
+		}
+		Text( textX, y + pad, name, white, 1.0f );
+		static const char *const orders[] = { "", "WAIT", "MOVE", "COVER" };
+		const int order = ( member.flags >> 2 ) & 3;
+		if( !down && order )
+			Text( textX + HudText_Width( name ) + pad, y + pad, HudNotes_Text( orders[order] ), accent, 0.8f );
 
 		const std::string value = down ? HudNotes_Text( "DOWN" ) + " " + std::to_string( member.extra ) : std::to_string( member.health );
 		Text( x + width - pad - HudText_Width( value ), y + pad, value, color, 1.0f );
@@ -137,4 +178,5 @@ void TeamHud_Init( void )
 void TeamHud_Reset( void )
 {
 	g_team.clear();
+	g_visible = g_choosing = false;
 }
