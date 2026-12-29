@@ -114,7 +114,7 @@ static void PoseHitboxes_SetupBones( struct model_s *model, float frame, int seq
 		q[i] = Bone_Quaternion( local );
 	}
 
-	if( !Borrow_Legs( header, source, ( edict->v.iuser1 & CF_BORROW_CRAWL ) ? "crawl" : "crouch_idle", gpGlobals->time, pos, q ))
+	if( !Borrow_Legs( header, source, edict->v.iuser1, gpGlobals->time, pos, q ))
 		return;
 
 	// parents come before their children

@@ -26,6 +26,7 @@
 #include	"soundent.h"
 #include	"animation.h"
 #include "ai_hybrid.h"
+#include "pose_borrow.h"
 #include "player.h"
 
 //=========================================================
@@ -1352,6 +1353,8 @@ void CTalkMonster::AIFollow( void )
 		return;
 	if( m_bTrailDucked )
 		Duck( false );	// as soon as there is room
+	if( FBitSet( pev->flags, FL_ONGROUND ))
+		pev->iuser1 &= ~CF_BORROW_JUMP;	// a jump cut off by another schedule
 	if( IsFollowing() && HopOffHead( ))
 		return;
 

@@ -13,7 +13,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #define CF_BORROW_CROUCH	(1<<12)		// stands ducked
 #define CF_BORROW_CRAWL		(1<<13)		// moves ducked
-#define CF_BORROW_MASK		( CF_BORROW_CROUCH | CF_BORROW_CRAWL )
+#define CF_BORROW_JUMP		(1<<14)		// in the air
+#define CF_BORROW_MASK		( CF_BORROW_CROUCH | CF_BORROW_CRAWL | CF_BORROW_JUMP )
 
 // the same bone in the other skeletons of Half-Life: "Bip02", "Thigh", "Calf"
 inline void Borrow_BoneName( const char *name, char *out, size_t size )

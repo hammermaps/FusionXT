@@ -179,6 +179,8 @@ void CTalkMonster::TrailJump( const Vector &goal )
 	m_vecTrailGoal = goal;
 	m_vecTrailSpeed = way.Normalize() * bound( TRAIL_JUMP_SPEED, forward, 600.0f );
 	m_flTrailJump = gpGlobals->time;
+	if( !m_bTrailDucked && LookupSequence( "jump" ) < 0 )
+		pev->iuser1 |= CF_BORROW_JUMP;
 
 	ClearBits( pev->flags, FL_ONGROUND );
 	SetAbsOrigin( GetAbsOrigin() + Vector( 0, 0, 1 ));
@@ -204,6 +206,7 @@ void CTalkMonster::RunTrail( void )
 		if( gpGlobals->time > m_flTrailJump + 0.2f && ( FBitSet( pev->flags, FL_ONGROUND ) || gpGlobals->time > m_flTrailJump + 2.0f ))
 		{
 			m_flTrailJump = 0.0f;
+			pev->iuser1 &= ~CF_BORROW_JUMP;
 			SetAbsVelocity( g_vecZero );
 
 			// reached or flown over: that point is done

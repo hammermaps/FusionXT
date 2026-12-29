@@ -1313,14 +1313,14 @@ void CStudioModelRenderer :: StudioSetupBones( void )
 		m_pModelInstance->lerp.gaitframe = f;
 	}
 
-	// ducked humans without own animations borrow the legs of the player
+	// ducked or jumping humans without own animations borrow the legs of the player
 	if( !e->player && ( e->curstate.iuser1 & CF_BORROW_MASK ))
 	{
 		model_t *player = IEngineStudio.Mod_ForName( "models/player.mdl", false );
 		if( player )
 		{
 			Borrow_Legs( m_pStudioHeader, (studiohdr_t *)IEngineStudio.Mod_Extradata( player ),
-				( e->curstate.iuser1 & CF_BORROW_CRAWL ) ? "crawl" : "crouch_idle", tr.time, pos, q );
+				e->curstate.iuser1, tr.time, pos, q );
 		}
 	}
 

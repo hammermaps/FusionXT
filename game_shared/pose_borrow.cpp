@@ -47,10 +47,13 @@ static bool Borrow_FootHeight( studiohdr_t *header, const Vector pos[], const Ve
 	return true;
 }
 
-bool Borrow_Legs( studiohdr_t *target, studiohdr_t *source, const char *name, float time, Vector pos[], Vector4D q[] )
+bool Borrow_Legs( studiohdr_t *target, studiohdr_t *source, int flags, float time, Vector pos[], Vector4D q[] )
 {
 	if( !target || !source )
 		return false;
+
+	const bool jump = ( flags & CF_BORROW_JUMP ) != 0;
+	const char *name = jump ? "jump" : ( flags & CF_BORROW_CRAWL ) ? "crawl" : "crouch_idle";
 
 	// the feet stay where the own pose has them
 	float ground;
@@ -74,6 +77,8 @@ bool Borrow_Legs( studiohdr_t *target, studiohdr_t *source, const char *name, fl
 	const int frames = setup.LocalMaxFrame( sequence );
 	float cycle = frames > 0 ? time * setup.LocalFPS( sequence ) / frames : 0.0f;
 	cycle -= floorf( cycle );
+	if( jump )
+		cycle = 0.4f;	// held with the legs drawn up
 	setup.InitPose( sourcePos, sourceQ );
 	setup.AccumulatePose( NULL, sourcePos, sourceQ, sequence, cycle, 1.0f );
 
@@ -92,7 +97,8 @@ bool Borrow_Legs( studiohdr_t *target, studiohdr_t *source, const char *name, fl
 	}
 
 	float feet;
-	if( Borrow_FootHeight( target, pos, q, feet ))
+	// in the air the hips stay, the feet come up
+	if( !jump && Borrow_FootHeight( target, pos, q, feet ))
 		pos[hips].z += ground - feet;
 	return true;
 }
