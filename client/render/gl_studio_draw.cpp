@@ -1128,7 +1128,7 @@ bool CStudioModelRenderer :: CheckBoneCache( float f )
 	}
 
 	// borrowed legs move on their own
-	if( !e->player && ( e->curstate.iuser1 & CF_BORROW_MASK ))
+	if( !e->player && ( e->curstate.iuser1 & ( CF_BORROW_MASK | CF_STRAFE )))
 		return false;
 
 	// can't use cache if jiggle bones enabled, because it need to be updated every frame
@@ -1355,6 +1355,10 @@ void CStudioModelRenderer :: StudioSetupBones( void )
 			m_boneSetup.SetBoneControllers( adj );
 		BlendSequence( pos, q, &m_pModelInstance->m_seqblend[i] );
 	}
+
+	// walking sideways or backwards with the enemy in view (ai_moves)
+	if( !e->player && ( e->curstate.iuser1 & CF_STRAFE ))
+		Borrow_Strafe( m_boneSetup, m_pStudioHeader, e->curstate.sequence, cycle - floorf( cycle ), Borrow_StrafeAngle( e->curstate.iuser1 ), pos, q );
 
 	CIKContext auto_ik;
 	auto_ik.Init( &m_boneSetup, StudioGetAngles(), StudioGetOrigin(), 0.0f, 0 );

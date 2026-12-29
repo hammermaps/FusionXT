@@ -92,14 +92,15 @@ static void PoseHitboxes_SetupBones( struct model_s *model, float frame, int seq
 	g_engine->SV_StudioSetupBones( model, frame, sequence, angles, origin, controller, blending, bone, edict );
 
 	// only all bones at once, as for a hit
-	if( bone != -1 || !edict || FBitSet( edict->v.flags, FL_CLIENT ) || !( edict->v.iuser1 & CF_BORROW_MASK & ~CF_BORROW_GETUP ))
+	if( bone != -1 || !edict || FBitSet( edict->v.flags, FL_CLIENT ) || !( edict->v.iuser1 & (( CF_BORROW_MASK & ~CF_BORROW_GETUP ) | CF_STRAFE )))
 		return;
 
 	const int playerIndex = MODEL_INDEX( "models/player.mdl" );
 	model_t *player = playerIndex ? (model_t *)MODEL_HANDLE( playerIndex ) : NULL;
 	studiohdr_t *header = (studiohdr_t *)g_studio->Mod_Extradata( model );
 	studiohdr_t *source = player ? (studiohdr_t *)g_studio->Mod_Extradata( player ) : NULL;
-	if( !header || !source )
+	const bool legs = ( edict->v.iuser1 & CF_BORROW_MASK ) != 0;
+	if( !header || ( legs && !source ))
 		return;
 
 	static Vector pos[MAXSTUDIOBONES];
@@ -114,8 +115,17 @@ static void PoseHitboxes_SetupBones( struct model_s *model, float frame, int seq
 		q[i] = Bone_Quaternion( local );
 	}
 
-	if( !Borrow_Legs( header, source, edict->v.iuser1, gpGlobals->time, pos, q ))
+	if( legs && !Borrow_Legs( header, source, edict->v.iuser1, gpGlobals->time, pos, q ))
 		return;
+
+	if( edict->v.iuser1 & CF_STRAFE )
+	{
+		static CStudioBoneSetup setup;
+		float params[MAXSTUDIOPOSEPARAM] = {};
+		setup.SetStudioPointers( header, params );
+		if( !Borrow_Strafe( setup, header, sequence, frame / 256.0f, Borrow_StrafeAngle( edict->v.iuser1 ), pos, q ))
+			return;
+	}
 
 	// parents come before their children
 	for( int i = 0; i < header->numbones; i++ )

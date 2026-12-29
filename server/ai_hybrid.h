@@ -38,6 +38,8 @@ void AI_RegisterVariables( void );
 bool AI_Active( CBaseMonster *monster );
 // ai_light: false if it is too dark for the monster to make out the player
 bool AI_SeesInLight( CBaseMonster *monster, CBaseEntity *player );
+// ai_moves: true if the monster keeps facing its enemy while it walks to "goal"
+bool AI_FaceWhileMoving( CBaseMonster *monster, const Vector &goal );
 void AI_Think( CBaseMonster *monster );
 // Extensions which a map or the server switches on, all are off by default.
 // The cvar (not -1) comes before the key of the world, this before "ai_extensions".
@@ -56,6 +58,7 @@ enum AIExtension
 	AI_EXT_FLASHLIGHT,	// ai_flashlights: soldiers carry a lamp, the client lights it in the dark
 	AI_EXT_ALIENS,		// ai_aliens: how vortigaunts and alien grunts fight
 	AI_EXT_LIGHT,		// ai_light: enemies see a player in the dark only from nearby
+	AI_EXT_MOVES,		// ai_moves: soldiers walk sideways and backwards with the enemy in view
 	AI_EXT_COUNT
 };
 int AI_Setting( AIExtension extension );

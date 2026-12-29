@@ -280,6 +280,17 @@
 		]
 	},
  {
+  "name": "ai_moves",
+  "map": "ai_test",
+  "steps": [
+   "-|sleep 7|developer 1|god|ai_hybrid 1|ai_moves 1|ai_hybrid_debug 1|setpos 192 -576 40|setang 0 90 0|sleep 18",
+   "moves|sleep 1"
+  ],
+  "expect": [
+   "ai [0-9]+: walks facing the enemy"
+  ]
+ },
+ {
   "name": "ai_trail",
   "map": "follow_test",
   "steps": [

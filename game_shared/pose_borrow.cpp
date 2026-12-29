@@ -161,3 +161,89 @@ bool Borrow_Body( CStudioBoneSetup &setup, studiohdr_t *target, studiohdr_t *sou
 	}
 	return true;
 }
+
+static int Borrow_FindSequence( studiohdr_t *header, const char *name )
+{
+	const mstudioseqdesc_t *sequences = (mstudioseqdesc_t *)((byte *)header + header->seqindex);
+	for( int i = 0; i < header->numseq; i++ )
+	{
+		if( !Q_stricmp( sequences[i].label, name ))
+			return i;
+	}
+	return -1;
+}
+
+bool Borrow_Strafe( CStudioBoneSetup &setup, studiohdr_t *header, int sequence, float cycle, float angle, Vector pos[], Vector4D q[] )
+{
+	const int pelvis = header ? Borrow_FindBone( header, "bip01 pelvis" ) : -1;
+	const int spine = header ? Borrow_FindBone( header, "bip01 spine" ) : -1;
+	if( pelvis < 0 || spine < 0 )
+		return false;
+
+	// which bones are above the hips, which below; parents come first
+	const mstudiobone_t *bones = Borrow_Bones( header );
+	bool lower[MAXSTUDIOBONES] = {};
+	bool upper[MAXSTUDIOBONES] = {};
+	for( int i = 0; i < header->numbones; i++ )
+	{
+		const int parent = bones[i].parent;
+		upper[i] = i == spine || ( parent >= 0 && upper[parent] );
+		lower[i] = !upper[i] && ( i == pelvis || ( parent >= 0 && lower[parent] ));
+	}
+
+	static Vector otherPos[MAXSTUDIOBONES];
+	static Vector4D otherQ[MAXSTUDIOBONES];
+	if( fabsf( angle ) > 100.0f )
+	{
+		setup.InitPose( otherPos, otherQ );
+		setup.AccumulatePose( NULL, otherPos, otherQ, sequence, bound( 0.0f, 1.0f - cycle, 0.999f ), 1.0f );
+		for( int i = 0; i < header->numbones; i++ )
+		{
+			if( lower[i] )
+				q[i] = otherQ[i];
+		}
+		angle += angle > 0.0f ? -180.0f : 180.0f;
+	}
+
+	// the soldiers have "combatidle", the guards aim while they shoot
+	int aim = Borrow_FindSequence( header, "combatidle" );
+	float aimCycle = 0.0f;
+	if( aim < 0 )
+	{
+		aim = Borrow_FindSequence( header, "shootgun" );
+		aimCycle = 0.15f;	// the shot: the arm is stretched out, later it looks at the gun
+	}
+	static Vector4D aimWorld[MAXSTUDIOBONES];
+	if( aim >= 0 )
+	{
+		setup.InitPose( otherPos, otherQ );
+		setup.AccumulatePose( NULL, otherPos, otherQ, aim, aimCycle, 1.0f );
+		for( int i = 0; i < header->numbones; i++ )
+			aimWorld[i] = bones[i].parent < 0 ? otherQ[i] : Borrow_QuatMul( aimWorld[bones[i].parent], otherQ[i] );
+	}
+
+	const float half = angle * ( (float)M_PI / 360.0f );
+	const Vector4D turn( 0.0f, 0.0f, sinf( half ), cosf( half ));
+	static Vector4D world[MAXSTUDIOBONES];
+	for( int i = 0; i < header->numbones; i++ )
+	{
+		const int parent = bones[i].parent;
+		// the pose as it is, in the space of the model
+		static Vector4D original[MAXSTUDIOBONES];
+		original[i] = parent < 0 ? q[i] : Borrow_QuatMul( original[parent], q[i] );
+		if( upper[i] && aim >= 0 )
+			world[i] = aimWorld[i];
+		else if( lower[i] )
+			world[i] = Borrow_QuatMul( turn, original[i] );
+		else world[i] = original[i];
+
+		if( parent < 0 )
+			q[i] = world[i];
+		else
+		{
+			const Vector4D inverse( -world[parent].x, -world[parent].y, -world[parent].z, world[parent].w );
+			q[i] = Borrow_QuatMul( inverse, world[i] );
+		}
+	}
+	return true;
+}

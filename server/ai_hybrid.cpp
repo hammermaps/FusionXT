@@ -19,6 +19,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "ai_hybrid.h"
 #include "profiler.h"
 #include "player.h"
+#include "pose_borrow.h"
 
 // the same order as AIExtension, -1 = the map decides
 static cvar_t ai_switches[AI_EXT_COUNT] =
@@ -36,6 +37,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_flashlights", "-1", FCVAR_SERVER },
 	{ "ai_aliens", "-1", FCVAR_SERVER },
 	{ "ai_light", "-1", FCVAR_SERVER },
+	{ "ai_moves", "-1", FCVAR_SERVER },
 };
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
@@ -569,12 +571,54 @@ int AI_Setting( AIExtension extension )
 	return extension == AI_EXT_TEAM ? AI_TEAM_SIZE : extension == AI_EXT_REVIVE ? AI_REVIVES : 1;
 }
 
-// the soldiers of Half-Life and Opposing Force: the client draws the lamp
+// the soldiers of Half-Life and Opposing Force
+static bool AI_IsSoldier( CBaseMonster *monster )
+{
+	return FClassnameIs( monster->pev, "monster_human_grunt" ) || FClassnameIs( monster->pev, "monster_human_grunt_ally" )
+		|| FClassnameIs( monster->pev, "monster_human_medic_ally" ) || FClassnameIs( monster->pev, "monster_human_torch_ally" );
+}
+
+#define STRAFE_RANGE	1024.0f		// of the enemy
+#define STRAFE_WAY	400.0f		// longer ways are run as usual
+#define STRAFE_ANGLE	50.0f		// less than this is walking forward
+
+bool AI_FaceWhileMoving( CBaseMonster *monster, const Vector &goal )
+{
+	const int flags = monster->pev->iuser1;
+	bool strafe = false;
+	CBaseEntity *enemy = monster->m_hEnemy;
+
+	if( AI_Setting( AI_EXT_MOVES ) && enemy && enemy->IsAlive() && !monster->m_pCine && !( flags & CF_BORROW_MASK )
+		&& ( monster->m_movementActivity == ACT_RUN || monster->m_movementActivity == ACT_WALK )
+		&& ( AI_IsSoldier( monster ) || FClassnameIs( monster->pev, "monster_barney" ))
+		&& ( goal - monster->GetAbsOrigin( )).Length2D() < STRAFE_WAY
+		&& ( enemy->GetAbsOrigin() - monster->GetAbsOrigin( )).Length2D() < STRAFE_RANGE
+		&& monster->FVisible( enemy ))
+	{
+		const Vector way = monster->m_Route[monster->m_iRouteIndex].vecLocation - monster->GetAbsOrigin();
+		const float moving = UTIL_VecToYaw( way );
+		const float facing = UTIL_VecToYaw( enemy->GetAbsOrigin() - monster->GetAbsOrigin( ));
+		// kept up a bit longer than it takes to start, or it would flicker
+		if( fabsf( UTIL_AngleDiff( moving, facing )) > (( flags & CF_STRAFE ) ? STRAFE_ANGLE - 15.0f : STRAFE_ANGLE ))
+		{
+			monster->MakeIdealYaw( enemy->GetAbsOrigin( ));
+			if( !( flags & CF_STRAFE ) && ai_hybrid_debug.value != 0.0f )
+				ALERT( at_console, "ai %i: walks facing the enemy, %.0f degrees\n", monster->entindex(), UTIL_AngleDiff( moving, facing ));
+			// the legs against where the body looks now, not where it will look
+			monster->pev->iuser1 = ( flags & ~CF_STRAFE_MASK ) | Borrow_PackStrafe( UTIL_AngleDiff( moving, monster->pev->angles.y ));
+			strafe = true;
+		}
+	}
+
+	if( !strafe )
+		monster->pev->iuser1 &= ~CF_STRAFE_MASK;
+	return strafe;
+}
+
+// the client draws the lamp
 static void AI_Flashlight( CBaseMonster *monster )
 {
-	const bool soldier = FClassnameIs( monster->pev, "monster_human_grunt" ) || FClassnameIs( monster->pev, "monster_human_grunt_ally" )
-		|| FClassnameIs( monster->pev, "monster_human_medic_ally" ) || FClassnameIs( monster->pev, "monster_human_torch_ally" );
-	if( !soldier )
+	if( !AI_IsSoldier( monster ))
 		return;
 	if( AI_Setting( AI_EXT_FLASHLIGHT ) && monster->IsAlive( ))
 		SetBits( monster->pev->iuser1, CF_FLASHLIGHT );
@@ -613,6 +657,8 @@ bool AI_SeesInLight( CBaseMonster *monster, CBaseEntity *player )
 void AI_Think( CBaseMonster *monster )
 {
 	AI_Flashlight( monster );
+	if(( monster->pev->iuser1 & CF_STRAFE ) && ( !monster->IsMoving() || !monster->IsAlive( )))
+		monster->pev->iuser1 &= ~CF_STRAFE_MASK;
 	if( AI_Setting( AI_EXT_TRAIL ) || AI_Setting( AI_EXT_ROOM ) || monster->Summoned( ))
 		monster->AIFollow();
 	if(( AI_Setting( AI_EXT_SOLDIERS ) || AI_Setting( AI_EXT_FAIL ) || AI_Setting( AI_EXT_MEDIC ) || AI_Setting( AI_EXT_REVIVE ))

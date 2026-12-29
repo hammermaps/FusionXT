@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
 #include <ctype.h>
+#include <math.h>
 #include <string.h>
 
 #define CF_BORROW_CROUCH	(1<<12)		// stands ducked
@@ -16,6 +17,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define CF_BORROW_JUMP		(1<<14)		// in the air
 #define CF_BORROW_GETUP		(1<<15)		// gets up, whole body of the engineer, pev->frame says how far
 #define CF_BORROW_MASK		( CF_BORROW_CROUCH | CF_BORROW_CRAWL | CF_BORROW_JUMP | CF_BORROW_GETUP )
+// walks sideways or backwards, the upper body aims ahead
+#define CF_STRAFE		(1<<16)
+#define CF_STRAFE_SHIFT		17		// 8 bits: direction of the legs, against the own one
+
+inline int Borrow_PackStrafe( float degrees )
+{
+	const int steps = (int)floorf( degrees * 256.0f / 360.0f + 0.5f ) & 255;
+	return CF_STRAFE | ( steps << CF_STRAFE_SHIFT );
+}
+
+// -180 to 180, to the left is positive
+inline float Borrow_StrafeAngle( int flags )
+{
+	const int steps = ( flags >> CF_STRAFE_SHIFT ) & 255;
+	return ( steps > 127 ? steps - 256 : steps ) * 360.0f / 256.0f;
+}
+
+#define CF_STRAFE_MASK		( CF_STRAFE | ( 255 << CF_STRAFE_SHIFT ))
 #define BORROW_GETUP_MODEL	"models/hgrunt_torch.mdl"
 
 // the same bone in the other skeletons of Half-Life: "Bip02", "Thigh", "Calf"

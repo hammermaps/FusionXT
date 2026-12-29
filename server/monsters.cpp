@@ -43,6 +43,7 @@
 #include "profiler.h"
 #include "ai_traps.h"
 #include "ai_hybrid.h"
+#include "pose_borrow.h"
 
 #define MONSTER_CUT_CORNER_DIST		8 // 8 means the monster's bounding box is contained without the box of the node in WC
 
@@ -1948,7 +1949,8 @@ void CBaseMonster :: Move ( float flInterval )
 	vecDir = ( m_Route[ m_iRouteIndex ].vecLocation - GetAbsOrigin() ).Normalize();
 	flWaypointDist = ( m_Route[ m_iRouteIndex ].vecLocation - GetAbsOrigin() ).Length2D();
 	
-	MakeIdealYaw ( m_Route[ m_iRouteIndex ].vecLocation );
+	if( !AI_FaceWhileMoving( this, m_Route[ m_iRouteIndex ].vecLocation ))
+		MakeIdealYaw ( m_Route[ m_iRouteIndex ].vecLocation );
 	ChangeYaw ( pev->yaw_speed );
 
 	// if the waypoint is closer than CheckDist, CheckDist is the dist to waypoint
@@ -2099,7 +2101,8 @@ void CBaseMonster::MoveExecute( CBaseEntity *pTargetEnt, const Vector &vecDir, f
 	{
 		// don't walk more than 16 units or stairs stop working
 		flStep = Q_min( 16.0, flTotal );
-		UTIL_MoveToOrigin ( ENT(pev), m_Route[ m_iRouteIndex ].vecLocation, flStep, MOVE_NORMAL );
+		// facing away from the way it has to be told to go straight there
+		UTIL_MoveToOrigin ( ENT(pev), m_Route[ m_iRouteIndex ].vecLocation, flStep, ( pev->iuser1 & CF_STRAFE ) ? MOVE_STRAFE : MOVE_NORMAL );
 		flTotal -= flStep;
 	}
 	// ALERT( at_console, "dist %f\n", m_flGroundSpeed * pev->framerate * flInterval );
