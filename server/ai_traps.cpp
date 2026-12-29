@@ -7,10 +7,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "util.h"
 #include "cbase.h"
 #include "monsters.h"
+#include "nodes.h"
 #include "ggrenade.h"
 #include "ai_hybrid.h"
 #include "ai_traps.h"
 #include <vector>
+#include <queue>
+#include <algorithm>
+#include <float.h>
 
 extern cvar_t ai_hybrid_debug;
 static std::vector<EHANDLE> g_traps;
@@ -64,6 +68,74 @@ bool AI_TrapInWay( CBaseMonster *monster, const Vector &start, const Vector &end
 			return true;
 	}
 	return false;
+}
+
+// Dijkstra over the links, the precomputed routes know nothing about traps
+static int AI_FindWay( CBaseMonster *monster, int *path, int maxCount, int source, int destination )
+{
+	const int hull = WorldGraph.HullIndex( monster );
+	const int hullBit = 1 << hull;
+	static std::vector<float> cost;
+	static std::vector<int> previous;
+	cost.assign( WorldGraph.m_cNodes, FLT_MAX );
+	previous.assign( WorldGraph.m_cNodes, -1 );
+	cost[source] = 0.0f;
+
+	std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<std::pair<float, int>>> open;
+	open.emplace( 0.0f, source );
+	while( !open.empty( ))
+	{
+		const auto [so_far, node] = open.top();
+		open.pop();
+		if( node == destination )
+			break;
+		if( so_far > cost[node] )
+			continue;
+
+		for( int i = 0; i < WorldGraph.Node( node ).m_cNumLinks; i++ )
+		{
+			const CLink &link = WorldGraph.NodeLink( node, i );
+			const int next = link.m_iDestNode;
+			const float total = so_far + link.m_flWeight;
+			if( total >= cost[next] || !( link.m_afLinkInfo & hullBit ))
+				continue;
+			if( link.m_pLinkEnt && !WorldGraph.HandleLinkEnt( node, link.m_pLinkEnt, monster->m_afCapability, CGraph::NODEGRAPH_DYNAMIC ))
+				continue;
+			if( AI_TrapInWay( monster, WorldGraph.Node( node ).m_vecOrigin, WorldGraph.Node( next ).m_vecOrigin ))
+				continue;
+			cost[next] = total;
+			previous[next] = node;
+			open.emplace( total, next );
+		}
+	}
+
+	if( destination != source && previous[destination] < 0 )
+		return 0;
+
+	std::vector<int> way;
+	for( int node = destination; node >= 0; node = previous[node] )
+		way.push_back( node );
+	std::reverse( way.begin(), way.end( ));
+
+	const int count = Q_min( (int)way.size(), maxCount );
+	std::copy( way.begin(), way.begin() + count, path );
+	return count;
+}
+
+int AI_AvoidTraps( CBaseMonster *monster, int *path, int count, int maxCount, int source, int destination )
+{
+	if( g_traps.empty( ))
+		return count;
+
+	Vector from = monster->GetAbsOrigin();
+	for( int i = 0; i < count; i++ )
+	{
+		const Vector to = WorldGraph.Node( path[i] ).m_vecOrigin;
+		if( AI_TrapInWay( monster, from, to ))
+			return AI_FindWay( monster, path, maxCount, source, destination );
+		from = to;
+	}
+	return count;
 }
 
 static bool AI_TrapNear( const Vector &spot )

@@ -12,6 +12,9 @@ class CBaseMonster;
 void AI_RegisterTrap( CBaseEntity *trap );
 void AI_ClearTraps( void );
 bool AI_TrapInWay( CBaseMonster *monster, const Vector &start, const Vector &end );
+// the way on the nodes avoiding the beams of the own side: the new path if the
+// given one leads through one, its length, or 0 when there is no other
+int AI_AvoidTraps( CBaseMonster *monster, int *path, int count, int maxCount, int source, int destination );
 // a passage or door around the monster, for a beam across it
 bool AI_FindChoke( CBaseMonster *monster, const Vector &front, Vector &wall, Vector &normal, Vector &other );
 bool AI_PlaceTripmine( CBaseMonster *monster, const Vector &front );

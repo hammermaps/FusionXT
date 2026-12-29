@@ -3013,6 +3013,8 @@ BOOL CBaseMonster :: FGetNodeRoute ( Vector vecDest, int iGoalFlag )
 	// find shortest path
 	int iNodeHull = WorldGraph.HullIndex( this ); // make this a monster virtual function
 	iResult = WorldGraph.FindShortestPath ( iPath, ARRAYSIZE( iPath ), iSrcNode, iDestNode, iNodeHull, m_afCapability );
+	if( iResult )
+		iResult = AI_AvoidTraps( this, iPath, iResult, ARRAYSIZE( iPath ), iSrcNode, iDestNode );
 
 	if ( !iResult )
 	{
