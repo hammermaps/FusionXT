@@ -37,7 +37,8 @@ public sealed class MainWindow : Window
 	readonly TextBox text = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 140,
 		PlaceholderText = "Was soll gesagt werden? Jede Zeile wird eine eigene Aufnahme." };
 	readonly ComboBox language = new() { ItemsSource = new[] { "Deutsch", "English" }, SelectedIndex = 0, Width = 140 };
-	readonly CheckBox radio = new() { Content = "klingt nach Funkgerät" };
+	readonly CheckBox radio = new() { Content = "als Funkspruch (Anfang, Verzerrung, Ende)" };
+	readonly Slider distortion = new() { Minimum = 0, Maximum = 1, Value = 0.5, Width = 200 };
 	readonly Slider excited = new() { Minimum = 0.2, Maximum = 1.2, Value = 0.5, Width = 240 };
 	readonly Slider pace = new() { Minimum = 0.2, Maximum = 0.8, Value = 0.5, Width = 240 };
 	readonly NumericUpDown take = new() { Value = 1, Minimum = 1, Maximum = 999, Increment = 1, FormatString = "0", Width = 130 };
@@ -109,10 +110,13 @@ public sealed class MainWindow : Window
 		panel.Children.Add(Row(Label("Stimmen"), learnAll, newVoice, learnFiles));
 		panel.Children.Add(text);
 		panel.Children.Add(Row(Label("Sprache"), language, radio));
+		panel.Children.Add(Row(Label("Funk"), distortion, new TextBlock { Text = "Stärke der Verzerrung", VerticalAlignment = VerticalAlignment.Center }));
 		panel.Children.Add(Row(Label("Erregung"), excited, Label("Tempo"), pace));
 		panel.Children.Add(Row(Label("Variante"), take, Label("Dateiname"), name, generate));
 		panel.Children.Add(results);
-		panel.Children.Add(Row(play, install, copy));
+		var transmit = new Button { Content = "Auswahl als Funkspruch" };
+		transmit.Click += async (_, _) => await Transmit();
+		panel.Children.Add(Row(play, transmit, install, copy));
 		panel.Children.Add(status);
 		var tabs = new TabControl();
 		tabs.Items.Add(new TabItem { Header = "Sprechen", Content = new ScrollViewer { Content = panel } });
@@ -257,7 +261,7 @@ public sealed class MainWindow : Window
 		{
 			["voice"] = voice, ["sample"] = sampleFile, ["text"] = line, ["out"] = file,
 			["lang"] = language.SelectedIndex == 0 ? "de" : "en", ["radio"] = overRadio,
-			["exaggeration"] = excited.Value, ["cfg"] = pace.Value, ["seed"] = (int)(take.Value ?? 1),
+			["strength"] = distortion.Value, ["exaggeration"] = excited.Value, ["cfg"] = pace.Value, ["seed"] = (int)(take.Value ?? 1),
 		}, text => state.Text = text);
 		var made = new Take(speaker, line, file, (double)answer["seconds"]!);
 		results.Items.Add(made);
@@ -331,6 +335,36 @@ public sealed class MainWindow : Window
 			AllowMultiple = true, FileTypeFilter = [new FilePickerFileType("Ton") { Patterns = ["*.wav", "*.mp3", "*.ogg", "*.flac"] }] });
 		if (files.Count > 0)
 			await Learn([voice], files.Select(f => f.TryGetLocalPath()!).ToList());
+	}
+
+	// the radio over a take that is there, always from its clean version
+	async Task Transmit()
+	{
+		if (results.SelectedItem is not Take chosen)
+		{
+			status.Text = "erst eine Aufnahme auswählen";
+			return;
+		}
+		try
+		{
+			string clean = Path.Combine(Path.GetDirectoryName(chosen.File)!, "clean", Path.GetFileName(chosen.File));
+			if (!File.Exists(clean))
+			{
+				Directory.CreateDirectory(Path.GetDirectoryName(clean)!);
+				File.Copy(chosen.File, clean);
+			}
+			var answer = await backend.Record(new JsonObject { ["radio_file"] = clean, ["out"] = chosen.File, ["strength"] = distortion.Value },
+				state => status.Text = state);
+			int at = results.SelectedIndex;
+			results.Items[at] = chosen with { Seconds = (double)answer["seconds"]! };
+			results.SelectedIndex = at;
+			Backend.Play(chosen.File);
+			status.Text = $"als Funkspruch gespeichert, sauber liegt sie in {clean}";
+		}
+		catch (Exception error)
+		{
+			status.Text = error.Message;
+		}
 	}
 
 	async Task Generate()

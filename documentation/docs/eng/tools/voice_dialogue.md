@@ -48,6 +48,17 @@ recordings go to `build/voice/story`; "Ins Spiel übernehmen" copies them to
 `mod/primext/sound/story`, "Dialogzeilen kopieren" gives the lines for a
 [dialogue file](../dialogues.md).
 
+## Radio
+
+A radio line is spoken clean first. The radio is laid over it afterwards: the
+key opens, a narrow, overdriven and noisy voice with short drops, the end tone
+and a tail of noise. The clean recording stays in the folder `clean` beside it,
+so "Auswahl als Funkspruch" or `voice_dialogue.py radio in.wav out.wav
+--strength 0.8` can redo it with another strength.
+
+The sounds are part of the recording: leave `radio_sound` of the dialogue file
+empty, or it beeps twice.
+
 ## Conversations
 
 The tab "Gespräch" asks [LM Studio](https://lmstudio.ai) for a dialogue. Start

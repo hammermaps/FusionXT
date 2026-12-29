@@ -289,7 +289,7 @@ class Speaker:
 		result["likeness"] = round(float(numpy.dot(*embeds)), 2)
 		return result
 
-	def record(self, text, sample, target, lang, radio, exaggeration=0.5, cfg=0.5, seed=1, rate=22050):
+	def record(self, text, sample, target, lang, radio, exaggeration=0.5, cfg=0.5, seed=1, rate=22050, strength=0.5):
 		"""writes the game sound, returns its length in seconds"""
 		import soundfile
 		import torch
@@ -302,14 +302,65 @@ class Speaker:
 			exaggeration=exaggeration, cfg_weight=cfg)
 		raw = target + ".raw.wav"
 		soundfile.write(raw, audio.squeeze(0).cpu().numpy(), self.model.sr)
-		filters = "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-16:TP=-1.5"
-		if radio:
-			filters += ",highpass=f=400,lowpass=f=3000,acompressor=threshold=0.1:ratio=6,volume=1.4"
-		subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", raw, "-af", filters, "-ac", "1", "-ar", str(rate),
-			"-c:a", "pcm_s16le", target], check=True)
+		# first the clean voice, the radio comes over it afterwards and can be redone
+		clean = clean_file(target) if radio else target
+		os.makedirs(os.path.dirname(clean), exist_ok=True)
+		subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", raw, "-af",
+			"silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-16:TP=-1.5", "-ac", "1", "-ar", str(rate),
+			"-c:a", "pcm_s16le", clean], check=True)
 		os.remove(raw)
+		if radio:
+			radio_effect(clean, target, strength)
 		with wave.open(target) as w:
 			return round(w.getnframes() / w.getframerate(), 2)
+
+
+def clean_file(target):
+	return os.path.join(os.path.dirname(target), "clean", os.path.basename(target))
+
+
+def radio_effect(source, target, strength=0.5):
+	"""a clean line as a transmission: the key opens, a narrow noisy voice, the end tone"""
+	import numpy
+	import soundfile
+	from scipy import signal
+
+	voice, rate = soundfile.read(source, dtype="float64", always_2d=True)
+	voice = voice.mean(axis=1)
+	strength = min(max(strength, 0.0), 1.0)
+	random = numpy.random.default_rng(1)
+	band = signal.butter(4, [350 + 250 * strength, 3400 - 800 * strength], "bandpass", fs=rate, output="sos")
+
+	def noise(seconds, level):
+		return signal.sosfilt(band, random.standard_normal(int(seconds * rate))) * level
+
+	def tone(hertz, seconds, level=0.22):
+		part = numpy.sin(2 * numpy.pi * hertz * numpy.arange(int(seconds * rate)) / rate) * level
+		fade = int(0.004 * rate)
+		part[:fade] *= numpy.linspace(0, 1, fade)
+		part[-fade:] *= numpy.linspace(1, 0, fade)
+		return part
+
+	def burst(seconds, level):
+		part = noise(seconds, level)
+		return part * numpy.linspace(1.0, 0.3, len(part))
+
+	voice = signal.sosfilt(band, voice)
+	voice /= max(numpy.abs(voice).max(), 1e-6)
+	drive = 1.5 + 4.5 * strength	# overdriven like a small transmitter
+	voice = numpy.tanh(voice * drive) / numpy.tanh(drive) * 0.6
+	voice += noise(len(voice) / rate, 0.012 + 0.05 * strength)[:len(voice)]
+	# short drops of a weak signal
+	for _ in range(int(len(voice) / rate * strength * 1.5)):
+		at = int(random.integers(0, max(1, len(voice) - rate // 20)))
+		voice[at:at + int(rate * random.uniform(0.01, 0.03))] *= 0.35
+
+	gap = noise(0.08, 0.02 + 0.03 * strength)
+	opening = [burst(0.05, 0.5), gap, tone(1250, 0.07), gap]
+	closing = [gap, tone(950, 0.06), tone(720, 0.08), burst(0.22, 0.35), numpy.zeros(int(0.05 * rate))]
+	sound = numpy.concatenate(opening + [voice] + closing)
+	os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+	soundfile.write(target, numpy.clip(sound, -1.0, 1.0), rate, subtype="PCM_16")
 
 
 def in_speech_environment():
@@ -337,6 +388,11 @@ def serve(args):
 			if speaker is None:
 				answer(status="loading")
 				speaker = Speaker(args.device)
+			if request.get("radio_file"):
+				radio_effect(request["radio_file"], request["out"], request.get("strength", 0.5))
+				with wave.open(request["out"]) as w:
+					answer(status="done", out=request["out"], seconds=round(w.getnframes() / w.getframerate(), 2), device=speaker.device)
+				continue
 			if request.get("learn"):
 				answer(status="learning", device=speaker.device)
 				count = speaker.learn(request["learn"], request.get("files"))
@@ -352,7 +408,8 @@ def serve(args):
 			os.makedirs(os.path.dirname(request["out"]), exist_ok=True)
 			answer(status="speaking", device=speaker.device)
 			seconds = speaker.record(request["text"], sample, request["out"], request.get("lang", "de"),
-				request.get("radio", False), request.get("exaggeration", 0.5), request.get("cfg", 0.5), request.get("seed", 1))
+				request.get("radio", False), request.get("exaggeration", 0.5), request.get("cfg", 0.5), request.get("seed", 1),
+				strength=request.get("strength", 0.5))
 			answer(status="done", out=request["out"], seconds=seconds, device=speaker.device)
 		except (Exception, SystemExit) as error:
 			answer(status="error", message=str(error))
@@ -385,13 +442,14 @@ def speak(args):
 			os.makedirs(os.path.dirname(target), exist_ok=True)
 			radio = data.get("speakers", {}).get(line["speaker"], {}).get("radio")
 			line["duration"] = speaker.record(line["text"], samples[line["speaker"]], target, args.lang, radio,
-				args.exaggeration, args.cfg, args.seed + i, args.rate)
+				args.exaggeration, args.cfg, args.seed + i, args.rate, args.strength)
 			line["sound"] = relative
 			print("%s (%.1f s): %s" % (relative, line["duration"], line["text"]))
 	save(args.file, data)
 
 	if args.install:
-		shutil.copytree(os.path.join(out, "story"), os.path.join(SOUNDS, "story"), dirs_exist_ok=True)
+		shutil.copytree(os.path.join(out, "story"), os.path.join(SOUNDS, "story"), dirs_exist_ok=True,
+			ignore=shutil.ignore_patterns("clean"))
 		print("sounds copied to " + os.path.join(SOUNDS, "story"))
 		print("put the dialogue file at mod/primext/maps/<map>_dialogues.json or add it to dialogues.json")
 
@@ -403,6 +461,10 @@ def main():
 	v.add_argument("--list", action="store_true", help="only tell which there are, as JSON")
 	v.add_argument("--name", help="only this one")
 	commands.add_parser("fetch", help="download the speech model")
+	r = commands.add_parser("radio", help="make a transmission of a clean recording")
+	r.add_argument("source")
+	r.add_argument("target")
+	r.add_argument("--strength", type=float, default=0.5, help="0 to 1")
 	c = commands.add_parser("compare", help="an original recording against a spoken one")
 	c.add_argument("original")
 	c.add_argument("spoken")
@@ -434,6 +496,7 @@ def main():
 	s.add_argument("--cfg", type=float, default=0.5, help="less: slower, calmer")
 	s.add_argument("--seed", type=int, default=1, help="another number, another take")
 	s.add_argument("--rate", type=int, default=22050)
+	s.add_argument("--strength", type=float, default=0.5, help="of the radio distortion, 0 to 1")
 	s.add_argument("--out", help="folder for the sounds")
 	s.add_argument("--install", action="store_true", help="copy the sounds into mod/primext")
 	args = parser.parse_args()
@@ -464,6 +527,10 @@ def main():
 		everyone += [n + "_de" for n, (_, folder) in VOICES.items() if voice_clips(folder, True)]
 		for name in [args.name] if args.name else everyone:
 			print("%s: learned from %d recordings -> %s" % (name, speaker.learn(name, args.files), profile_file(name)))
+	elif args.command == "radio":
+		in_speech_environment()
+		radio_effect(args.source, args.target, args.strength)
+		print(args.target)
 	elif args.command == "compare":
 		in_speech_environment()
 		print(json.dumps(Speaker("auto").likeness(args.original, args.spoken)))
