@@ -20,6 +20,8 @@
 #include "game_features.h"
 #include "entity_sounds.h"
 
+extern cvar_t ai_hybrid_debug;
+
 LINK_ENTITY_TO_CLASS( monster_scientist, CScientist );
 
 static const sound_script_default_t SOUND_PAIN = { "Scientist.Pain", CHAN_VOICE,
@@ -28,6 +30,8 @@ static const sound_script_default_t SOUND_PAIN = { "Scientist.Pain", CHAN_VOICE,
 BEGIN_DATADESC( CScientist )
 	DEFINE_FIELD( m_painTime, FIELD_TIME ),
 	DEFINE_FIELD( m_healTime, FIELD_TIME ),
+	DEFINE_FIELD( m_hPatient, FIELD_EHANDLE ),
+	DEFINE_FIELD( m_hHealReturn, FIELD_EHANDLE ),
 	DEFINE_FIELD( m_fearTime, FIELD_TIME ),
 END_DATADESC()
 
@@ -472,7 +476,7 @@ void CScientist :: RunTask( Task_t *pTask )
 		break;
 
 	case TASK_HEAL:
-		if ( m_fSequenceFinished )
+		if ( m_fSequenceFinished || m_hTargetEnt == NULL )
 		{
 			TaskComplete();
 		}
@@ -991,7 +995,10 @@ MONSTERSTATE CScientist :: GetIdealState ( void )
 
 BOOL CScientist::CanHeal( void )
 { 
-	if ( (m_healTime > gpGlobals->time) || (m_hTargetEnt == NULL) || (m_hTargetEnt->pev->health > (m_hTargetEnt->pev->max_health * 0.5)) )
+	// after a fight it tends smaller wounds as well
+	const float limit = m_hPatient != NULL ? 0.9f : 0.5f;
+
+	if ( (m_healTime > gpGlobals->time) || (m_hTargetEnt == NULL) || (m_hTargetEnt->pev->health > (m_hTargetEnt->pev->max_health * limit)) )
 		return FALSE;
 
 	return TRUE;
@@ -1007,8 +1014,60 @@ void CScientist::Heal( void )
 		return;
 
 	m_hTargetEnt->TakeHealth( GetSkillValue( "scientist_heal" ), DMG_GENERIC );
-	// Don't heal again for 1 minute
-	m_healTime = gpGlobals->time + 60;
+	// Don't heal again for 1 minute, after a fight the next one waits less
+	m_healTime = gpGlobals->time + ( m_hPatient != NULL ? 15 : 60 );
+}
+
+// ai_hybrid: after a fight it walks to whoever is hurt worst and heals him
+void CScientist::AIDuty( void )
+{
+	if( m_hPatient != NULL )
+	{
+		if( m_pSchedule == slHeal )
+			return;
+		// done or given up, back to whom it followed
+		CBaseEntity *target = m_hTargetEnt;
+		if( !target || target == (CBaseEntity *)m_hPatient )
+			m_hTargetEnt = m_hHealReturn;
+		m_hPatient = NULL;
+		m_hHealReturn = NULL;
+		return;
+	}
+
+	if( gpGlobals->time < m_dutyTime )
+		return;
+	m_dutyTime = gpGlobals->time + 1.0f;
+
+	// civilians and such carry no needle
+	if( m_healTime > gpGlobals->time || gpGlobals->time - m_fearTime < 5.0f || !HasNeedle()
+		|| ( m_hEnemy != NULL && m_hEnemy->IsAlive() )
+		|| ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT ))
+		return;
+
+	CBaseEntity *patient = NULL;
+	float worst = 0.9f;
+	CBaseEntity *other = NULL;
+	while(( other = UTIL_FindEntityInSphere( other, GetAbsOrigin(), 512.0f )) != NULL )
+	{
+		if( other == this || !other->IsAlive() || other->pev->max_health <= 0.0f
+			|| ( !other->IsPlayer() && !( other->MyMonsterPointer() && other->MyMonsterPointer()->MyTalkMonsterPointer() )))
+			continue;
+		const int relation = IRelationship( other );
+		const float health = other->pev->health / other->pev->max_health;
+		if( relation == R_DL || relation == R_HT || relation == R_NM || health >= worst || !FVisible( other ))
+			continue;
+		patient = other;
+		worst = health;
+	}
+	if( !patient )
+		return;
+
+	m_hHealReturn = m_hTargetEnt;
+	m_hPatient = patient;
+	m_hTargetEnt = patient;
+	if( ai_hybrid_debug.value != 0.0f )
+		ALERT( at_console, "ai %i: heals %i\n", entindex(), patient->entindex( ));
+	ChangeSchedule( slHeal );
 }
 
 int CScientist::FriendNumber( int arrayNumber )

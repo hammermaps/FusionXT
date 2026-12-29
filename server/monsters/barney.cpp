@@ -21,6 +21,8 @@
 #include "entity_sounds.h"
 #include "entity_templates.h"
 
+extern cvar_t ai_hybrid_debug;
+
 LINK_ENTITY_TO_CLASS( monster_barney, CBarney );
 
 static const sound_script_default_t SOUND_PAIN = { "Barney.Pain", CHAN_VOICE,
@@ -658,6 +660,51 @@ Schedule_t* CBarney :: GetScheduleOfType ( int Type )
 // the monster's current state and conditions. Then calls
 // monster's member function to get a pointer to a schedule
 // of the proper type.
+// ai_hybrid: takes on whoever threatens an unarmed one and stays with them
+void CBarney::AIDuty( void )
+{
+	if( gpGlobals->time < m_dutyTime )
+		return;
+	m_dutyTime = gpGlobals->time + 0.5f;
+	if(( m_hEnemy != NULL && m_hEnemy->IsAlive( ))
+		|| ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT && m_MonsterState != MONSTERSTATE_COMBAT ))
+		return;
+
+	CBaseMonster *nearest = NULL;
+	float best = 768.0f;
+	CBaseEntity *other = NULL;
+	while(( other = UTIL_FindEntityInSphere( other, GetAbsOrigin(), 768.0f )) != NULL )
+	{
+		CBaseMonster *ward = other->MyMonsterPointer();
+		if( !ward || !ward->AIWard() || !ward->IsAlive() || IRelationship( ward ) > R_NO )
+			continue;
+
+		CBaseEntity *foe = ward->m_hEnemy;
+		if( foe && foe != this && foe->IsAlive() && IRelationship( foe ) > R_NO )
+		{
+			m_hEnemy = foe;
+			m_vecEnemyLKP = foe->GetAbsOrigin();
+			m_IdealMonsterState = MONSTERSTATE_COMBAT;
+			ClearSchedule();
+			if( ai_hybrid_debug.value != 0.0f )
+				ALERT( at_console, "ai %i: protects %i\n", entindex(), ward->entindex( ));
+			return;
+		}
+
+		const float distance = ( ward->GetAbsOrigin() - GetAbsOrigin( )).Length();
+		if( distance < best )
+		{
+			best = distance;
+			nearest = ward;
+		}
+	}
+
+	// whoever follows the player stays with the player
+	if( !nearest || best <= 192.0f || IsFollowing() || IsMoving( ))
+		return;
+	WalkToSpot( nearest->GetAbsOrigin() + ( GetAbsOrigin() - nearest->GetAbsOrigin( )).Normalize() * 96.0f );
+}
+
 //=========================================================
 Schedule_t *CBarney :: GetSchedule ( void )
 {

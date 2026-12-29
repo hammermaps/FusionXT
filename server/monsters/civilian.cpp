@@ -46,6 +46,7 @@ public:
 	// his model has no needle, the events for it would change the head
 	void HandleAnimEvent( MonsterEvent_t *pEvent ) { CTalkMonster::HandleAnimEvent( pEvent ); }
 	BOOL CanHeal( void ) { return FALSE; }
+	bool HasNeedle( void ) const override { return false; }
 
 	void PainSound( void )
 	{

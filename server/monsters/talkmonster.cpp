@@ -1349,6 +1349,12 @@ int CTalkMonster :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker,
 }
 
 
+void CTalkMonster::WalkToSpot( const Vector &spot )
+{
+	m_vecLastPosition = spot;
+	ChangeSchedule( slFollowNearestNode );
+}
+
 void CTalkMonster::AIFollow( void )
 {
 	if( m_pSchedule == slFollowTrail )

@@ -63,6 +63,8 @@ public:
 	BOOL CheckRangeAttack1 ( float flDot, float flDist );
 	
 	void DeclineFollowing( void );
+	void AIDuty( void ) override;		// protects the unarmed
+	float m_dutyTime;
 
 	// Override these to set behavior
 	Schedule_t *GetScheduleOfType ( int Type );

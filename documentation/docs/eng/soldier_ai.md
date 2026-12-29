@@ -87,8 +87,16 @@ search or flank on his own and takes cover within 512 units of the player.
 
 ## Ducking
 
-Soldiers and guards also take cover which hides them only when ducked, and
+Soldiers also take cover which hides them only when ducked, and
 duck while they wait in cover. Ducked, their eyes are lower too.
+
+## Guards and scientists
+
+With the new AI, guards (Barney, Otis, Kate, Barniel) protect the unarmed: they
+take on whoever threatens a scientist, and while they don't follow the player
+they stay near one. After a fight, scientists walk to whoever is hurt (players,
+guards, soldiers) and heal them. Civilians and clean suit scientists carry no
+needle.
 
 ## Followers
 

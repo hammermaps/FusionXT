@@ -89,6 +89,9 @@ public:
 	BOOL DisregardEnemy( CBaseEntity *pEnemy ) { return !pEnemy->IsAlive() || (gpGlobals->time - m_fearTime) > 15; }
 
 	virtual BOOL CanHeal( void );
+	void AIDuty( void ) override;		// heals the hurt after a fight
+	bool AIWard( void ) const override { return true; }
+	virtual bool HasNeedle( void ) const { return true; }
 	void Heal( void );
 	void Scream( void );
 
@@ -111,6 +114,9 @@ private:
 	float m_painTime;
 	float m_healTime;
 	float m_fearTime;
+	float m_dutyTime;
+	EHANDLE m_hPatient;		// set while it walks to heal someone on its own
+	EHANDLE m_hHealReturn;		// its target before
 };
 
 //=========================================================

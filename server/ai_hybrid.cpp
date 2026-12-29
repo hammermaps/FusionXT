@@ -561,6 +561,8 @@ void AI_Think( CBaseMonster *monster )
 {
 	if( AI_Setting( AI_EXT_TRAIL ) || AI_Setting( AI_EXT_ROOM ))
 		monster->AIFollow();
+	if( AI_Setting( AI_EXT_SOLDIERS ) && monster->IsAlive() && monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine )
+		monster->AIDuty();
 	if( !AI_Active( monster ))
 	{
 		AI_Forget( monster );

@@ -91,6 +91,7 @@ public:
 	}
 
 	BOOL CanHeal( void ) { return FALSE; }
+	bool HasNeedle( void ) const override { return false; }
 
 	void PainSound( void )
 	{

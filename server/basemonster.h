@@ -227,6 +227,8 @@ public:
 	virtual void AIPosture( void ) {}	// ai_hybrid: ducks in cover
 	// followers: not in the way of their leader
 	virtual void AIFollow( void ) {}
+	virtual void AIDuty( void ) {}		// ai_hybrid: what its kind does for the others
+	virtual bool AIWard( void ) const { return false; }	// unarmed, guards protect it
 	virtual float AIAmmo( void ) const { return 1.0f; }	// 0 - 1 of the magazine
 	virtual bool AICanRetreat( void ) const { return true; }
 	// throws or shoots a grenade at the place, if it has one and the way is clear

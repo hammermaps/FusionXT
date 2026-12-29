@@ -182,6 +182,7 @@ public:
 	void			DuckPose( bool moving );	// own animation or the legs of the player
 	bool			AICanDuck( void ) const override { return true; }
 	void			AIPosture( void ) override;
+	void			WalkToSpot( const Vector &spot );
 	bool			m_bCoverDucked;
 	float			m_flStandView;		// eye height while ducked
 	void			TrailJump( const Vector &goal );
