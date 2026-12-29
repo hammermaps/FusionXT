@@ -55,6 +55,15 @@ void CBasePlayer::UpdateTeamStatus( void )
 		return;
 	m_flNextTeamUpdate = gpGlobals->time + 0.25f;
 
+	const int wounds = AI_Setting( AI_EXT_WOUNDS ) != 0;
+	if( wounds != m_iWoundsSent )
+	{
+		m_iWoundsSent = wounds;
+		MESSAGE_BEGIN( MSG_ONE, gmsgWounds, NULL, pev );
+			WRITE_BYTE( wounds );
+		MESSAGE_END();
+	}
+
 	const int orders = AI_Setting( AI_EXT_ORDERS ) != 0;
 	if( orders != m_iOrdersSent )
 	{

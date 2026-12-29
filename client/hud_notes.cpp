@@ -20,6 +20,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "dialogue_hud.h"
 #include "team_hud.h"
 #include "team_orders_hud.h"
+#include "wound_hud.h"
 #include <algorithm>
 #include <cctype>
 #include <map>
@@ -403,6 +404,7 @@ void HudNotes_Init( void )
 	DialogueHud_Init();
 	TeamHud_Init();
 	TeamOrders_Init();
+	WoundHud_Init();
 	gEngfuncs.pfnAddCommand( "messagebox_close", CloseMessageBox );
 	InventoryHud_Init();
 }
@@ -420,6 +422,7 @@ void HudNotes_Reset( void )
 	DialogueHud_Reset();
 	TeamHud_Reset();
 	TeamOrders_Reset();
+	WoundHud_Reset();
 }
 
 void HudNotes_VidInit( void )

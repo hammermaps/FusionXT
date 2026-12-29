@@ -30,6 +30,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_team_revive", "-1", FCVAR_SERVER },
 	{ "ai_team_hud", "-1", FCVAR_SERVER },
 	{ "ai_team_orders", "-1", FCVAR_SERVER },
+	{ "ai_wounds", "-1", FCVAR_SERVER },
 };
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
@@ -572,6 +573,8 @@ void AI_Think( CBaseMonster *monster )
 		monster->AIDuty();
 	if( AI_Setting( AI_EXT_ORDERS ) && monster->IsAlive( ))
 		monster->AIOrder();
+	if( AI_Setting( AI_EXT_WOUNDS ) && monster->IsAlive( ))
+		monster->AIWounds();
 	if( !AI_Active( monster ))
 	{
 		AI_Forget( monster );

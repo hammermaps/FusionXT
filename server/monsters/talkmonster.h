@@ -193,6 +193,10 @@ public:
 	Schedule_t		*OrderSchedule( void ) override;
 	bool			IsWalkingToSpot( void ) const;
 	bool			m_bOrderDucked;
+	void			AIWounds( void ) override;
+	bool			IsBadlyHurt( void ) const;
+	float			m_flNextWoundCover;
+	bool			m_bSlowed;		// not saved
 	void			GiveOrder( int order, const Vector &spot, CBaseEntity *player );
 	int			m_iOrder;		// team_order_t
 	Vector			m_vecOrder;

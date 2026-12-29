@@ -25,6 +25,7 @@ decision to the map.
 | `ai_team_revive` n | each medic gets a fallen teammate back up n times, 3 with `ai_extensions` |
 | `ai_team_hud` | the team with its health at the top of the screen |
 | `ai_team_orders` | the player gives the team orders |
+| `ai_wounds` | wounds of the player and of the soldiers show |
 | `ai_team_medic` 0/1 | the medic never runs out and heals everybody fully |
 
 ## Decisions
@@ -203,3 +204,10 @@ spot.
 
 A teammate who has arrived at the spot is shown as waiting. An order is a goal
 the teammate goes after by itself; fighting, healing and reviving come first.
+
+### Wounds
+
+With `ai_wounds` red edges close in on the screen of the player below 60 health,
+pulse below 25 and flash on a hit. `cl_woundfx` (0 to 1) sets their strength.
+Human soldiers below 35 percent of their health move more slowly and, in a
+fight, go for cover every few seconds.

@@ -450,6 +450,7 @@ public:
 	float		m_flNextTeamUpdate;	// not saved
 	std::string	m_sTeamSent;
 	int		m_iOrdersSent;	// not saved
+	int		m_iWoundsSent;	// not saved
 	EHANDLE		m_hMessageBoxes[MAX_MESSAGE_BOXES];
 	Vector		m_vecMessageBoxOrigins[MAX_MESSAGE_BOXES];
 	float		m_flMessageBoxDistances[MAX_MESSAGE_BOXES];

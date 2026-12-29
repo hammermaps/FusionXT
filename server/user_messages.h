@@ -86,6 +86,7 @@ extern int gmsgObjective;
 extern int gmsgDialogue;
 extern int gmsgTeamStatus;
 extern int gmsgTeamOrders;
+extern int gmsgWounds;
 extern int gmsgObjectHint;
 
 void LinkUserMessages();

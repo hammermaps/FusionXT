@@ -26,6 +26,9 @@
 #include	"soundent.h"
 #include	"animation.h"
 #include "ai_hybrid.h"
+#include "ai_utility.h"
+
+extern cvar_t ai_hybrid_debug;
 #include "team.h"
 #include "pose_borrow.h"
 #include "player.h"
@@ -46,6 +49,7 @@ BEGIN_DATADESC( CTalkMonster )
 	DEFINE_FIELD( m_iOrder, FIELD_INTEGER ),
 	DEFINE_FIELD( m_vecOrder, FIELD_POSITION_VECTOR ),
 	DEFINE_FIELD( m_bOrderDucked, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_flNextWoundCover, FIELD_TIME ),
 	DEFINE_FIELD( m_iTeammate, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bJoined, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bVisiting, FIELD_BOOLEAN ),
@@ -1389,9 +1393,38 @@ bool CTalkMonster::IsWalkingToSpot( void ) const
 	return m_pSchedule == slFollowNearestNode;
 }
 
-// the goal of an order, taken up like any other schedule
+bool CTalkMonster::IsBadlyHurt( void ) const
+{
+	return pev->health < pev->max_health * AI_WOUNDED;
+}
+
+// the animation slows with the movement, so the feet do not slide
+void CTalkMonster::AIWounds( void )
+{
+	const bool slow = IsBadlyHurt() && IsMoving()
+		&& ( m_Activity == ACT_RUN || m_Activity == ACT_WALK )
+		&& pev->sequence != LookupActivity( ACT_RUN_HURT ) && pev->sequence != LookupActivity( ACT_WALK_HURT );
+	if( slow )
+		pev->framerate = 0.7f;
+	else if( m_bSlowed )
+		pev->framerate = 1.0f;
+	m_bSlowed = slow;
+}
+
+// what the story switches put before the own choice: cover for the badly hurt,
+// then the goal of an order
 Schedule_t *CTalkMonster::OrderSchedule( void )
 {
+	if( AI_Setting( AI_EXT_WOUNDS ) && IsBadlyHurt() && !m_bDown && !m_pCine && m_hEnemy != NULL
+		&& m_MonsterState == MONSTERSTATE_COMBAT && HasConditions( bits_COND_SEE_ENEMY ) && gpGlobals->time > m_flNextWoundCover )
+	{
+		// not all the time, it has to fire back as well
+		m_flNextWoundCover = gpGlobals->time + 8.0f;
+		if( ai_hybrid_debug.value != 0.0f )
+			ALERT( at_console, "ai %i: hurt, takes cover\n", entindex( ));
+		return GetScheduleOfType( SCHED_TAKE_COVER_FROM_ENEMY );
+	}
+
 	if( !m_iOrder || m_bDown || m_pCine || !AI_Setting( AI_EXT_ORDERS ) || m_iOrderTries >= 3
 		|| ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT )
 		|| HasConditions( bits_COND_NEW_ENEMY | bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_HEAR_SOUND )
