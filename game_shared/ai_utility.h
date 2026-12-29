@@ -27,6 +27,8 @@ struct AIContext
 	float	unseen;		// seconds without contact of the squad
 	bool	seesEnemy;
 	bool	canRetreat;
+	bool	support = false;	// medics and engineers: stay back and in cover
+	bool	following = false;	// stays with its leader, no searching
 };
 
 #define AI_LOSE_TIME		3.0f	// without contact before it starts to search
@@ -55,6 +57,13 @@ inline float AI_Score( int action, const AIContext &c )
 {
 	const bool wounded = c.health < AI_WOUNDED;
 	const bool lost = c.unseen > AI_LOSE_TIME;
+
+	if( action == AI_ACTION_SEARCH && ( c.support || c.following ))
+		return 0.0f;
+	if( c.support && action == AI_ACTION_ATTACK )
+		return c.seesEnemy ? 0.35f : 0.3f;
+	if( c.support && action == AI_ACTION_COVER && ( c.seesEnemy || c.sinceDamage < 5.0f ))
+		return 0.9f - 0.2f * c.health;
 
 	switch( action )
 	{
@@ -178,6 +187,7 @@ struct AIMember
 {
 	float	distance;	// to the presumed enemy
 	float	health;		// 0 - 1
+	bool	support = false;	// always holds back
 };
 
 // the nearest healthy one attacks, the next one suppresses, up to two flank, the rest and the hurt hold back
@@ -190,7 +200,7 @@ inline void AI_AssignRoles( const AIMember *members, int count, int *roles )
 	int healthy = 0;
 	for( int i = 0; i < count; i++ )
 	{
-		if( members[i].health < AI_WOUNDED && count > 1 )
+		if(( members[i].health < AI_WOUNDED || members[i].support ) && count > 1 )
 		{
 			roles[i] = AI_ROLE_RESERVE;
 			done[i] = true;

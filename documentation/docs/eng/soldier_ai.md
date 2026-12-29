@@ -77,6 +77,14 @@ own side knows the
 tripmines and doesn't walk through their beams, also after loading. A soldier whose way leads through a
 beam takes another way over the nodes.
 
+## Allied soldiers
+
+`ai_hybrid` also drives `monster_human_grunt_ally`, `monster_human_medic_ally`
+and `monster_human_torch_ally`, in squads of up to five. None of them lays
+traps. Medic and engineer are support: they never lead or flank, they don't
+search and they take cover when they see the enemy. A soldier who follows the player does not
+search or flank on his own and takes cover within 512 units of the player.
+
 ## Followers
 
 With `ai_follow_trail` 1 one which

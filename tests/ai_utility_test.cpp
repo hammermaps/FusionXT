@@ -135,6 +135,31 @@ int main()
 		assert( fabsf( up * time - 400.0f * time * time - rise ) < 0.5f );
 	}
 
+	// medics and engineers hide from a seen enemy and never lead the attack
+	{
+		AIContext support;
+		support.health = support.ammo = support.squad = 1.0f;
+		support.sinceDamage = 1000.0f;
+		support.unseen = 0.0f;
+		support.seesEnemy = true;
+		support.canRetreat = true;
+		support.support = true;
+		assert( AI_Choose( AI_ACTION_NONE, 0.0f, support ) == AI_ACTION_COVER );
+		support.seesEnemy = false;
+		support.unseen = 10.0f;
+		assert( AI_Choose( AI_ACTION_NONE, 0.0f, support ) != AI_ACTION_SEARCH );
+		support.support = false;
+		assert( AI_Choose( AI_ACTION_NONE, 0.0f, support ) == AI_ACTION_SEARCH );
+		support.following = true;
+		assert( AI_Choose( AI_ACTION_NONE, 0.0f, support ) != AI_ACTION_SEARCH );
+
+		const AIMember squad[] = { { 100.0f, 1.0f, true }, { 500.0f, 1.0f }, { 600.0f, 1.0f }, { 200.0f, 1.0f, true } };
+		int roles[4];
+		AI_AssignRoles( squad, 4, roles );
+		assert( roles[0] == AI_ROLE_RESERVE && roles[3] == AI_ROLE_RESERVE );
+		assert( roles[1] == AI_ROLE_ATTACK && roles[2] == AI_ROLE_SUPPRESS );
+	}
+
 	std::puts( "ai_utility_test: ok" );
 	return 0;
 }

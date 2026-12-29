@@ -67,6 +67,8 @@ public:
 
 	const char *FriendName( int arrayNumber ) override;
 	int MaxFollowers( void ) override { return 6; }
+	bool HybridAICapable( void ) const override { return true; }	// ai_hybrid
+	bool AILayTrap( const Vector &front, int action ) override { return false; }	// the own side lays none
 	void DeclineFollowing( void ) override;
 	void PlayCallForMedic( void ) override;
 	int SequenceForActivity( Activity activity ) override;

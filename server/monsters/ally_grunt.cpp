@@ -548,6 +548,7 @@ Schedule_t *CAllyGrunt::GetScheduleOfType( int type )
 	case SCHED_MOVE_AWAY:
 	case SCHED_MOVE_AWAY_FOLLOW:
 	case SCHED_MOVE_AWAY_FAIL:
+	case SCHED_TLK_FOLLOW_TRAIL:
 		return CTalkMonster::GetScheduleOfType( type );
 
 	case SCHED_TAKE_COVER_FROM_ENEMY:

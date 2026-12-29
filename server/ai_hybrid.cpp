@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "cbase.h"
 #include "monsters.h"
 #include "squadmonster.h"
+#include "talkmonster.h"
 #include "soundent.h"
 #include "nodes.h"
 #include "ai_traps.h"
@@ -28,6 +29,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
 #define AI_DECISION_INTERVAL	0.3f
+#define AI_LEADER_REACH		512.0f	// cover of a follower
 #define AI_SEARCH_TIME		20.0f	// without contact before it gives up
 #define AI_GUESS_TIME		1.0f	// how far the way of the enemy is continued
 #define AI_HEAR_MOVED		128.0f	// a noise this far off changes the goal
@@ -115,6 +117,13 @@ bool AI_Active( CBaseMonster *monster )
 	// scripts have priority
 	return AI_Setting( AI_EXT_SOLDIERS ) && monster->HybridAICapable() && monster->IsAlive()
 		&& monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine;
+}
+
+// the player it follows, NULL if none
+static CBaseEntity *AI_Leader( CBaseMonster *monster )
+{
+	CTalkMonster *talk = monster->MyTalkMonsterPointer();
+	return ( talk && talk->IsFollowing( )) ? (CBaseEntity *)monster->m_hTargetEnt : NULL;
 }
 
 static void AI_Report( CBaseMonster *monster, const char *what )
@@ -387,6 +396,7 @@ static void AI_UpdateRoles( CBaseMonster *monster )
 		if( !member || !AI_Active( member ))
 			continue;
 		list[count] = member;
+		members[count].support = member->AISupport();
 		members[count].distance = ( member->GetAbsOrigin() - monster->m_vecEnemyLKP ).Length();
 		members[count].health = member->pev->max_health > 0.0f ? member->pev->health / member->pev->max_health : 1.0f;
 		count++;
@@ -465,6 +475,8 @@ void AI_SearchSpot( CBaseMonster *monster )
 
 bool AI_FlankSpot( CBaseMonster *monster )
 {
+	if( AI_Leader( monster ))
+		return false;	// stays with its leader
 	CSquadMonster *squad = monster->MySquadMonsterPointer();
 	if( !squad || !squad->InSquad() || !WorldGraph.m_fGraphPresent || !WorldGraph.m_fGraphPointersSet )
 		return false;
@@ -508,6 +520,8 @@ static void AI_Decide( CBaseMonster *monster, float unseen )
 	context.unseen = unseen;
 	context.seesEnemy = monster->HasConditions( bits_COND_SEE_ENEMY ) != FALSE;
 	context.canRetreat = monster->AICanRetreat();
+	context.support = monster->AISupport();
+	context.following = AI_Leader( monster ) != NULL;
 
 	AI_UpdateRoles( monster );
 
@@ -668,6 +682,7 @@ bool AI_FindCover( CBaseMonster *monster, const Vector &threat, const Vector &vi
 	std::sort( nodes.begin(), nodes.end( ));
 
 	const Vector eyes = threat + viewOffset;
+	CBaseEntity *leader = AI_Leader( monster );
 	std::pair<float, int> spots[AI_COVER_SPOTS];
 	int count = 0, traces = 0;
 	// several soldiers looking in the same step share the time budget
@@ -679,6 +694,9 @@ bool AI_FindCover( CBaseMonster *monster, const Vector &threat, const Vector &vi
 			break;
 
 		const Vector origin = WorldGraph.Node( node.second ).m_vecOrigin;
+		// a follower does not hide far from its leader
+		if( leader && ( origin - leader->GetAbsOrigin( )).Length() > AI_LEADER_REACH )
+			continue;
 		TraceResult tr;
 		traces++;
 		UTIL_TraceLine( origin + monster->pev->view_ofs, eyes, ignore_monsters, ignore_glass, monster->edict(), &tr );

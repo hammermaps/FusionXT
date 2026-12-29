@@ -222,6 +222,7 @@ public:
 	AIState			m_AI = {};
 	// new AI, see ai_hybrid.h
 	virtual bool HybridAICapable( void ) const { return false; }
+	virtual bool AISupport( void ) const { return false; }	// stays back and in cover
 	// followers: not in the way of their leader
 	virtual void AIFollow( void ) {}
 	virtual float AIAmmo( void ) const { return 1.0f; }	// 0 - 1 of the magazine

@@ -43,6 +43,7 @@ protected:
 
 	const char *GunToDrop( void ) override { return m_iPistol == PISTOL_EAGLE ? "weapon_eagle" : "weapon_9mmhandgun"; }
 	bool CanShootOnRope( void ) override { return false; }
+	bool AISupport( void ) const override { return true; }	// ai_hybrid: medic and engineer stay back
 	void TakePistol( int pistol, bool grenades );	// the weapons of the map have other numbers than those of the grunt
 
 	int	m_iPistol;

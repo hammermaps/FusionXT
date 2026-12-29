@@ -295,5 +295,21 @@
    "origin=-?[0-9.]+ (-[0-9.]+|[0-3]?[0-9]?[0-9]\\.[0-9]+) ",
    "origin=-?[0-9.]+ -?[0-9.]+ [3-9][0-9]\\."
   ]
+ },
+ {
+  "name": "ai_allies",
+  "map": "ai_test",
+  "steps": [
+   "-|sleep 6|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|notarget|entity_remove monster_human_grunt|setpos 900 620 270|setang 16 219 0|entity_create monster_human_grunt_ally targetname team0 netname team origin \"-192 288 4\" angles \"0 270 0\" weapons 3|entity_create monster_human_grunt_ally targetname team1 netname team origin \"-96 288 4\" angles \"0 270 0\" weapons 3|entity_create monster_human_grunt_ally targetname team2 netname team origin \"0 288 4\" angles \"0 270 0\" weapons 3|entity_create monster_human_medic_ally targetname team3 netname team origin \"96 288 4\" angles \"0 270 0\"|entity_create monster_human_torch_ally targetname team4 netname team origin \"192 288 4\" angles \"0 270 0\" spawnflags 32|entity_create monster_human_grunt targetname foe0 netname foes origin \"-192 -480 4\" angles \"0 90 0\" weapons 3|entity_create monster_human_grunt targetname foe1 netname foes origin \"-64 -480 4\" angles \"0 90 0\" weapons 3|entity_create monster_human_grunt targetname foe2 netname foes origin \"64 -480 4\" angles \"0 90 0\" weapons 3|entity_create monster_human_grunt targetname foe3 netname foes origin \"192 -480 4\" angles \"0 90 0\" weapons 3 spawnflags 32",
+   "-|sleep 25"
+  ],
+  "expect": [
+   "ai [0-9]+: role reserve",
+   "ai [0-9]+: cover",
+   "ai [0-9]+: role (suppress|flank)"
+  ],
+  "forbid": [
+   "No CASE for Schedule"
+  ]
  }
 ]
