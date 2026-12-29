@@ -41,6 +41,7 @@ names which servers and saved games give.
 | `servers <lan\|internet>`, `connect <address> <protocol>` | server browser |
 | `maps`, `host <map> <players> <mode>` | own server: 0 deathmatch, 1 teams, 2 cooperative |
 | `models` | player models |
+| `preview <x> <y> <width> <height> <yaw>`, `preview off` | the game draws the player model into this box of the page |
 | `have <map> …` | which of these maps the game has |
 | `text <0\|1>` | text input for a field |
 | `menu_options`, `menu_multiplayer`, `menu_loadgame`, `menu_touch` | a page of the usual menu |
@@ -48,6 +49,9 @@ names which servers and saved games give.
 The game calls `gameState()` in the page with what has changed, e.g.
 `{ ingame: true }` or `{ open: true }` when the menu comes back. Lists come as
 `{ saves: [...], first: true }`, long ones in several parts with `first: false`.
+
+On "Multiplayer → Player" the figure is shown in 3D with its colors. Drag it
+with the mouse, or select it and press left or right, to turn it.
 
 ## Story tiles
 

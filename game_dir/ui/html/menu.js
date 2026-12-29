@@ -28,6 +28,7 @@ function dialog(text, buttons, closed) {
 	dialogClose = closed || null;
 	const back = document.activeElement;
 	$("#dialog").hidden = false;
+	preview();
 	$("#dialog button:last-child").focus();
 	$("#dialog").back = back;
 }
@@ -36,6 +37,7 @@ function closeDialog() {
 	if ($("#dialog").hidden)
 		return;
 	$("#dialog").hidden = true;
+	preview();
 	const back = $("#dialog").back;
 	if (back && back.isConnected)
 		back.focus();
@@ -392,6 +394,49 @@ const multiplayer = {
 	player: ["Spieler", playerTab],
 };
 
+// ------------------------------------------------------------------ player model
+
+let yaw = 180;
+let shownPreview = "off";
+
+// tells the game where to draw the model; it is drawn over the page, so not under a question
+function preview() {
+	const box = $("#preview");
+	const wanted = page === "multiplayer" && tab === "player";
+	box.hidden = !wanted;
+	$("#multiplayer").classList.toggle("figure", wanted);
+	let next = "off";
+	if (wanted && $("#dialog").hidden) {
+		const r = box.getBoundingClientRect();
+		next = [r.x + 4, r.y + 4, r.width - 8, r.height - 8, yaw].map(Math.round).join(" ");
+	}
+	if (next !== shownPreview)
+		send("preview " + next);
+	shownPreview = next;
+}
+
+function turn(degrees) {
+	yaw = (yaw + degrees + 360) % 360;
+	preview();
+}
+
+// only moves with the button down arrive here, no pointerdown: the game sends the position first
+let dragged = null;	// where the pointer was
+$("#preview").onpointermove = event => {
+	const down = event.buttons & 1;
+	if (down && dragged !== null)
+		turn(event.clientX - dragged);
+	dragged = down ? event.clientX : null;
+};
+$("#preview").onkeydown = event => {
+	const step = { ArrowLeft: -15, ArrowRight: 15 }[event.key];
+	if (!step)
+		return;
+	event.preventDefault();
+	event.stopPropagation();	// left and right turn the figure, up and down leave it
+	turn(step);
+};
+
 // ------------------------------------------------------------------ saved games
 
 function saveItem(save, saving) {
@@ -429,12 +474,13 @@ function sidebar(tabs) {
 }
 
 function render() {
+	preview();
 	if (page === "home")
 		return;
 
 	// the focus stays where it was
 	const focused = document.activeElement;
-	const all = [...$("#" + page).querySelectorAll("button, input")];
+	const all = [...$("#" + page).querySelectorAll("main button, main input, nav button")];
 	const at = all.indexOf(focused);
 	const main = $("#" + page + " main");
 	const scroll = main.scrollTop;
@@ -453,7 +499,7 @@ function render() {
 
 	main.scrollTop = scroll;
 	if (at >= 0) {
-		const now = [...$("#" + page).querySelectorAll("button, input")];
+		const now = [...$("#" + page).querySelectorAll("main button, main input, nav button")];
 		now[Math.min(at, now.length - 1)]?.focus();
 	}
 }
