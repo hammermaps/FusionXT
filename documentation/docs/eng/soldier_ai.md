@@ -51,6 +51,18 @@ friend of any squad stands, and nobody walks there before it has exploded.
 Soldiers with `ai_hybrid` take only a quarter of the damage of grenades of their
 own side.
 
+## Traps
+
+Soldiers lay traps only when the map (or a `monstermaker`) gives them some: the
+keys `tripmines` and `satchels`. While taking cover or retreating, one in a door
+or passage up to 256 units wide kneels down and fixes a tripmine across it. A
+retreating one in the open leaves a satchel charge. Only the soldier who laid it
+sets it off, while it sees the enemy near the charge itself and no friend is
+within 320 units. If that soldier dies, the charge is gone after 5 seconds. The
+own side knows the
+tripmines and doesn't walk through their beams, also after loading. A soldier whose way leads through a
+beam stops before it and does not look for another way round yet.
+
 ## Choosing cover
 
 Without the new AI a soldier takes the first node which hides it. With it, up

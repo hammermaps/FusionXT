@@ -254,3 +254,36 @@ inline bool AI_InLineOfFire( float ax, float ay, float bx, float by, float px, f
 		return false;
 	return fabsf(( px - ax ) * dy - ( py - ay ) * dx ) / length < AI_FRIEND_WIDTH + along * spread;
 }
+
+#define AI_TRAP_MARGIN		24.0f	// half a soldier and a bit
+#define AI_CHOKE_REACH		192.0f	// to the walls of a passage or door
+#define AI_CHOKE_WIDTH		256.0f	// widest one for a tripmine
+#define AI_TRAP_SPACING		256.0f
+#define AI_MINE_BEHIND		48.0f	// from the layer towards the enemy, he must not stand in the beam
+#define AI_SATCHEL_RANGE	200.0f	// enemy to charge
+#define AI_SATCHEL_SAFE		320.0f	// friends to charge
+#define AI_SATCHEL_ORPHANED	5.0f	// seconds until the charge of a dead one is gone
+
+inline float AI_DistanceToLine( float ax, float ay, float bx, float by, float px, float py )
+{
+	const float dx = bx - ax, dy = by - ay;
+	const float square = dx * dx + dy * dy;
+	const float t = square > 0.0f ? AI_Clamp01((( px - ax ) * dx + ( py - ay ) * dy ) / square ) : 0.0f;
+	const float x = ax + dx * t - px, y = ay + dy * t - py;
+	return sqrtf( x * x + y * y );
+}
+
+// would the move from a to b run into the beam from c to d, seen from above
+inline bool AI_CrossesBeam( float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy )
+{
+	const auto side = []( float px, float py, float qx, float qy, float rx, float ry )
+	{ return ( qx - px ) * ( ry - py ) - ( qy - py ) * ( rx - px ); };
+
+	if( side( ax, ay, bx, by, cx, cy ) * side( ax, ay, bx, by, dx, dy ) < 0.0f
+		&& side( cx, cy, dx, dy, ax, ay ) * side( cx, cy, dx, dy, bx, by ) < 0.0f )
+		return true;
+
+	// ends near it and nearer than it began, leaving is allowed
+	const float end = AI_DistanceToLine( cx, cy, dx, dy, bx, by );
+	return end < AI_TRAP_MARGIN && end < AI_DistanceToLine( cx, cy, dx, dy, ax, ay );
+}

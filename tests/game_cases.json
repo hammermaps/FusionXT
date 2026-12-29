@@ -253,5 +253,18 @@
 			"-|noclip|notarget|setpos 0 1300 40|sleep 10"
 		],
 		"expect": ["ai [0-9]+: grenade at", "ai [0-9]+: searches"]
+	},
+	{
+		"name": "ai_trap",
+		"map": "ai_test",
+		"steps": [
+			"-|sleep 6|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|entity_remove monster_human_grunt|setpos -576 700 40|setang 0 90 0",
+			"-|entity_create monster_human_grunt targetname trapper origin \"-576 1012 4\" angles \"0 270 0\" weapons 1 tripmines 2|sleep 2|entity_set trapper health 12|sleep 6",
+			"-|save ai_trap_test|sleep 2|load ai_trap_test|sleep 8|developer 1|entity_list monster_tripmine|sleep 1"
+		],
+		"expect": [
+			"ai [0-9]+: tripmine at",
+			"entity_list: 1 of"
+		]
 	}
 ]

@@ -77,6 +77,10 @@ public:
 
 	bool m_bBody;
 	Vector m_vecLastOrigin;	// monsters are traced from here
+	int m_iTrapSide;		// class of the monster which laid it as a trap, else 0
+	Vector m_vecTrapEnd;	// where the beam of a tripmine ends
+	EHANDLE m_hTrapLayer;	// the only one who sets off its charge
+	float m_flTrapGone;		// the layer of the charge is dead
 	// how hard a body has hit something since the last call: false for rolling and resting,
 	// else the loudness of BounceSound is set and the material which was hit is heard
 	bool Impact( void );

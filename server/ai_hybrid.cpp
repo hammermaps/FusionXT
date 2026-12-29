@@ -13,11 +13,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "squadmonster.h"
 #include "soundent.h"
 #include "nodes.h"
+#include "ai_traps.h"
 #include "ai_hybrid.h"
 #include "profiler.h"
 
 static cvar_t ai_hybrid = { "ai_hybrid", "0", FCVAR_SERVER };
-static cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
+cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
 #define AI_DECISION_INTERVAL	0.3f
 #define AI_SEARCH_TIME		20.0f	// without contact before it gives up
@@ -545,6 +546,12 @@ void AI_Think( CBaseMonster *monster )
 		{
 			AI_Decide( monster, unseen );
 			AI_Grenade( monster, unseen );
+
+			const Vector front = Vector( monster->m_vecEnemyLKP ) - monster->GetAbsOrigin();
+			monster->AILayTrap( Vector( front.x, front.y, 0.0f ), state.action );
+			// only with its own eyes on the enemy
+			if( monster->HasConditions( bits_COND_SEE_ENEMY ))
+				AI_WatchCharges( monster, monster->m_hEnemy->GetAbsOrigin( ));
 		}
 	}
 

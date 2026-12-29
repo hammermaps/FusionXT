@@ -16,6 +16,7 @@
 #include "monster_satchel.h"
 #include "entity_sounds.h"
 #include "game.h"
+#include "ai_utility.h"
 
 LINK_ENTITY_TO_CLASS(monster_satchel, CSatchelCharge);
 
@@ -118,6 +119,22 @@ void CSatchelCharge::SatchelThink(void)
 {
 	StudioFrameAdvance();
 	pev->nextthink = gpGlobals->time + 0.1;
+
+	// the charge of a monster goes with it
+	if( m_iTrapSide != 0 )
+	{
+		CBaseEntity *layer = m_hTrapLayer;
+		if( !layer || !layer->IsAlive( ))
+		{
+			if( m_flTrapGone == 0.0f )
+				m_flTrapGone = gpGlobals->time + AI_SATCHEL_ORPHANED;
+			else if( gpGlobals->time >= m_flTrapGone )
+			{
+				UTIL_Remove( this );
+				return;
+			}
+		}
+	}
 
 	if (!IsInWorld())
 	{

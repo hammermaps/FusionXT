@@ -43,7 +43,7 @@ static const char *const FORWARDED_KEYS[] =
 	"TriggerTarget", "TriggerCondition", "TriggerAltCondition", "trigger_on_death", "is_player_ally", "weapons", "pose", "head", "bodystate",
 	"UseSentence", "UnUseSentence", "RefusalSentence", "SpeakAs", "classify", "bloodcolor", "field_of_view", "gibmodel", "minhullsize", "maxhullsize",
 	"soundmask", "prisonerto", "ignoredby", "gib_policy", "followage_policy", "followfailpolicy", "active_alert", "energy", "displayname", "freeroam",
-	"alert_friends", "alertable_by_friends", "voicepitch", "suspicious", "tolerance", "size_for_grapple",
+	"alert_friends", "alertable_by_friends", "voicepitch", "suspicious", "tolerance", "size_for_grapple", "tripmines", "satchels",
 };
 
 // Monsters get their size when they spawn. All others need the place of a human.

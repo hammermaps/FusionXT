@@ -41,6 +41,7 @@
 #include "player.h"
 #include "material.h"
 #include "profiler.h"
+#include "ai_traps.h"
 
 #define MONSTER_CUT_CORNER_DIST		8 // 8 means the monster's bounding box is contained without the box of the node in WC
 
@@ -1424,6 +1425,14 @@ int CBaseMonster :: CheckLocalMove ( const Vector &vecStart, const Vector &vecEn
 	int		iReturn;
 
 	vecStartPos = GetAbsOrigin();
+
+	// the own side knows where it has laid its tripmines
+	if( AI_TrapInWay( this, vecStart, vecEnd ))
+	{
+		if( pflDist )
+			*pflDist = 0.0f;
+		return LOCALMOVE_INVALID;
+	}
 	
 	flYaw = UTIL_VecToYaw ( vecEnd - vecStart );// build a yaw that points to the goal.
 	flDist = ( vecEnd - vecStart ).Length2D();// get the distance.

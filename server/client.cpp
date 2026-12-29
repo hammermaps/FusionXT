@@ -49,6 +49,7 @@
 #include "beam.h"
 #include "profiler.h"
 #include "ai_hybrid.h"
+#include "ai_traps.h"
 #include "worldformat/pxwm_c_api.h"
 #include "worldformat/pxwm_meta.h"
 #include <unordered_set>
@@ -640,6 +641,7 @@ int g_serveractive = 0;
 
 void ServerDeactivate( void )
 {
+	AI_ClearTraps();
 //	ALERT( at_console, "ServerDeactivate()\n" );
 
 	// It's possible that the engine will call this function more times than is necessary

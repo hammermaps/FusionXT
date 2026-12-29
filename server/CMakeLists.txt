@@ -44,6 +44,7 @@ list(APPEND SVDLL_SOURCES
 	"skill.cpp"
 	"entity_debug.cpp"
 	"ai_hybrid.cpp"
+	"ai_traps.cpp"
 	"charger_type.cpp"
 	"entity_sounds.cpp"
 	"entity_template_rules.cpp"

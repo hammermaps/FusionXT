@@ -225,6 +225,8 @@ public:
 	virtual float AIAmmo( void ) const { return 1.0f; }	// 0 - 1 of the magazine
 	virtual bool AICanRetreat( void ) const { return true; }
 	// throws or shoots a grenade at the place, if it has one and the way is clear
+	// lays a trap on the way out of a fight, if it has one and the place is good
+	virtual bool AILayTrap( const Vector &front, int action ) { return false; }
 	virtual bool AIThrowGrenade( const Vector &target, int action, float unseen ) { return false; }	
 	void Listen ( void );
 

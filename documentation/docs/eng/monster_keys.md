@@ -59,6 +59,8 @@ It works for all monsters that walk or fly, those of Opposing Force included, an
 | `size_for_grapple` | all | How the barnacle grapple treats it: -1 not at all, 1 small, 2 medium, 3 large, 4 fixed; 0 as usual |
 | `bodystate` | `monster_barney`, `monster_otis` | Gun at start: -1 random, 0 holstered, 1 drawn |
 | `standgroundrange` | `monster_human_grunt` | Shoots from its place until the enemy is this close |
+| `tripmines` | `monster_human_grunt` | Tripmines it can lay with `ai_hybrid`, see [soldier AI](soldier_ai.md) |
+| `satchels` | `monster_human_grunt` | Satchel charges it can lay with `ai_hybrid` |
 | `laycrabs` | `info_bigmomma` | From this node on: 1 lay headcrabs, 2 don't, 3 toggle |
 
 `info_bigmomma` with flag 4 makes Big Momma forget its enemies on arrival, `monster_bigmomma` with flag 1024 lays no headcrabs.

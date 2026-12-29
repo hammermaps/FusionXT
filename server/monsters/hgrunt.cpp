@@ -33,6 +33,7 @@
 #include "entity_templates.h"
 #include "key_reader.h"
 #include "scripted_sequence.h"
+#include "ai_traps.h"
 
 int g_fGruntQuestion;				// true if an idle grunt asked a question. Cleared when someone answers.
 
@@ -56,6 +57,8 @@ BEGIN_DATADESC( CHGrunt )
 	DEFINE_KEYFIELD( m_flStandGroundRange, FIELD_FLOAT, "standgroundrange" ),
 	DEFINE_FIELD( m_cClipSize, FIELD_INTEGER ),
 	DEFINE_FIELD( m_voicePitch, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iTripmines, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iSatchels, FIELD_INTEGER ),
 	DEFINE_FIELD( m_iSentence, FIELD_INTEGER ),
 END_DATADESC()
 
@@ -321,6 +324,16 @@ void CHGrunt::KeyValue( KeyValueData *pkvd )
 		m_flStandGroundRange = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
+	else if( FStrEq( pkvd->szKeyName, "tripmines" ))
+	{
+		m_iTripmines = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "satchels" ))
+	{
+		m_iSatchels = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
 	else
 		BaseClass::KeyValue( pkvd );
 }
@@ -502,6 +515,24 @@ bool CHGrunt :: AIThrowGrenade( const Vector &target, int action, float unseen )
 	m_fThrowGrenade = TRUE;
 	m_flNextGrenadeCheck = gpGlobals->time + 6.0f;
 	ChangeSchedule( GetScheduleOfType( SCHED_RANGE_ATTACK2 ));
+	return true;
+}
+
+bool CHGrunt :: AILayTrap( const Vector &front, int action )
+{
+	// on the way out of a fight
+	if ( action != AI_ACTION_RETREAT && action != AI_ACTION_COVER )
+		return false;
+	if (( m_iTripmines <= 0 && m_iSatchels <= 0 ) || ( m_pSchedule && !strcmp( m_pSchedule->pName, "GruntPlant" )))
+		return false;
+
+	Vector wall, normal, other;
+	const bool choke = m_iTripmines > 0 && AI_FindChoke( this, front, wall, normal, other );
+	// a charge in the open only when it runs away
+	if ( !choke && ( m_iSatchels <= 0 || action != AI_ACTION_RETREAT ))
+		return false;
+
+	ChangeSchedule( GetScheduleOfType( SCHED_GRUNT_PLANT ));
 	return true;
 }
 
@@ -950,6 +981,10 @@ void CHGrunt::Equip( void )
 void CHGrunt :: Precache()
 {
 	PRECACHE_MODEL( pev->model ? STRING( pev->model ) : DefaultModel( ));
+	if( m_iTripmines > 0 )
+		UTIL_PrecacheOther( "monster_tripmine" );
+	if( m_iSatchels > 0 )
+		UTIL_PrecacheOther( "monster_satchel" );
 
 	
 
@@ -1006,6 +1041,20 @@ void CHGrunt :: StartTask ( Task_t *pTask )
 			SetConditions( bits_COND_GRUNT_NOFIRE );
 		}
 		TaskComplete();
+		break;
+
+	case TASK_GRUNT_PLACE_TRAP:
+		{
+			const Vector front = Vector( m_vecEnemyLKP ) - GetAbsOrigin();
+			if ( m_iTripmines > 0 && AI_PlaceTripmine( this, Vector( front.x, front.y, 0.0f )))
+				m_iTripmines--;
+			else if ( m_iSatchels > 0 && AI_PlaceSatchel( this ))
+			{
+				m_iSatchels--;
+				EmitSoundScript( "TripmineGrenade.Deploy" );
+			}
+			TaskComplete();
+		}
 		break;
 
 	case TASK_GRUNT_GET_AI_PATH:
@@ -1328,6 +1377,29 @@ Schedule_t slGruntFlank[] =
 
 		bits_SOUND_DANGER,
 		"GruntFlank"
+	},
+};
+
+// kneels down and lays a tripmine or a charge, seen and heard
+Task_t tlGruntPlant[] =
+{
+	{ TASK_STOP_MOVING,				(float)0						},
+	{ TASK_PLAY_SEQUENCE,			(float)ACT_CROUCH				},
+	{ TASK_WAIT,					(float)0.6						},
+	{ TASK_GRUNT_PLACE_TRAP,		(float)0						},
+};
+
+Schedule_t slGruntPlant[] =
+{
+	{
+		tlGruntPlant,
+		ARRAYSIZE ( tlGruntPlant ),
+		bits_COND_HEAVY_DAMAGE		|
+		bits_COND_CAN_MELEE_ATTACK1	|
+		bits_COND_HEAR_SOUND,
+
+		bits_SOUND_DANGER,
+		"GruntPlant"
 	},
 };
 
@@ -1894,6 +1966,7 @@ DEFINE_CUSTOM_SCHEDULES( CHGrunt )
 	slGruntSearchLook,
 	slGruntRetreat,
 	slGruntFlank,
+	slGruntPlant,
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CHGrunt, CTalkMonster );
@@ -2357,6 +2430,8 @@ Schedule_t* CHGrunt :: GetScheduleOfType ( int Type )
 		return &slGruntRetreat[ 0 ];
 	case SCHED_GRUNT_FLANK:
 		return &slGruntFlank[ 0 ];
+	case SCHED_GRUNT_PLANT:
+		return &slGruntPlant[ 0 ];
 	case SCHED_GRUNT_ESTABLISH_LINE_OF_FIRE:
 		if( AI_Active( this ) && HasConditions( bits_COND_ENEMY_OCCLUDED ))
 			return &slGruntEstablishLineOfFireLKP[ 0 ];

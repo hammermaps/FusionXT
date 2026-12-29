@@ -8083,6 +8083,8 @@
 		81 : "plunger"
 	]
 	standgroundrange(string) : "Stand ground until the enemy is this close" : "0"
+	tripmines(integer) : "Tripmines (ai_hybrid)" : 0
+	satchels(integer) : "Satchel charges (ai_hybrid)" : 0
 ]
 @PointClass base(Monster, Sequence) size(-32 -32 0, 32 32 64) studio("models/icky.mdl") = monster_ichthyosaur : "Ichthyosaur" []
 @PointClass base(Monster, Sequence) size(-6 -6 0, 6 6 6) studio("models/leech.mdl") = monster_leech : "Leech" []

@@ -25,6 +25,7 @@
 #include "game.h"
 #include "visuals.h"
 #include "material.h"
+#include "ai_traps.h"
 
 static const visual_default_t VISUAL_AR_GRENADE = visual_default_t( "ARGrenade.Model" ).Model( "models/grenade.mdl" );
 static const visual_default_t VISUAL_HAND_GRENADE = visual_default_t( "HandGrenade.Model" ).Model( "models/w_grenade.mdl" );
@@ -44,6 +45,10 @@ BEGIN_DATADESC( CGrenade )
 	DEFINE_FUNCTION( WobbleThink ),
 	DEFINE_FIELD( m_bBody, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_vecLastOrigin, FIELD_POSITION_VECTOR ),
+	DEFINE_FIELD( m_iTrapSide, FIELD_INTEGER ),
+	DEFINE_FIELD( m_vecTrapEnd, FIELD_POSITION_VECTOR ),
+	DEFINE_FIELD( m_hTrapLayer, FIELD_EHANDLE ),
+	DEFINE_FIELD( m_flTrapGone, FIELD_TIME ),
 END_DATADESC()
 
 bool CGrenade :: BecomeBody( void )
@@ -131,6 +136,9 @@ void CGrenade :: BodyHitsMonsters( void )
 int CGrenade :: Restore( CRestore &restore )
 {
 	const int status = BaseClass::Restore( restore );
+
+	if( status && m_iTrapSide != 0 )
+		AI_RegisterTrap( this );
 
 	// the saved values would give a hull of the model
 	if( status && m_bBody && BallRadius() > 0.0f )

@@ -107,6 +107,7 @@ enum
 	SCHED_GRUNT_SEARCH_LOOK,
 	SCHED_GRUNT_RETREAT,
 	SCHED_GRUNT_FLANK,
+	SCHED_GRUNT_PLANT,
 
 	LAST_GRUNT_SCHEDULE
 };
@@ -120,6 +121,7 @@ enum
 	TASK_GRUNT_SPEAK_SENTENCE,
 	TASK_GRUNT_CHECK_FIRE,
 	TASK_GRUNT_GET_AI_PATH,		// ai_hybrid: route to its goal
+	TASK_GRUNT_PLACE_TRAP,
 
 	LAST_GRUNT_TASK
 };
@@ -156,6 +158,9 @@ public:
 	float AIAmmo( void ) const override { return m_cClipSize > 0 ? Q_min( 1.0f, (float)m_cAmmoLoaded / m_cClipSize ) : 1.0f; }
 	bool AICanRetreat( void ) const override { return !m_fStandingGround; }
 	bool AIThrowGrenade( const Vector &target, int action, float unseen ) override;
+	bool AILayTrap( const Vector &front, int action ) override;
+	int m_iTripmines;	// key "tripmines"
+	int m_iSatchels;	// key "satchels"
 	void Spawn( void );
 	void Precache( void );
 	void SetYawSpeed ( void );

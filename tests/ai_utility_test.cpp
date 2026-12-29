@@ -114,6 +114,13 @@ int main()
 	assert( AI_InLineOfFire( 0, 0, 500, 0, 560, 0, 0.09f ) && !AI_InLineOfFire( 0, 0, 500, 0, 700, 0, 0.09f ));
 	assert( !AI_InLineOfFire( 0, 0, 500, 0, 100, 50, 0.09f ) && AI_InLineOfFire( 0, 0, 500, 0, 400, 50, 0.09f ));
 
+	// tripmine beam from 0,0 to 128,0: crossing and approaching are blocked, leaving and passing by are not
+	assert( AI_CrossesBeam( 64, -100, 64, 100, 0, 0, 128, 0 ));
+	assert( AI_CrossesBeam( 64, -100, 64, -10, 0, 0, 128, 0 ));
+	assert( !AI_CrossesBeam( 64, -10, 64, -100, 0, 0, 128, 0 ));
+	assert( !AI_CrossesBeam( 200, -100, 200, 100, 0, 0, 128, 0 ));
+	assert( !AI_CrossesBeam( 0, -100, 128, -100, 0, 0, 128, 0 ));
+
 	std::puts( "ai_utility_test: ok" );
 	return 0;
 }
