@@ -46,6 +46,7 @@ VOICES = {
 	"barniel": ("Barniel", "barniel"),
 	"kate": ("Kate", "kate"),
 	"keller": ("Keller", "keller"),
+	"gman": ("G-Man", "gman"),
 }
 # screams and noises are no speech
 NOT_SPEECH = re.compile(r"(die|death|pain|wound|breath|cough|scream|hurt|idle|sneez|sniff|heal|shoot|fire\d)", re.I)
@@ -94,7 +95,8 @@ def german_sources():
 def voice_clips(folder, german=False):
 	clips = []
 	for source in german_sources() if german else SOURCES:
-		clips += glob.glob(os.path.join(source, folder, "*.wav"))
+		# converted games have Ogg Vorbis
+		clips += glob.glob(os.path.join(source, folder, "*.wav")) + glob.glob(os.path.join(source, folder, "*.ogg"))
 	return clips
 
 
@@ -289,7 +291,9 @@ class Speaker:
 		result["likeness"] = round(float(numpy.dot(*embeds)), 2)
 		return result
 
-	def record(self, text, sample, target, lang, radio, exaggeration=0.5, cfg=0.5, seed=1, rate=22050, strength=0.5):
+	def record(self, text, sample, target, lang, radio, exaggeration=0.5, cfg=0.5, seed=1, rate=22050, strength=0.5, pitch=1.0):
+		"""writes "target" (.wav or .ogg); pitch below 1 makes a deeper, inhuman voice"""
+		final, target = target, os.path.splitext(target)[0] + ".wav"
 		"""writes the game sound, returns its length in seconds"""
 		import soundfile
 		import torch
@@ -306,13 +310,25 @@ class Speaker:
 		clean = clean_file(target) if radio else target
 		os.makedirs(os.path.dirname(clean), exist_ok=True)
 		subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", raw, "-af",
-			"silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-16:TP=-1.5", "-ac", "1", "-ar", str(rate),
+			"silenceremove=start_periods=1:start_threshold=-45dB," + pitch_filter(pitch, rate) + "loudnorm=I=-16:TP=-1.5",
+			"-ac", "1", "-ar", str(rate),
 			"-c:a", "pcm_s16le", clean], check=True)
 		os.remove(raw)
 		if radio:
 			radio_effect(clean, target, strength)
 		with wave.open(target) as w:
-			return round(w.getnframes() / w.getframerate(), 2)
+			seconds = round(w.getnframes() / w.getframerate(), 2)
+		if final.endswith(".ogg"):
+			subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", target, "-c:a", "libvorbis", "-q:a", "5", final], check=True)
+			os.remove(target)
+		return seconds
+
+
+def pitch_filter(pitch, rate):
+	"""ffmpeg filters for another pitch at the same speed"""
+	if pitch == 1.0:
+		return ""
+	return "aresample=%d,asetrate=%d,aresample=%d,atempo=%.3f," % (rate, int(rate * pitch), rate, 1.0 / pitch)
 
 
 def clean_file(target):
@@ -332,7 +348,7 @@ def radio_effect(source, target, strength=0.5):
 	band = signal.butter(4, [350 + 250 * strength, 3400 - 800 * strength], "bandpass", fs=rate, output="sos")
 
 	def noise(seconds, level):
-		return signal.sosfilt(band, random.standard_normal(int(seconds * rate))) * level
+		return signal.sosfilt(band, random.standard_normal(round(seconds * rate))) * level
 
 	def tone(hertz, seconds, level=0.22):
 		part = numpy.sin(2 * numpy.pi * hertz * numpy.arange(int(seconds * rate)) / rate) * level
@@ -360,7 +376,10 @@ def radio_effect(source, target, strength=0.5):
 	closing = [gap, tone(950, 0.06), tone(720, 0.08), burst(0.22, 0.35), numpy.zeros(int(0.05 * rate))]
 	sound = numpy.concatenate(opening + [voice] + closing)
 	os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
-	soundfile.write(target, numpy.clip(sound, -1.0, 1.0), rate, subtype="PCM_16")
+	if target.endswith(".ogg"):
+		soundfile.write(target, numpy.clip(sound, -1.0, 1.0), rate, format="OGG", subtype="VORBIS")
+	else:
+		soundfile.write(target, numpy.clip(sound, -1.0, 1.0), rate, subtype="PCM_16")
 
 
 def in_speech_environment():
@@ -390,8 +409,8 @@ def serve(args):
 				speaker = Speaker(args.device)
 			if request.get("radio_file"):
 				radio_effect(request["radio_file"], request["out"], request.get("strength", 0.5))
-				with wave.open(request["out"]) as w:
-					answer(status="done", out=request["out"], seconds=round(w.getnframes() / w.getframerate(), 2), device=speaker.device)
+				import soundfile
+				answer(status="done", out=request["out"], seconds=round(soundfile.info(request["out"]).duration, 2), device=speaker.device)
 				continue
 			if request.get("learn"):
 				answer(status="learning", device=speaker.device)
@@ -425,24 +444,26 @@ def speak(args):
 	samples = {}
 	for name in names:
 		for line in data["dialogues"][name]["lines"]:
-			samples.setdefault(line["speaker"], voice_for_language(voices.get(line["speaker"], "grunt"), args.lang))
+			# "voice@0.8": the voice at a lower pitch
+			voice, _, pitch = voices.get(line["speaker"], "grunt").partition("@")
+			samples.setdefault(line["speaker"], (voice_for_language(voice, args.lang), float(pitch or 1.0)))
 
 	speaker = Speaker(args.device)
 	print("speech model on " + speaker.device)
-	for who, voice in samples.items():
+	for who, (voice, pitch) in samples.items():
 		if not os.path.exists(profile_file(voice)):
 			speaker.learn(voice)
-		samples[who] = profile_file(voice)
+		samples[who] = (profile_file(voice), pitch)
 
 	out = os.path.join(args.out or os.path.splitext(args.file)[0] + "_sound")
 	for name in names:
 		for i, line in enumerate(data["dialogues"][name]["lines"]):
-			relative = "story/%s_%02d.wav" % (re.sub(r"[^a-z0-9_]", "_", name.lower()), i + 1)
+			relative = "story/%s_%02d.%s" % (re.sub(r"[^a-z0-9_]", "_", name.lower()), i + 1, args.format)
 			target = os.path.join(out, relative)
 			os.makedirs(os.path.dirname(target), exist_ok=True)
 			radio = data.get("speakers", {}).get(line["speaker"], {}).get("radio")
-			line["duration"] = speaker.record(line["text"], samples[line["speaker"]], target, args.lang, radio,
-				args.exaggeration, args.cfg, args.seed + i, args.rate, args.strength)
+			line["duration"] = speaker.record(line["text"], samples[line["speaker"]][0], target, args.lang, radio,
+				args.exaggeration, args.cfg, args.seed + i, args.rate, args.strength, samples[line["speaker"]][1])
 			line["sound"] = relative
 			print("%s (%.1f s): %s" % (relative, line["duration"], line["text"]))
 	save(args.file, data)
@@ -495,6 +516,7 @@ def main():
 	s.add_argument("--exaggeration", type=float, default=0.5, help="more: more excited")
 	s.add_argument("--cfg", type=float, default=0.5, help="less: slower, calmer")
 	s.add_argument("--seed", type=int, default=1, help="another number, another take")
+	s.add_argument("--format", default="ogg", choices=["ogg", "wav"])
 	s.add_argument("--rate", type=int, default=22050)
 	s.add_argument("--strength", type=float, default=0.5, help="of the radio distortion, 0 to 1")
 	s.add_argument("--out", help="folder for the sounds")

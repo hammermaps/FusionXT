@@ -79,6 +79,14 @@ public sealed class Backend : IDisposable
 		service = null;
 	}
 
+	public static System.Diagnostics.ProcessStartInfo Ffmpeg(string source, string target)
+	{
+		var info = new ProcessStartInfo("ffmpeg") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+		foreach (string argument in new[] { "-v", "error", "-y", "-i", source, target })
+			info.ArgumentList.Add(argument);
+		return info;
+	}
+
 	public static void Play(string file)
 	{
 		ProcessStartInfo info;
@@ -91,7 +99,12 @@ public sealed class Backend : IDisposable
 		}
 		else
 		{
-			info = new ProcessStartInfo(File.Exists("/usr/bin/pw-play") ? "pw-play" : "aplay");
+			info = new ProcessStartInfo(File.Exists("/usr/bin/pw-play") ? "pw-play" : "ffplay");
+			if (info.FileName == "ffplay")
+			{
+				info.ArgumentList.Add("-nodisp");
+				info.ArgumentList.Add("-autoexit");
+			}
 			info.ArgumentList.Add(file);
 		}
 		using var player = Process.Start(info);

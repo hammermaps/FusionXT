@@ -255,7 +255,7 @@ public sealed class MainWindow : Window
 		int number = 1;
 		string file;
 		do
-			file = Path.Combine(Output, $"{stem}_{number++:00}.wav");
+			file = Path.Combine(Output, $"{stem}_{number++:00}.ogg");
 		while (File.Exists(file));
 		var answer = await backend.Record(new JsonObject
 		{
@@ -347,11 +347,11 @@ public sealed class MainWindow : Window
 		}
 		try
 		{
-			string clean = Path.Combine(Path.GetDirectoryName(chosen.File)!, "clean", Path.GetFileName(chosen.File));
+			string clean = Path.Combine(Path.GetDirectoryName(chosen.File)!, "clean", Path.GetFileNameWithoutExtension(chosen.File) + ".wav");
 			if (!File.Exists(clean))
 			{
 				Directory.CreateDirectory(Path.GetDirectoryName(clean)!);
-				File.Copy(chosen.File, clean);
+				await Runtime.Run(Backend.Ffmpeg(chosen.File, clean), _ => { });
 			}
 			var answer = await backend.Record(new JsonObject { ["radio_file"] = clean, ["out"] = chosen.File, ["strength"] = distortion.Value },
 				state => status.Text = state);

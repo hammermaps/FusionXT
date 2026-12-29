@@ -66,6 +66,15 @@ its local server; if it asks for an API token, create one in LM Studio and enter
 it. Describe the scene and the speakers (`name=voice`, the first one is heard
 over the radio), change the text as you like and record all lines.
 
+## Monster test lines
+
+`maps/ai_test_dialogues.json` has two German lines for every monster, the
+dialogue `test_<monster>`. Creatures have no speech of their own: the file
+`*.voices.json` beside it gives each a voice, `name@0.6` at a lower pitch.
+`voice_dialogue.py speak <copy of the file> --install` records them (Ogg).
+In the game: `entity_create game_dialogue targetname t netname test_houndeye`,
+then `entity_fire t`.
+
 ## Without the window
 
 `scripts/voice_dialogue.py` does the work and has the commands `learn`, `write`
