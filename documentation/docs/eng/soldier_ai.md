@@ -61,7 +61,14 @@ sets it off, while it sees the enemy near the charge itself and no friend is
 within 320 units. If that soldier dies, the charge is gone after 5 seconds. The
 own side knows the
 tripmines and doesn't walk through their beams, also after loading. A soldier whose way leads through a
-beam stops before it and does not look for another way round yet.
+beam takes another way over the nodes.
+
+## Followers
+
+With `ai_hybrid` 1 everyone who follows the player (guards, scientists, allied
+soldiers) keeps out of the way: standing around, one which is closer than 80
+units, crowds another one or blocks a door or passage walks to a place of its
+own beside or behind the player.
 
 ## Choosing cover
 

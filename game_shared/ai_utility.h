@@ -287,3 +287,18 @@ inline bool AI_CrossesBeam( float ax, float ay, float bx, float by, float cx, fl
 	const float end = AI_DistanceToLine( cx, cy, dx, dy, bx, by );
 	return end < AI_TRAP_MARGIN && end < AI_DistanceToLine( cx, cy, dx, dy, ax, ay );
 }
+
+// followers around the player
+#define AI_FOLLOW_DISTANCE	112.0f	// of their places
+#define AI_FOLLOW_TOO_NEAR	80.0f	// to the player
+#define AI_FOLLOW_CROWDED	56.0f	// to another follower
+#define AI_FOLLOW_REACH		384.0f	// farther away they still catch up
+#define AI_NARROW		160.0f	// a door or passage which a follower shall not block
+#define AI_FOLLOW_PLACES	7
+
+// the angle of the place relative to the view of the player: behind, then to both sides
+inline float AI_FollowAngle( int place )
+{
+	static const float angles[AI_FOLLOW_PLACES] = { 180.0f, 135.0f, -135.0f, 90.0f, -90.0f, 160.0f, -160.0f };
+	return angles[place % AI_FOLLOW_PLACES];
+}

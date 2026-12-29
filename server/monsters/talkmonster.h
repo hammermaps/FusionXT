@@ -170,6 +170,7 @@ public:
 	void			StopFollowing( BOOL clearSchedule ) { StopFollowing( clearSchedule, true ); }
 	void			StopFollowing( BOOL clearSchedule, bool speak );
 	void			StartFollowing( CBaseEntity *pLeader, bool speak = true );
+	void AIFollow( void ) override;	// ai_hybrid: keeps out of the way of its leader
 	void			ApplyCustomSentences( void );
 
 	enum FOLLOW_RESULT { FOLLOW_REFUSED = 0, FOLLOW_BUSY, FOLLOW_NO_CHANGE, FOLLOW_STARTED, FOLLOW_STOPPED };

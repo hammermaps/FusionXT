@@ -222,6 +222,8 @@ public:
 	AIState			m_AI = {};
 	// new AI, see ai_hybrid.h
 	virtual bool HybridAICapable( void ) const { return false; }
+	// followers: not in the way of their leader
+	virtual void AIFollow( void ) {}
 	virtual float AIAmmo( void ) const { return 1.0f; }	// 0 - 1 of the magazine
 	virtual bool AICanRetreat( void ) const { return true; }
 	// throws or shoots a grenade at the place, if it has one and the way is clear

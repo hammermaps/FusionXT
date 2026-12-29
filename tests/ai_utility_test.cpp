@@ -121,6 +121,10 @@ int main()
 	assert( !AI_CrossesBeam( 200, -100, 200, 100, 0, 0, 128, 0 ));
 	assert( !AI_CrossesBeam( 0, -100, 128, -100, 0, 0, 128, 0 ));
 
+	// places of followers are behind and beside, never in front
+	for( int i = 0; i < 16; i++ )
+		assert( AI_FollowAngle( i ) >= 90.0f || AI_FollowAngle( i ) <= -90.0f );
+
 	std::puts( "ai_utility_test: ok" );
 	return 0;
 }

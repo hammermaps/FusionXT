@@ -517,6 +517,8 @@ static void AI_Decide( CBaseMonster *monster, float unseen )
 
 void AI_Think( CBaseMonster *monster )
 {
+	if( ai_hybrid.value != 0.0f )
+		monster->AIFollow();
 	if( !AI_Active( monster ))
 	{
 		AI_Forget( monster );
@@ -687,6 +689,66 @@ bool AI_FindCover( CBaseMonster *monster, const Vector &threat, const Vector &vi
 		monster->m_AI.coverTime = gpGlobals->time + AI_CLAIM_TIME;
 		if( ai_hybrid_debug.value != 0.0f )
 			ALERT( at_console, "ai %i: cover %.0f %.0f, score %.2f of %i\n", monster->entindex(), origin.x, origin.y, spots[i].first, count );
+		return true;
+	}
+	return false;
+}
+
+// narrow in any direction: a door or a passage
+static bool AI_Narrow( CBaseMonster *monster, const Vector &spot )
+{
+	const Vector middle = spot + Vector( 0, 0, 36 );
+	for( int i = 0; i < 4; i++ )
+	{
+		const float angle = i * 0.7853982f;
+		const Vector reach( cos( angle ) * AI_NARROW, sin( angle ) * AI_NARROW, 0.0f );
+		TraceResult first, second;
+		UTIL_TraceLine( middle, middle + reach, ignore_monsters, monster->edict(), &first );
+		UTIL_TraceLine( middle, middle - reach, ignore_monsters, monster->edict(), &second );
+		if( first.flFraction < 1.0f && second.flFraction < 1.0f && ( first.flFraction + second.flFraction ) < 1.0f )
+			return true;
+	}
+	return false;
+}
+
+static bool AI_Crowded( CBaseMonster *monster, const Vector &spot, float radius )
+{
+	CBaseEntity *list[8];
+	const int count = UTIL_MonstersInSphere( list, ARRAYSIZE( list ), spot, radius );
+	for( int i = 0; i < count; i++ )
+	{
+		if( list[i] != monster && !list[i]->IsPlayer() && list[i]->IsAlive( ))
+			return true;
+	}
+	return false;
+}
+
+bool AI_FollowPlace( CBaseMonster *monster, CBaseEntity *leader, Vector &place )
+{
+	const Vector origin = monster->GetAbsOrigin();
+	const Vector center = leader->GetAbsOrigin();
+	const float distance = ( origin - center ).Length2D();
+
+	if( distance > AI_FOLLOW_REACH )
+		return false;	// the follow schedules bring it here first
+	if( distance >= AI_FOLLOW_TOO_NEAR && !AI_Crowded( monster, origin, AI_FOLLOW_CROWDED ) && !AI_Narrow( monster, origin ))
+		return false;
+
+	const float view = leader->pev->v_angle.y * ( M_PI / 180.0f );
+	for( int i = 0; i < AI_FOLLOW_PLACES; i++ )
+	{
+		// each one starts at another place
+		const float angle = view + AI_FollowAngle( i + monster->entindex( )) * ( M_PI / 180.0f );
+		const Vector wanted = center + Vector( cos( angle ), sin( angle ), 0.0f ) * AI_FOLLOW_DISTANCE;
+		TraceResult tr;
+		UTIL_TraceHull( center, wanted, ignore_monsters, human_hull, monster->edict(), &tr );
+		if( tr.fStartSolid || ( tr.vecEndPos - center ).Length2D() < AI_FOLLOW_TOO_NEAR
+			|| AI_Crowded( monster, tr.vecEndPos, AI_FOLLOW_CROWDED ) || AI_Narrow( monster, tr.vecEndPos ))
+			continue;
+		// the player's origin is at its middle, monsters stand on theirs
+		place = tr.vecEndPos + Vector( 0, 0, leader->pev->mins.z );
+		if( ai_hybrid_debug.value != 0.0f )
+			ALERT( at_console, "ai %i: makes room, to %.0f %.0f\n", monster->entindex(), place.x, place.y );
 		return true;
 	}
 	return false;

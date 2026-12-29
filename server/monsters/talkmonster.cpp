@@ -25,6 +25,7 @@
 #include	"scripted_sequence.h"
 #include	"soundent.h"
 #include	"animation.h"
+#include "ai_hybrid.h"
 
 //=========================================================
 // Talking monster base class
@@ -1318,6 +1319,22 @@ int CTalkMonster :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker,
 	return CBaseMonster::TakeDamage(pevInflictor, pevAttacker, flDamage, bitsDamageType);
 }
 
+
+void CTalkMonster::AIFollow( void )
+{
+	// only while it stands around next to its leader
+	if( gpGlobals->time < m_AI.nextDecision || !IsFollowing() || !m_hTargetEnt->IsPlayer() || IsMoving()
+		|| m_hEnemy != NULL || m_pCine || ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT ))
+		return;
+	m_AI.nextDecision = gpGlobals->time + 1.0f;
+
+	Vector place;
+	if( !AI_FollowPlace( this, m_hTargetEnt, place ))
+		return;
+
+	m_vecLastPosition = place;
+	ChangeSchedule( slFollowNearestNode );
+}
 
 Schedule_t* CTalkMonster :: GetScheduleOfType ( int Type )
 {
