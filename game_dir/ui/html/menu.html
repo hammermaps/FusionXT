@@ -10,6 +10,7 @@
 		<button data-page="load">Laden</button>
 		<button data-page="multiplayer">Mehrspieler</button>
 		<button data-page="settings">Einstellungen</button>
+		<button id="modsbutton" data-page="mods" hidden>Mods</button>
 		<button id="quit">Beenden</button>
 	</nav>
 	<!-- a tile shows up if the game has its map; picture: stories/<map>.jpg -->
@@ -26,11 +27,15 @@
 
 <section id="load" class="page" hidden><nav></nav><main class="rows"></main></section>
 <section id="save" class="page" hidden><nav></nav><main class="rows"></main></section>
+<section id="mods" class="page" hidden><nav></nav><main class="rows"></main></section>
 <section id="settings" class="page" hidden><nav></nav><main class="rows"></main></section>
 <section id="multiplayer" class="page" hidden><nav></nav><main class="rows"></main>
 	<!-- the game draws the player model into this box -->
-	<button id="preview" hidden title="Ziehen oder links/rechts dreht die Figur"></button></section>
+	<button id="preview" hidden title="Ziehen oder links/rechts dreht die Figur"></button>
+	<!-- and the spray logo into this one -->
+	<div id="logo" hidden></div></section>
 
 <div id="dialog" hidden><div><p></p><div></div></div></div>
+<script src="lang.js"></script>
 <script src="menu.js"></script>
 </body></html>

@@ -1,11 +1,10 @@
 # HTML main menu (experimental)
 
 The main menu can be drawn from `ui/html/` in the game folder (`menu.html`,
-`menu.css`, `menu.js`): start page, new game, load and save, settings and
-multiplayer. Linux only so far. The menu texts of these pages are German.
+`menu.css`, `menu.js`, `lang.js`): start page, new game, load and save,
+settings, multiplayer and mods. Linux only so far.
 
-Not in the HTML pages yet: touch and gyroscope settings, spray logos and custom
-games. "Settings → Game" opens the usual menu for them.
+Only in the usual menu: touch controls and the gyroscope built into a device.
 
 ## Setup
 
@@ -17,6 +16,16 @@ games. "Settings → Game" opens the usual menu for them.
 
 Without the program or the page the usual menu appears. `ui_html 0` goes back
 to it at any time.
+
+## Language
+
+The pages are available in German and English. Choose under "Options → Game →
+Language", or set `ui_html_language` to `german`, `english` or `auto`. `auto`
+(default) is German if `ui_language` or the language of the system is German.
+
+The words of the page are written in German in `menu.html` and `menu.js`;
+`lang.js` gives the English ones. A new word needs an entry there. Names of
+keys and titles of saved games come from the game and follow `ui_language`.
 
 ## The page
 
@@ -41,10 +50,11 @@ names which servers and saved games give.
 | `servers <lan\|internet>`, `connect <address> <protocol>` | server browser |
 | `maps`, `host <map> <players> <mode>` | own server: 0 deathmatch, 1 teams, 2 cooperative |
 | `models` | player models |
+| `logos`, `logo <name> [<r> <g> <b>]`, `logopreview <x> <y> <width> <height>\|off` | spray logos, the chosen one and its picture on the page |
+| `mods`, `game <folder>` | the installed games, only where the launcher can switch them |
 | `preview <x> <y> <width> <height> <yaw>`, `preview off` | the game draws the player model into this box of the page |
 | `have <map> …` | which of these maps the game has |
 | `text <0\|1>` | text input for a field |
-| `menu_options`, `menu_multiplayer`, `menu_loadgame`, `menu_touch` | a page of the usual menu |
 
 The game calls `gameState()` in the page with what has changed, e.g.
 `{ ingame: true }` or `{ open: true }` when the menu comes back. Lists come as
@@ -52,6 +62,13 @@ The game calls `gameState()` in the page with what has changed, e.g.
 
 On "Multiplayer → Player" the figure is shown in 3D with its colors. Drag it
 with the mouse, or select it and press left or right, to turn it.
+
+"Multiplayer → Player" also holds the spray logo. Logos with a palette can take
+a color.
+
+"Mods" shows up only if the engine can restart with another game and more than
+one is installed. `primext_run` has this switched off
+(`DISABLE_MENU_CHANGEGAME` in `game_launcher/game.cpp`).
 
 ## Story tiles
 

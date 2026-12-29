@@ -11,7 +11,7 @@ function el(tag, props = {}, ...children) {
 	return node;
 }
 
-const game = { ingame: false, have: [], saves: [], keys: [], modes: [], models: [], maps: [], servers: new Map(), cvars: {} };
+const game = { ingame: false, have: [], saves: [], keys: [], modes: [], models: [], maps: [], logos: [], mods: [], servers: new Map(), cvars: {} };
 let page = "home";
 let tab = "";
 
@@ -20,9 +20,9 @@ let tab = "";
 let dialogClose = null;
 
 function dialog(text, buttons, closed) {
-	$("#dialog p").textContent = text;
+	$("#dialog p").textContent = t(text);
 	$("#dialog div div").replaceChildren(...buttons.map(([label, action]) => el("button", {
-		textContent: label,
+		textContent: t(label),
 		onclick: () => { closeDialog(); if (action) action(); },
 	})));
 	dialogClose = closed || null;
@@ -48,7 +48,7 @@ function difficulty(title, start, training) {
 	if (training)
 		buttons.push(["Training", () => send("hazard 2")]);
 	buttons.push(["Abbrechen", null]);
-	const run = () => dialog(title + "\nSchwierigkeit wählen", buttons);
+	const run = () => dialog(t(title) + "\n" + t("Schwierigkeit wählen"), buttons);
 	if (game.ingame)
 		dialog("Das laufende Spiel geht verloren.", [["Weiter", run], ["Abbrechen", null]]);
 	else
@@ -66,13 +66,13 @@ function set(name, v) {
 }
 
 function row(label, control) {
-	return el("div", { className: "row" }, el("label", { textContent: label }), el("div", { className: "control" }, control));
+	return el("div", { className: "row" }, el("label", { textContent: t(label) }), el("div", { className: "control" }, control));
 }
 
 // o: cvar, min, max, step, scale (shown = value * scale), unit
 function slider(label, o) {
 	const scale = o.scale || 1;
-	const show = v => o.zero && v === 0 ? o.zero : (Math.round(v * scale * 100) / 100) + (o.unit || "");
+	const show = v => o.zero && v === 0 ? t(o.zero) : (Math.round(v * scale * 100) / 100) + (o.unit || "");
 	const output = el("output", { textContent: show(number(o.cvar)) });
 	const input = el("input", { type: "range", min: o.min, max: o.max, step: o.step, value: number(o.cvar) });
 	input.oninput = () => { output.textContent = show(+input.value); set(o.cvar, +input.value); };
@@ -86,7 +86,7 @@ function slider(label, o) {
 
 function toggle(label, cvar, on = 1, read = () => number(cvar) !== 0, write = state => set(cvar, state ? on : 0)) {
 	const button = el("button", { className: "toggle" });
-	const show = state => { button.textContent = state ? "Ein" : "Aus"; button.classList.toggle("on", state); };
+	const show = state => { button.textContent = t(state ? "Ein" : "Aus"); button.classList.toggle("on", state); };
 	button.onclick = () => { const state = !button.classList.contains("on"); show(state); write(state); };
 	show(read());
 	return row(label, button);
@@ -95,7 +95,7 @@ function toggle(label, cvar, on = 1, read = () => number(cvar) !== 0, write = st
 // a list to choose from; CEF draws no popups without a window, so it is part of the page
 function drop(entries, current, choose) {
 	const chosen = entries.find(entry => entry[0] == current);
-	const button = el("button", { textContent: chosen ? chosen[1] : String(current) });
+	const button = el("button", { textContent: chosen ? t(chosen[1]) : t(String(current)) });
 	const list = el("ul", { hidden: true });
 	const box = el("div", { className: "drop" }, button, list);
 	button.onclick = () => {
@@ -106,8 +106,8 @@ function drop(entries, current, choose) {
 		closeDrops();
 		list.hidden = false;
 		list.replaceChildren(...entries.map(([v, text]) => el("li", {}, el("button", {
-			textContent: text,
-			onclick: () => { list.hidden = true; button.textContent = text; button.focus(); choose(v); },
+			textContent: t(text),
+			onclick: () => { list.hidden = true; button.textContent = t(text); button.focus(); choose(v); },
 		}))));
 		const at = entries.findIndex(entry => entry[0] == current);
 		list.children[Math.max(at, 0)]?.firstChild.focus();
@@ -128,9 +128,9 @@ function text(label, cvar, type = "text", limit = 31) {
 	return row(label, input);
 }
 
-const head = title => el("h2", { textContent: title });
-const action = (label, onclick) => el("button", { textContent: label, onclick });
-const empty = words => el("div", { className: "empty", textContent: words });
+const head = title => el("h2", { textContent: t(title) });
+const action = (label, onclick) => el("button", { textContent: t(label), onclick });
+const empty = words => el("div", { className: "empty", textContent: t(words) });
 
 // ------------------------------------------------------------------ settings
 
@@ -138,7 +138,8 @@ let oldMode = null;	// of the video mode, to go back to
 
 function keep(revert) {
 	let seconds = 10;
-	const ask = () => dialog("Anzeige so behalten?\nZurück in " + seconds + " Sekunden",
+	const question = () => t("Anzeige so behalten?\nZurück in {0} Sekunden", seconds);
+	const ask = () => dialog(question(),
 		[["Zurück", revert], ["Behalten", null]], revert);
 	ask();
 	const timer = setInterval(() => {
@@ -152,7 +153,7 @@ function keep(revert) {
 			revert();
 			return;
 		}
-		$("#dialog p").textContent = "Anzeige so behalten?\nZurück in " + seconds + " Sekunden";
+		$("#dialog p").textContent = question();
 	}, 1000);
 }
 
@@ -254,9 +255,9 @@ const settings = {
 			}
 			const bind = el("button", { textContent: [key.key, key.other].filter(Boolean).join(" / ") || "—" });
 			bind.style.flex = "1";
-			bind.onclick = () => { bind.textContent = "Taste drücken … (Esc bricht ab)"; send("grab " + key.action); };
+			bind.onclick = () => { bind.textContent = t("Taste drücken … (Esc bricht ab)"); send("grab " + key.action); };
 			const clear = action("✕", () => send("unbind " + key.action));
-			clear.title = "Belegung löschen";
+			clear.title = t("Belegung löschen");
 			const node = row(key.label, bind);
 			node.lastChild.append(clear);
 			node.dataset.action = key.action;
@@ -267,10 +268,21 @@ const settings = {
 	mouse: ["Maus und Gamepad", () => {
 		const sign = (label, cvar) => toggle(label, cvar, 1, () => number(cvar) < 0,
 			on => set(cvar, on ? -Math.abs(number(cvar) || 1) : Math.abs(number(cvar) || 1)));
-		const speed = (label, cvar) => {
-			const input = slider(label, { cvar, min: -1, max: 1, step: 0.05, scale: 100, unit: " %" });
-			return input;
+		const speed = (label, cvar) => slider(label, { cvar, min: -1, max: 1, step: 0.05, scale: 100, unit: " %" });
+		// the sign of the sensitivity turns the axis around
+		const axis = (label, cvar, max, step, unit) => {
+			const factor = () => number(cvar) < 0 ? -1 : 1;
+			const input = el("input", { type: "range", min: 0, max, step, value: Math.abs(number(cvar)) });
+			const output = el("output", { textContent: Math.round(input.value * 10) / 10 });
+			input.oninput = () => { output.textContent = input.value; set(cvar, factor() * input.value); };
+			const sensitivity = row(label, input);
+			sensitivity.lastChild.append(output);
+			return [sensitivity,
+				toggle(t(label) + " " + t("umkehren"), cvar, 1, () => number(cvar) < 0,
+					on => set(cvar, (on ? -1 : 1) * (Math.abs(number(cvar)) || unit)))];
 		};
+		const gyro = (label, cvar) => [...axis(label, cvar, 20, 0.1, 1),
+			slider(t(label) + ": " + t("Totzone"), { cvar: cvar + "_deadzone", min: 0, max: 10, step: 0.1 })];
 		return [
 			head("Maus"),
 			slider("Empfindlichkeit", { cvar: "sensitivity", min: 0.5, max: 20, step: 0.5 }),
@@ -286,8 +298,13 @@ const settings = {
 			toggle("Bildschirmtastatur", "osk_enable"),
 			speed("Seitwärts", "joy_side"),
 			speed("Vorwärts", "joy_forward"),
-			speed("Blick hoch und runter", "joy_pitch"),
-			speed("Blick links und rechts", "joy_yaw"),
+			...axis("Blick hoch und runter", "joy_pitch", 200, 5, 100),
+			...axis("Blick links und rechts", "joy_yaw", 200, 5, 100),
+			head("Gyroskop des Gamepads"),
+			toggle("Mit Bewegung zielen", "joy_gyro_enable"),
+			...gyro("Neigen", "joy_gyro_pitch"),
+			...gyro("Drehen", "joy_gyro_yaw"),
+			...gyro("Kippen", "joy_gyro_roll"),
 		];
 	}],
 	game: ["Spiel", () => [
@@ -299,9 +316,35 @@ const settings = {
 		head("Menü"),
 		row("Menü aus HTML", action("Zum alten Menü wechseln", () => dialog(
 			"Zum alten Menü wechseln?\nZurück mit \"ui_html 1\" in der Konsole.", [["Ja", () => set("ui_html", 0)], ["Nein", null]]))),
-		row("Touch und Gyroskop", action("Altes Einstellungsmenü", () => send("menu_options"))),
+		row("Sprache", drop([["auto", "Automatisch"], ["german", "Deutsch"], ["english", "English"]], value("ui_html_language"),
+			chosen => set("ui_html_language", chosen))),
 	]],
 };
+
+// GoldSrc colors of the spray logo
+const logoColors = [["255 180 24", "Orange"], ["225 180 24", "Gelb"], ["0 60 255", "Blau"], ["0 167 255", "Eisblau"],
+	["0 167 0", "Grün"], ["255 43 0", "Rot"], ["123 73 0", "Braun"], ["100 100 100", "Grau"], ["255 255 255", "Weiß"]];
+
+function logoRows() {
+	if (!game.logos.length)
+		return [];
+	const name = value("cl_logofile");
+	const logo = game.logos.find(logo => logo.name === name);
+	const apply = (file, color = "") => {
+		game.cvars.cl_logofile = file;
+		if (color)
+			game.cvars.cl_logocolor = color;
+		send(("logo " + file + " " + color).trim());
+		render();
+	};
+	const color = value("cl_logocolor");
+	return [
+		head("Sprühlogo"),
+		row("Bild", drop(game.logos.map(logo => [logo.name, logo.name]), name, file => apply(file))),
+		logo && logo.colorable ? row("Farbe", drop(logoColors, logoColors.some(c => c[0] === color) ? color : "Eigene",
+			chosen => apply(name, chosen))) : null,
+	].filter(Boolean);
+}
 
 const playerTab = () => [
 	head("Spieler"),
@@ -310,7 +353,8 @@ const playerTab = () => [
 	slider("Farbe oben", { cvar: "topcolor", min: 0, max: 255, step: 1, hue: true }),
 	slider("Farbe unten", { cvar: "bottomcolor", min: 0, max: 255, step: 1, hue: true }),
 	toggle("Detaillierte Figuren", "cl_himodels"),
-	head("Sprache"),
+	...logoRows(),
+	head("Sprechen"),
 	toggle("Sprachchat", "voice_modenable"),
 	slider("Mikrofon", { cvar: "voice_transmit_scale", min: 0.5, max: 2, step: 0.1 }),
 	slider("Andere Spieler", { cvar: "voice_scale", min: 0.5, max: 2, step: 0.1 }),
@@ -324,9 +368,10 @@ const wanted = {
 		+ "r_blast_feel r_blast_variant r_blast_flash r_blast_wave r_blast_fire r_blast_sparks r_blast_dust r_blast_ring "
 		+ "r_blast_chunks r_blast_water sv_blast_debris",
 	sound: "volume MP3Volume suitvolume cl_subtitles r_blast_ringing room_off dsp_coeff_table snd_mute_losefocus vibration_enable vibration_length",
-	mouse: "sensitivity m_pitch m_rawinput look_filter crosshair sv_aim lookspring lookstrafe joy_enable osk_enable joy_side joy_forward joy_pitch joy_yaw",
-	game: "cl_allowdownload cl_cmdrate cl_updaterate rate",
-	player: "name model topcolor bottomcolor cl_himodels voice_modenable voice_transmit_scale voice_scale",
+	mouse: "sensitivity m_pitch m_rawinput look_filter crosshair sv_aim lookspring lookstrafe joy_enable osk_enable joy_side joy_forward joy_pitch joy_yaw "
+		+ "joy_gyro_enable joy_gyro_pitch joy_gyro_yaw joy_gyro_roll joy_gyro_pitch_deadzone joy_gyro_yaw_deadzone joy_gyro_roll_deadzone",
+	game: "cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language",
+	player: "name model topcolor bottomcolor cl_himodels voice_modenable voice_transmit_scale voice_scale cl_logofile cl_logocolor",
 	host: "hostname maxplayers sv_password",
 	join: "password",
 };
@@ -344,7 +389,7 @@ function join(server) {
 	}
 	const input = el("input", { type: "password", maxLength: 16 });
 	input.oninput = () => set("password", input.value);
-	dialog("Kennwort für " + (server.name || server.address), [["Verbinden", go], ["Abbrechen", null]]);
+	dialog(t("Kennwort für {0}", server.name || server.address), [["Verbinden", go], ["Abbrechen", null]]);
 	$("#dialog p").append(input);
 	input.focus();
 }
@@ -398,6 +443,7 @@ const multiplayer = {
 
 let yaw = 180;
 let shownPreview = "off";
+let shownLogo = "off";
 
 // tells the game where to draw the model; it is drawn over the page, so not under a question
 function preview() {
@@ -405,6 +451,16 @@ function preview() {
 	const wanted = page === "multiplayer" && tab === "player";
 	box.hidden = !wanted;
 	$("#multiplayer").classList.toggle("figure", wanted);
+	const logo = $("#logo");
+	logo.hidden = !wanted || !game.logos.length;
+	let spot = "off";
+	if (!logo.hidden && $("#dialog").hidden) {
+		const r = logo.getBoundingClientRect();
+		spot = [r.x + 4, r.y + 4, r.width - 8, r.height - 8].map(Math.round).join(" ");
+	}
+	if (spot !== shownLogo)
+		send("logopreview " + spot);
+	shownLogo = spot;
 	let next = "off";
 	if (wanted && $("#dialog").hidden) {
 		const r = box.getBoundingClientRect();
@@ -443,7 +499,7 @@ function saveItem(save, saving) {
 	const picture = el("img", {});
 	if (save.picture)
 		picture.src = "../../save/" + save.name + ".bmp?" + Date.now();
-	const title = (save.type === "quick" ? "Schnellspeicher: " : save.type === "autosave" ? "Automatisch: " : "") + save.title;
+	const title = (save.type === "quick" ? t("Schnellspeicher") + ": " : save.type === "autosave" ? t("Automatisch") + ": " : "") + save.title;
 	const open = el("button", { className: "item" }, picture,
 		el("span", { className: "grow" }, el("span", { textContent: title }), el("small", { textContent: save.name })),
 		el("span", {}, el("span", { textContent: save.date }), el("small", { textContent: save.played })));
@@ -453,15 +509,25 @@ function saveItem(save, saving) {
 		else
 			send("load " + save.name);
 	};
-	const remove = action("✕", () => dialog("Spielstand \"" + save.name + "\" löschen?",
+	const remove = action("✕", () => dialog(t("Spielstand \"{0}\" löschen?", save.name),
 		[["Löschen", () => send("delete " + save.name)], ["Behalten", null]]));
-	remove.title = "Löschen";
+	remove.title = t("Löschen");
 	return el("div", { className: "line" }, open, remove);
 }
 
 // ------------------------------------------------------------------ pages
 
-const titles = { home: "", load: "Laden", save: "Speichern", settings: "Einstellungen", multiplayer: "Mehrspieler" };
+const titles = { home: "", load: "Laden", save: "Speichern", settings: "Einstellungen", multiplayer: "Mehrspieler", mods: "Mods" };
+
+function modItem(mod) {
+	const item = el("button", { className: "item" },
+		el("span", { className: "grow" }, el("span", { textContent: mod.title }), el("small", { textContent: mod.dir })),
+		el("span", { textContent: mod.active ? t("läuft") : mod.version }));
+	item.disabled = !!mod.active;
+	item.onclick = () => dialog(t("Zu \"{0}\" wechseln?\nDas laufende Spiel geht verloren.", mod.title),
+		[["Wechseln", () => send("game " + mod.dir)], ["Bleiben", null]]);
+	return item;
+}
 
 function sidebar(tabs) {
 	const nav = $("#" + page + " nav");
@@ -485,7 +551,10 @@ function render() {
 	const main = $("#" + page + " main");
 	const scroll = main.scrollTop;
 
-	if (page === "load" || page === "save") {
+	if (page === "mods") {
+		sidebar({});
+		main.replaceChildren(...game.mods.map(modItem));
+	} else if (page === "load" || page === "save") {
 		sidebar({});
 		const items = game.saves.map(save => saveItem(save, page === "save"));
 		if (page === "save")
@@ -515,8 +584,10 @@ function openTab(name) {
 		send("modes");
 	if (name === "keys")
 		send("keys");
-	if (name === "player")
+	if (name === "player") {
 		send("models");
+		send("logos");
+	}
 	if (name === "host")
 		send("maps");
 	if (name === "graphics")
@@ -539,7 +610,7 @@ function show(name) {
 	page = name;
 	for (const section of document.querySelectorAll(".page"))
 		section.hidden = section.id !== name;
-	$("#where").textContent = titles[name];
+	$("#where").textContent = t(titles[name]);
 	document.activeElement?.blur();
 
 	if (name === "load" || name === "save")
@@ -550,6 +621,26 @@ function show(name) {
 		openTab("join");
 	else
 		render();
+}
+
+// ------------------------------------------------------------------ language
+
+// the words of the page itself, German as written
+const fixed = [];
+for (const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); walk.nextNode();) {
+	const node = walk.currentNode;
+	if (node.data.trim() && node.parentNode.tagName !== "SCRIPT")
+		fixed.push([node, node.data]);
+}
+const previewTitle = $("#preview").title;
+
+function setLanguage(name) {
+	language = name;
+	document.documentElement.lang = name === "german" ? "de" : "en";
+	for (const [node, german] of fixed)
+		node.data = t(german.trim());
+	$("#preview").title = t(previewTitle);
+	$("#where").textContent = t(titles[page]);
 }
 
 // ------------------------------------------------------------------ the game
@@ -567,7 +658,11 @@ function gameState(state) {
 	}
 
 	let changed = false;
-	for (const name of ["have", "saves", "keys", "modes", "models", "maps"]) {
+	if ("language" in state) {
+		setLanguage(state.language);
+		changed = true;
+	}
+	for (const name of ["have", "saves", "keys", "modes", "models", "maps", "logos", "mods"]) {
 		if (name in state) {
 			game[name] = state.first ? state[name] : game[name].concat(state[name]);
 			changed = true;
@@ -590,6 +685,8 @@ function gameState(state) {
 	}
 	if ("grabbed" in state)
 		changed = true;
+	if ("mods" in state)
+		$("#modsbutton").hidden = game.mods.length < 2;
 	// lists which are still coming must not close an open list or take a text field away
 	if (changed && !document.querySelector(".drop ul:not([hidden])") && document.activeElement?.type !== "text" && document.activeElement?.type !== "password")
 		render();
@@ -600,7 +697,7 @@ for (const tile of document.querySelectorAll("[data-map]")) {
 	const picture = new Image();
 	picture.onload = () => tile.style.backgroundImage = "linear-gradient(#0000 35%,#000d),url(" + url + ")";
 	picture.src = url;
-	tile.onclick = () => difficulty(tile.firstChild.textContent, skill => send("play " + skill + " " + tile.dataset.map));
+	tile.onclick = () => difficulty(tile.firstChild.textContent.trim(), skill => send("play " + skill + " " + tile.dataset.map));
 }
 $("#resume").onclick = () => send("resume");
 $("#quit").onclick = () => dialog("Spiel beenden?", [["Beenden", () => send("quit")], ["Bleiben", null]]);
@@ -608,6 +705,7 @@ for (const button of document.querySelectorAll("[data-page]"))
 	button.onclick = () => show(button.dataset.page);
 // a new video mode
 addEventListener("resize", () => render());
+send("mods");
 send("have t0a0 " + [...document.querySelectorAll("[data-map]")].map(tile => tile.dataset.map).join(" "));
 
 // text fields need the text input of the game
