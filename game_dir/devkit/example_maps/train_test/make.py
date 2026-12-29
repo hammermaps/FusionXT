@@ -7,6 +7,7 @@ usage: make.py [output.map]
 
 In the game: entity_fire train   starts the wagon, again stops it.
              entity_fire gather  calls the team onto it and then starts it.
+             entity_fire liftgather  the same for the lift beside the track.
 """
 
 import sys
@@ -60,6 +61,13 @@ def main():
     zone = [box((-1192, -96, 16), (-808, 96, 112), "AAATRIGGER")]
     entities.append(entity("trigger_team_gather", zone, targetname="gather", target="train", timeout="20",
                            spawnflags="16", message="Waiting for the team"))
+    # a lift beside the track, up and down again with entity_fire lift
+    plate = [box((1100, 112, 0), (1292, 304, 16), MARK)]
+    entities.append(entity("func_train", plate, targetname="lift", target="low", speed="60", sounds="0"))
+    for name, after, z in (("low", "high", 8), ("high", "low", 136)):
+        entities.append(entity("path_corner", targetname=name, target=after, origin=vector((1196, 208, z)), spawnflags="1"))
+    zone = [box((1100, 112, 16), (1292, 304, 112), "AAATRIGGER")]
+    entities.append(entity("trigger_team_gather", zone, targetname="liftgather", target="lift", timeout="20", spawnflags="16"))
     stops = (-1000, -600, 0, 600, 1000)
     for i, x in enumerate(stops):
         keys = {"targetname": "stop%d" % (i + 1), "origin": vector((x, 0, 12))}
