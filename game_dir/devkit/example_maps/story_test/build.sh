@@ -12,3 +12,4 @@ for tool in "pxcsg -format pxwm" pxbsp pxvis pxrad; do
 done
 grep -q "LEAK in hull" "$MAPS/story_test.log" 2>/dev/null && echo "story_test has a leak"
 rm -f "$MAPS/story_test.build"
+cp "$ROOT/game_dir/maps/story_test_dialogues.json" "$MAPS/"

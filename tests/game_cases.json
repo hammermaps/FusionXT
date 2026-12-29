@@ -385,12 +385,11 @@
 		"name": "story_ride",
 		"map": "story_test",
 		"steps": [
-			"-|sleep 7|developer 1|god|noclip|setpos -1400 0 40|setang 0 0 0|sleep 1|team_order 0 0|sleep 3",
-			"-|+forward|sleep 2.2|-forward|sleep 4|+forward|sleep 2.2|-forward|sleep 16",
-			"-|+forward|sleep 0.42|-forward|sleep 12|entity_inspect alpha|entity_inspect wagon|sleep 1"
+			"-|sleep 7|developer 1|god|noclip|setpos 360 0 170|setang 0 0 0|sleep 1|entity_fire ride|sleep 42|entity_inspect alpha|entity_inspect eng|entity_inspect wagon|sleep 1"
 		],
 		"expect": [
-			"origin=[56][0-9]{2}\\.[0-9]+ -?[0-9]+\\.[0-9]+ 128\\.0"
+			"origin=664\\.00 0\\.00 128\\.00",
+			"origin=[56][0-9]{2}\\.[0-9]+ -?[0-9]+\\.[0-9]+ 128\\.0[0-9] "
 		]
 	}
 ]
