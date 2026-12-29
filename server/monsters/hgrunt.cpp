@@ -1166,6 +1166,95 @@ Schedule_t slGruntEstablishLineOfFire[] =
 	},
 };
 
+// the new AI does not know where a hidden enemy is
+Task_t tlGruntEstablishLineOfFireLKP[] = 
+{
+	{ TASK_SET_FAIL_SCHEDULE,	(float)SCHED_GRUNT_ELOF_FAIL	},
+	{ TASK_GET_PATH_TO_ENEMY_LKP,	(float)0					},
+	{ TASK_GRUNT_SPEAK_SENTENCE,(float)0						},
+	{ TASK_RUN_PATH,			(float)0						},
+	{ TASK_WAIT_FOR_MOVEMENT,	(float)0						},
+};
+
+Schedule_t slGruntEstablishLineOfFireLKP[] =
+{
+	{ 
+		tlGruntEstablishLineOfFireLKP,
+		ARRAYSIZE ( tlGruntEstablishLineOfFireLKP ),
+		bits_COND_NEW_ENEMY			|
+		bits_COND_ENEMY_DEAD		|
+		bits_COND_CAN_RANGE_ATTACK1	|
+		bits_COND_CAN_MELEE_ATTACK1	|
+		bits_COND_CAN_RANGE_ATTACK2	|
+		bits_COND_CAN_MELEE_ATTACK2	|
+		bits_COND_HEAR_SOUND,
+		
+		bits_SOUND_DANGER,
+		"GruntEstablishLineOfFireLKP"
+	},
+};
+
+//=========================================================
+// GruntSearch - go to where the enemy is presumed, then look around
+//=========================================================
+Task_t tlGruntSearch[] =
+{
+	{ TASK_SET_FAIL_SCHEDULE,		(float)SCHED_GRUNT_SEARCH_LOOK	},
+	{ TASK_GET_PATH_TO_ENEMY_LKP,	(float)0						},
+	{ TASK_RUN_PATH,				(float)0						},
+	{ TASK_WAIT_FOR_MOVEMENT,		(float)0						},
+	{ TASK_SET_SCHEDULE,			(float)SCHED_GRUNT_SEARCH_LOOK	},
+};
+
+Schedule_t slGruntSearch[] =
+{
+	{
+		tlGruntSearch,
+		ARRAYSIZE ( tlGruntSearch ),
+		bits_COND_NEW_ENEMY			|
+		bits_COND_SEE_ENEMY			|
+		bits_COND_ENEMY_DEAD		|
+		bits_COND_LIGHT_DAMAGE		|
+		bits_COND_HEAVY_DAMAGE		|
+		bits_COND_CAN_RANGE_ATTACK1	|
+		bits_COND_CAN_MELEE_ATTACK1	|
+		bits_COND_HEAR_SOUND,
+
+		bits_SOUND_DANGER | bits_SOUND_PLAYER,
+		"GruntSearch"
+	},
+};
+
+Task_t tlGruntSearchLook[] =
+{
+	{ TASK_STOP_MOVING,			(float)0		},
+	{ TASK_SET_ACTIVITY,		(float)ACT_IDLE	},
+	{ TASK_WAIT,				(float)0.7		},
+	{ TASK_TURN_LEFT,			(float)100		},
+	{ TASK_WAIT,				(float)1.0		},
+	{ TASK_TURN_RIGHT,			(float)200		},
+	{ TASK_WAIT,				(float)1.0		},
+};
+
+Schedule_t slGruntSearchLook[] =
+{
+	{
+		tlGruntSearchLook,
+		ARRAYSIZE ( tlGruntSearchLook ),
+		bits_COND_NEW_ENEMY			|
+		bits_COND_SEE_ENEMY			|
+		bits_COND_ENEMY_DEAD		|
+		bits_COND_LIGHT_DAMAGE		|
+		bits_COND_HEAVY_DAMAGE		|
+		bits_COND_CAN_RANGE_ATTACK1	|
+		bits_COND_CAN_MELEE_ATTACK1	|
+		bits_COND_HEAR_SOUND,
+
+		bits_SOUND_DANGER | bits_SOUND_PLAYER,
+		"GruntSearchLook"
+	},
+};
+
 //=========================================================
 // GruntFoundEnemy - grunt established sight with an enemy
 // that was hiding from the squad.
@@ -1694,6 +1783,9 @@ DEFINE_CUSTOM_SCHEDULES( CHGrunt )
 	slGruntRepel,
 	slGruntRepelAttack,
 	slGruntRepelLand,
+	slGruntEstablishLineOfFireLKP,
+	slGruntSearch,
+	slGruntSearchLook,
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CHGrunt, CTalkMonster );
@@ -1894,6 +1986,14 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 				if( HasConditions( bits_COND_CAN_RANGE_ATTACK1 ))
 					return GetScheduleOfType( SCHED_RANGE_ATTACK1 );
 				return GetScheduleOfType( SCHED_STANDOFF );
+			}
+
+// ai_hybrid: lost the enemy
+			if ( m_AI.action == AI_ACTION_SEARCH && !HasConditions( bits_COND_NEW_ENEMY | bits_COND_SEE_ENEMY | bits_COND_NO_AMMO_LOADED
+				| bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_CAN_RANGE_ATTACK1 | bits_COND_CAN_MELEE_ATTACK1 ))
+			{
+				const bool there = ( m_vecEnemyLKP - GetAbsOrigin( )).Length2D() < 128.0f;
+				return GetScheduleOfType( there ? SCHED_GRUNT_SEARCH_LOOK : SCHED_GRUNT_SEARCH );
 			}
 
 // new enemy
@@ -2102,7 +2202,13 @@ Schedule_t* CHGrunt :: GetScheduleOfType ( int Type )
 			return GetScheduleOfType ( SCHED_TAKE_COVER_FROM_ENEMY );
 		}
 		break;
+	case SCHED_GRUNT_SEARCH:
+		return &slGruntSearch[ 0 ];
+	case SCHED_GRUNT_SEARCH_LOOK:
+		return &slGruntSearchLook[ 0 ];
 	case SCHED_GRUNT_ESTABLISH_LINE_OF_FIRE:
+		if( AI_Active( this ) && HasConditions( bits_COND_ENEMY_OCCLUDED ))
+			return &slGruntEstablishLineOfFireLKP[ 0 ];
 		{
 			return &slGruntEstablishLineOfFire[ 0 ];
 		}

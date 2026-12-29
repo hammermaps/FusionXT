@@ -216,5 +216,15 @@
 			"-|developer 2|entity_inspect monster_human_grunt|sleep 1|developer 1|ai_stats|sleep 1"
 		],
 		"expect": ["ai=active action=0", "ai_stats: [0-9]+ steps"]
+	},
+	{
+		"name": "ai_search",
+		"map": "ai_test",
+		"steps": [
+			"-|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 4",
+			"-|noclip|notarget|setpos 0 1300 40|sleep 8",
+			"-|sleep 18|developer 1|entity_inspect monster_human_grunt|sleep 1"
+		],
+		"expect": ["ai [0-9]+: searches", "ai [0-9]+: gives up", "state=3 class"]
 	}
 ]

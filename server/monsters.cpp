@@ -157,6 +157,9 @@ BEGIN_DATADESC( CBaseMonster )
 	DEFINE_FIELD( m_spotActivity, FIELD_INTEGER ),
 	DEFINE_FIELD( m_AI.action, FIELD_INTEGER ),
 	DEFINE_FIELD( m_AI.nextDecision, FIELD_TIME ),
+	DEFINE_FIELD( m_AI.lastContact, FIELD_TIME ),
+	DEFINE_FIELD( m_AI.velocityX, FIELD_FLOAT ),
+	DEFINE_FIELD( m_AI.velocityY, FIELD_FLOAT ),
 END_DATADESC()
 
 int CBaseMonster::Restore( CRestore &restore )

@@ -103,6 +103,8 @@ enum
 	SCHED_GRUNT_WAIT_FACE_ENEMY,
 	SCHED_GRUNT_TAKECOVER_FAILED,// special schedule type that forces analysis of conditions and picks the best possible schedule to recover from this type of failure.
 	SCHED_GRUNT_ELOF_FAIL,
+	SCHED_GRUNT_SEARCH,		// ai_hybrid: run to where the enemy is presumed
+	SCHED_GRUNT_SEARCH_LOOK,
 
 	LAST_GRUNT_SCHEDULE
 };

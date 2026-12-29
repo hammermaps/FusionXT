@@ -13,12 +13,16 @@ class CBaseMonster;
 enum AIAction : int
 {
 	AI_ACTION_NONE = 0,	// the old behaviour
+	AI_ACTION_SEARCH,	// lost the enemy: go where it is presumed and look around
 };
 
 struct AIState
 {
 	int		action;		// AIAction
 	float		nextDecision;
+	float		lastContact;	// time the enemy was seen or heard, 0 = no enemy
+	float		velocityX;	// of the enemy at that time, to guess where it went
+	float		velocityY;
 	const char	*debugSchedule;	// last one reported by ai_hybrid_debug, not saved
 };
 
