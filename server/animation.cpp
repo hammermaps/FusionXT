@@ -35,6 +35,7 @@
 #endif
 
 #include "cbase.h"
+#include "pose_hitboxes.h"
 
 // Global engine <-> studio model rendering code interface
 float m_poseparameter[MAXSTUDIOPOSEPARAM]; // stub
@@ -112,6 +113,7 @@ int Server_GetBlendingInterface( int version, sv_blending_interface_t **ppinterf
 
 	// Copy in engine helper functions
 	memcpy( &IEngineStudio, pstudio, sizeof( IEngineStudio ));
+	*ppinterface = PoseHitboxes_Install( *ppinterface, &IEngineStudio, transform, bones );
 
 	// Success
 	return 1;

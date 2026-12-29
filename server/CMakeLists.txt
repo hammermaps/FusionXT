@@ -46,6 +46,7 @@ list(APPEND SVDLL_SOURCES
 	"ai_hybrid.cpp"
 	"ai_traps.cpp"
 	"follow_trail.cpp"
+	"pose_hitboxes.cpp"
 	"charger_type.cpp"
 	"entity_sounds.cpp"
 	"entity_template_rules.cpp"
@@ -81,6 +82,7 @@ list(APPEND SVDLL_SOURCES
 # shared source files
 list(APPEND SVDLL_SOURCES
 	"${CMAKE_SOURCE_DIR}/game_shared/bone_setup.cpp"
+	"${CMAKE_SOURCE_DIR}/game_shared/pose_borrow.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/common.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/config_file.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/map_config_set.cpp"
