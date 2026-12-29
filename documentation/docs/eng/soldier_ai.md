@@ -143,6 +143,13 @@ soldiers) keeps out of the way: standing around, one which is closer than 80
 units, crowds another one or blocks a door or passage walks to a place of its
 own beside or behind the player.
 
+**Trains and lifts.** While a follower and the player are on the same moving
+brush (`func_tracktrain`, `func_train`, `func_plat`), it does not walk: a route
+is made of places in the world, which stay behind. It rides along and follows
+again when the ride is over or the player gets off. The trail of the player is
+not recorded on the way. Part of `ai_follow_trail`. Test map:
+`devkit/example_maps/train_test/build.sh`, game case `ai_ride`.
+
 ## Choosing cover
 
 Without the new AI a soldier takes the first node which hides it. With it, up

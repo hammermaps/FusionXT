@@ -182,6 +182,8 @@ public:
 	void			DuckPose( bool moving );	// own animation or the legs of the player
 	bool			AICanDuck( void ) const override { return true; }
 	void			AIPosture( void ) override;
+	bool			IsRidingWithPlayer( void );
+	void			Move( float flInterval = 0.1 ) override;
 	void			WalkToSpot( const Vector &spot );
 	void			AIDuty( void ) override;
 	virtual bool		TeamSoldier( void ) const { return false; }	// joins the team by following

@@ -26,6 +26,7 @@
 #include	"soundent.h"
 #include	"animation.h"
 #include "ai_hybrid.h"
+#include "follow_trail.h"
 #include "ai_utility.h"
 
 extern cvar_t ai_hybrid_debug;
@@ -1382,6 +1383,49 @@ void CTalkMonster::AIDuty( void )
 		m_bJoined = true;
 }
 
+// The ground of a walking monster is not to be trusted on a train (the world is
+// reported after a step), so it is the ground of the player and whether this one
+// stands within it.
+bool CTalkMonster::IsRidingWithPlayer( void )
+{
+	if( m_pCine || !AI_Setting( AI_EXT_TRAIL ))
+		return false;
+
+	const Vector feet = GetAbsOrigin();
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBaseEntity *player = UTIL_PlayerByIndex( i );
+		if( !player || !FBitSet( player->pev->flags, FL_ONGROUND ))
+			continue;
+		CBaseEntity *ground = player->GetGroundEntity();
+		if( ground && IsMovingGround( ground )
+			&& feet.x > ground->pev->absmin.x && feet.x < ground->pev->absmax.x
+			&& feet.y > ground->pev->absmin.y && feet.y < ground->pev->absmax.y
+			&& feet.z > ground->pev->absmin.z - 8.0f && feet.z < ground->pev->absmax.z + 24.0f )
+		{
+			// the engine carries only what stands on it
+			pev->groundentity = ground->edict();
+			SetBits( pev->flags, FL_ONGROUND );
+			return true;
+		}
+	}
+	return false;
+}
+
+// a route is made of places in the world, which stay behind on a train or lift:
+// whoever rides with a player stands where it is
+void CTalkMonster::Move( float flInterval )
+{
+	if( IsRidingWithPlayer( ))
+	{
+		RouteClear();
+		MovementComplete();
+		m_IdealActivity = ACT_IDLE;
+		return;
+	}
+	CSquadMonster::Move( flInterval );
+}
+
 void CTalkMonster::WalkToSpot( const Vector &spot )
 {
 	m_vecLastPosition = spot;
@@ -1437,6 +1481,8 @@ Schedule_t *CTalkMonster::OrderSchedule( void )
 
 void CTalkMonster::AIFollow( void )
 {
+	if( IsRidingWithPlayer( ))
+		return;
 	if( m_pSchedule == slFollowTrail )
 		return;
 	if( m_bTrailDucked && !m_bCoverDucked && !m_bOrderDucked )

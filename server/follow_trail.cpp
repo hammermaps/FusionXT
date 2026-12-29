@@ -27,6 +27,15 @@ void AI_RecordTrail( CBasePlayer *player )
 		return;
 	}
 
+	// on a train or lift the places stay behind, it is no way to walk either
+	CBaseEntity *ground = FBitSet( player->pev->flags, FL_ONGROUND ) ? player->GetGroundEntity() : NULL;
+	if( ground != NULL && IsMovingGround( ground ) )
+	{
+		player->m_bTrailAir = false;
+		player->m_bTrailBroken = true;
+		return;
+	}
+
 	// flying, swimming and climbing is no way to walk
 	if( player->pev->movetype != MOVETYPE_WALK || player->pev->waterlevel > 1 )
 	{
