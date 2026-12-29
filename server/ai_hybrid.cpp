@@ -25,6 +25,8 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_follow_trail", "-1", FCVAR_SERVER },
 	{ "ai_follow_room", "-1", FCVAR_SERVER },
 	{ "ai_team_size", "-1", FCVAR_SERVER },
+	{ "ai_team_fail", "-1", FCVAR_SERVER },
+	{ "ai_team_medic", "-1", FCVAR_SERVER },
 };
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
@@ -561,7 +563,7 @@ void AI_Think( CBaseMonster *monster )
 {
 	if( AI_Setting( AI_EXT_TRAIL ) || AI_Setting( AI_EXT_ROOM ))
 		monster->AIFollow();
-	if( AI_Setting( AI_EXT_SOLDIERS ) && monster->IsAlive() && monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine )
+	if(( AI_Setting( AI_EXT_SOLDIERS ) || AI_Setting( AI_EXT_FAIL ) || AI_Setting( AI_EXT_MEDIC )) && monster->IsAlive() && monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine )
 		monster->AIDuty();
 	if( !AI_Active( monster ))
 	{

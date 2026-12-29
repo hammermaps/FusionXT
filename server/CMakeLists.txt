@@ -47,6 +47,7 @@ list(APPEND SVDLL_SOURCES
 	"ai_traps.cpp"
 	"follow_trail.cpp"
 	"pose_hitboxes.cpp"
+	"team.cpp"
 	"charger_type.cpp"
 	"entity_sounds.cpp"
 	"entity_template_rules.cpp"

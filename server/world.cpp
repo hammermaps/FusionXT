@@ -684,6 +684,8 @@ LINK_ENTITY_TO_CLASS( worldspawn, CWorld );
 extern DLL_GLOBAL BOOL		g_fGameOver;
 float g_flWeaponCheat; 
 
+static_assert( sizeof( CWorld::m_iAIKeys ) == AI_EXT_COUNT * sizeof( int ), "one key per AI extension" );
+
 BEGIN_DATADESC( CWorld )
 	DEFINE_FIELD( m_iAIAll, FIELD_INTEGER ),
 	DEFINE_ARRAY( m_iAIKeys, FIELD_INTEGER, AI_EXT_COUNT ),

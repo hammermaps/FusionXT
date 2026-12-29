@@ -22,6 +22,7 @@
 #include "studio.h"
 #include "visuals.h"
 #include "entity_templates.h"
+#include "ai_hybrid.h"
 
 constexpr float PISTOL_DISTANCE = 1024.0f;
 constexpr int CLIP_EAGLE = 7, CLIP_HANDGUN = 17;
@@ -328,6 +329,7 @@ public:
 	void RunTask( Task_t *pTask ) override;
 	void ScheduleChange( void ) override;
 	void SetAnswerQuestion( CTalkMonster *pSpeaker ) override;
+	void AIDuty( void ) override;
 	float NativeResource( void ) override { return Q_max( m_flMedicine, 0.0f ); }
 	void SpendNativeResource( float amount ) override { m_flMedicine -= amount; }
 	bool ReadyToHeal( void ) override;
@@ -370,6 +372,7 @@ private:
 	EHANDLE	m_hLeader;		// the player it follows, while it heals somebody else
 	bool	m_bHealing;		// in its schedule
 	bool	m_bSaidEmpty;
+	float	m_flNextTreatment;	// ai_team_medic
 };
 
 LINK_ENTITY_TO_CLASS( monster_human_medic_ally, CAllyMedic );
@@ -380,6 +383,7 @@ BEGIN_DATADESC( CAllyMedic )
 	DEFINE_FIELD( m_hLeader, FIELD_EHANDLE ),
 	DEFINE_FIELD( m_bHealing, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bSaidEmpty, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_flNextTreatment, FIELD_TIME ),
 END_DATADESC()
 
 static const sound_script_default_t SOUND_HEAL = { "MedicGrunt.Heal", CHAN_WEAPON, { "fgrunt/medic_give_shot.wav" } };
@@ -511,6 +515,7 @@ void CAllyMedic::StartHealing( CBaseEntity *pPatient )
 {
 	if( IsFollowing( ))
 		m_hLeader = m_hTargetEnt;
+	m_bVisiting = !IsFollowing() && pPatient->IsPlayer();
 	m_hTargetEnt = pPatient;
 	ClearConditions( bits_COND_CLIENT_PUSH );
 	ClearSchedule();
@@ -523,7 +528,9 @@ bool CAllyMedic::CanTreat( CBaseEntity *patient )
 
 Schedule_t *CAllyMedic::PeacefulSchedule( void )
 {
-	constexpr float NOTICES_WOUNDS = 128.0f, WOUNDED = 0.75f;
+	// ai_team_medic: every scratch, from further away
+	const bool team = AI_Setting( AI_EXT_MEDIC ) != 0;
+	const float NOTICES_WOUNDS = team ? 768.0f : 128.0f, WOUNDED = team ? 0.99f : 0.75f;
 	if( m_hTargetEnt == NULL || m_pCine || !CanTreat( m_hTargetEnt ))
 	{
 		if( m_hTargetEnt != NULL && !m_hTargetEnt->IsPlayer( ))
@@ -564,8 +571,9 @@ void CAllyMedic::EndHealing( void )
 
 	m_bHealing = false;
 	m_flNextHealing = gpGlobals->time + PAUSE;
-	if( m_hTargetEnt == NULL || !m_hTargetEnt->IsPlayer( ))
+	if( m_hTargetEnt == NULL || !m_hTargetEnt->IsPlayer() || m_bVisiting )
 	{
+		m_bVisiting = false;
 		m_hTargetEnt = m_hLeader != NULL && m_hLeader->IsAlive() ? (CBaseEntity *)m_hLeader : NULL;
 		if( m_movementGoal == MOVEGOAL_TARGETENT )
 			RouteClear();
@@ -573,6 +581,54 @@ void CAllyMedic::EndHealing( void )
 	m_hLeader = NULL;
 	if( IsAlive() && !HasGun( ))
 		ShowGun();
+}
+
+// ai_team_medic: never runs out, treats itself and whoever of the team is hurt
+void CAllyMedic::AIDuty( void )
+{
+	BaseClass::AIDuty();
+	if( !AI_Setting( AI_EXT_MEDIC ))
+		return;
+	m_flMedicine = GetSkillValue( "medic_ally_heal" );
+
+	if( gpGlobals->time < m_flNextTreatment )
+		return;
+	m_flNextTreatment = gpGlobals->time + 1.0f;
+	if( m_hEnemy != NULL && m_hEnemy->IsAlive( ))
+		return;
+
+	if( pev->health < pev->max_health )
+	{
+		TakeHealth( 10.0f, DMG_GENERIC );
+		EmitSoundScript( SOUND_HEAL.name );
+	}
+
+	if( !ReadyToHeal( ))
+		return;
+
+	CBaseEntity *patient = NULL;
+	float worst = 1.0f;
+	CBaseEntity *other = NULL;
+	while(( other = UTIL_FindEntityInSphere( other, GetAbsOrigin(), 768.0f )) != NULL )
+	{
+		if( other == this || !CanTreat( other ))
+			continue;
+		if( !other->IsPlayer( ))
+		{
+			CBaseMonster *monster = other->MyMonsterPointer();
+			CTalkMonster *talk = monster ? monster->MyTalkMonsterPointer() : NULL;
+			if( !talk || !talk->IsTeammate( ))
+				continue;
+		}
+		const float health = other->pev->health / other->pev->max_health;
+		if( health < worst && FVisible( other ))
+		{
+			patient = other;
+			worst = health;
+		}
+	}
+	if( patient )
+		StartHealing( patient );
 }
 
 void CAllyMedic::SetAnswerQuestion( CTalkMonster *pSpeaker )

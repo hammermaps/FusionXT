@@ -26,6 +26,7 @@
 #include	"soundent.h"
 #include	"animation.h"
 #include "ai_hybrid.h"
+#include "team.h"
 #include "pose_borrow.h"
 #include "player.h"
 
@@ -41,6 +42,9 @@ BEGIN_DATADESC( CTalkMonster )
 	DEFINE_FIELD( m_iTrailNext, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bTrailDucked, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bCoverDucked, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_iTeammate, FIELD_INTEGER ),
+	DEFINE_FIELD( m_bJoined, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bVisiting, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flStandView, FIELD_FLOAT ),
 	DEFINE_KEYFIELD( m_iFollowPolicy, FIELD_INTEGER, "followage_policy" ),
 	DEFINE_KEYFIELD( m_iFollowFailPolicy, FIELD_INTEGER, "followfailpolicy" ),
@@ -696,6 +700,9 @@ void CTalkMonster :: RunTask( Task_t *pTask )
 
 void CTalkMonster :: Killed( entvars_t *pevAttacker, int iGib )
 {
+	if( pev->deadflag == DEAD_NO && IsTeammate() && AI_Setting( AI_EXT_FAIL ))
+		Team_Failed( this );
+
 	// If a client killed me (unless I was already Barnacle'd), make everyone else mad/afraid of him
 	if ( (pevAttacker->flags & FL_CLIENT) && m_MonsterState != MONSTERSTATE_PRONE )
 	{
@@ -1349,6 +1356,12 @@ int CTalkMonster :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker,
 }
 
 
+void CTalkMonster::AIDuty( void )
+{
+	if( IsFollowing() && !m_bVisiting )
+		m_bJoined = true;
+}
+
 void CTalkMonster::WalkToSpot( const Vector &spot )
 {
 	m_vecLastPosition = spot;
@@ -1363,6 +1376,8 @@ void CTalkMonster::AIFollow( void )
 		Duck( false );	// as soon as there is room
 	if( FBitSet( pev->flags, FL_ONGROUND ))
 		pev->iuser1 &= ~CF_BORROW_JUMP;	// a jump cut off by another schedule
+	if( m_bVisiting )
+		return;
 	if( IsFollowing() && HopOffHead( ))
 		return;
 
@@ -1725,7 +1740,12 @@ CTalkMonster::FOLLOW_RESULT CTalkMonster :: ScriptedFollow( CBaseEntity *pPlayer
 
 void CTalkMonster::KeyValue( KeyValueData *pkvd )
 {
-	if (FStrEq(pkvd->szKeyName, "followage_policy"))
+	if (FStrEq(pkvd->szKeyName, "teammate"))
+	{
+		m_iTeammate = atoi( KeyNumber( pkvd )) ? 2 : 1;
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "followage_policy"))
 	{
 		m_iFollowPolicy = atoi( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;

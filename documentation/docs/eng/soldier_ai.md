@@ -21,6 +21,8 @@ decision to the map.
 | `ai_follow_trail` 0/1 | followers walk the way of the player |
 | `ai_follow_room` 0/1 | followers make room for the player |
 | `ai_team_size` n | how many may follow the player, 0 = as usual, 5 with `ai_extensions` |
+| `ai_team_fail` 0/1 | the mission fails if one of the team dies |
+| `ai_team_medic` 0/1 | the medic never runs out and heals everybody fully |
 
 ## Decisions
 
@@ -97,6 +99,19 @@ take on whoever threatens a scientist, and while they don't follow the player
 they stay near one. After a fight, scientists walk to whoever is hurt (players,
 guards, soldiers) and heal them. Civilians and clean suit scientists carry no
 needle.
+
+## Team
+
+The team are the allied soldiers of Opposing Force which have followed the
+player, and every friendly human with the key `teammate` 1 (`teammate` 0 takes
+one out).
+
+With `ai_team_fail` the death of a teammate ends the mission: the screen fades
+and the last save is loaded. A map with an entity named `game_teamdie` gets
+that fired instead. Single player only.
+
+With `ai_team_medic` the medic has unlimited medicine, heals itself, and after
+a fight goes to the player and teammates until they are at full health.
 
 ## Followers
 

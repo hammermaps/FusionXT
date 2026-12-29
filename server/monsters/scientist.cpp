@@ -20,6 +20,7 @@
 #include "game_features.h"
 #include "entity_sounds.h"
 
+#include "ai_hybrid.h"
 extern cvar_t ai_hybrid_debug;
 
 LINK_ENTITY_TO_CLASS( monster_scientist, CScientist );
@@ -1021,6 +1022,10 @@ void CScientist::Heal( void )
 // ai_hybrid: after a fight it walks to whoever is hurt worst and heals him
 void CScientist::AIDuty( void )
 {
+	CTalkMonster::AIDuty();
+	if( !AI_Setting( AI_EXT_SOLDIERS ))
+		return;
+
 	if( m_hPatient != NULL )
 	{
 		if( m_pSchedule == slHeal )
@@ -1031,6 +1036,7 @@ void CScientist::AIDuty( void )
 			m_hTargetEnt = m_hHealReturn;
 		m_hPatient = NULL;
 		m_hHealReturn = NULL;
+		m_bVisiting = false;
 		return;
 	}
 
@@ -1062,6 +1068,7 @@ void CScientist::AIDuty( void )
 	if( !patient )
 		return;
 
+	m_bVisiting = !IsFollowing() && patient->IsPlayer();
 	m_hHealReturn = m_hTargetEnt;
 	m_hPatient = patient;
 	m_hTargetEnt = patient;

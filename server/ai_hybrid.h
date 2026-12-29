@@ -45,6 +45,8 @@ enum AIExtension
 	AI_EXT_TRAIL,		// ai_follow_trail: followers walk the way of the player
 	AI_EXT_ROOM,		// ai_follow_room: followers make room for the player
 	AI_EXT_TEAM,		// ai_team_size: how many may follow, 0 = as usual
+	AI_EXT_FAIL,		// ai_team_fail: the mission fails if one of the team dies
+	AI_EXT_MEDIC,		// ai_team_medic: the medic never runs out and heals everybody fully
 	AI_EXT_COUNT
 };
 int AI_Setting( AIExtension extension );

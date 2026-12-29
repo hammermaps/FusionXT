@@ -21,6 +21,7 @@
 #include "entity_sounds.h"
 #include "entity_templates.h"
 
+#include "ai_hybrid.h"
 extern cvar_t ai_hybrid_debug;
 
 LINK_ENTITY_TO_CLASS( monster_barney, CBarney );
@@ -663,6 +664,9 @@ Schedule_t* CBarney :: GetScheduleOfType ( int Type )
 // ai_hybrid: takes on whoever threatens an unarmed one and stays with them
 void CBarney::AIDuty( void )
 {
+	CTalkMonster::AIDuty();
+	if( !AI_Setting( AI_EXT_SOLDIERS ))
+		return;
 	if( gpGlobals->time < m_dutyTime )
 		return;
 	m_dutyTime = gpGlobals->time + 0.5f;
