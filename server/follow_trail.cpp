@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "player.h"
 #include "ai_utility.h"
 #include "follow_trail.h"
+#include "ai_hybrid.h"
 
 static void AI_AddPoint( CBasePlayer *player, const Vector &spot, int flags )
 {
@@ -20,6 +21,13 @@ static void AI_AddPoint( CBasePlayer *player, const Vector &spot, int flags )
 
 void AI_RecordTrail( CBasePlayer *player )
 {
+	// only the hybrid AI walks trails
+	if( !AI_HybridOn( ))
+	{
+		player->m_bTrailBroken = true;
+		return;
+	}
+
 	// flying, swimming and climbing is no way to walk
 	if( player->pev->movetype != MOVETYPE_WALK || player->pev->waterlevel > 1 )
 	{
