@@ -23,6 +23,7 @@
 #include "visuals.h"
 #include "entity_templates.h"
 #include "ai_hybrid.h"
+#include "player.h"
 #include "pose_borrow.h"
 
 extern cvar_t ai_hybrid_debug;
@@ -333,7 +334,7 @@ public:
 	void ScheduleChange( void ) override;
 	void SetAnswerQuestion( CTalkMonster *pSpeaker ) override;
 	void AIDuty( void ) override;
-	int RevivesLeft( void ) const override { return Q_max( AI_Setting( AI_EXT_REVIVE ) - m_iRevives, 0 ); }
+	int RevivesLeft( void ) const override;
 	float NativeResource( void ) override { return Q_max( m_flMedicine, 0.0f ); }
 	void SpendNativeResource( float amount ) override { m_flMedicine -= amount; }
 	bool ReadyToHeal( void ) override;
@@ -379,6 +380,10 @@ private:
 	float	m_flNextTreatment;	// ai_team_medic
 	EHANDLE	m_hRevive;		// ai_team_revive: the fallen one it looks after
 	int	m_iRevives;		// how often it has done that
+	string_t	m_iszReviveMap;		// on this map, a new one starts anew
+	bool	m_bReviveWalking;	// the direct way was tried last
+	bool	ReviveDuty( void );
+	bool	SeesFallen( CBaseEntity *fallen );
 };
 
 LINK_ENTITY_TO_CLASS( monster_human_medic_ally, CAllyMedic );
@@ -392,6 +397,8 @@ BEGIN_DATADESC( CAllyMedic )
 	DEFINE_FIELD( m_flNextTreatment, FIELD_TIME ),
 	DEFINE_FIELD( m_hRevive, FIELD_EHANDLE ),
 	DEFINE_FIELD( m_iRevives, FIELD_INTEGER ),
+	DEFINE_FIELD( m_iszReviveMap, FIELD_STRING ),
+	DEFINE_FIELD( m_bReviveWalking, FIELD_BOOLEAN ),
 END_DATADESC()
 
 static const sound_script_default_t SOUND_HEAL = { "MedicGrunt.Heal", CHAN_WEAPON, { "fgrunt/medic_give_shot.wav" } };
@@ -614,50 +621,107 @@ void CAllyMedic::EndHealing( void )
 		ShowGun();
 }
 
-// ai_team_medic: never runs out, treats itself and whoever of the team is hurt
-void CAllyMedic::AIDuty( void )
+// not FVisible: whoever is down has "notarget", so no enemy sees him
+bool CAllyMedic::SeesFallen( CBaseEntity *fallen )
 {
-	BaseClass::AIDuty();
+	TraceResult tr;
+	UTIL_TraceLine( EyePosition(), fallen->GetAbsOrigin() + Vector( 0, 0, 12 ), ignore_monsters, ignore_glass, edict(), &tr );
+	return tr.flFraction == 1.0f;
+}
 
-	// a fallen teammate comes before everything else
-	if( m_hRevive != NULL )
+int CAllyMedic::RevivesLeft( void ) const
+{
+	const bool here = !FStringNull( m_iszReviveMap ) && FStrEq( STRING( m_iszReviveMap ), STRING( gpGlobals->mapname ));
+	return Q_max( AI_Setting( AI_EXT_REVIVE ) - ( here ? m_iRevives : 0 ), 0 );
+}
+
+// ai_team_revive: a fallen teammate comes before everything else. True while
+// the medic is busy with one.
+bool CAllyMedic::ReviveDuty( void )
+{
+	CBaseMonster *monster = m_hRevive != NULL ? m_hRevive->MyMonsterPointer() : NULL;
+	CTalkMonster *patient = monster ? monster->MyTalkMonsterPointer() : NULL;
+
+	if( patient && patient->IsDown( ))
 	{
 		if( m_pSchedule == slMedicRevive )
-			return;
+			return true;
+
+		// on the trail of the player until the fallen one is in sight
+		if( m_pSchedule == GetScheduleOfType( SCHED_TLK_FOLLOW_TRAIL ))
+		{
+			if(( patient->GetAbsOrigin() - GetAbsOrigin( )).Length() > 320.0f || !SeesFallen( patient ) || !Duck( false ))
+				return true;
+			m_hTargetEnt = patient;
+			m_bReviveWalking = false;
+			ChangeSchedule( slMedicRevive );
+			return true;
+		}
+
+		// no way there: go where the player went
+		CBaseEntity *player = UTIL_PlayerByIndex( 1 );
+		if( !m_bReviveWalking && player && AI_Setting( AI_EXT_TRAIL ) && !SeesFallen( patient ))
+		{
+			m_bReviveWalking = true;
+			m_hTargetEnt = player;
+			if( StartTrail( static_cast<CBasePlayer *>( player )))
+				return true;
+		}
+	}
+
+	if( m_hRevive != NULL )
+	{
+		// done or given up
 		m_hRevive = NULL;
 		m_hTargetEnt = m_hLeader != NULL && m_hLeader->IsAlive() ? (CBaseEntity *)m_hLeader : NULL;
 		m_hLeader = NULL;
 		if( !HasGun( ))
 			ShowGun();
 	}
-	if( RevivesLeft() > 0 )
+
+	if( RevivesLeft() <= 0 )
+		return false;
+
+	patient = NULL;
+	float best = 4096.0f;
+	CBaseEntity *other = NULL;
+	while(( other = UTIL_FindEntityInSphere( other, GetAbsOrigin(), 4096.0f )) != NULL )
 	{
-		CBaseEntity *fallen = NULL;
-		float best = 4096.0f;
-		CBaseEntity *other = NULL;
-		while(( other = UTIL_FindEntityInSphere( other, GetAbsOrigin(), 4096.0f )) != NULL )
+		CBaseMonster *near = other->MyMonsterPointer();
+		CTalkMonster *talk = near ? near->MyTalkMonsterPointer() : NULL;
+		const float distance = ( other->GetAbsOrigin() - GetAbsOrigin( )).Length();
+		if( talk && talk->IsDown() && distance < best )
 		{
-			CBaseMonster *monster = other->MyMonsterPointer();
-			CTalkMonster *talk = monster ? monster->MyTalkMonsterPointer() : NULL;
-			const float distance = ( other->GetAbsOrigin() - GetAbsOrigin( )).Length();
-			if( talk && talk->IsDown() && distance < best )
-			{
-				fallen = other;
-				best = distance;
-			}
-		}
-		if( fallen )
-		{
-			if( m_bHealing )
-				EndHealing();
-			if( IsFollowing( ))
-				m_hLeader = m_hTargetEnt;
-			m_hRevive = fallen;
-			m_hTargetEnt = fallen;
-			ChangeSchedule( slMedicRevive );
-			return;
+			patient = talk;
+			best = distance;
 		}
 	}
+	if( !patient )
+		return false;
+
+	// badly hurt and under fire it keeps its head down, as long as there is time
+	if( pev->health < pev->max_health * 0.4f && m_hEnemy != NULL && HasConditions( bits_COND_SEE_ENEMY )
+		&& patient->DownTimeLeft() > 20.0f )
+		return false;
+
+	if( m_bHealing )
+		EndHealing();
+	if( IsFollowing( ))
+		m_hLeader = m_hTargetEnt;
+	m_hRevive = patient;
+	m_hTargetEnt = patient;
+	m_bReviveWalking = false;
+	ChangeSchedule( slMedicRevive );
+	return true;
+}
+
+// ai_team_medic: never runs out, treats itself and whoever of the team is hurt
+void CAllyMedic::AIDuty( void )
+{
+	BaseClass::AIDuty();
+
+	if( ReviveDuty( ))
+		return;
 
 	if( !AI_Setting( AI_EXT_MEDIC ))
 		return;
@@ -775,6 +839,9 @@ void CAllyMedic::RunTask( Task_t *pTask )
 		if( patient && patient->IsDown( ) && TargetDistance() <= 100.0f )
 		{
 			patient->Revive();
+			if( !FStrEq( STRING( m_iszReviveMap ), STRING( gpGlobals->mapname )))
+				m_iRevives = 0;
+			m_iszReviveMap = gpGlobals->mapname;
 			m_iRevives++;
 			if( ai_hybrid_debug.value != 0.0f )
 				ALERT( at_console, "ai %i: revives %i\n", entindex(), patient->entindex( ));

@@ -120,7 +120,9 @@ with half his health. A model with `wounded` and `get_up` sequences (the
 engineer) uses them, the other soldiers borrow `get_up` from
 `models/hgrunt_torch.mdl`. He dies after all if he was blown apart, no medic of the
 team is left who still may revive, or nobody reaches him within 45 seconds.
-A grenade tears a fallen one apart as well. The medic himself never goes down.
+A grenade tears a fallen one apart as well. The medic himself never goes down. The number counts per map. If he finds no
+way to the fallen one he walks the trail of the player (`ai_follow_trail`), and
+badly hurt under fire he waits while there is time.
 
 ## Followers
 

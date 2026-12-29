@@ -192,6 +192,7 @@ public:
 
 	// ai_team_revive, talk_down.cpp
 	bool			IsDown( void ) const { return m_bDown; }
+	float			DownTimeLeft( void ) const { return m_flDownUntil - gpGlobals->time; }
 	bool			GoDown( float damage, int damageType );
 	void			Revive( void );
 	void			HitWhileDown( float damage, int damageType );
