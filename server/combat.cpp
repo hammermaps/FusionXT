@@ -34,6 +34,7 @@
 #include "monster_satchel.h"
 #include "game.h"
 #include "scripted_sequence.h"
+#include "fx_flags.h"
 
 extern DLL_GLOBAL Vector		g_vecAttackDir;
 extern DLL_GLOBAL int		g_iSkillLevel;
@@ -805,6 +806,7 @@ void CBaseMonster :: Killed( entvars_t *pevAttacker, int iGib )
 	}
 
 	Remember( bits_MEMORY_KILLED );
+	ClearBits( pev->iuser1, CF_FLASHLIGHT );
 
 	EntityTemplates_DropLoot( this, ShouldGibMonster( iGib ) != FALSE );
 

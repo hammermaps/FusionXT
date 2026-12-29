@@ -33,6 +33,10 @@ GNU General Public License for more details.
 #include "cl_env_dynlight.h"
 #include <unordered_map>
 #include "flashlight_flicker.h"
+#include "fx_flags.h"
+#include <algorithm>
+#include <unordered_set>
+#include <vector>
 
 /*
 ===============
@@ -226,6 +230,8 @@ void R_CheckChanges(void)
 	}
 }
 
+static void R_ChooseNpcLamps( void );
+
 /*
 ===============
 R_ClearScene
@@ -247,6 +253,7 @@ void R_ClearScene( void )
 	tr.sky_camera = nullptr;
 	tr.local_client_added = false;
 	tr.num_draw_entities = 0;
+	R_ChooseNpcLamps();
 	tr.cached_state.RemoveAll(); // invalidate cache
 	GET_ENTITY( 0 )->hCachedMatrix = GL_CacheState( g_vecZero, g_vecZero );
 
@@ -481,6 +488,90 @@ static void R_SetupPlayerFlashlight(cl_entity_t *ent)
 	flashlight->die = tr.time + 0.05f;
 }
 
+// Lamps of the soldiers (CF_FLASHLIGHT from the server). The client decides by
+// the baked light where the soldier stands, and only the nearest few are lit.
+struct npc_lamp_t
+{
+	float	nextSample = 0.0f;
+	float	lastSeen = 0.0f;
+	bool	dark = false;
+	int	changes = 0;		// samples in a row which say the opposite
+};
+static std::unordered_map<int, npc_lamp_t> g_npcLamps;
+static std::vector<std::pair<float, int>> g_npcLampsSeen;	// distance, entity
+static std::unordered_set<int> g_npcLampsLit;
+
+// by the lamps which were wanted in the last frame
+static void R_ChooseNpcLamps( void )
+{
+	std::sort( g_npcLampsSeen.begin(), g_npcLampsSeen.end( ));
+	g_npcLampsLit.clear();
+	const size_t limit = (size_t)Q_max( (int)r_npc_flashlights->value, 0 );
+	for( size_t i = 0; i < g_npcLampsSeen.size() && i < limit; i++ )
+		g_npcLampsLit.insert( g_npcLampsSeen[i].second );
+	g_npcLampsSeen.clear();
+}
+
+static void R_SetupNpcFlashlight( cl_entity_t *ent )
+{
+	npc_lamp_t &lamp = g_npcLamps[ent->index];
+	// a new map or a jump in time starts over
+	if( lamp.lastSeen > tr.time || tr.time - lamp.lastSeen > 2.0f )
+		lamp = npc_lamp_t();
+	const bool fresh = lamp.lastSeen == 0.0f;
+	lamp.lastSeen = tr.time;
+
+	const bool wasDark = lamp.dark;
+	if( tr.time >= lamp.nextSample || lamp.nextSample > tr.time + 1.0f )
+	{
+		lamp.nextSample = tr.time + 0.4f;
+		mstudiolight_t light = {};
+		R_LightForStudio( ent->origin + Vector( 0, 0, 40 ), &light, false );
+		R_FinishStudioLight( &light );
+		float level = 0.0f;
+		for( int i = 0; i < 3; i++ )
+			level += ( light.direct[i] + light.ambient[4][i] ) / 3.0f;
+
+		// on below the value, off well above it, and not at the first shadow
+		const bool dark = level < r_npc_flashlight_dark->value * ( lamp.dark ? 1.3f : 1.0f );
+		if( fresh )
+			lamp.dark = dark;
+		else if( dark == lamp.dark )
+			lamp.changes = 0;
+		else if( ++lamp.changes >= 2 )
+		{
+			lamp.dark = dark;
+			lamp.changes = 0;
+		}
+	}
+
+	// the click of the switch, as with the player; not for one seen the first time
+	if( !fresh && lamp.dark != wasDark )
+		gEngfuncs.pEventAPI->EV_PlaySound( ent->index, ent->origin, CHAN_ITEM, "items/flashlight1.wav", 1.0f, ATTN_NORM, 0, PITCH_NORM );
+
+	if( !lamp.dark )
+		return;
+	g_npcLampsSeen.emplace_back(( ent->origin - gEngfuncs.GetLocalPlayer()->origin ).Length(), ent->index );
+	if( !g_npcLampsLit.count( ent->index ))
+		return;
+
+	// downwards enough to show on the floor in a large room
+	const Vector angles( 10.0f, ent->angles.y, 0.0f );
+	Vector forward;
+	gEngfuncs.pfnAngleVectors( angles, forward, NULL, NULL );
+	const Vector origin = ent->origin + Vector( 0, 0, 48 ) + forward * 14.0f;
+
+	CDynLight *light = CL_AllocDlight( FLASHLIGHT_KEY - ent->index );
+	R_SetupLightParams( light, origin, angles, 550.0f, 42.0f, LIGHT_SPOT );
+	R_SetupLightTexture( light, tr.flashlightTexture );
+	light->flags = DLF_PARENTENTITY_NOSHADOW;
+	if( !CVAR_TO_BOOL( r_npc_flashlight_shadows ))
+		light->flags |= DLF_NOSHADOWS;
+	light->parentEntity = ent;
+	light->color = Vector( 2.2f, 2.13f, 2.0f );
+	light->die = tr.time + 0.05f;
+}
+
 static bool R_HandleLightEntity(cl_entity_t *ent)
 {
 	// not light entity
@@ -585,6 +676,9 @@ qboolean R_AddEntity( struct cl_entity_s *clent, int entityType )
 	if (clent->curstate.effects & EF_DIMLIGHT) {
 		R_SetupPlayerFlashlight(clent);
 	}
+
+	if( entityType != ET_PLAYER && FBitSet( clent->curstate.iuser1, CF_FLASHLIGHT ) && CVAR_TO_BOOL( r_npc_flashlights ))
+		R_SetupNpcFlashlight( clent );
 
 	if (clent->curstate.effects & EF_SCREENMOVIE)
 	{

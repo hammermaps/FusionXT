@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "soundent.h"
 #include "nodes.h"
 #include "ai_traps.h"
+#include "fx_flags.h"
 #include "ai_hybrid.h"
 #include "profiler.h"
 
@@ -31,6 +32,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_team_hud", "-1", FCVAR_SERVER },
 	{ "ai_team_orders", "-1", FCVAR_SERVER },
 	{ "ai_wounds", "-1", FCVAR_SERVER },
+	{ "ai_flashlights", "-1", FCVAR_SERVER },
 };
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
@@ -564,8 +566,21 @@ int AI_Setting( AIExtension extension )
 	return extension == AI_EXT_TEAM ? AI_TEAM_SIZE : extension == AI_EXT_REVIVE ? AI_REVIVES : 1;
 }
 
+// the soldiers of Half-Life and Opposing Force: the client draws the lamp
+static void AI_Flashlight( CBaseMonster *monster )
+{
+	const bool soldier = FClassnameIs( monster->pev, "monster_human_grunt" ) || FClassnameIs( monster->pev, "monster_human_grunt_ally" )
+		|| FClassnameIs( monster->pev, "monster_human_medic_ally" ) || FClassnameIs( monster->pev, "monster_human_torch_ally" );
+	if( !soldier )
+		return;
+	if( AI_Setting( AI_EXT_FLASHLIGHT ) && monster->IsAlive( ))
+		SetBits( monster->pev->iuser1, CF_FLASHLIGHT );
+	else ClearBits( monster->pev->iuser1, CF_FLASHLIGHT );
+}
+
 void AI_Think( CBaseMonster *monster )
 {
+	AI_Flashlight( monster );
 	if( AI_Setting( AI_EXT_TRAIL ) || AI_Setting( AI_EXT_ROOM ) || monster->Summoned( ))
 		monster->AIFollow();
 	if(( AI_Setting( AI_EXT_SOLDIERS ) || AI_Setting( AI_EXT_FAIL ) || AI_Setting( AI_EXT_MEDIC ) || AI_Setting( AI_EXT_REVIVE ))

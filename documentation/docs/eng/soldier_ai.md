@@ -18,6 +18,7 @@ decision to the map.
 | Key and cvar | Meaning |
 | --- | --- |
 | `ai_hybrid` 0/1 | how the soldiers fight: decisions, cover, squads, grenades, traps |
+| `ai_flashlights` 0/1 | soldiers light a lamp in the dark, see below |
 | `ai_follow_trail` 0/1 | followers walk the way of the player |
 | `ai_follow_room` 0/1 | followers make room for the player |
 | `ai_team_size` n | how many may follow the player, 0 = as usual, 5 with `ai_extensions` |
@@ -169,6 +170,24 @@ While a barnacle holds a member of the player's team (`ai_team_size` or
 For other victims and without the team everything stays as before. For a scene
 in which nothing may go wrong, `harmless 1` on `monster_barnacle` makes it hold
 its prey and never kill it.
+
+## Flashlights
+
+With `ai_flashlights 1` (worldspawn key or console, part of `ai_extensions 1`)
+`monster_human_grunt`, `monster_human_grunt_ally`, the medic and the engineer
+of Opposing Force carry a lamp. They switch it on by themselves where it is
+dark and off again in the light, with the click of the player's flashlight.
+It is only for the eye: the monsters do not see better with it and are not
+easier to see.
+
+The client decides by the baked light at the soldier, so it also works for the
+lights of a map, but not for dynamic ones. A dead soldier's lamp goes out.
+
+| Console | Default | Meaning |
+|---|---|---|
+| `r_npc_flashlights` | 4 | At most so many lamps, the nearest ones; 0 = none |
+| `r_npc_flashlight_dark` | 0.25 | Below this brightness the lamp goes on |
+| `r_npc_flashlight_shadows` | 1 | The lamps cast shadows |
 
 ## Choosing cover
 

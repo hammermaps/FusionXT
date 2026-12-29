@@ -8,6 +8,9 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 
 #pragma once
 
+// curstate.iuser1 of a soldier who carries a lamp (with the CF_BORROW bits of pose_borrow.h)
+#define CF_FLASHLIGHT	(1<<11)
+
 // message Inventory
 #define INVENTORY_SHOW_IN_HISTORY	BIT( 0 )
 
