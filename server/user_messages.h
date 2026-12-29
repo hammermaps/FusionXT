@@ -83,6 +83,7 @@ extern int gmsgHudHint;
 extern int gmsgMessageBox;
 extern int gmsgJournal;
 extern int gmsgObjective;
+extern int gmsgDialogue;
 extern int gmsgObjectHint;
 
 void LinkUserMessages();

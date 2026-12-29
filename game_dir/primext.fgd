@@ -10208,3 +10208,9 @@
 	marker(target_destination) : "Entity to point at"
 	spawnflags(flags) = [ 1 : "Repeatable" : 0  2 : "No sound" : 0 ]
 ]
+
+@PointClass base(Targetname, Target) = game_dialogue : "Speaks a dialogue of dialogues.json"
+[
+	netname(string) : "Name of the dialogue" : ""
+	spawnflags(flags) = [ 1 : "Repeatable" : 0 ]
+]

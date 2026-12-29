@@ -48,6 +48,7 @@
 #include "env_static.h"
 #include "entity_sounds.h"
 #include "ai_hybrid.h"
+#include "dialogues.h"
 
 extern CGraph WorldGraph;
 extern CSoundEnt *pSoundEnt;
@@ -711,6 +712,7 @@ void CWorld :: Precache( void )
 	SoundScripts_Load();
 	Visuals_Load();
 	Warpballs_Load();
+	Dialogues_Load();
 	EntityTemplates_Load();
 	ObjectHints_Load();
 	PlayerTemplates_Load();

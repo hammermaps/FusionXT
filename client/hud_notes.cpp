@@ -17,6 +17,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "hud_text.h"
 #include "inventory_hud.h"
 #include "objective_hud.h"
+#include "dialogue_hud.h"
 #include <algorithm>
 #include <cctype>
 #include <map>
@@ -397,6 +398,7 @@ void HudNotes_Init( void )
 	HOOK_MESSAGE( MessageBox );
 	HOOK_MESSAGE( Journal );
 	ObjectiveHud_Init();
+	DialogueHud_Init();
 	gEngfuncs.pfnAddCommand( "messagebox_close", CloseMessageBox );
 	InventoryHud_Init();
 }
@@ -411,6 +413,7 @@ void HudNotes_Reset( void )
 		g_pages.push_back({ &section, "", "", {}, 0 });
 	InventoryHud_Reset();
 	ObjectiveHud_Reset();
+	DialogueHud_Reset();
 }
 
 void HudNotes_VidInit( void )
@@ -424,6 +427,14 @@ void HudNotes_VidInit( void )
 	const char *language = gEngfuncs.pfnGetCvarString( "ui_language" );
 	if( language && *language )
 		files.push_back( std::string( "messages." ) + language + ".json" );
+	// the engine starts with the Cyrillic font, which has no umlauts or accents
+	const char *charset = gEngfuncs.pfnGetCvarString( "con_charset" );
+	static const char *const CYRILLIC[] = { "russian", "ukrainian", "bulgarian", "belarusian", "serbian" };
+	const bool cyrillic = language && std::any_of( std::begin( CYRILLIC ), std::end( CYRILLIC ),
+		[language]( const char *name ) { return !Q_stricmp( language, name ); });
+	if( charset && !Q_stricmp( charset, "cp1251" ) && !cyrillic )
+		gEngfuncs.Cvar_Set( "con_charset", "cp1252" );
+
 	for( const std::string &file : files )
 	{
 		if( HudText_ReadFile( file, text ))
