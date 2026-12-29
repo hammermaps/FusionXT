@@ -16,3 +16,6 @@ void TeamHud_Choose( bool choosing, int entity );	// entity 0: the whole team
 int TeamHud_Count( void );
 int TeamHud_Entity( int member );
 const char *TeamHud_Name( int member );
+// of one member: 0: cannot build turrets, 1: only on request, 2: also on its own
+int TeamHud_Turrets( int entity );
+bool TeamHud_TurretStands( int entity );

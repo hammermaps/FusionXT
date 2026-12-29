@@ -126,6 +126,41 @@ void Team_Order( CBasePlayer *player, int order, int only, const Vector &spot )
 		team.assign( 1, chosen );
 	}
 
+	if( order == ORDER_TURRET_AUTO )
+	{
+		// off if any of them may, otherwise on for all
+		bool any = false;
+		for( CTalkMonster *member : team )
+			any = any || ( member->HasTurrets() && member->AutoTurret( ));
+		for( CTalkMonster *member : team )
+			member->SetAutoTurret( !any );
+		ClientPrint( player->pev, HUD_PRINTCENTER, any ? "Auto turret off" : "Auto turret on" );
+		return;
+	}
+
+	if( order == ORDER_TURRET_REMOVE )
+	{
+		for( CTalkMonster *member : team )
+		{
+			if( member->DismantleTurret( ))
+				return;
+		}
+		ClientPrint( player->pev, HUD_PRINTCENTER, "No turret to take down" );
+		return;
+	}
+
+	// only one who can build takes this, and it is not a place to stand
+	if( order == ORDER_TURRET )
+	{
+		for( CTalkMonster *member : team )
+		{
+			if( member->BuildTurret( spot ))
+				return;
+		}
+		ClientPrint( player->pev, HUD_PRINTCENTER, "No engineer can build a turret now" );
+		return;
+	}
+
 	// beside each other, the first one on the spot itself
 	int place = 0;
 	for( CTalkMonster *member : team )

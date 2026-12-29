@@ -193,6 +193,14 @@ public:
 	// ai_team_orders, talk_orders.cpp
 	void			AIOrder( void ) override;
 	Schedule_t		*OrderSchedule( void ) override;
+	// the engineer of Opposing Force can, see item_scrap_pile
+	virtual bool		CanBuildTurret( void ) { return false; }
+	virtual bool		BuildTurret( const Vector &spot ) { return false; }
+	virtual bool		IsBuilding( void ) const { return false; }
+	virtual bool		HasTurrets( void ) const { return false; }
+	virtual bool		AutoTurret( void ) const { return false; }
+	virtual void		SetAutoTurret( bool on ) {}
+	virtual bool		DismantleTurret( void ) { return false; }
 	bool			IsWalkingToSpot( void ) const;
 	bool			m_bOrderDucked;
 	void			AIWounds( void ) override;

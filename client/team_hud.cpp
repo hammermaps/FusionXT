@@ -11,6 +11,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #define TEAM_FLAG_DOWN	1
 #define TEAM_FLAG_MEDIC	2
+#define TEAM_FLAG_ENGINEER	16
+#define TEAM_FLAG_AUTO		32
 
 static constexpr float DOWN_SECONDS = 45.0f;
 static constexpr float HIT_TIME = 0.8f;
@@ -22,6 +24,7 @@ struct member_t
 	int		health = 100;
 	int		flags = 0;
 	int		extra = 0;
+	std::vector<int> turrets;	// percent left of each
 	float		shown = 100.0f;	// the bar follows the health
 	float		hit = 0.0f;	// flashes after damage
 };
@@ -46,6 +49,9 @@ static int __MsgFunc_TeamStatus( const char *pszName, int iSize, void *pbuf )
 		member.health = READ_BYTE();
 		member.flags = READ_BYTE();
 		member.extra = READ_BYTE();
+		member.turrets.resize( READ_BYTE( ));
+		for( int &left : member.turrets )
+			left = READ_BYTE();
 		member.shown = (float)member.health;
 
 		if( i < (int)g_team.size() && g_team[i].name == member.name )
@@ -59,12 +65,21 @@ static int __MsgFunc_TeamStatus( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+// lines below the cards for turrets
+static int TurretLines( void )
+{
+	size_t lines = 0;
+	for( const member_t &member : g_team )
+		lines = Q_max( lines, member.turrets.size( ));
+	return (int)lines;
+}
+
 int TeamHud_Height( void )
 {
 	const bool visible = g_visible && cl_teamhud && cl_teamhud->value != 0.0f;
 	if( g_team.empty() || ( !visible && !g_choosing ))
 		return 0;
-	return HudText_LineHeight() * 3;
+	return HudText_LineHeight() * 3 + TurretLines() * ( HudText_LineHeight() * 3 / 2 );
 }
 
 void TeamHud_Choose( bool choosing, int entity )
@@ -81,6 +96,26 @@ int TeamHud_Count( void )
 int TeamHud_Entity( int member )
 {
 	return member >= 0 && member < (int)g_team.size() ? g_team[member].entity : 0;
+}
+
+int TeamHud_Turrets( int entity )
+{
+	for( const member_t &member : g_team )
+	{
+		if( member.entity == entity && ( member.flags & TEAM_FLAG_ENGINEER ))
+			return ( member.flags & TEAM_FLAG_AUTO ) ? 2 : 1;
+	}
+	return 0;
+}
+
+bool TeamHud_TurretStands( int entity )
+{
+	for( const member_t &member : g_team )
+	{
+		if( member.entity == entity && !member.turrets.empty( ))
+			return true;
+	}
+	return false;
 }
 
 const char *TeamHud_Name( int member )
@@ -159,6 +194,22 @@ void TeamHud_Draw( float timeDelta )
 		// parts of the bar
 		for( int i = 1; i < 10; i++ )
 			Fill( barX + barWidth * i / 10, barY, 1, barHeight, background, 200 );
+
+		// what the engineer has built, under the card
+		int lineY = y + height + 3;
+		for( int left : member.turrets )
+		{
+			const int lineSize = lineHeight + 4;
+			const std::string label = HudNotes_Text( "Turret" );
+			const hud_color_t turretColor = left < 25 ? red : healthy;
+			MenuBox( x, lineY, width, lineSize, 160, false, turretColor );
+			Text( x + pad, lineY + 2, label, white, 0.85f );
+			const int turretX = x + pad * 2 + HudText_Width( label );
+			const int turretWidth = x + width - pad - turretX;
+			Fill( turretX, lineY + lineSize / 2 - barHeight / 2, turretWidth, barHeight, white, 45 );
+			Fill( turretX, lineY + lineSize / 2 - barHeight / 2, turretWidth * left / 100, barHeight, turretColor, 255 );
+			lineY += lineSize + 3;
+		}
 		x += width + gap;
 	}
 }

@@ -13,10 +13,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "ai_hybrid.h"
 #include <string>
 #include <vector>
+#include "turret_timer.h"
 
 #define TEAM_SHOWN		6
 #define TEAM_FLAG_DOWN	1
 #define TEAM_FLAG_MEDIC	2
+#define TEAM_FLAG_ENGINEER	16	// has turrets to build
+#define TEAM_FLAG_AUTO		32	// and may do it on its own
 
 struct team_entry_t
 {
@@ -25,6 +28,7 @@ struct team_entry_t
 	int		health;	// percent
 	int		flags;
 	int		extra;	// down: seconds left, medic: revives left
+	std::vector<int> turrets;	// percent left of each
 };
 
 static const char *Team_RoleName( CTalkMonster *member )
@@ -96,6 +100,8 @@ void CBasePlayer::UpdateTeamStatus( void )
 		entry.health = bound( 0, entry.health, 100 );
 		entry.flags = FClassnameIs( member->pev, "monster_human_medic_ally" ) ? TEAM_FLAG_MEDIC : 0;
 		entry.flags |= ( member->m_iOrder & 3 ) << 2;
+		if( member->HasTurrets( ))
+			entry.flags |= TEAM_FLAG_ENGINEER | ( member->AutoTurret() ? TEAM_FLAG_AUTO : 0 );
 		entry.extra = Q_min( member->RevivesLeft(), 255 );
 		if( member->IsDown( ))
 		{
@@ -103,12 +109,19 @@ void CBasePlayer::UpdateTeamStatus( void )
 			entry.health = 0;
 			entry.extra = bound( 0, (int)member->DownTimeLeft(), 255 );
 		}
+		entry.turrets = TurretTimer_Left( member );
 		team.push_back( entry );
 	}
 
 	std::string state = visible ? "+" : "-";
 	for( const team_entry_t &entry : team )
-		state += std::to_string( entry.entity ) + entry.name + ':' + std::to_string( entry.health ) + ':' + std::to_string( entry.flags ) + ':' + std::to_string( entry.extra ) + ';';
+	{
+		state += std::to_string( entry.entity ) + entry.name + ':' + std::to_string( entry.health ) + ':' + std::to_string( entry.flags ) + ':' + std::to_string( entry.extra );
+		// in steps, the bar need not move with every call
+		for( int left : entry.turrets )
+			state += '|' + std::to_string( left / 2 );
+		state += ';';
+	}
 	if( state == m_sTeamSent )
 		return;
 	m_sTeamSent = state;
@@ -123,6 +136,9 @@ void CBasePlayer::UpdateTeamStatus( void )
 			WRITE_BYTE( entry.health );
 			WRITE_BYTE( entry.flags );
 			WRITE_BYTE( entry.extra );
+			WRITE_BYTE( entry.turrets.size( ));
+			for( int left : entry.turrets )
+				WRITE_BYTE( left );
 		}
 	MESSAGE_END();
 }

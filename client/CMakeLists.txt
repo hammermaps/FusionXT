@@ -31,6 +31,7 @@ list(APPEND CLDLL_SOURCES
 	"dialogue_hud.cpp"
 	"team_hud.cpp"
 	"team_orders_hud.cpp"
+	"turret_bars.cpp"
 	"wound_hud.cpp"
 	"hud_text.cpp"
 	"object_hints.cpp"

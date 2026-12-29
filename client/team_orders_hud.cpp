@@ -4,6 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 #include "hud_panel.h"
+#include <vector>
 #include "parsemsg.h"
 #include "keydefs.h"
 #include "const.h"
@@ -52,12 +53,40 @@ static int Chosen( void )
 	return -1;
 }
 
+// the entries of the wheel: those for turrets only in the menu of an engineer
+static std::vector<team_order_entry_t> g_wheel;
+
+static void FillWheel( void )
+{
+	g_wheel.clear();
+	const int turrets = TeamHud_Turrets( g_target );
+	for( const team_order_entry_t &entry : g_config.orders )
+	{
+		if(( entry.order == ORDER_TURRET || entry.order == ORDER_TURRET_AUTO ) && !turrets )
+			continue;
+		if( entry.order == ORDER_TURRET_REMOVE && !TeamHud_TurretStands( g_target ))
+			continue;
+		g_wheel.push_back( entry );
+	}
+}
+
+// the switch says how it stands
+static std::string Label( const team_order_entry_t &entry )
+{
+	std::string label = HudNotes_Text( entry.label );
+	if( entry.order == ORDER_TURRET_AUTO )
+		label += ": " + HudNotes_Text( TeamHud_Turrets( g_target ) == 2 ? "on" : "off" );
+	return label;
+}
+
 // 0: the whole team, 1 and up: a member
 static void Choose( int number )
 {
 	if( g_state == state_t::Closed || number < 0 || number > TeamHud_Count( ))
 		return;
 	g_target = number ? TeamHud_Entity( number - 1 ) : 0;
+	if( g_state == state_t::Wheel )
+		FillWheel();
 	TeamHud_Choose( true, g_target );
 }
 
@@ -146,6 +175,7 @@ static void Open( void )
 	// only a member counts as looked at
 	if( Chosen() < 0 )
 		g_target = 0;
+	FillWheel();
 	TeamHud_Choose( true, g_target );
 }
 
@@ -153,14 +183,14 @@ static void Release( void )
 {
 	if( g_state != state_t::Wheel )
 		return;
-	if( g_chosen < 0 || g_chosen >= (int)g_config.orders.size( ))
+	if( g_chosen < 0 || g_chosen >= (int)g_wheel.size( ))
 	{
 		Close();
 		return;
 	}
 
-	g_order = g_config.orders[g_chosen].order;
-	if( g_order == ORDER_MOVE || g_order == ORDER_COVER )
+	g_order = g_wheel[g_chosen].order;
+	if( g_order == ORDER_MOVE || g_order == ORDER_COVER || g_order == ORDER_TURRET )
 	{
 		g_state = state_t::Ghost;
 		g_valid = false;
@@ -249,7 +279,9 @@ void TeamOrders_Input( void )
 	if( length > 0.35f )
 	{
 		// the first entry is at the top, the others follow clockwise
-		const int count = (int)g_config.orders.size();
+		const int count = (int)g_wheel.size();
+		if( !count )
+			return;
 		float turn = atan2( g_cursorX, -g_cursorY ) / ( 2.0f * (float)M_PI );
 		if( turn < 0.0f )
 			turn += 1.0f;
@@ -273,7 +305,12 @@ void TeamOrders_AddEntities( void )
 	const cl_entity_t *soldier = gEngfuncs.GetEntityByIndex( g_target ? g_target : TeamHud_Entity( 0 ));
 	int index = 0;
 	model_t *model = nullptr;
-	if( !g_config.ghostModel.empty( ))
+	if( g_order == ORDER_TURRET )
+	{
+		soldier = nullptr;
+		model = gEngfuncs.CL_LoadModel( "models/sentry.mdl", &index );
+	}
+	else if( !g_config.ghostModel.empty( ))
 		model = gEngfuncs.CL_LoadModel( g_config.ghostModel.c_str(), &index );
 	else if( soldier && soldier->model && soldier->model->type == mod_studio )
 	{
@@ -370,12 +407,12 @@ void TeamOrders_Draw( float timeDelta )
 		return;
 	}
 
-	const int count = (int)g_config.orders.size();
+	const int count = (int)g_wheel.size();
 	const int radius = ScreenHeight / 5;
 	const int boxHeight = lineHeight * 9 / 4;
 	int boxWidth = lineHeight * 8;
-	for( const team_order_entry_t &entry : g_config.orders )
-		boxWidth = Q_max( boxWidth, HudText_Width( HudNotes_Text( entry.label )) + lineHeight * 2 );
+	for( const team_order_entry_t &entry : g_wheel )
+		boxWidth = Q_max( boxWidth, HudText_Width( Label( entry )) + lineHeight * 2 );
 
 	for( int i = 0; i < count; i++ )
 	{
@@ -383,7 +420,7 @@ void TeamOrders_Draw( float timeDelta )
 		const int x = cx + (int)( sin( angle ) * radius * 1.4f ) - boxWidth / 2;
 		const int y = cy - (int)( cos( angle ) * radius ) - boxHeight / 2;
 		const bool chosen = i == g_chosen;
-		const std::string label = HudNotes_Text( g_config.orders[i].label );
+		const std::string label = Label( g_wheel[i] );
 
 		MenuBox( x, y, boxWidth, boxHeight, chosen ? 215 : 170, chosen );
 		Text( x + ( boxWidth - HudText_Width( label )) / 2, y + ( boxHeight - lineHeight ) / 2, label, chosen ? accent : white, 1.0f );

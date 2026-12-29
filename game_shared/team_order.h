@@ -15,5 +15,8 @@ enum team_order_t
 	ORDER_WAIT,
 	ORDER_MOVE,
 	ORDER_COVER,
+	ORDER_TURRET,	// not a state: the engineer builds one there
+	ORDER_TURRET_AUTO,	// not a state: may the engineer set them up on his own, on/off
+	ORDER_TURRET_REMOVE,	// not a state: take it down again, the parts are kept
 	ORDER_COUNT,
 };

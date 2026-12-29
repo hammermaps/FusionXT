@@ -358,5 +358,15 @@
 			"-|developer 1|entity_inspect a|entity_inspect b|sleep 1"
 		],
 		"expect": ["origin=-?[0-9.]+ 200\\.00 0\\.0[0-9] angles", "health=50\\.0"]
+	},
+	{
+		"name": "team_turret",
+		"map": "train_test",
+		"steps": [
+			"-|sleep 6|developer 1|god|notarget|ai_team_orders 1|ai_team_hud 1|setpos -1150 120 110|setang 18 -14 0|entity_create item_scrap_pile origin \"-820 100 4\" parts 1|entity_create monster_human_torch_ally targetname eng origin \"-900 -200 4\" angles \"0 0 0\" turrets 1 turrettime 3 teammate 1|sleep 3",
+			"-|team_order 4 0 -600 80 4|sleep 18|entity_list monster_sentry|sleep 1",
+			"-|team_order 6 0|sleep 14|team_order 4 0 -500 -100 4|sleep 18|entity_list monster_sentry|sleep 1"
+		],
+		"expect": ["monster_sentry +name=\"\" target=\"\" pos=-600 80 0", "monster_sentry +name=\"\" target=\"\" pos=-500 -100 0"]
 	}
 ]

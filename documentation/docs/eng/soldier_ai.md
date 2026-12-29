@@ -189,6 +189,35 @@ lights of a map, but not for dynamic ones. A dead soldier's lamp goes out.
 | `r_npc_flashlight_dark` | 0.25 | Below this brightness the lamp goes on |
 | `r_npc_flashlight_shadows` | 1 | The lamps cast shadows |
 
+## Turrets of the engineer
+
+The engineer of Opposing Force (`monster_human_torch_ally`) builds sentry
+turrets from the parts of an `item_scrap_pile`: he fetches them, carries them
+to the place, welds, and the gun stands on the side of the player. It is off
+unless the engineer has the key `turrets`.
+
+| Key of the engineer | Default | Meaning |
+|---|---|---|
+| `turrets` | 0 | How many he may build in all (a dismantled one does not count) |
+| `turrettime` | 8 | Seconds of welding |
+| `turretlife` | 180 | Seconds until a turret blows itself up, 0 = stays |
+| `turretauto` | 1 | He sets one up on his own in a fight |
+
+Only one turret of an engineer stands at a time. What is left of its time
+shows as a bar over the gun and, with the team display, in a line under the
+engineer's card. The line goes when the turret is destroyed.
+
+A script asks for one by firing the pile: the nearest engineer who can builds
+it ahead of the pile.
+
+The player uses the [command wheel](#orders). With the engineer chosen (look
+at him, or the mouse wheel or a number) it also offers **Build a turret**,
+**Auto turret: on/off** and, while one stands, **Dismantle turret**, which
+takes the parts back to set it up somewhere else.
+
+`item_scrap_pile` has `parts` (turrets it is good for, default 1) and an own
+`model`. It needs `models/sentry.mdl` of Half-Life.
+
 ## Choosing cover
 
 Without the new AI a soldier takes the first node which hides it. With it, up
@@ -248,6 +277,9 @@ one). `team_orders.json` (optional) sets the entries, a sound and, with
 	"sound": "buttons/blip1.wav"
 }
 ```
+
+The orders for turrets have the names `turret`, `auto_turret` and
+`remove_turret`.
 
 A teammate who has arrived at the spot is shown as waiting. An order is a goal
 the teammate goes after by itself; fighting, healing and reviving come first.

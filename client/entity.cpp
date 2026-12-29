@@ -24,6 +24,7 @@
 #include "exportdef.h"
 #include "render_api/renderer_public.h"
 #include "events/egon_fire_event.h"
+#include "turret_bars.h"
 
 void Game_AddObjects( void );
 
@@ -61,6 +62,8 @@ int DLLEXPORT HUD_AddEntity(int type, struct cl_entity_s *ent, const char *model
 		// fix invisible grates on fallback renderer
 		ent->curstate.renderamt = 255;
 	}
+
+	TurretBars_Add( ent );
 
 	if( RendererAPI().UseCustomRenderer())
 	{

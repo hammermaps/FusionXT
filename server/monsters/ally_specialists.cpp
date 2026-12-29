@@ -25,6 +25,8 @@
 #include "ai_hybrid.h"
 #include "player.h"
 #include "pose_borrow.h"
+#include "scrap_pile.h"
+#include "turret_timer.h"
 
 extern cvar_t ai_hybrid_debug;
 
@@ -90,8 +92,22 @@ public:
 	void PrescheduleThink( void ) override;
 	void TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType ) override;
 	void Killed( entvars_t *pevAttacker, int iGib ) override;
+	void Precache( void ) override;
+	void KeyValue( KeyValueData *pkvd ) override;
+	void StartTask( Task_t *pTask ) override;
+	void RunTask( Task_t *pTask ) override;
+	void ScheduleChange( void ) override;
+	Schedule_t *OrderSchedule( void ) override;
+	bool CanBuildTurret( void ) override;
+	bool BuildTurret( const Vector &spot ) override;
+	bool IsBuilding( void ) const override;
+	bool HasTurrets( void ) const override { return m_iTurrets > 0; }
+	bool AutoTurret( void ) const override { return m_bAutoTurret; }
+	void SetAutoTurret( bool on ) override;
+	bool DismantleTurret( void ) override;
 
 	DECLARE_DATADESC();
+	CUSTOM_SCHEDULES;
 
 protected:
 	const char *DefaultModel( void ) override { return "models/hgrunt_torch.mdl"; }
@@ -115,6 +131,24 @@ private:
 	void UpdateFlame( void );
 	void PutOutFlame( void );
 	void ExplodeTank( void );
+	void PlayNamed( const char *name );
+	void PlaceTurret( void );
+	void ForgetJob( void );
+
+	int	m_iTurrets;		// key "turrets": how many it may build, 0: none
+	int	m_iBuilt;
+	float	m_flBuildTime = 8.0f;	// key "turrettime"
+	float	m_flTurretLife = 180.0f;	// key "turretlife", 0: stays
+	bool	m_bJob;
+	bool	m_bCarrying;		// has the parts
+	bool	m_bAutoTurret = true;	// key "turretauto", the player can switch it
+	bool	m_bOwnJob;		// not asked for
+	bool	m_bDismantle;		// the job takes m_hPile, the turret, down
+	bool	m_bWorking;		// the torch is out
+	int	m_iJobTries;
+	Vector	m_vecBuild;
+	EHANDLE	m_hPile;
+	float	m_flNextOwnJob;
 
 	EHANDLE	m_hFlame;	// don't save, is created again
 	bool	m_bFlame;
@@ -127,7 +161,342 @@ LINK_ENTITY_TO_CLASS( monster_human_torch_ally, CAllyTorch );
 BEGIN_DATADESC( CAllyTorch )
 	DEFINE_FIELD( m_bFlame, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bTankHit, FIELD_BOOLEAN ),
+	DEFINE_KEYFIELD( m_iTurrets, FIELD_INTEGER, "turrets" ),
+	DEFINE_KEYFIELD( m_flBuildTime, FIELD_FLOAT, "turrettime" ),
+	DEFINE_KEYFIELD( m_flTurretLife, FIELD_FLOAT, "turretlife" ),
+	DEFINE_KEYFIELD( m_bAutoTurret, FIELD_BOOLEAN, "turretauto" ),
+	DEFINE_FIELD( m_bOwnJob, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bDismantle, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_iBuilt, FIELD_INTEGER ),
+	DEFINE_FIELD( m_bJob, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bCarrying, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bWorking, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_iJobTries, FIELD_INTEGER ),
+	DEFINE_FIELD( m_vecBuild, FIELD_POSITION_VECTOR ),
+	DEFINE_FIELD( m_hPile, FIELD_EHANDLE ),
+	DEFINE_FIELD( m_flNextOwnJob, FIELD_TIME ),
 END_DATADESC()
+
+//=========================================================
+// turrets from the parts of an item_scrap_pile
+//=========================================================
+#define TURRET_CLASS		"monster_sentry"
+#define PILE_RANGE		1536.0f
+#define TURRET_AUTOACTIVATE	32	// SF_MONSTER_TURRET_AUTOACTIVATE
+
+enum
+{
+	TASK_TORCH_GO = LAST_GRUNT_TASK + 1,	// 0: to the parts, 1: to the place
+	TASK_TORCH_TAKE,
+	TASK_TORCH_SEQUENCE,			// 0: get the torch out, 1: put it away
+	TASK_TORCH_WELD,
+	TASK_TORCH_PLACE,
+};
+
+static Task_t tlTorchBuild[] =
+{
+	{ TASK_STOP_MOVING,		0.0f },
+	{ TASK_TORCH_GO,		0.0f },
+	{ TASK_WAIT_FOR_MOVEMENT,	0.0f },
+	{ TASK_TORCH_TAKE,		0.0f },
+	{ TASK_TORCH_GO,		1.0f },
+	{ TASK_WAIT_FOR_MOVEMENT,	0.0f },
+	{ TASK_TORCH_SEQUENCE,		0.0f },
+	{ TASK_TORCH_WELD,		0.0f },
+	{ TASK_TORCH_SEQUENCE,		1.0f },
+	{ TASK_TORCH_PLACE,		0.0f },
+};
+
+static Schedule_t slTorchBuild[] =
+{
+	{
+		tlTorchBuild,
+		ARRAYSIZE( tlTorchBuild ),
+		bits_COND_HEAVY_DAMAGE|bits_COND_HEAR_SOUND,
+		bits_SOUND_DANGER,
+		"TorchBuild"
+	},
+};
+
+DEFINE_CUSTOM_SCHEDULES( CAllyTorch )
+{
+	slTorchBuild,
+};
+
+IMPLEMENT_CUSTOM_SCHEDULES( CAllyTorch, CAllySpecialist );
+
+void CAllyTorch::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "turrets" ))
+	{
+		m_iTurrets = atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "turrettime" ))
+	{
+		m_flBuildTime = atof( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "turretlife" ))
+	{
+		m_flTurretLife = atof( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "turretauto" ))
+	{
+		m_bAutoTurret = atoi( pkvd->szValue ) != 0;
+		pkvd->fHandled = TRUE;
+	}
+	else BaseClass::KeyValue( pkvd );
+}
+
+void CAllyTorch::Precache( void )
+{
+	BaseClass::Precache();
+	if( m_iTurrets > 0 )
+		UTIL_PrecacheOther( TURRET_CLASS );
+}
+
+bool CAllyTorch::IsBuilding( void ) const
+{
+	return m_pSchedule == slTorchBuild;
+}
+
+bool CAllyTorch::CanBuildTurret( void )
+{
+	return !m_bJob && IsAlive() && !IsDown() && !m_pCine && m_iBuilt < m_iTurrets && TurretTimer_Left( this ).empty()
+		&& ( m_bCarrying || CScrapPile::Nearest( GetAbsOrigin(), PILE_RANGE ));
+}
+
+bool CAllyTorch::BuildTurret( const Vector &spot )
+{
+	if( !CanBuildTurret( ))
+		return false;
+
+	// down to the floor, and enough room for the gun
+	TraceResult tr;
+	UTIL_TraceLine( spot + Vector( 0, 0, 36 ), spot - Vector( 0, 0, 128 ), ignore_monsters, edict(), &tr );
+	if( tr.fStartSolid || tr.flFraction == 1.0f )
+		return false;
+	m_vecBuild = tr.vecEndPos;
+
+	CScrapPile *pile = CScrapPile::Nearest( GetAbsOrigin(), PILE_RANGE );
+	m_hPile = pile;
+	m_bJob = true;
+	m_bOwnJob = false;
+	m_bDismantle = false;
+	m_iJobTries = 0;
+	if( m_MonsterState == MONSTERSTATE_IDLE || m_MonsterState == MONSTERSTATE_ALERT )
+	{
+		RouteClear();
+		ClearSchedule();
+	}
+	ALERT( at_aiconsole, "engineer %i: builds a turret at %.0f %.0f %.0f\n", entindex(), m_vecBuild.x, m_vecBuild.y, m_vecBuild.z );
+	return true;
+}
+
+void CAllyTorch::SetAutoTurret( bool on )
+{
+	m_bAutoTurret = on;
+	// what it has started on its own is dropped as well
+	if( !on && m_bJob && m_bOwnJob )
+	{
+		ForgetJob();
+		if( IsBuilding( ))
+			ClearSchedule();
+	}
+}
+
+bool CAllyTorch::DismantleTurret( void )
+{
+	CBaseEntity *turret = TurretTimer_Find( this );
+	if( m_bJob || !turret || !IsAlive() || IsDown() || m_pCine )
+		return false;
+	m_vecBuild = turret->GetAbsOrigin();
+	m_hPile = NULL;
+	m_bJob = m_bDismantle = true;
+	m_bOwnJob = false;
+	m_iJobTries = 0;
+	if( m_MonsterState == MONSTERSTATE_IDLE || m_MonsterState == MONSTERSTATE_ALERT )
+	{
+		RouteClear();
+		ClearSchedule();
+	}
+	return true;
+}
+
+void CAllyTorch::ForgetJob( void )
+{
+	m_bJob = false;
+	m_flNextOwnJob = gpGlobals->time + 45.0f;
+}
+
+Schedule_t *CAllyTorch::OrderSchedule( void )
+{
+	// now and then on its own: in a fight, with parts near, a bit towards the enemy
+	if( !m_bJob && m_MonsterState == MONSTERSTATE_COMBAT && m_hEnemy != NULL && gpGlobals->time > m_flNextOwnJob && m_bAutoTurret && m_iTurrets > 0 )
+	{
+		Vector toEnemy = m_hEnemy->GetAbsOrigin() - GetAbsOrigin();
+		toEnemy.z = 0.0f;
+		m_flNextOwnJob = gpGlobals->time + 10.0f;
+		if( toEnemy.Length() > 200.0f && BuildTurret( GetAbsOrigin() + toEnemy.Normalize() * 64.0f ))
+			m_bOwnJob = true;
+	}
+
+	if( m_bJob && !IsDown() && !m_pCine && !HasConditions( bits_COND_HEAVY_DAMAGE ))
+	{
+		if( ++m_iJobTries <= 4 )
+			return slTorchBuild;
+		ForgetJob();
+	}
+	return BaseClass::OrderSchedule();
+}
+
+void CAllyTorch::ScheduleChange( void )
+{
+	if( m_pSchedule == slTorchBuild && !HasConditions( bits_COND_TASK_FAILED ) && m_iJobTries > 0 )
+		--m_iJobTries;	// a hit or a danger broke it off: only failures count
+	// broken off with the torch in the hand
+	if( m_bWorking )
+	{
+		m_bWorking = false;
+		PutOutFlame();
+		pev->body = m_iPistol != PISTOL_NONE ? BODY_EAGLE : BODY_TORCH;
+	}
+	BaseClass::ScheduleChange();
+}
+
+void CAllyTorch::PlayNamed( const char *name )
+{
+	const int sequence = LookupSequence( name );
+	if( sequence < 0 )
+		return;
+	// nothing else may choose an animation meanwhile
+	m_Activity = m_IdealActivity = ACT_SPECIAL_ATTACK1;
+	pev->sequence = sequence;
+	pev->frame = 0;
+	ResetSequenceInfo();
+}
+
+void CAllyTorch::StartTask( Task_t *pTask )
+{
+	switch( pTask->iTask )
+	{
+	case TASK_TORCH_GO:
+	{
+		const bool toPile = pTask->flData == 0.0f;
+		if( toPile && ( m_bCarrying || m_hPile == NULL ))
+		{
+			TaskComplete();
+			break;
+		}
+		Vector goal = toPile ? m_hPile->GetAbsOrigin() : m_vecBuild;
+		Vector back = GetAbsOrigin() - goal;
+		back.z = 0.0f;
+		if( back.Length() <= 56.0f )
+		{
+			TaskComplete();
+			break;
+		}
+		// beside it, not on it
+		goal = goal + back.Normalize() * 40.0f;
+		if( MoveToLocation( ACT_RUN, 2.0f, goal ))
+			TaskComplete();
+		else TaskFail();
+		break;
+	}
+	case TASK_TORCH_TAKE:
+	{
+		if( !m_bCarrying && !m_bDismantle )
+		{
+			CScrapPile *pile = static_cast<CScrapPile *>( (CBaseEntity *)m_hPile );
+			if( !pile || ( pile->GetAbsOrigin() - GetAbsOrigin( )).Length2D() > 96.0f || !pile->TakePart( ))
+			{
+				ForgetJob();
+				TaskFail();
+				break;
+			}
+			m_bCarrying = true;
+		}
+		TaskComplete();
+		break;
+	}
+	case TASK_TORCH_SEQUENCE:
+		m_bWorking = true;
+		MakeIdealYaw( m_vecBuild );
+		SetYawSpeed();
+		if( pTask->flData == 0.0f )
+			PlayNamed( m_iPistol != PISTOL_NONE ? "pull_torch_wgun" : "pull_torch_nogun" );
+		else PlayNamed( "store_torch" );
+		break;
+	case TASK_TORCH_WELD:
+		PlayNamed( m_iPistol != PISTOL_NONE ? "cut_door_wgun" : "cut_door_nogun" );
+		// taking down is quicker than building
+		m_flWaitFinished = gpGlobals->time + m_flBuildTime * ( m_bDismantle ? 0.5f : 1.0f );
+		break;
+	case TASK_TORCH_PLACE:
+		PlaceTurret();
+		TaskComplete();
+		break;
+	default:
+		BaseClass::StartTask( pTask );
+		break;
+	}
+}
+
+void CAllyTorch::RunTask( Task_t *pTask )
+{
+	switch( pTask->iTask )
+	{
+	case TASK_TORCH_SEQUENCE:
+		MakeIdealYaw( m_vecBuild );
+		ChangeYaw( pev->yaw_speed );
+		if( m_fSequenceFinished )
+			TaskComplete();
+		break;
+	case TASK_TORCH_WELD:
+		if( gpGlobals->time >= m_flWaitFinished )
+			TaskComplete();
+		break;
+	default:
+		BaseClass::RunTask( pTask );
+		break;
+	}
+}
+
+void CAllyTorch::PlaceTurret( void )
+{
+	m_bWorking = false;
+	PutOutFlame();
+	if( m_bDismantle )
+	{
+		// gone meanwhile: nothing to take along
+		if( CBaseEntity *turret = TurretTimer_Find( this ))
+		{
+			UTIL_Remove( turret );
+			m_bCarrying = true;
+			m_iBuilt--;
+		}
+		ForgetJob();
+		m_bDismantle = false;
+		return;
+	}
+	m_bCarrying = false;
+	m_iBuilt++;
+	ForgetJob();
+
+	CBaseEntity *entity = CreateEntityByName( TURRET_CLASS );
+	CBaseMonster *turret = entity ? entity->MyMonsterPointer() : NULL;
+	if( !turret )
+		return;
+	turret->SetAbsOrigin( m_vecBuild );
+	turret->SetAbsAngles( Vector( 0, GetAbsAngles().y, 0 ));
+	SetBits( turret->pev->spawnflags, TURRET_AUTOACTIVATE );
+	turret->m_iClass = CLASS_PLAYER_ALLY;
+	EntityTemplates_Inherit( turret, this );
+	DispatchSpawn( turret->edict( ));
+	TurretTimer_Start( turret, m_flTurretLife, this );
+}
 
 static const visual_default_t VISUAL_FLAME = visual_default_t( "TorchGrunt.Beam" ).Model( "sprites/xbeam3.spr" ).Color( 0, 0, 255 ).Alpha( 255 )
 	.Beam( 5, 0, 20 ).BeamFlags( BEAM_FSHADEIN );

@@ -1321,7 +1321,8 @@ void CTalkMonster :: Talk( float flDuration )
 // Prepare this talking monster to answer question
 void CTalkMonster :: SetAnswerQuestion( CTalkMonster *pSpeaker )
 {
-	if ( !m_pCine )
+	// somebody at work does not stop for a chat
+	if ( !m_pCine && !IsBuilding( ))
 		ChangeSchedule( slIdleResponse );
 	m_hTalkTarget = (CBaseMonster *)pSpeaker;
 }
@@ -1486,7 +1487,7 @@ Schedule_t *CTalkMonster::OrderSchedule( void )
 
 void CTalkMonster::AIFollow( void )
 {
-	if( IsRidingWithPlayer( ))
+	if( IsRidingWithPlayer() || IsBuilding( ))
 		return;
 	if( m_pSchedule == slFollowTrail )
 		return;

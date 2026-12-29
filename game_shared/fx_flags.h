@@ -10,6 +10,9 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 
 // curstate.iuser1 of a soldier who carries a lamp (with the CF_BORROW bits of pose_borrow.h)
 #define CF_FLASHLIGHT	(1<<11)
+// a turret of an engineer: iuser2 is what is left of its time, 0..LIFEBAR_FULL
+#define CF_LIFEBAR	(1<<10)
+#define LIFEBAR_FULL	1000
 
 // message Inventory
 #define INVENTORY_SHOW_IN_HISTORY	BIT( 0 )

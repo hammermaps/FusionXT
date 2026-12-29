@@ -116,7 +116,7 @@ static const char *ORDERS_SCHEMA = R"({
 			"items": {
 				"type": "object",
 				"properties": {
-					"order": { "type": "string", "enum": ["follow", "wait", "move", "cover"] },
+					"order": { "type": "string", "enum": ["follow", "wait", "move", "cover", "turret", "auto_turret", "remove_turret"] },
 					"label": { "type": "string" }
 				},
 				"required": ["order", "label"],
@@ -310,7 +310,8 @@ bool objectives_config_t::Read( std::string_view text, std::string_view fileName
 
 team_orders_config_t::team_orders_config_t()
 {
-	orders = {{ ORDER_FOLLOW, "Follow me" }, { ORDER_MOVE, "Go there" }, { ORDER_WAIT, "Wait here" }, { ORDER_COVER, "Take cover there" }};
+	orders = {{ ORDER_FOLLOW, "Follow me" }, { ORDER_MOVE, "Go there" }, { ORDER_WAIT, "Wait here" }, { ORDER_COVER, "Take cover there" }, { ORDER_TURRET, "Build a turret" }, { ORDER_TURRET_AUTO, "Auto turret" },
+		{ ORDER_TURRET_REMOVE, "Dismantle turret" }};
 }
 
 bool team_orders_config_t::Read( std::string_view text, std::string_view fileName, config::ErrorList &errors )
@@ -321,7 +322,7 @@ bool team_orders_config_t::Read( std::string_view text, std::string_view fileNam
 
 	if( document.HasMember( "orders" ))
 	{
-		static const char *const names[ORDER_COUNT] = { "follow", "wait", "move", "cover" };
+		static const char *const names[ORDER_COUNT] = { "follow", "wait", "move", "cover", "turret", "auto_turret", "remove_turret" };
 		orders.clear();
 		for( const auto &entry : document["orders"].GetArray( ))
 		{

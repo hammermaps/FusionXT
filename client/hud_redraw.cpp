@@ -24,6 +24,7 @@
 #include "team_hud.h"
 #include "team_orders_hud.h"
 #include "wound_hud.h"
+#include "turret_bars.h"
 
 #define MAX_LOGO_FRAMES 56
 
@@ -102,6 +103,7 @@ int CHud :: Redraw( float flTime, int intermission )
 		if( !intermission && !( m_iHideHUDDisplay & HIDEHUD_ALL ))
 		{
 			// soldiers without a suit have objectives and hear the radio too
+			TurretBars_Draw();	// in the world, under the HUD
 			WoundHud_Draw( m_flTimeDelta );	// first, under the texts
 			ObjectiveHud_Draw( m_flTimeDelta );
 			DialogueHud_Draw( m_flTimeDelta );

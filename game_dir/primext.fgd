@@ -7310,6 +7310,13 @@
 		72 : "shoot_shotgun"
 	]
 ]
+@PointClass base(Targetname) size(-16 -16 0, 16 16 16) = item_scrap_pile : "Parts for the turrets of an engineer (fire it to ask for one beside it)"
+[
+	parts(integer) : "Turrets that can be built from it" : 1
+	model(studio) : "Model (empty = some plates)"
+	angles(string) : "Pitch Yaw Roll (a turret asked by firing stands ahead)" : "0 0 0"
+]
+
 @PointClass base(Monster, TalkMonster) size(-16 -16 0, 16 16 72) studio("models/hgrunt_torch.mdl") = monster_human_torch_ally : "Human Engineer (Ally)"
 [
 	netname(string) : "Squad Name"
@@ -7324,6 +7331,10 @@
 		5 : "Desert Eagle + HG"
 		2 : "Blow torch"
 	]
+	turrets(integer) : "Turrets it may build from scrap piles (0 = none)" : 0
+	turrettime(string) : "Seconds of welding per turret" : "8"
+	turretlife(string) : "Seconds until a turret destroys itself (0 = stays)" : "180"
+	turretauto(choices) : "Sets turrets up on its own in a fight (the player can switch it)" : 1 = [ 0 : "No" 1 : "Yes" ]
 	sequence(Choices) : "Animation Sequence (editor)" : 6 =
 	[
 		0 : "walk1"
