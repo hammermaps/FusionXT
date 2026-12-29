@@ -9,16 +9,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 class CBaseMonster;
 
-// what the new AI wants the monster to do, the schedules decide how
-enum AIAction : int
-{
-	AI_ACTION_NONE = 0,	// the old behaviour
-	AI_ACTION_SEARCH,	// lost the enemy: go where it is presumed and look around
-};
+#include "ai_utility.h"
 
 struct AIState
 {
 	int		action;		// AIAction
+	float		actionStart;
+	float		lastDamage;
+	int		squadSize;	// largest seen
 	float		nextDecision;
 	float		lastContact;	// time the enemy was seen or heard, 0 = no enemy
 	float		velocityX;	// of the enemy at that time, to guess where it went

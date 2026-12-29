@@ -1,0 +1,69 @@
+/*
+Copyright (C) 2026 PrimeXT contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// g++ -std=c++17 -fsanitize=address -Igame_shared tests/ai_utility_test.cpp -o ai_utility_test && ./ai_utility_test
+#include <cassert>
+#include <cstdio>
+
+#include "ai_utility.h"
+
+static AIContext Fresh()
+{
+	return { 1.0f, 1.0f, 1.0f, 100.0f, 0.0f, true, true };
+}
+
+int main()
+{
+	AIContext c = Fresh();
+	assert( AI_Choose( AI_ACTION_NONE, 0.0f, c ) == AI_ACTION_ATTACK );
+
+	// out of sight: waits first, then searches
+	c.seesEnemy = false;
+	c.unseen = 1.0f;
+	assert( AI_Choose( AI_ACTION_ATTACK, 5.0f, c ) == AI_ACTION_ATTACK );
+	c.unseen = 4.0f;
+	assert( AI_Choose( AI_ACTION_ATTACK, 5.0f, c ) == AI_ACTION_SEARCH );
+
+	// hit while healthy it keeps attacking, hit while hurt it takes cover
+	c = Fresh();
+	c.sinceDamage = 0.0f;
+	assert( AI_Choose( AI_ACTION_ATTACK, 5.0f, c ) == AI_ACTION_ATTACK );
+	c.health = 0.5f;
+	assert( AI_Choose( AI_ACTION_ATTACK, 5.0f, c ) == AI_ACTION_ATTACK || AI_Score( AI_ACTION_COVER, c ) > 0.6f );
+	c.ammo = 0.1f;
+	assert( AI_Choose( AI_ACTION_ATTACK, 5.0f, c ) == AI_ACTION_COVER );
+
+	// the cover lasts, even when the reason is gone
+	c = Fresh();
+	assert( AI_Choose( AI_ACTION_COVER, 1.0f, c ) == AI_ACTION_COVER );
+	assert( AI_Choose( AI_ACTION_COVER, 4.0f, c ) == AI_ACTION_ATTACK );
+
+	// badly wounded: retreats at once, but not when it has to hold its place
+	c = Fresh();
+	c.health = 0.2f;
+	c.sinceDamage = 0.0f;
+	assert( AI_Choose( AI_ACTION_ATTACK, 0.0f, c ) == AI_ACTION_RETREAT );
+	c.canRetreat = false;
+	assert( AI_Choose( AI_ACTION_ATTACK, 5.0f, c ) != AI_ACTION_RETREAT );
+
+	// wounded and out of sight it stays hidden instead of searching
+	c = Fresh();
+	c.health = 0.2f;
+	c.seesEnemy = false;
+	c.unseen = 10.0f;
+	assert( AI_Choose( AI_ACTION_RETREAT, 7.0f, c ) == AI_ACTION_COVER );
+
+	// hidden but with a fresh contact, a wounded one does not go after the enemy
+	c.unseen = 0.5f;
+	c.sinceDamage = 8.0f;
+	assert( AI_Choose( AI_ACTION_RETREAT, 7.0f, c ) == AI_ACTION_COVER );
+
+	// a retreat is not cut short, even when its reason is gone for a moment
+	c.sinceDamage = 100.0f;
+	assert( AI_Choose( AI_ACTION_RETREAT, 1.0f, c ) == AI_ACTION_RETREAT );
+
+	std::puts( "ai_utility_test: ok" );
+	return 0;
+}

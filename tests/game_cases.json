@@ -215,7 +215,7 @@
 			"-|entity_fire second|sleep 5|save aicase|sleep 2|load aicase|sleep 6",
 			"-|developer 2|entity_inspect monster_human_grunt|sleep 1|developer 1|ai_stats|sleep 1"
 		],
-		"expect": ["ai=active action=0", "ai_stats: [0-9]+ steps"]
+		"expect": ["ai=(attack|cover|search) action=[1-3]", "ai_stats: [0-9]+ steps"]
 	},
 	{
 		"name": "ai_search",
@@ -226,5 +226,14 @@
 			"-|sleep 18|developer 1|entity_inspect monster_human_grunt|sleep 1"
 		],
 		"expect": ["ai [0-9]+: searches", "ai [0-9]+: gives up", "state=3 class"]
+	},
+	{
+		"name": "ai_wounded",
+		"map": "ai_test",
+		"steps": [
+			"-|developer 1|ai_hybrid 1|ai_hybrid_debug 1|god|setpos 192 -576 40|sleep 6",
+			"-|entity_set monster_human_grunt health 12|give item_suit|give weapon_9mmAR|+attack|sleep 3|-attack|sleep 2"
+		],
+		"expect": ["ai [0-9]+: attack", "ai [0-9]+: retreat", "ai [0-9]+: cover"]
 	}
 ]

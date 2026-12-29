@@ -1225,6 +1225,29 @@ Schedule_t slGruntSearch[] =
 	},
 };
 
+Task_t tlGruntRetreat[] =
+{
+	{ TASK_SET_FAIL_SCHEDULE,				(float)SCHED_TAKE_COVER_FROM_ENEMY	},
+	{ TASK_STOP_MOVING,						(float)0						},
+	{ TASK_FIND_FAR_NODE_COVER_FROM_ENEMY,	(float)512						},
+	{ TASK_RUN_PATH,						(float)0						},
+	{ TASK_WAIT_FOR_MOVEMENT,				(float)0						},
+	{ TASK_REMEMBER,						(float)bits_MEMORY_INCOVER		},
+	{ TASK_SET_SCHEDULE,					(float)SCHED_GRUNT_WAIT_FACE_ENEMY	},
+};
+
+Schedule_t slGruntRetreat[] =
+{
+	{
+		tlGruntRetreat,
+		ARRAYSIZE ( tlGruntRetreat ),
+		bits_COND_HEAR_SOUND,
+
+		bits_SOUND_DANGER,
+		"GruntRetreat"
+	},
+};
+
 Task_t tlGruntSearchLook[] =
 {
 	{ TASK_STOP_MOVING,			(float)0		},
@@ -1786,6 +1809,7 @@ DEFINE_CUSTOM_SCHEDULES( CHGrunt )
 	slGruntEstablishLineOfFireLKP,
 	slGruntSearch,
 	slGruntSearchLook,
+	slGruntRetreat,
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CHGrunt, CTalkMonster );
@@ -1994,6 +2018,18 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 			{
 				const bool there = ( m_vecEnemyLKP - GetAbsOrigin( )).Length2D() < 128.0f;
 				return GetScheduleOfType( there ? SCHED_GRUNT_SEARCH_LOOK : SCHED_GRUNT_SEARCH );
+			}
+
+// ai_hybrid: keep out of the fight
+			if (( m_AI.action == AI_ACTION_COVER || m_AI.action == AI_ACTION_RETREAT )
+				&& !HasConditions( bits_COND_NEW_ENEMY | bits_COND_CAN_MELEE_ATTACK1 ))
+			{
+				const bool seen = HasConditions( bits_COND_SEE_ENEMY ) != FALSE;
+				if ( m_AI.action == AI_ACTION_RETREAT && seen )
+					return GetScheduleOfType( SCHED_GRUNT_RETREAT );
+				if ( HasConditions( bits_COND_NO_AMMO_LOADED ) || AIAmmo() < 0.5f )
+					return GetScheduleOfType( SCHED_GRUNT_COVER_AND_RELOAD );
+				return GetScheduleOfType( seen ? SCHED_TAKE_COVER_FROM_ENEMY : SCHED_GRUNT_WAIT_FACE_ENEMY );
 			}
 
 // new enemy
@@ -2206,6 +2242,8 @@ Schedule_t* CHGrunt :: GetScheduleOfType ( int Type )
 		return &slGruntSearch[ 0 ];
 	case SCHED_GRUNT_SEARCH_LOOK:
 		return &slGruntSearchLook[ 0 ];
+	case SCHED_GRUNT_RETREAT:
+		return &slGruntRetreat[ 0 ];
 	case SCHED_GRUNT_ESTABLISH_LINE_OF_FIRE:
 		if( AI_Active( this ) && HasConditions( bits_COND_ENEMY_OCCLUDED ))
 			return &slGruntEstablishLineOfFireLKP[ 0 ];

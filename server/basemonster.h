@@ -221,7 +221,9 @@ public:
 	virtual void RunAI ( void );// core ai function!
 	AIState			m_AI = {};
 	// new AI, see ai_hybrid.h
-	virtual bool HybridAICapable( void ) const { return false; }	
+	virtual bool HybridAICapable( void ) const { return false; }
+	virtual float AIAmmo( void ) const { return 1.0f; }	// 0 - 1 of the magazine
+	virtual bool AICanRetreat( void ) const { return true; }	
 	void Listen ( void );
 
 	virtual BOOL	IsAlive( void ) { return (pev->deadflag != DEAD_DEAD); }

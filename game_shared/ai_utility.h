@@ -1,0 +1,117 @@
+/*
+Copyright (C) 2026 PrimeXT contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+#pragma once
+
+// what the new AI wants a monster to do in a fight, the schedules decide how
+enum AIAction : int
+{
+	AI_ACTION_NONE = 0,	// no fight: the old behaviour
+	AI_ACTION_ATTACK,	// the old combat schedules
+	AI_ACTION_SEARCH,	// lost the enemy: go where it is presumed and look around
+	AI_ACTION_COVER,	// get out of sight, reload, wait
+	AI_ACTION_RETREAT,	// get far away
+	AI_ACTION_COUNT
+};
+
+struct AIContext
+{
+	float	health;		// 0 - 1 of the maximum
+	float	ammo;		// 0 - 1 of the magazine
+	float	squad;		// 0 - 1 of the largest size of the squad, 1 without one
+	float	sinceDamage;	// seconds
+	float	unseen;		// seconds without contact of the squad
+	bool	seesEnemy;
+	bool	canRetreat;
+};
+
+#define AI_LOSE_TIME		3.0f	// without contact before it starts to search
+#define AI_WOUNDED		0.35f
+#define AI_KEEP_BONUS		0.1f	// for the running action
+#define AI_URGENT_MARGIN	0.3f	// more protection this much better ends the minimum duration
+
+inline const char *AI_ActionName( int action )
+{
+	static const char *const names[AI_ACTION_COUNT] = { "none", "attack", "search", "cover", "retreat" };
+	return ( action >= 0 && action < AI_ACTION_COUNT ) ? names[action] : "?";
+}
+
+inline float AI_MinDuration( int action )
+{
+	switch( action )
+	{
+	case AI_ACTION_ATTACK: return 1.0f;
+	case AI_ACTION_COVER: return 3.0f;
+	case AI_ACTION_RETREAT: return 6.0f;
+	default: return 0.0f;
+	}
+}
+
+inline float AI_Score( int action, const AIContext &c )
+{
+	const bool wounded = c.health < AI_WOUNDED;
+	const bool lost = c.unseen > AI_LOSE_TIME;
+
+	switch( action )
+	{
+	case AI_ACTION_ATTACK:
+		if( c.seesEnemy )
+			return 0.55f + 0.25f * c.health * c.ammo;
+		return lost ? 0.1f : 0.4f;
+	case AI_ACTION_SEARCH:
+		if( !lost )
+			return 0.0f;
+		return wounded ? 0.2f : 0.6f;
+	case AI_ACTION_COVER:
+	{
+		float score = 0.0f;
+		if( c.sinceDamage < 2.0f )
+			score = 0.4f + 0.5f * ( 1.0f - c.health );
+		if( c.ammo < 0.25f && c.seesEnemy && score < 0.85f )
+			score = 0.85f;
+		if( wounded && !c.seesEnemy && score < 0.65f )
+			score = 0.65f;	// stays hidden instead of going after it
+		return score;
+	}
+	case AI_ACTION_RETREAT:
+		if( !c.canRetreat || ( !c.seesEnemy && c.sinceDamage > 5.0f ))
+			return 0.0f;
+		if( wounded )
+			return 0.8f + ( AI_WOUNDED - c.health ) + ( 1.0f - c.squad ) * 0.2f;
+		// the last one of a squad
+		return ( c.squad <= 0.25f && c.health < 0.6f ) ? 0.75f : 0.0f;
+	default:
+		return 0.0f;
+	}
+}
+
+// the next action of a fight, "age" is how long the current one runs
+inline int AI_Choose( int current, float age, const AIContext &c )
+{
+	int best = AI_ACTION_ATTACK;
+	float bestScore = -1.0f, currentScore = 0.0f;
+
+	for( int action = AI_ACTION_ATTACK; action < AI_ACTION_COUNT; action++ )
+	{
+		const float score = AI_Score( action, c );
+		if( action == current )
+			currentScore = score;
+		if( score > bestScore )
+		{
+			best = action;
+			bestScore = score;
+		}
+	}
+
+	if( current == AI_ACTION_NONE || best == current )
+		return best;
+	if( bestScore <= currentScore + AI_KEEP_BONUS )
+		return current;
+	// the actions are ordered by protection, never early back to less of it
+	const bool urgent = best >= AI_ACTION_COVER && best > current && bestScore > currentScore + AI_URGENT_MARGIN;
+	if( age < AI_MinDuration( current ) && !urgent )
+		return current;
+	return best;
+}

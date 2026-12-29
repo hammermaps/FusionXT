@@ -105,6 +105,7 @@ enum
 	SCHED_GRUNT_ELOF_FAIL,
 	SCHED_GRUNT_SEARCH,		// ai_hybrid: run to where the enemy is presumed
 	SCHED_GRUNT_SEARCH_LOOK,
+	SCHED_GRUNT_RETREAT,
 
 	LAST_GRUNT_SCHEDULE
 };
@@ -150,6 +151,8 @@ public:
 	bool IsDisplaceable( void ) const override { return true; }
 	// the heirs stay with the old AI until they are checked
 	bool HybridAICapable( void ) const override { return FClassnameIs( pev, "monster_human_grunt" ); }
+	float AIAmmo( void ) const override { return m_cClipSize > 0 ? Q_min( 1.0f, (float)m_cAmmoLoaded / m_cClipSize ) : 1.0f; }
+	bool AICanRetreat( void ) const override { return !m_fStandingGround; }
 	void Spawn( void );
 	void Precache( void );
 	void SetYawSpeed ( void );

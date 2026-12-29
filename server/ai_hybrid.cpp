@@ -19,7 +19,6 @@ static cvar_t ai_hybrid = { "ai_hybrid", "0", FCVAR_SERVER };
 static cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
 #define AI_DECISION_INTERVAL	0.3f
-#define AI_LOSE_TIME		3.0f	// without contact before it starts to search
 #define AI_SEARCH_TIME		20.0f	// without contact before it gives up
 #define AI_GUESS_TIME		1.0f	// how far the way of the enemy is continued
 #define AI_HEAR_MOVED		128.0f	// a noise this far off changes the goal
@@ -134,6 +133,12 @@ static float AI_SquadContact( CBaseMonster *monster )
 	return contact;
 }
 
+static void AI_SetAction( CBaseMonster *monster, int action )
+{
+	monster->m_AI.action = action;
+	monster->m_AI.actionStart = gpGlobals->time;
+}
+
 static void AI_Forget( CBaseMonster *monster )
 {
 	monster->m_AI.action = AI_ACTION_NONE;
@@ -163,6 +168,9 @@ static void AI_UpdateMemory( CBaseMonster *monster )
 	AIState &state = monster->m_AI;
 	CBaseEntity *enemy = monster->m_hEnemy;
 
+	if( monster->HasConditions( bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE ))
+		state.lastDamage = gpGlobals->time;
+
 	if( !enemy || !enemy->IsAlive( ))
 	{
 		AI_Forget( monster );
@@ -180,7 +188,7 @@ static void AI_UpdateMemory( CBaseMonster *monster )
 		if( state.action == AI_ACTION_SEARCH )
 		{
 			AI_Report( monster, "found it again" );
-			state.action = AI_ACTION_NONE;
+			AI_SetAction( monster, AI_ACTION_ATTACK );
 		}
 		return;
 	}
@@ -222,10 +230,37 @@ static void AI_StartSearch( CBaseMonster *monster )
 			monster->m_vecEnemyLKP = tr.vecEndPos;
 	}
 
-	state.action = AI_ACTION_SEARCH;
 	AI_ShareGoal( monster );
 	monster->ClearSchedule();
 	AI_Report( monster, "searches" );
+}
+
+static void AI_Decide( CBaseMonster *monster, float unseen )
+{
+	AIState &state = monster->m_AI;
+	CSquadMonster *squad = monster->MySquadMonsterPointer();
+	const int size = ( squad && squad->InSquad( )) ? squad->MySquadLeader()->SquadCount() : 0;
+	state.squadSize = Q_max( state.squadSize, size );
+
+	AIContext context;
+	context.health = monster->pev->max_health > 0.0f ? monster->pev->health / monster->pev->max_health : 1.0f;
+	context.ammo = monster->AIAmmo();
+	context.squad = state.squadSize > 1 ? (float)Q_max( size, 1 ) / state.squadSize : 1.0f;
+	context.sinceDamage = state.lastDamage > 0.0f ? gpGlobals->time - state.lastDamage : 1000.0f;
+	context.unseen = unseen;
+	context.seesEnemy = monster->HasConditions( bits_COND_SEE_ENEMY ) != FALSE;
+	context.canRetreat = monster->AICanRetreat();
+
+	const int action = AI_Choose( state.action, gpGlobals->time - state.actionStart, context );
+	if( action == state.action )
+		return;
+
+	AI_SetAction( monster, action );
+	AI_Report( monster, AI_ActionName( action ));
+	if( action == AI_ACTION_SEARCH )
+		AI_StartSearch( monster );
+	else if( action == AI_ACTION_COVER || action == AI_ACTION_RETREAT )
+		monster->ClearSchedule();	// the others wait for the running one to end
 }
 
 void AI_Think( CBaseMonster *monster )
@@ -255,8 +290,8 @@ void AI_Think( CBaseMonster *monster )
 		const float unseen = gpGlobals->time - AI_SquadContact( monster );
 		if( unseen > AI_SEARCH_TIME )
 			AI_GiveUp( monster );
-		else if( unseen > AI_LOSE_TIME && state.action == AI_ACTION_NONE && monster->m_MonsterState == MONSTERSTATE_COMBAT )
-			AI_StartSearch( monster );
+		else if( monster->m_MonsterState == MONSTERSTATE_COMBAT )
+			AI_Decide( monster, unseen );
 	}
 
 	const char *schedule = monster->m_pSchedule ? monster->m_pSchedule->pName : "";
@@ -271,5 +306,5 @@ const char *AI_Describe( CBaseMonster *monster )
 {
 	if( !monster->HybridAICapable( ))
 		return "not capable";
-	return AI_Active( monster ) ? "active" : "off";
+	return AI_Active( monster ) ? AI_ActionName( monster->m_AI.action ) : "off";
 }
