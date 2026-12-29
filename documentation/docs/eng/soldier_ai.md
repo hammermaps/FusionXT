@@ -201,4 +201,5 @@ spot.
 }
 ```
 
-A teammate who has arrived at the spot is shown as waiting.
+A teammate who has arrived at the spot is shown as waiting. An order is a goal
+the teammate goes after by itself; fighting, healing and reviving come first.

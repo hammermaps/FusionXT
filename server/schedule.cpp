@@ -292,7 +292,12 @@ void CBaseMonster :: MaintainSchedule ( void )
 				if ( m_MonsterState == MONSTERSTATE_SCRIPT || m_MonsterState == MONSTERSTATE_DEAD )
 					pNewSchedule = CBaseMonster::GetSchedule();
 				else
-					pNewSchedule = GetSchedule();
+				{
+					// an order of the player, if nothing is more urgent
+					pNewSchedule = OrderSchedule();
+					if( !pNewSchedule )
+						pNewSchedule = GetSchedule();
+				}
 				// a template may let a hurt monster stop to recover first
 				if( m_MonsterState != MONSTERSTATE_SCRIPT && m_MonsterState != MONSTERSTATE_DEAD &&
 					m_MonsterState != MONSTERSTATE_PRONE && EntityTemplates_WantsRegeneration( this ))

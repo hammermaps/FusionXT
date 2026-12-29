@@ -21,37 +21,44 @@ static bool Order_Fits( const Vector &spot, edict_t *ignore )
 	return !tr.fStartSolid;
 }
 
-// holds the order: back to the spot when it is calm
+// An order is only a goal. The monster goes after it by itself when it picks a
+// new schedule and has nothing more urgent to do; nothing it is doing is broken off.
+// This keeps track of arriving and of the crouch at a cover spot.
 void CTalkMonster::AIOrder( void )
 {
-	if( m_iOrder == ORDER_FOLLOW || m_bDown || gpGlobals->time < m_flNextOrder
-		|| ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT )
-		|| ( m_hEnemy != NULL && HasConditions( bits_COND_SEE_ENEMY )))
-		return;
-	m_flNextOrder = gpGlobals->time + 0.5f;
+	const bool standing = !IsMoving() && !m_bDown && !m_pCine && m_MonsterState != MONSTERSTATE_COMBAT
+		&& ( m_IdealActivity == ACT_IDLE || m_IdealActivity == ACT_IDLE_ANGRY || m_IdealActivity == ACT_SIGNAL3
+			|| m_IdealActivity == ACT_TURN_LEFT || m_IdealActivity == ACT_TURN_RIGHT );
 
-	if( IsMoving( ))
+	// the borrowed crouch has still legs: up as soon as anything else is done
+	if( m_bOrderDucked )
+	{
+		if( !standing || m_iOrder != ORDER_COVER )
+		{
+			if( Duck( false ))
+				m_bOrderDucked = false;
+		}
+		else DuckPose( false );
+	}
+
+	if( m_iOrder == ORDER_FOLLOW || !standing || IsWalkingToSpot( ))
 		return;
+
 	// there, or it cannot get any closer
 	if(( m_vecOrder - GetAbsOrigin( )).Length2D() > ORDER_REACHED && m_iOrderTries < 3 )
-	{
-		m_iOrderTries++;
-		Duck( false );
-		WalkToSpot( m_vecOrder );
 		return;
-	}
 	m_iOrderTries = 0;
 	m_vecOrder = GetAbsOrigin();
 	if( m_iOrder == ORDER_MOVE )
 		m_iOrder = ORDER_WAIT;	// the team display shows that it has arrived
-	else if( m_iOrder == ORDER_COVER && !m_bTrailDucked )
-		Duck( true );
+	else if( m_iOrder == ORDER_COVER && !m_bTrailDucked && Duck( true ))
+		m_bOrderDucked = true;
 }
 
 void CTalkMonster::GiveOrder( int order, const Vector &spot, CBaseEntity *player )
 {
 	m_iOrder = ORDER_FOLLOW;
-	Duck( false );
+	m_iOrderTries = 0;
 	if( order == ORDER_FOLLOW )
 	{
 		StartFollowing( player );
@@ -60,8 +67,13 @@ void CTalkMonster::GiveOrder( int order, const Vector &spot, CBaseEntity *player
 	StopFollowing( TRUE );
 	m_iOrder = order;
 	m_vecOrder = order == ORDER_WAIT ? GetAbsOrigin() : spot;
-	m_flNextOrder = gpGlobals->time + 0.1f;
-	m_iOrderTries = 0;
+
+	// at ease it may think again at once, in a fight it first finishes that
+	if( m_MonsterState == MONSTERSTATE_IDLE || m_MonsterState == MONSTERSTATE_ALERT )
+	{
+		RouteClear();
+		ClearSchedule();
+	}
 }
 
 // "team_order <order> <teammate or 0 for all> [x y z]"

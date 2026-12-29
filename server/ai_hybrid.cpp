@@ -570,7 +570,7 @@ void AI_Think( CBaseMonster *monster )
 	if(( AI_Setting( AI_EXT_SOLDIERS ) || AI_Setting( AI_EXT_FAIL ) || AI_Setting( AI_EXT_MEDIC ) || AI_Setting( AI_EXT_REVIVE ))
 		&& monster->IsAlive() && monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine )
 		monster->AIDuty();
-	if( AI_Setting( AI_EXT_ORDERS ) && monster->IsAlive() && monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine )
+	if( AI_Setting( AI_EXT_ORDERS ) && monster->IsAlive( ))
 		monster->AIOrder();
 	if( !AI_Active( monster ))
 	{

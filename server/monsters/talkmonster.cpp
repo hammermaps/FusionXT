@@ -45,7 +45,7 @@ BEGIN_DATADESC( CTalkMonster )
 	DEFINE_FIELD( m_iszTeamName, FIELD_STRING ),
 	DEFINE_FIELD( m_iOrder, FIELD_INTEGER ),
 	DEFINE_FIELD( m_vecOrder, FIELD_POSITION_VECTOR ),
-	DEFINE_FIELD( m_flNextOrder, FIELD_TIME ),
+	DEFINE_FIELD( m_bOrderDucked, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_iTeammate, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bJoined, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bVisiting, FIELD_BOOLEAN ),
@@ -1384,11 +1384,29 @@ void CTalkMonster::WalkToSpot( const Vector &spot )
 	ChangeSchedule( slFollowNearestNode );
 }
 
+bool CTalkMonster::IsWalkingToSpot( void ) const
+{
+	return m_pSchedule == slFollowNearestNode;
+}
+
+// the goal of an order, taken up like any other schedule
+Schedule_t *CTalkMonster::OrderSchedule( void )
+{
+	if( !m_iOrder || m_bDown || m_pCine || !AI_Setting( AI_EXT_ORDERS ) || m_iOrderTries >= 3
+		|| ( m_MonsterState != MONSTERSTATE_IDLE && m_MonsterState != MONSTERSTATE_ALERT )
+		|| HasConditions( bits_COND_NEW_ENEMY | bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_HEAR_SOUND )
+		|| ( m_vecOrder - GetAbsOrigin( )).Length2D() <= 48.0f )
+		return NULL;
+	m_iOrderTries++;
+	m_vecLastPosition = m_vecOrder;
+	return slFollowNearestNode;
+}
+
 void CTalkMonster::AIFollow( void )
 {
 	if( m_pSchedule == slFollowTrail )
 		return;
-	if( m_bTrailDucked && !m_bCoverDucked && !m_iOrder )
+	if( m_bTrailDucked && !m_bCoverDucked && !m_bOrderDucked )
 		Duck( false );	// as soon as there is room
 	if( FBitSet( pev->flags, FL_ONGROUND ))
 		pev->iuser1 &= ~CF_BORROW_JUMP;	// a jump cut off by another schedule

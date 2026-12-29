@@ -225,6 +225,7 @@ public:
 	virtual bool AISupport( void ) const { return false; }	// stays back and in cover
 	virtual bool AICanDuck( void ) const { return false; }
 	virtual void	AIOrder( void ) {}	// holds what the player has told it
+	virtual Schedule_t *OrderSchedule( void ) { return NULL; }
 	virtual void AIPosture( void ) {}	// ai_hybrid: ducks in cover
 	// followers: not in the way of their leader
 	virtual void AIFollow( void ) {}

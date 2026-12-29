@@ -190,10 +190,12 @@ public:
 	string_t		m_iszTeamName;
 	// ai_team_orders, talk_orders.cpp
 	void			AIOrder( void ) override;
+	Schedule_t		*OrderSchedule( void ) override;
+	bool			IsWalkingToSpot( void ) const;
+	bool			m_bOrderDucked;
 	void			GiveOrder( int order, const Vector &spot, CBaseEntity *player );
 	int			m_iOrder;		// team_order_t
 	Vector			m_vecOrder;
-	float			m_flNextOrder;
 	int			m_iOrderTries;	// not saved		// key "teamname": shown in the HUD instead of the role
 	bool			m_bJoined;		// has followed the player
 	bool			m_bVisiting;		// its target is a player it only treats, not its leader
