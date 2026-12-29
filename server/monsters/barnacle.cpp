@@ -17,6 +17,7 @@
 //=========================================================
 
 #include	"barnacle.h"
+#include "team.h"
 #include "skill_values.h"
 #include "entity_sounds.h"
 
@@ -42,6 +43,7 @@ BEGIN_DATADESC( CBarnacle )
 	DEFINE_FIELD( m_fTongueExtended, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_fLiftingPrey, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flTongueAdj, FIELD_FLOAT ),
+	DEFINE_KEYFIELD( m_bHarmless, FIELD_BOOLEAN, "harmless" ),
 	DEFINE_FUNCTION( BarnacleThink ),
 	DEFINE_FUNCTION( WaitTillDead ),
 END_DATADESC()
@@ -51,6 +53,45 @@ END_DATADESC()
 // Classify - indicates this monster's place in the 
 // relationship table.
 //=========================================================
+void CBarnacle::KeyValue( KeyValueData *pkvd )
+{
+	if( FStrEq( pkvd->szKeyName, "harmless" ))
+	{
+		m_bHarmless = Q_atoi( pkvd->szValue ) != 0;
+		pkvd->fHandled = TRUE;
+	}
+	else CBaseMonster::KeyValue( pkvd );
+}
+
+// the body at the ceiling: the middle of the box is the tongue, where the prey hangs
+Vector CBarnacle::BodyTarget( const Vector &posSrc )
+{
+	return GetAbsOrigin() - Vector( 0, 0, 8 );
+}
+
+// A barnacle is no monster to the others (no FL_MONSTER), so nobody shoots at
+// it. While it holds one of the player's team, the team does.
+void CBarnacle::TeamPrey( void )
+{
+	const bool prey = m_hEnemy != NULL && Team_Member( m_hEnemy );
+	if( !prey )
+	{
+		// the prey died in its mouth
+		if( FBitSet( pev->flags, FL_MONSTER ))
+		{
+			Team_Rescued( this );
+			ClearBits( pev->flags, FL_MONSTER );
+		}
+		return;
+	}
+	SetBits( pev->flags, FL_MONSTER );
+	if( gpGlobals->time >= m_flNextRescue )
+	{
+		m_flNextRescue = gpGlobals->time + 1.0f;
+		Team_Rescue( this, m_hEnemy );
+	}
+}
+
 int	CBarnacle :: Classify ( void )
 {
 	return m_iClass ? m_iClass : CLASS_ALIEN_MONSTER;
@@ -133,6 +174,7 @@ void CBarnacle :: BarnacleThink ( void )
 	float flLength;
 
 	pev->nextthink = gpGlobals->time + 0.1;
+	TeamPrey();
 
 	if( m_flCachedLength != ( m_flAltitude + m_flTongueAdj ) || ( pev->absmin.z != pev->origin.z + -m_flCachedLength ) )
 	{
@@ -201,7 +243,7 @@ void CBarnacle :: BarnacleThink ( void )
 
 			pVictim = m_hEnemy->MyMonsterPointer();
 
-			if ( m_flKillVictimTime != -1 && gpGlobals->time > m_flKillVictimTime )
+			if ( !m_bHarmless && m_flKillVictimTime != -1 && gpGlobals->time > m_flKillVictimTime )
 			{
 				// kill!
 				if ( pVictim )
@@ -309,6 +351,11 @@ void CBarnacle :: Killed( entvars_t *pevAttacker, int iGib )
 
 	pev->solid = SOLID_NOT;
 	pev->takedamage = DAMAGE_NO;
+	if( FBitSet( pev->flags, FL_MONSTER ))
+	{
+		Team_Rescued( this );
+		ClearBits( pev->flags, FL_MONSTER );
+	}
 
 	if ( m_hEnemy != NULL )
 	{

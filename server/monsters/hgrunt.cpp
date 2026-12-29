@@ -34,6 +34,7 @@
 #include "key_reader.h"
 #include "scripted_sequence.h"
 #include "ai_traps.h"
+#include "team.h"
 
 int g_fGruntQuestion;				// true if an idle grunt asked a question. Cleared when someone answers.
 
@@ -739,7 +740,7 @@ Vector CHGrunt :: GetGunPosition( )
 bool CHGrunt :: HoldsFire( void )
 {
 	// sine of the half cone of the rifle, the shotgun spreads a bit wider
-	return AI_Active( this ) && m_hEnemy != NULL && !InScriptedAction()
+	return AI_Active( this ) && m_hEnemy != NULL && !InScriptedAction() && !Team_Rescuing( this )
 		&& AI_FriendInFire( this, GetGunPosition(), m_vecEnemyLKP, HasWeapon( HGRUNT_9MMAR ) ? 0.087f : 0.13f );
 }
 

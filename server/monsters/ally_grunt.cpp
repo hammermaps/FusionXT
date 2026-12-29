@@ -20,6 +20,7 @@
 #include "scripted_sequence.h"
 #include "skill_values.h"
 #include "entity_templates.h"
+#include "team.h"
 
 enum { GROUP_HEAD = 1, GROUP_TORSO, GROUP_GUN };
 enum { HEAD_MASK, HEAD_BERET, HEAD_SHOTGUNNER, HEAD_GUNNER, HEAD_GUNNER_BLACK, HEAD_POLICE, HEAD_MAJOR, HEAD_BERET_BLACK, HEAD_COUNT };
@@ -372,6 +373,8 @@ bool CAllyGrunt::FriendNear( const Vector &position, float radius )
 
 BOOL CAllyGrunt::NoFriendlyFire( void )
 {
+	if( Team_Rescuing( this ))
+		return TRUE;
 	if( !BaseClass::NoFriendlyFire( ))
 		return FALSE;
 	if( m_hEnemy == NULL )

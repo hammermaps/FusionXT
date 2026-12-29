@@ -153,6 +153,23 @@ not recorded on the way. Part of `ai_follow_trail`. Test map:
 A map can call the team to a lift, train or scene with
 [trigger_team_gather](entities/trigger_team_gather.md).
 
+## Barnacles: a special case
+
+A barnacle does not count as a monster for the others (no `FL_MONSTER`, as in
+Half-Life), so no soldier or guard ever shoots at one by itself. Its victim dies
+ten seconds after it has been pulled up, which for a teammate ends the mission.
+
+While a barnacle holds a member of the player's team (`ai_team_size` or
+`ai_team_fail` on) this is different:
+
+- the barnacle counts as a monster, the other members take it as their enemy,
+- they aim at its body at the ceiling, not at the tongue where the victim hangs,
+- hits of the player and the team do not hurt the victim.
+
+For other victims and without the team everything stays as before. For a scene
+in which nothing may go wrong, `harmless 1` on `monster_barnacle` makes it hold
+its prey and never kill it.
+
 ## Choosing cover
 
 Without the new AI a soldier takes the first node which hides it. With it, up

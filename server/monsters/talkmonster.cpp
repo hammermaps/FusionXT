@@ -1356,6 +1356,10 @@ int CTalkMonster :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker,
 		HitWhileDown( flDamage, bitsDamageType );
 		return 0;
 	}
+	// held by a barnacle: the shots of the rescuers do not hit it
+	if( m_MonsterState == MONSTERSTATE_PRONE && pevAttacker && Team_Member( this )
+		&& (( pevAttacker->flags & FL_CLIENT ) || Team_Member( CBaseEntity::Instance( ENT( pevAttacker )))))
+		return 0;
 	if( GoDown( flDamage, bitsDamageType ))
 		return 0;
 

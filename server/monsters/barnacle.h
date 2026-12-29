@@ -48,6 +48,9 @@ public:
 	void Killed( entvars_t *pevAttacker, int iGib );
 	int TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType );
 	void SetObjectCollisionBox();
+	void KeyValue( KeyValueData *pkvd ) override;
+	Vector BodyTarget( const Vector &posSrc ) override;
+	void TeamPrey( void );
 
 	float m_flAltitude;
 	float m_flCachedLength;
@@ -56,6 +59,8 @@ public:
 	BOOL m_fTongueExtended;
 	BOOL m_fLiftingPrey;
 	float m_flTongueAdj;
+	BOOL m_bHarmless;		// key "harmless": holds its prey and never kills it
+	float m_flNextRescue;		// not saved
 
 	DECLARE_DATADESC();
 };
