@@ -18,6 +18,7 @@ decision to the map.
 | Key and cvar | Meaning |
 | --- | --- |
 | `ai_hybrid` 0/1 | how the soldiers fight: decisions, cover, squads, grenades, traps |
+| `ai_aliens` 0/1 | vortigaunts and alien grunts fight differently, see below |
 | `ai_flashlights` 0/1 | soldiers light a lamp in the dark, see below |
 | `ai_follow_trail` 0/1 | followers walk the way of the player |
 | `ai_follow_room` 0/1 | followers make room for the player |
@@ -217,6 +218,21 @@ takes the parts back to set it up somewhere else.
 
 `item_scrap_pile` has `parts` (turrets it is good for, default 1) and an own
 `model`. It needs `models/sentry.mdl` of Half-Life.
+
+## Aliens
+
+With `ai_aliens 1` (worldspawn key or console, part of `ai_extensions 1`)
+vortigaunts and alien grunts fight differently. A wounded vortigaunt flees as
+before.
+
+- A vortigaunt gets out of the way after every shot, charges behind cover and
+  steps out again. Of several at the same enemy the nearest stays in the open
+  and pushes on to draw the fire.
+- An alien grunt keeps advancing, sends its hornets to where the enemy was last
+  seen and goes for the fists when close. Its punch throws the player back and
+  blurs the sight for a moment (`r_blast_feel` sets how much).
+
+`ai_hybrid_debug 1` tells what they decide.
 
 ## Choosing cover
 

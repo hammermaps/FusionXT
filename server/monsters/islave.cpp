@@ -24,6 +24,8 @@
 #include "player.h"
 #include "env_sprite.h"
 #include "shake.h"
+#include "ai_hybrid.h"
+#include "alien_ai.h"
 
 #define ISLAVE_SUMMON_DELAY	6.0f
 
@@ -39,6 +41,7 @@ enum
 	TASK_ISLAVE_SUMMON = LAST_COMMON_TASK + 1,
 	TASK_ISLAVE_MAKE_CHARGE,
 	TASK_ISLAVE_SEND_CHARGE,
+	TASK_ISLAVE_EVADE,	// ai_aliens, 0: out of the line of fire, 1: back into sight
 };
 
 extern Schedule_t	slSlaveSummon[];
@@ -57,6 +60,8 @@ BEGIN_DATADESC( CISlave )
 	DEFINE_FIELD( m_flNextAttack, FIELD_TIME ),
 	DEFINE_FIELD( m_voicePitch, FIELD_INTEGER ),
 	DEFINE_FIELD( m_hDead, FIELD_EHANDLE ),
+	DEFINE_FIELD( m_bEvade, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_flNextPeek, FIELD_TIME ),
 	DEFINE_FIELD( m_flEnergy, FIELD_FLOAT ),
 	DEFINE_FIELD( m_flNextHealCheck, FIELD_TIME ),
 	DEFINE_FIELD( m_fWasRevived, FIELD_BOOLEAN ),
@@ -480,6 +485,7 @@ void CISlave :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			ApplyMultiDamage(pev, pev);
 
 			m_flNextAttack = gpGlobals->time + RANDOM_FLOAT( 0.5, 4.0 );
+			m_bEvade = AlienAI_Active( this );
 		}
 		break;
 
@@ -569,6 +575,24 @@ void CISlave :: StartTask ( Task_t *pTask )
 	{
 	case TASK_ISLAVE_SUMMON:
 		StartSummon();
+		break;
+	case TASK_ISLAVE_EVADE:
+		{
+			if( pTask->flData != 0.0f )
+			{
+				if( AlienAI_Peek( this ))
+					TaskComplete();
+				else TaskFail();
+				break;
+			}
+			// the one in front stays in the open, the others look for cover first
+			bool moves = false;
+			if( m_hEnemy != NULL && !AlienAI_Distracts( this ))
+				moves = AI_FindCover( this, m_vecEnemyLKP, m_hEnemy->pev->view_ofs, 64.0f, 384.0f ) != 0;
+			if( moves || AlienAI_SideStep( this ))
+				TaskComplete();
+			else TaskFail();
+		}
 		break;
 	case TASK_ISLAVE_MAKE_CHARGE:
 		{
@@ -914,8 +938,90 @@ Schedule_t	slSlaveGiveCharge[] =
 	{ tlSlaveGiveCharge, ARRAYSIZE( tlSlaveGiveCharge ), bits_COND_NEW_ENEMY | bits_COND_HEAVY_DAMAGE, 0, "Slave Give Charge" },
 };
 
+// ai_aliens: after a shot out of the way, and back into sight for the next one
+Task_t	tlSlaveEvade[] =
+{
+	{ TASK_STOP_MOVING,				0 },
+	{ TASK_ISLAVE_EVADE,			0 },
+	{ TASK_WAIT_FOR_MOVEMENT,		0 },
+	{ TASK_FACE_ENEMY,				0 },
+};
+
+Schedule_t	slSlaveEvade[] =
+{
+	{ tlSlaveEvade, ARRAYSIZE( tlSlaveEvade ), bits_COND_CAN_MELEE_ATTACK1 | bits_COND_HEAVY_DAMAGE | bits_COND_HEAR_SOUND, bits_SOUND_DANGER, "Slave Evade" },
+};
+
+Task_t	tlSlavePeek[] =
+{
+	{ TASK_STOP_MOVING,				0 },
+	{ TASK_ISLAVE_EVADE,			1 },
+	{ TASK_WAIT_FOR_MOVEMENT,		0 },
+	{ TASK_FACE_ENEMY,				0 },
+};
+
+Schedule_t	slSlavePeek[] =
+{
+	{ tlSlavePeek, ARRAYSIZE( tlSlavePeek ), bits_COND_CAN_RANGE_ATTACK1 | bits_COND_CAN_MELEE_ATTACK1 | bits_COND_HEAVY_DAMAGE | bits_COND_HEAR_SOUND, bits_SOUND_DANGER, "Slave Peek" },
+};
+
+// charges behind its cover
+Task_t	tlSlaveHide[] =
+{
+	{ TASK_STOP_MOVING,				0 },
+	{ TASK_SET_ACTIVITY,			(float)ACT_IDLE },
+	{ TASK_WAIT_FACE_ENEMY,			0.5f },
+};
+
+Schedule_t	slSlaveHide[] =
+{
+	{ tlSlaveHide, ARRAYSIZE( tlSlaveHide ), bits_COND_NEW_ENEMY | bits_COND_CAN_MELEE_ATTACK1 | bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_HEAR_SOUND, bits_SOUND_DANGER, "Slave Hide" },
+};
+
+Schedule_t *CISlave::GetTacticSchedule( void )
+{
+	if( !AlienAI_Active( this ) || m_hEnemy == NULL || HasConditions( bits_COND_ENEMY_DEAD | bits_COND_NEW_ENEMY | bits_COND_CAN_MELEE_ATTACK1 ))
+		return NULL;
+
+	if( m_bEvade )
+	{
+		m_bEvade = false;
+		AlienAI_Log( this, AlienAI_Distracts( this ) ? "steps aside, stays out" : "gets out of the way" );
+		return slSlaveEvade;
+	}
+
+	if( HasConditions( bits_COND_CAN_RANGE_ATTACK1 ))
+		return NULL;
+
+	if( AlienAI_Distracts( this ))
+	{
+		// keeps at it while the others charge
+		if(( m_vecEnemyLKP - GetAbsOrigin( )).Length() <= 256.0f )
+			return NULL;
+		AlienAI_Log( this, "pushes on" );
+		return CSquadMonster::GetScheduleOfType( SCHED_CHASE_ENEMY );
+	}
+
+	if( !HasConditions( bits_COND_SEE_ENEMY ))
+	{
+		if( gpGlobals->time < m_flNextAttack )
+			return slSlaveHide;
+		// ready again: step out, or go after it if that does not work
+		if( gpGlobals->time >= m_flNextPeek )
+		{
+			m_flNextPeek = gpGlobals->time + 3.0f;
+			AlienAI_Log( this, "steps out" );
+			return slSlavePeek;
+		}
+	}
+	return NULL;
+}
+
 DEFINE_CUSTOM_SCHEDULES( CISlave )
 {
+	slSlaveEvade,
+	slSlavePeek,
+	slSlaveHide,
 	slSlaveSummon,
 	slSlaveCoverAndSummon,
 	slSlaveGiveCharge,
@@ -970,6 +1076,13 @@ Schedule_t *CISlave :: GetSchedule( void )
 			m_hTargetEnt = pPlayer;
 			return slSlaveGiveCharge;
 		}
+	}
+
+	// a hurt one flees as before, below
+	if( m_MonsterState == MONSTERSTATE_COMBAT && pev->health >= 20 )
+	{
+		if( Schedule_t *tactic = GetTacticSchedule( ))
+			return tactic;
 	}
 
 	switch (m_MonsterState)

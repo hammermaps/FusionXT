@@ -109,6 +109,11 @@ public:
 	DECLARE_DATADESC();
 
 
+	// ai_aliens
+	Schedule_t *GetTacticSchedule( void );
+	bool	m_bFlushing;	// shoots at where the enemy was
+	float	m_flNextFlush;
+	float	m_flLastSeen;
 	BOOL	m_fCanHornetAttack;
 	float	m_flNextHornetAttackCheck;
 

@@ -132,6 +132,10 @@ public:
 	bool CanBoostClaws( void ) const;
 	CBaseEntity *Claw( float damage, int damageType, int side );
 	void RunTask( Task_t *pTask );
+	// ai_aliens
+	Schedule_t *GetTacticSchedule( void );
+	bool	m_bEvade;	// has just fired
+	float	m_flNextPeek;
 	int SequenceForActivity( Activity activity ) override;
 	void UpdateOnRemove( void ) override;
 

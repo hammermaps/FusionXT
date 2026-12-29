@@ -43,6 +43,7 @@ list(APPEND SVDLL_SOURCES
 	"saverestore.cpp"
 	"skill.cpp"
 	"entity_debug.cpp"
+	"alien_ai.cpp"
 	"ai_hybrid.cpp"
 	"ai_traps.cpp"
 	"follow_trail.cpp"

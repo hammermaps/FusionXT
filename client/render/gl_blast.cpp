@@ -182,6 +182,24 @@ void Blast_Quake( const Vector &origin, float strength, float range, float lengt
 	}
 }
 
+void Blast_Blow( float strength )
+{
+	const float time = GET_CLIENT_TIME();
+	const float felt = bound( 0.0f, r_blast_feel->value, 1.0f ) * bound( 0.0f, strength, 1.0f );
+	if( felt > Remaining( g_feel.shake, g_feel.shakeStart, g_feel.shakeLength, time ))
+	{
+		g_feel.shake = felt;
+		g_feel.shakeStart = time;
+		g_feel.shakeLength = 0.7f;
+	}
+	if( felt > Remaining( g_feel.blur, g_feel.blurStart, g_feel.blurLength, time ))
+	{
+		g_feel.blur = felt;
+		g_feel.blurStart = time;
+		g_feel.blurLength = 1.8f;
+	}
+}
+
 void Blast_Think( void )
 {
 	// the world sounds dull while the ears ring; the first moment stays clear for the bang

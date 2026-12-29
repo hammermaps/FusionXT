@@ -33,6 +33,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_team_orders", "-1", FCVAR_SERVER },
 	{ "ai_wounds", "-1", FCVAR_SERVER },
 	{ "ai_flashlights", "-1", FCVAR_SERVER },
+	{ "ai_aliens", "-1", FCVAR_SERVER },
 };
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 

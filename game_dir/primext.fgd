@@ -17,6 +17,7 @@
 	ai_team_hud(string) : "Show the health of the team at the top of the screen (1 = yes)" : ""
 	ai_team_orders(string) : "The player gives the team orders with the middle mouse button (1 = yes)" : ""
 	ai_wounds(string) : "Red screen edges for the hurt player, hurt soldiers are slower and take cover (1 = yes)" : ""
+	ai_aliens(string) : "Vortigaunts and alien grunts fight as a group (1 = yes)" : ""
 	ai_flashlights(string) : "Soldiers light a lamp in the dark (1 = yes)" : ""
 	ai_team_medic(string) : "The medic never runs out and heals everybody fully (0/1)" : ""
 	startsuit(choices) : "Player has the suit from the start" : 0 = [ 0 : "No" 1 : "Yes" ]

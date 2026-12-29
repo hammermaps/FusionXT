@@ -52,6 +52,7 @@ enum AIExtension
 	AI_EXT_ORDERS,		// ai_team_orders: the player tells the team what to do
 	AI_EXT_WOUNDS,		// ai_wounds: red edges for the hurt player, the hurt are slower and take cover
 	AI_EXT_FLASHLIGHT,	// ai_flashlights: soldiers carry a lamp, the client lights it in the dark
+	AI_EXT_ALIENS,		// ai_aliens: how vortigaunts and alien grunts fight
 	AI_EXT_COUNT
 };
 int AI_Setting( AIExtension extension );

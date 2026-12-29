@@ -48,10 +48,21 @@ static int __MsgFunc_Wounds( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+// a blow which throws the player
+static int __MsgFunc_Blow( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+	const float strength = READ_BYTE() / 255.0f;
+	END_READ();
+	RendererAPI().BlowFelt( strength );
+	return 1;
+}
+
 void WoundHud_Init( void )
 {
 	cl_woundfx = CVAR_REGISTER( "cl_woundfx", "1", FCVAR_ARCHIVE );
 	HOOK_MESSAGE( Wounds );
+	HOOK_MESSAGE( Blow );
 }
 
 void WoundHud_Reset( void )

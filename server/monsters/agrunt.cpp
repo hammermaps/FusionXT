@@ -21,6 +21,8 @@
 #include "scripted_sequence.h"
 #include "visuals.h"
 #include "entity_templates.h"
+#include "alien_ai.h"
+#include "user_messages.h"
 
 static const visual_default_t VISUAL_MUZZLE_FLASH = visual_default_t( "AlienGrunt.MuzzleFlash" ).Model( "sprites/muz4.spr" )
 	.RenderMode( kRenderTransAdd ).Alpha( 128 ).Scale( 0.6f );
@@ -34,6 +36,9 @@ BEGIN_DATADESC( CAGrunt )
 	DEFINE_FIELD( m_flNextSpeakTime, FIELD_TIME ),
 	DEFINE_FIELD( m_flNextWordTime, FIELD_TIME ),
 	DEFINE_FIELD( m_iLastWord, FIELD_INTEGER ),
+	DEFINE_FIELD( m_bFlushing, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_flNextFlush, FIELD_TIME ),
+	DEFINE_FIELD( m_flLastSeen, FIELD_TIME ),
 END_DATADESC()
 
 static const sound_script_default_t SOUND_LEFT_FOOT = { "AlienGrunt.LeftFoot", CHAN_BODY,
@@ -271,6 +276,20 @@ void CAGrunt :: SetYawSpeed ( void )
 	pev->yaw_speed = ys;
 }
 
+// ai_aliens: a punch throws the player off his feet and dazes him for a moment
+static void ThrowByPunch( CBaseEntity *puncher, CBaseEntity *victim )
+{
+	Vector away = victim->GetAbsOrigin() - puncher->GetAbsOrigin();
+	away.z = 0.0f;
+	away = away.Normalize();
+	ClearBits( victim->pev->flags, FL_ONGROUND );
+	victim->SetAbsVelocity( away * 420.0f + Vector( 0, 0, 220.0f ));
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgBlow, NULL, victim->pev );
+		WRITE_BYTE( 200 );
+	MESSAGE_END();
+}
+
 //=========================================================
 // HandleAnimEvent - catches the monster-specific messages
 // that occur when tagged animation frames are played.
@@ -293,7 +312,7 @@ void CAGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			Vector angDir;
 
 			CBaseEntity *pScriptTarget = ScriptAttackTarget();
-			if (pScriptTarget || HasConditions( bits_COND_SEE_ENEMY))
+			if (pScriptTarget || HasConditions( bits_COND_SEE_ENEMY) || ( m_bFlushing && m_hEnemy != NULL ))
 			{
 				vecDirToEnemy = ( pScriptTarget ? pScriptTarget->Center() : m_vecEnemyLKP ) - GetAbsOrigin();
 				angDir = UTIL_VecToAngles( vecDirToEnemy );
@@ -376,6 +395,8 @@ void CAGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 				{
 					// this is a player. Knock him around.
 					pHurt->SetAbsVelocity( pHurt->GetAbsVelocity() + gpGlobals->v_right * 250 );
+					if( AlienAI_Active( this ))
+						ThrowByPunch( this, pHurt );
 				}
 
 				EmitSoundScript( "AlienGrunt.AttackHit" );
@@ -406,6 +427,8 @@ void CAGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 				{
 					// this is a player. Knock him around.
 					pHurt->SetAbsVelocity( pHurt->GetAbsVelocity() + gpGlobals->v_right * -250 );
+					if( AlienAI_Active( this ))
+						ThrowByPunch( this, pHurt );
 				}
 
 				EmitSoundScript( "AlienGrunt.AttackHit" );
@@ -914,6 +937,40 @@ void CAGrunt :: StartTask ( Task_t *pTask )
 // monster's member function to get a pointer to a schedule
 // of the proper type.
 //=========================================================
+// presses on all the time and sends hornets to where the enemy hides
+Schedule_t *CAGrunt::GetTacticSchedule( void )
+{
+	m_bFlushing = false;
+	if( !AlienAI_Active( this ) || m_hEnemy == NULL || HasConditions( bits_COND_ENEMY_DEAD | bits_COND_NEW_ENEMY | bits_COND_CAN_MELEE_ATTACK1 | bits_COND_HEAVY_DAMAGE ))
+		return NULL;
+
+	const float distance = ( m_vecEnemyLKP - GetAbsOrigin( )).Length();
+	const bool sees = HasConditions( bits_COND_SEE_ENEMY ) != 0;
+	if( sees )
+		m_flLastSeen = gpGlobals->time;
+
+	// close enough for the fists
+	if( distance < 256.0f )
+	{
+		AlienAI_Log( this, "charges" );
+		return GetScheduleOfType( SCHED_CHASE_ENEMY );
+	}
+
+	if( !sees && distance <= 1024.0f && gpGlobals->time - m_flLastSeen < 8.0f && gpGlobals->time >= m_flNextFlush )
+	{
+		m_flNextFlush = gpGlobals->time + RANDOM_FLOAT( 2.0f, 4.0f );
+		m_bFlushing = true;
+		AlienAI_Log( this, "sends hornets after it" );
+		return &slAGruntRangeAttack1[0];
+	}
+
+	// a volley, then closer again
+	if( HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) && m_pSchedule != slAGruntRangeAttack1 )
+		return NULL;
+	AlienAI_Log( this, "advances" );
+	return GetScheduleOfType( SCHED_CHASE_ENEMY );
+}
+
 Schedule_t *CAGrunt :: GetSchedule ( void )
 {
 	if ( HasConditions(bits_COND_HEAR_SOUND) )
@@ -942,8 +999,12 @@ Schedule_t *CAGrunt :: GetSchedule ( void )
 
 			if ( HasConditions(bits_COND_NEW_ENEMY) )
 			{
+				m_flLastSeen = gpGlobals->time;
 				return GetScheduleOfType( SCHED_WAKE_ANGRY );
 			}
+
+			if( Schedule_t *tactic = GetTacticSchedule( ))
+				return tactic;
 
 	// zap player!
 			if ( HasConditions ( bits_COND_CAN_MELEE_ATTACK1 ) )

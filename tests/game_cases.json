@@ -368,5 +368,17 @@
 			"-|team_order 6 0|sleep 14|team_order 4 0 -500 -100 4|sleep 18|entity_list monster_sentry|sleep 1"
 		],
 		"expect": ["monster_sentry +name=\"\" target=\"\" pos=-600 80 0", "monster_sentry +name=\"\" target=\"\" pos=-500 -100 0"]
+	},
+	{
+		"name": "alien_ai",
+		"map": "train_test",
+		"steps": [
+			"-|sleep 6|developer 1|god|ai_aliens 1|ai_hybrid_debug 1|setpos -1100 0 70|setang 5 0 0|entity_create monster_alien_slave origin \"-500 -150 4\" angles \"0 180 0\" health 5000|entity_create monster_alien_slave origin \"-450 0 4\" angles \"0 180 0\" health 5000|entity_create monster_alien_slave origin \"-500 150 4\" angles \"0 180 0\" health 5000|entity_create monster_alien_grunt origin \"-300 0 4\" angles \"0 180 0\" health 5000|sleep 20"
+		],
+		"expect": [
+			"gets out of the way",
+			"steps aside, stays out",
+			"advances"
+		]
 	}
 ]

@@ -75,6 +75,8 @@ typedef struct client_renderer_api_s
 	void	(*RemoveAurora)( cl_entity_t *ent );
 	void	(*ApplyBlastShake)( Vector &origin, Vector &angles );	// explosions near the view
 	void	(*PressureWave)( const Vector &origin, float size );
+	// a hard blow on the player: shaken view and blurred sight, 0..1
+	void	(*BlowFelt)( float strength );
 	void	(*EnergyWave)( const struct energywave_params_t &params );
 	void	(*Lightning)( const struct lightning_params_t &params );
 	void	(*SetAirDust)( const struct airdust_params_t &params );
