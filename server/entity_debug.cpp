@@ -207,7 +207,7 @@ static void Cmd_EntInfo_f( void )
 		{
 			CSquadMonster *squad = monster->MySquadMonsterPointer();
 			EntityPrint( "      ammo=%i view=%.2f\n", monster->m_cAmmoLoaded, monster->m_flFieldOfView );
-			EntityPrint( "      ai=%s action=%i\n", AI_Describe( monster ), monster->m_AI.action );
+			EntityPrint( "      ai=%s action=%i role=%s\n", AI_Describe( monster ), monster->m_AI.action, AI_RoleName( monster->m_AI.role ));
 			EntityPrint( "      hears=0x%x capabilities=0x%x blood=%i squad=%i\n", monster->HeardSounds(), monster->m_afCapability, monster->BloodColor(),
 				squad && squad->InSquad() ? squad->MySquadLeader()->SquadCount() : 0 );
 			EntityPrint( "      schedule=\"%s\" task=%i target=\"%s\" enemy=\"%s\" state=%i class=%i\n", monster->m_pSchedule ? monster->m_pSchedule->pName : "", monster->m_iScheduleIndex,

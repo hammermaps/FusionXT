@@ -23,6 +23,13 @@ static cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 #define AI_SEARCH_TIME		20.0f	// without contact before it gives up
 #define AI_GUESS_TIME		1.0f	// how far the way of the enemy is continued
 #define AI_HEAR_MOVED		128.0f	// a noise this far off changes the goal
+#define AI_ROLE_TIME		6.0f	// until the roles are given again
+#define AI_SEARCH_REACH		384.0f	// search spots lie within this
+#define AI_SEARCH_SPACING	88.0f
+#define AI_FLANK_SIDE		420.0f
+#define AI_FLANK_BACK		120.0f
+#define AI_CLAIM_TIME		8.0f
+#define AI_BODY_RADIUS		56.0f
 #define AI_STATS_STEPS		4096	// steps kept for the percentile
 
 struct AIStepTimes
@@ -143,6 +150,10 @@ static void AI_SetAction( CBaseMonster *monster, int action )
 static void AI_Forget( CBaseMonster *monster )
 {
 	monster->m_AI.action = AI_ACTION_NONE;
+	// the next fight hands out the roles anew
+	monster->m_AI.role = AI_ROLE_ATTACK;
+	monster->m_AI.flankDone = false;
+	monster->m_AI.roleTime = 0.0f;
 	monster->m_AI.lastContact = 0.0f;
 }
 
@@ -236,6 +247,152 @@ static void AI_StartSearch( CBaseMonster *monster )
 	AI_Report( monster, "searches" );
 }
 
+// the place of a monster in its squad, -1 without one
+static int AI_SquadPlace( CBaseMonster *monster )
+{
+	CSquadMonster *squad = monster->MySquadMonsterPointer();
+	if( !squad || !squad->InSquad( ))
+		return -1;
+
+	CSquadMonster *leader = squad->MySquadLeader();
+	int place = 0;
+	for( int i = 0; i < MAX_SQUAD_MEMBERS; i++ )
+	{
+		CSquadMonster *member = leader->MySquadMember( i );
+		if( member == squad )
+			return place;
+		if( member )
+			place++;
+	}
+	return -1;
+}
+
+// the leader hands out the roles of the squad
+static void AI_UpdateRoles( CBaseMonster *monster )
+{
+	CSquadMonster *squad = monster->MySquadMonsterPointer();
+	if( !squad || !squad->InSquad( ))
+	{
+		monster->m_AI.role = AI_ROLE_ATTACK;
+		return;
+	}
+
+	CSquadMonster *leader = squad->MySquadLeader();
+	if( gpGlobals->time < leader->m_AI.roleTime )
+		return;
+	leader->m_AI.roleTime = gpGlobals->time + AI_ROLE_TIME;
+
+	CSquadMonster *list[AI_MAX_SQUAD];
+	AIMember members[AI_MAX_SQUAD];
+	int roles[AI_MAX_SQUAD], count = 0;
+	for( int i = 0; i < MAX_SQUAD_MEMBERS && count < AI_MAX_SQUAD; i++ )
+	{
+		CSquadMonster *member = leader->MySquadMember( i );
+		if( !member || !AI_Active( member ))
+			continue;
+		list[count] = member;
+		members[count].distance = ( member->GetAbsOrigin() - monster->m_vecEnemyLKP ).Length();
+		members[count].health = member->pev->max_health > 0.0f ? member->pev->health / member->pev->max_health : 1.0f;
+		count++;
+	}
+
+	AI_AssignRoles( members, count, roles );
+	for( int i = 0; i < count; i++ )
+	{
+		AIState &state = list[i]->m_AI;
+		if( state.role == roles[i] )
+			continue;
+		state.role = roles[i];
+		state.flankDone = false;
+		if( ai_hybrid_debug.value != 0.0f )
+			ALERT( at_console, "ai %i: role %s\n", list[i]->entindex(), AI_RoleName( roles[i] ));
+		if( roles[i] == AI_ROLE_FLANK && state.action == AI_ACTION_ATTACK )
+			list[i]->ClearSchedule();
+	}
+}
+
+static void AI_SetGoal( CBaseMonster *monster, const Vector &goal )
+{
+	monster->m_AI.goalX = goal.x;
+	monster->m_AI.goalY = goal.y;
+	monster->m_AI.goalZ = goal.z;
+}
+
+// another searcher nearby has claimed the place
+static bool AI_SpotClaimed( CBaseMonster *monster, const Vector &spot )
+{
+	CBaseEntity *list[64];
+	const int count = UTIL_MonstersInSphere( list, ARRAYSIZE( list ), spot, AI_SEARCH_REACH );
+	for( int i = 0; i < count; i++ )
+	{
+		CBaseMonster *other = list[i]->MyMonsterPointer();
+		if( !other || other == monster || !other->IsAlive() || other->m_AI.coverTime < gpGlobals->time )
+			continue;
+		if( Vector2D( other->m_AI.coverX - spot.x, other->m_AI.coverY - spot.y ).Length() < AI_SEARCH_SPACING )
+			return true;
+	}
+	return false;
+}
+
+void AI_SearchSpot( CBaseMonster *monster )
+{
+	const Vector center = monster->m_vecEnemyLKP;
+	AIState &state = monster->m_AI;
+
+	// keep the own place while it still belongs to this search
+	if( state.coverTime > gpGlobals->time && state.coverX == state.goalX && state.coverY == state.goalY
+		&& Vector2D( state.goalX - center.x, state.goalY - center.y ).Length() <= AI_SEARCH_REACH )
+		return;
+
+	// the place itself, then rings around it
+	Vector goal = center;
+	for( int ring = 1; ring <= 3 && AI_SpotClaimed( monster, goal ); ring++ )
+	{
+		for( int i = 0; i < 6 * ring; i++ )
+		{
+			const float angle = ( i + monster->entindex( )) * ( 6.2831853f / ( 6 * ring ));
+			TraceResult tr;
+			UTIL_TraceHull( center, center + Vector( cos( angle ), sin( angle ), 0.0f ) * ( AI_SEARCH_SPACING * 1.1f * ring ),
+				ignore_monsters, human_hull, monster->edict(), &tr );
+			if( !tr.fStartSolid && !AI_SpotClaimed( monster, tr.vecEndPos ))
+			{
+				goal = tr.vecEndPos;
+				break;
+			}
+		}
+	}
+	AI_SetGoal( monster, goal );
+	state.coverX = goal.x;
+	state.coverY = goal.y;
+	state.coverTime = gpGlobals->time + AI_SEARCH_TIME;
+}
+
+bool AI_FlankSpot( CBaseMonster *monster )
+{
+	CSquadMonster *squad = monster->MySquadMonsterPointer();
+	if( !squad || !squad->InSquad() || !WorldGraph.m_fGraphPresent || !WorldGraph.m_fGraphPointersSet )
+		return false;
+
+	const Vector enemy = monster->m_vecEnemyLKP;
+	Vector front = enemy - squad->MySquadLeader()->GetAbsOrigin();
+	front.z = 0.0f;
+	if( front.Length() < 1.0f )
+		return false;
+	front = front.Normalize();
+
+	// the two flankers take different sides
+	const float side = ( AI_SquadPlace( monster ) & 1 ) ? 1.0f : -1.0f;
+	const Vector wanted = enemy - front * AI_FLANK_BACK + Vector( -front.y, front.x, 0.0f ) * ( side * AI_FLANK_SIDE );
+
+	const int node = WorldGraph.FindNearestNode( wanted, monster );
+	if( node == NO_NODE )
+		return false;
+	AI_SetGoal( monster, WorldGraph.Node( node ).m_vecOrigin );
+	if( ai_hybrid_debug.value != 0.0f )
+		ALERT( at_console, "ai %i: flanks to %.0f %.0f\n", monster->entindex(), monster->m_AI.goalX, monster->m_AI.goalY );
+	return true;
+}
+
 static void AI_Decide( CBaseMonster *monster, float unseen )
 {
 	AIState &state = monster->m_AI;
@@ -251,6 +408,8 @@ static void AI_Decide( CBaseMonster *monster, float unseen )
 	context.unseen = unseen;
 	context.seesEnemy = monster->HasConditions( bits_COND_SEE_ENEMY ) != FALSE;
 	context.canRetreat = monster->AICanRetreat();
+
+	AI_UpdateRoles( monster );
 
 	const int action = AI_Choose( state.action, gpGlobals->time - state.actionStart, context );
 	if( action == state.action )
@@ -303,8 +462,6 @@ void AI_Think( CBaseMonster *monster )
 	}
 }
 
-#define AI_CLAIM_TIME		8.0f
-#define AI_BODY_RADIUS		56.0f
 
 // someone stands there or a squad member is on the way
 static bool AI_SpotTaken( CBaseMonster *monster, const Vector &spot )

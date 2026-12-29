@@ -960,6 +960,16 @@ void CHGrunt :: StartTask ( Task_t *pTask )
 		TaskComplete();
 		break;
 
+	case TASK_GRUNT_GET_AI_PATH:
+		{
+			const Vector goal( m_AI.goalX, m_AI.goalY, m_AI.goalZ );
+			if( BuildRoute( goal, bits_MF_TO_LOCATION, NULL )
+				|| BuildNearestRoute( goal, pev->view_ofs, 0, ( goal - GetAbsOrigin( )).Length( )))
+				TaskComplete();
+			else TaskFail();
+		}
+		break;
+
 	case TASK_GRUNT_SPEAK_SENTENCE:
 		SpeakSentence();
 		TaskComplete();
@@ -1200,7 +1210,7 @@ Schedule_t slGruntEstablishLineOfFireLKP[] =
 Task_t tlGruntSearch[] =
 {
 	{ TASK_SET_FAIL_SCHEDULE,		(float)SCHED_GRUNT_SEARCH_LOOK	},
-	{ TASK_GET_PATH_TO_ENEMY_LKP,	(float)0						},
+	{ TASK_GRUNT_GET_AI_PATH,		(float)0						},
 	{ TASK_RUN_PATH,				(float)0						},
 	{ TASK_WAIT_FOR_MOVEMENT,		(float)0						},
 	{ TASK_SET_SCHEDULE,			(float)SCHED_GRUNT_SEARCH_LOOK	},
@@ -1245,6 +1255,31 @@ Schedule_t slGruntRetreat[] =
 
 		bits_SOUND_DANGER,
 		"GruntRetreat"
+	},
+};
+
+Task_t tlGruntFlank[] =
+{
+	{ TASK_SET_FAIL_SCHEDULE,		(float)SCHED_GRUNT_WAIT_FACE_ENEMY	},
+	{ TASK_STOP_MOVING,				(float)0						},
+	{ TASK_GRUNT_GET_AI_PATH,		(float)0						},
+	{ TASK_RUN_PATH,				(float)0						},
+	{ TASK_WAIT_FOR_MOVEMENT,		(float)0						},
+};
+
+Schedule_t slGruntFlank[] =
+{
+	{
+		tlGruntFlank,
+		ARRAYSIZE ( tlGruntFlank ),
+		bits_COND_NEW_ENEMY			|
+		bits_COND_ENEMY_DEAD		|
+		bits_COND_HEAVY_DAMAGE		|
+		bits_COND_CAN_MELEE_ATTACK1	|
+		bits_COND_HEAR_SOUND,
+
+		bits_SOUND_DANGER,
+		"GruntFlank"
 	},
 };
 
@@ -1810,6 +1845,7 @@ DEFINE_CUSTOM_SCHEDULES( CHGrunt )
 	slGruntSearch,
 	slGruntSearchLook,
 	slGruntRetreat,
+	slGruntFlank,
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CHGrunt, CTalkMonster );
@@ -2016,8 +2052,26 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 			if ( m_AI.action == AI_ACTION_SEARCH && !HasConditions( bits_COND_NEW_ENEMY | bits_COND_SEE_ENEMY | bits_COND_NO_AMMO_LOADED
 				| bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_CAN_RANGE_ATTACK1 | bits_COND_CAN_MELEE_ATTACK1 ))
 			{
-				const bool there = ( m_vecEnemyLKP - GetAbsOrigin( )).Length2D() < 128.0f;
+				AI_SearchSpot( this );
+				const bool there = ( Vector( m_AI.goalX, m_AI.goalY, m_AI.goalZ ) - GetAbsOrigin( )).Length2D() < 48.0f;
 				return GetScheduleOfType( there ? SCHED_GRUNT_SEARCH_LOOK : SCHED_GRUNT_SEARCH );
+			}
+
+// ai_hybrid: the role in the squad
+			if ( m_AI.action == AI_ACTION_ATTACK && AI_Active( this ) && !HasConditions( bits_COND_NEW_ENEMY | bits_COND_NO_AMMO_LOADED
+				| bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE | bits_COND_CAN_MELEE_ATTACK1 ))
+			{
+				if ( m_AI.role == AI_ROLE_FLANK && !m_AI.flankDone )
+				{
+					m_AI.flankDone = true;
+					if ( AI_FlankSpot( this ) )
+						return GetScheduleOfType( SCHED_GRUNT_FLANK );
+				}
+				if ( m_AI.role == AI_ROLE_SUPPRESS && HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) )
+					return GetScheduleOfType( SCHED_GRUNT_SUPPRESS );
+				// these two do not charge after a hidden enemy
+				if (( m_AI.role == AI_ROLE_SUPPRESS || m_AI.role == AI_ROLE_RESERVE ) && HasConditions( bits_COND_ENEMY_OCCLUDED ))
+					return GetScheduleOfType( SCHED_GRUNT_WAIT_FACE_ENEMY );
 			}
 
 // ai_hybrid: keep out of the fight
@@ -2244,6 +2298,8 @@ Schedule_t* CHGrunt :: GetScheduleOfType ( int Type )
 		return &slGruntSearchLook[ 0 ];
 	case SCHED_GRUNT_RETREAT:
 		return &slGruntRetreat[ 0 ];
+	case SCHED_GRUNT_FLANK:
+		return &slGruntFlank[ 0 ];
 	case SCHED_GRUNT_ESTABLISH_LINE_OF_FIRE:
 		if( AI_Active( this ) && HasConditions( bits_COND_ENEMY_OCCLUDED ))
 			return &slGruntEstablishLineOfFireLKP[ 0 ];

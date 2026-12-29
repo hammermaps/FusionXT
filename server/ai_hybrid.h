@@ -24,12 +24,22 @@ struct AIState
 	float		coverX;		// claimed cover, so others take another one
 	float		coverY;
 	float		coverTime;	// until then
+	int		role;		// AIRole in its squad
+	float		roleTime;	// next assignment, only used on the leader
+	bool		flankDone;
+	float		goalX;		// for TASK_GRUNT_GET_AI_PATH
+	float		goalY;
+	float		goalZ;
 	const char	*debugSchedule;	// last one reported by ai_hybrid_debug, not saved
 };
 
 void AI_RegisterVariables( void );
 bool AI_Active( CBaseMonster *monster );
 void AI_Think( CBaseMonster *monster );
+// own place of the searcher around the presumed enemy, into the goal
+void AI_SearchSpot( CBaseMonster *monster );
+// a place beside the enemy as seen from the squad, into the goal
+bool AI_FlankSpot( CBaseMonster *monster );
 // best of several nodes which hide from the threat, starts the way there
 bool AI_FindCover( CBaseMonster *monster, const Vector &threat, const Vector &viewOffset, float minDistance, float maxDistance );
 void AI_Frame( void );		// once per server step, closes the times of the step

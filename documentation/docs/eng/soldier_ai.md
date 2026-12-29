@@ -20,6 +20,20 @@ best; a running one gets a bonus and lasts a minimum time.
 | cover | hit while hurt, magazine nearly empty in sight of the enemy, or badly hurt and out of sight |
 | retreat | badly hurt (below 35 %) under fire, or the last one of its squad and hurt. Not while it holds its place (`standgroundrange`) |
 
+## Squads
+
+While attacking, the leader gives its squad roles every six seconds:
+
+| Role | What it does |
+| --- | --- |
+| attack | the nearest healthy one, the old combat schedules |
+| suppress | keeps firing from where it is |
+| flank | up to two run to the side of the enemy, only when two others stay in front |
+| reserve | the rest and the badly hurt do not charge after a hidden enemy |
+
+What one member knows about the enemy, the whole squad knows. Searching soldiers
+take places of their own around the presumed spot.
+
 ## Choosing cover
 
 Without the new AI a soldier takes the first node which hides it. With it, up

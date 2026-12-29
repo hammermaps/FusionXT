@@ -82,6 +82,23 @@ int main()
 	farSpot.pathLength = 500.0f;
 	assert( AI_ScoreCover( farSpot ) > AI_ScoreCover( nearSpot ));
 
+	// roles of a squad of five: one in front, one suppresses, two flank, the hurt one holds back
+	const AIMember members[5] = { { 500.0f, 1.0f }, { 200.0f, 1.0f }, { 300.0f, 0.2f }, { 400.0f, 1.0f }, { 900.0f, 1.0f } };
+	int roles[5];
+	AI_AssignRoles( members, 5, roles );
+	assert( roles[1] == AI_ROLE_ATTACK && roles[3] == AI_ROLE_SUPPRESS && roles[2] == AI_ROLE_RESERVE );
+	assert( roles[0] == AI_ROLE_FLANK && roles[4] == AI_ROLE_FLANK );
+	// never more than two flankers, none for a pair
+	const AIMember many[8] = { { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 }, { 5, 1 }, { 6, 1 }, { 7, 1 }, { 8, 1 } };
+	int all[8], flankers = 0;
+	AI_AssignRoles( many, 8, all );
+	for( int role : all )
+		flankers += role == AI_ROLE_FLANK;
+	assert( flankers == AI_MAX_FLANKERS );
+	int pair[2];
+	AI_AssignRoles( many, 2, pair );
+	assert( pair[0] == AI_ROLE_ATTACK && pair[1] == AI_ROLE_SUPPRESS );
+
 	std::puts( "ai_utility_test: ok" );
 	return 0;
 }

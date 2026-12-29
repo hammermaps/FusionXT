@@ -152,3 +152,71 @@ inline float AI_ScoreCover( const AICoverSpot &spot )
 		score -= 1.0f;
 	return score;
 }
+
+// what a soldier does for its squad while it attacks
+enum AIRole : int
+{
+	AI_ROLE_ATTACK = 0,	// the old combat schedules
+	AI_ROLE_SUPPRESS,	// keeps the enemy busy from where it is
+	AI_ROLE_FLANK,		// gets to its side
+	AI_ROLE_RESERVE,	// stays back
+	AI_ROLE_COUNT
+};
+
+#define AI_MAX_SQUAD		8
+#define AI_MAX_FLANKERS		2
+
+inline const char *AI_RoleName( int role )
+{
+	static const char *const names[AI_ROLE_COUNT] = { "attack", "suppress", "flank", "reserve" };
+	return ( role >= 0 && role < AI_ROLE_COUNT ) ? names[role] : "?";
+}
+
+struct AIMember
+{
+	float	distance;	// to the presumed enemy
+	float	health;		// 0 - 1
+};
+
+// the nearest healthy one attacks, the next one suppresses, up to two flank, the rest and the hurt hold back
+inline void AI_AssignRoles( const AIMember *members, int count, int *roles )
+{
+	if( count > AI_MAX_SQUAD )
+		count = AI_MAX_SQUAD;
+
+	bool done[AI_MAX_SQUAD] = {};
+	int healthy = 0;
+	for( int i = 0; i < count; i++ )
+	{
+		if( members[i].health < AI_WOUNDED && count > 1 )
+		{
+			roles[i] = AI_ROLE_RESERVE;
+			done[i] = true;
+		}
+		else healthy++;
+	}
+
+	// a flanker only when two others stay in front
+	int flankers = healthy - 2;
+	if( flankers > AI_MAX_FLANKERS )
+		flankers = AI_MAX_FLANKERS;
+
+	for( int place = 0; place < healthy; place++ )
+	{
+		int nearest = -1;
+		for( int i = 0; i < count; i++ )
+		{
+			if( !done[i] && ( nearest < 0 || members[i].distance < members[nearest].distance ))
+				nearest = i;
+		}
+		done[nearest] = true;
+
+		if( place == 0 )
+			roles[nearest] = AI_ROLE_ATTACK;
+		else if( place == 1 )
+			roles[nearest] = AI_ROLE_SUPPRESS;
+		else if( place < 2 + flankers )
+			roles[nearest] = AI_ROLE_FLANK;
+		else roles[nearest] = AI_ROLE_RESERVE;
+	}
+}
