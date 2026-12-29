@@ -278,6 +278,10 @@ one). `team_orders.json` (optional) sets the entries, a sound and, with
 }
 ```
 
+With `cl_teamorder_slowmo` set to a factor like 0.3, time runs that slowly
+while the wheel or the ghost is open (single player only, 0 = off, the
+default).
+
 The orders for turrets have the names `turret`, `auto_turret` and
 `remove_turret`.
 

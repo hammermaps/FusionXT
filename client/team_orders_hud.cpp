@@ -36,8 +36,28 @@ static Vector g_spot;
 static float g_clock;
 static cl_entity_t g_ghost[2];	// the figure and the orange shimmer over it
 
+// cl_teamorder_slowmo: slow motion while choosing, only when playing alone
+static cvar_t *cl_teamorder_slowmo;
+static float g_usualScale;	// 0: not slowed
+
+static void SlowTime( bool slow )
+{
+	if( slow && !g_usualScale && gEngfuncs.GetMaxClients() == 1
+		&& cl_teamorder_slowmo->value > 0.0f && cl_teamorder_slowmo->value < 1.0f )
+	{
+		g_usualScale = gEngfuncs.pfnGetCvarFloat( "sys_timescale" );
+		gEngfuncs.Cvar_SetValue( "sys_timescale", g_usualScale * Q_max( cl_teamorder_slowmo->value, 0.05f ));
+	}
+	else if( !slow && g_usualScale )
+	{
+		gEngfuncs.Cvar_SetValue( "sys_timescale", g_usualScale );
+		g_usualScale = 0.0f;
+	}
+}
+
 static void Close( void )
 {
+	SlowTime( false );
 	g_state = state_t::Closed;
 	TeamHud_Choose( false, 0 );
 }
@@ -159,6 +179,7 @@ static void Open( void )
 	if( !g_enabled || g_config.orders.empty( ))
 		return;
 	g_state = state_t::Wheel;
+	SlowTime( true );
 	gEngfuncs.GetViewAngles( g_baseAngles );
 	g_cursorX = g_cursorY = 0.0f;
 	g_chosen = -1;
@@ -449,6 +470,7 @@ static int __MsgFunc_TeamOrders( const char *pszName, int iSize, void *pbuf )
 
 void TeamOrders_Init( void )
 {
+	cl_teamorder_slowmo = CVAR_REGISTER( "cl_teamorder_slowmo", "0", FCVAR_ARCHIVE );
 	HOOK_MESSAGE( TeamOrders );
 	// for other keys than the middle mouse button
 	gEngfuncs.pfnAddCommand( "+teamorder", Open );
