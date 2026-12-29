@@ -179,6 +179,7 @@ public:
 	bool			StartTrail( CBasePlayer *leader );
 	void			RunTrail( void );
 	bool			Duck( bool duck );	// false: no room to stand up
+	void			DuckPose( bool moving );	// own animation or the legs of the player
 	void			TrailJump( const Vector &goal );
 	bool			ComradeAt( const Vector &spot );
 	bool			HopOffHead( void );

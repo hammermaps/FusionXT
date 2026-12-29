@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "player.h"
 #include "ai_utility.h"
 #include "ai_hybrid.h"
+#include "pose_borrow.h"
 
 #define TRAIL_REACHED		16.0f	// narrow openings leave this much room
 #define TRAIL_ARRIVED		112.0f	// to the leader
@@ -48,7 +49,26 @@ bool CTalkMonster::Duck( bool duck )
 
 	m_bTrailDucked = duck;
 	UTIL_SetSize( pev, Vector( -16, -16, 0 ), duck ? TRAIL_LOW : TRAIL_STAND );
+	if( duck )
+		DuckPose( false );
+	else pev->iuser1 &= ~CF_BORROW_MASK;
 	return true;
+}
+
+void CTalkMonster::DuckPose( bool moving )
+{
+	int own = LookupSequence( moving ? "crawling" : "crouching_idle" );
+	if( own < 0 && !moving )
+		own = LookupSequence( "crouch_idle" );
+
+	pev->iuser1 &= ~CF_BORROW_MASK;
+	if( own < 0 )
+		pev->iuser1 |= moving ? CF_BORROW_CRAWL : CF_BORROW_CROUCH;
+	else if( pev->sequence != own )
+	{
+		pev->sequence = own;
+		ResetSequenceInfo();
+	}
 }
 
 // anyone in the column over the spot, so nobody lands on a head
@@ -289,17 +309,7 @@ void CTalkMonster::RunTrail( void )
 
 	m_IdealActivity = ( target - leader->GetAbsOrigin( )).Length() > 192.0f ? ACT_RUN : ACT_WALK;
 	if( m_bTrailDucked )
-	{
-		// the models which can crawl do so
-		int crawl = LookupSequence( "crawling" );
-		if( crawl < 0 )
-			crawl = LookupSequence( "crawlwindow" );
-		if( crawl >= 0 && pev->sequence != crawl )
-		{
-			pev->sequence = crawl;
-			ResetSequenceInfo();
-		}
-	}
+		DuckPose( true );
 
 	float speed = m_flGroundSpeed * pev->framerate;
 	speed = bound( m_bTrailDucked ? 100.0f : 150.0f, speed, 320.0f );
@@ -315,6 +325,8 @@ void CTalkMonster::RunTrail( void )
 	if( ComradeAt( GetAbsOrigin() + way.Normalize() * 40.0f ))
 	{
 		m_IdealActivity = ACT_IDLE;
+		if( m_bTrailDucked )
+			DuckPose( false );
 		m_flTrailBlocked += 0.1f;
 		if(( leader->GetAbsOrigin() - GetAbsOrigin( )).Length() < TRAIL_QUEUE && FVisible( leader ) && Duck( false ))
 			TaskComplete();

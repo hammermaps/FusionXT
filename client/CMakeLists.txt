@@ -62,6 +62,7 @@ list(APPEND CLDLL_SOURCES
 # shared source files
 list(APPEND CLDLL_SOURCES
 	"${CMAKE_SOURCE_DIR}/game_shared/bone_setup.cpp"
+	"${CMAKE_SOURCE_DIR}/game_shared/pose_borrow.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/common.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/ikcontext.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/jigglebones.cpp"

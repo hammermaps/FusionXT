@@ -1,0 +1,51 @@
+/*
+Copyright (C) 2026 PrimeXT contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// Legs borrowed from the player model: human models without own animations
+// duck and crawl with the ones of models/player.mdl. The server says it in
+// pev->iuser1, the client puts the legs on while it sets up the bones.
+
+#pragma once
+#include <ctype.h>
+#include <string.h>
+
+#define CF_BORROW_CROUCH	(1<<12)		// stands ducked
+#define CF_BORROW_CRAWL		(1<<13)		// moves ducked
+#define CF_BORROW_MASK		( CF_BORROW_CROUCH | CF_BORROW_CRAWL )
+
+// the same bone in the other skeletons of Half-Life: "Bip02", "Thigh", "Calf"
+inline void Borrow_BoneName( const char *name, char *out, size_t size )
+{
+	size_t i = 0;
+	for( ; name[i] && i + 1 < size; i++ )
+		out[i] = (char)tolower( (unsigned char)name[i] );
+	out[i] = '\0';
+
+	if( !strncmp( out, "bip0", 4 ) && out[4] )
+		out[4] = '1';
+
+	static const char *const names[][2] = {
+		{ "bip01 l thigh", "bip01 l leg" }, { "bip01 r thigh", "bip01 r leg" },
+		{ "bip01 l calf", "bip01 l leg1" }, { "bip01 r calf", "bip01 r leg1" },
+	};
+	for( const auto &pair : names )
+	{
+		if( !strcmp( out, pair[0] ) && strlen( pair[1] ) < size )
+			strcpy( out, pair[1] );
+	}
+}
+
+// only the legs are borrowed, the upper body keeps its weapon
+inline bool Borrow_IsLegBone( const char *normalized )
+{
+	static const char *const bones[] = { "bip01", "bip01 pelvis", "bip01 l leg", "bip01 l leg1", "bip01 l foot",
+		"bip01 r leg", "bip01 r leg1", "bip01 r foot" };
+	for( const char *bone : bones )
+	{
+		if( !strcmp( normalized, bone ))
+			return true;
+	}
+	return false;
+}

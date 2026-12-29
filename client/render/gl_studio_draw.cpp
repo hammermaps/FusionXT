@@ -35,6 +35,7 @@ GNU General Public License for more details.
 #include "gl_weather_surface.h"
 #include "render_api/debug_visualizer.h"
 #include "render_api/renderer_callbacks.h"
+#include "pose_borrow_setup.h"
 
 #define LIGHT_INTERP_UPDATE	0.1f
 #define LIGHT_INTERP_FACTOR	(1.0f / LIGHT_INTERP_UPDATE)
@@ -1115,6 +1116,10 @@ bool CStudioModelRenderer :: CheckBoneCache( float f )
 		inst->light_update = true;
 	}
 
+	// borrowed legs move on their own
+	if( !e->player && ( e->curstate.iuser1 & CF_BORROW_MASK ))
+		return false;
+
 	// can't use cache if jiggle bones enabled, because it need to be updated every frame
 	if (inst->m_pJiggleBones) {
 		return false;
@@ -1306,6 +1311,17 @@ void CStudioModelRenderer :: StudioSetupBones( void )
 		m_boneSetup.AccumulatePose( pIK, pos, q, e->curstate.gaitsequence, cycle, 1.0 );
 		m_boneSetup.SetBoneWeights( NULL ); // back to default rules
 		m_pModelInstance->lerp.gaitframe = f;
+	}
+
+	// ducked humans without own animations borrow the legs of the player
+	if( !e->player && ( e->curstate.iuser1 & CF_BORROW_MASK ))
+	{
+		model_t *player = IEngineStudio.Mod_ForName( "models/player.mdl", false );
+		if( player )
+		{
+			Borrow_Legs( m_pStudioHeader, (studiohdr_t *)IEngineStudio.Mod_Extradata( player ),
+				( e->curstate.iuser1 & CF_BORROW_CRAWL ) ? "crawl" : "crouch_idle", tr.time, pos, q );
+		}
 	}
 
 	// run blends from previous sequences

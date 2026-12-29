@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <initializer_list>
 
 #include "ai_utility.h"
+#include "pose_borrow.h"
 
 static AIContext Fresh()
 {
@@ -158,6 +159,17 @@ int main()
 		AI_AssignRoles( squad, 4, roles );
 		assert( roles[0] == AI_ROLE_RESERVE && roles[3] == AI_ROLE_RESERVE );
 		assert( roles[1] == AI_ROLE_ATTACK && roles[2] == AI_ROLE_SUPPRESS );
+	}
+
+	// the bones of the other skeletons
+	{
+		char name[32];
+		Borrow_BoneName( "Bip02 L Calf", name, sizeof( name ));
+		assert( !strcmp( name, "bip01 l leg1" ) && Borrow_IsLegBone( name ));
+		Borrow_BoneName( "Bip01 R Thigh", name, sizeof( name ));
+		assert( !strcmp( name, "bip01 r leg" ));
+		Borrow_BoneName( "Bip01 Spine", name, sizeof( name ));
+		assert( !Borrow_IsLegBone( name ));
 	}
 
 	std::puts( "ai_utility_test: ok" );

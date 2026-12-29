@@ -91,7 +91,9 @@ With `ai_follow_trail` 1 one which
 is left behind (it gets no nearer, or the player is far and out of sight) walks
 the way the player went: it ducks where the player ducked and jumps where the
 player jumped or dropped down, so shafts and low obstacles don't stop it.
-Models with a crawl animation crawl, others walk with a lowered hull. The trail
+Models with `crouching_idle` or `crawling` use them; the others borrow the legs
+of `crouch_idle` and `crawl` from `models/player.mdl` and keep their upper body.
+Hitboxes don't follow the borrowed pose yet. The trail
 holds about 12000 units; teleporting or flying breaks it.
 
 With `ai_follow_room` 1 everyone who follows the player (guards, scientists, allied
