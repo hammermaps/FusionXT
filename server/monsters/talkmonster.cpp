@@ -42,6 +42,7 @@ BEGIN_DATADESC( CTalkMonster )
 	DEFINE_FIELD( m_iTrailNext, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bTrailDucked, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bCoverDucked, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_iszTeamName, FIELD_STRING ),
 	DEFINE_FIELD( m_iTeammate, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bJoined, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bVisiting, FIELD_BOOLEAN ),
@@ -1752,7 +1753,12 @@ CTalkMonster::FOLLOW_RESULT CTalkMonster :: ScriptedFollow( CBaseEntity *pPlayer
 
 void CTalkMonster::KeyValue( KeyValueData *pkvd )
 {
-	if (FStrEq(pkvd->szKeyName, "teammate"))
+	if (FStrEq(pkvd->szKeyName, "teamname"))
+	{
+		m_iszTeamName = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "teammate"))
 	{
 		m_iTeammate = atoi( KeyNumber( pkvd )) ? 2 : 1;
 		pkvd->fHandled = TRUE;

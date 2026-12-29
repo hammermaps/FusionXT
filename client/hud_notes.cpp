@@ -18,6 +18,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "inventory_hud.h"
 #include "objective_hud.h"
 #include "dialogue_hud.h"
+#include "team_hud.h"
 #include <algorithm>
 #include <cctype>
 #include <map>
@@ -399,6 +400,7 @@ void HudNotes_Init( void )
 	HOOK_MESSAGE( Journal );
 	ObjectiveHud_Init();
 	DialogueHud_Init();
+	TeamHud_Init();
 	gEngfuncs.pfnAddCommand( "messagebox_close", CloseMessageBox );
 	InventoryHud_Init();
 }
@@ -414,6 +416,7 @@ void HudNotes_Reset( void )
 	InventoryHud_Reset();
 	ObjectiveHud_Reset();
 	DialogueHud_Reset();
+	TeamHud_Reset();
 }
 
 void HudNotes_VidInit( void )

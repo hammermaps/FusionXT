@@ -1,0 +1,101 @@
+/*
+Copyright (C) 2026 PrimeXT contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+#include "extdll.h"
+#include "util.h"
+#include "cbase.h"
+#include "monsters.h"
+#include "talkmonster.h"
+#include "player.h"
+#include "user_messages.h"
+#include <string>
+#include <vector>
+
+#define TEAM_SHOWN		6
+#define TEAM_FLAG_DOWN	1
+#define TEAM_FLAG_MEDIC	2
+
+struct team_entry_t
+{
+	std::string	name;
+	int		health;	// percent
+	int		flags;
+	int		extra;	// down: seconds left, medic: revives left
+};
+
+static const char *Team_RoleName( CTalkMonster *member )
+{
+	if( !FStringNull( member->m_iszTeamName ))
+		return STRING( member->m_iszTeamName );
+
+	static const struct { const char *classname, *role; } roles[] =
+	{
+		{ "monster_human_medic_ally", "Medic" },
+		{ "monster_human_torch_ally", "Engineer" },
+		{ "monster_human_grunt_ally", "Soldier" },
+		{ "monster_barney", "Guard" },
+		{ "monster_scientist", "Scientist" },
+	};
+	for( const auto &entry : roles )
+	{
+		if( FClassnameIs( member->pev, entry.classname ))
+			return entry.role;
+	}
+	return "Team";
+}
+
+// tells the HUD of the first player about the team, when something changes
+void CBasePlayer::UpdateTeamStatus( void )
+{
+	if( gpGlobals->time < m_flNextTeamUpdate || entindex() != 1 )
+		return;
+	m_flNextTeamUpdate = gpGlobals->time + 0.25f;
+
+	std::vector<team_entry_t> team;
+	for( int i = gpGlobals->maxClients + 1; i < gpGlobals->maxEntities && (int)team.size() < TEAM_SHOWN; i++ )
+	{
+		edict_t *edict = INDEXENT( i );
+		if( !edict || edict->free || !FBitSet( edict->v.flags, FL_MONSTER ))
+			continue;
+
+		CBaseEntity *entity = CBaseEntity::Instance( edict );
+		CBaseMonster *monster = entity ? entity->MyMonsterPointer() : NULL;
+		CTalkMonster *member = monster ? monster->MyTalkMonsterPointer() : NULL;
+		if( !member || !member->IsTeammate() || !member->IsAlive( ))
+			continue;
+
+		team_entry_t entry;
+		entry.name = Team_RoleName( member );
+		entry.health = (int)( 100.0f * member->pev->health / Q_max( member->pev->max_health, 1.0f ) + 0.5f );
+		entry.health = bound( 0, entry.health, 100 );
+		entry.flags = FClassnameIs( member->pev, "monster_human_medic_ally" ) ? TEAM_FLAG_MEDIC : 0;
+		entry.extra = Q_min( member->RevivesLeft(), 255 );
+		if( member->IsDown( ))
+		{
+			entry.flags |= TEAM_FLAG_DOWN;
+			entry.health = 0;
+			entry.extra = bound( 0, (int)member->DownTimeLeft(), 255 );
+		}
+		team.push_back( entry );
+	}
+
+	std::string state;
+	for( const team_entry_t &entry : team )
+		state += entry.name + ':' + std::to_string( entry.health ) + ':' + std::to_string( entry.flags ) + ':' + std::to_string( entry.extra ) + ';';
+	if( state == m_sTeamSent )
+		return;
+	m_sTeamSent = state;
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgTeamStatus, NULL, pev );
+		WRITE_BYTE( team.size( ));
+		for( const team_entry_t &entry : team )
+		{
+			WRITE_STRING( entry.name.c_str( ));
+			WRITE_BYTE( entry.health );
+			WRITE_BYTE( entry.flags );
+			WRITE_BYTE( entry.extra );
+		}
+	MESSAGE_END();
+}

@@ -61,6 +61,7 @@ list(APPEND SVDLL_SOURCES
 	"player_inventory.cpp"
 	"player_notes.cpp"
 	"dialogues.cpp"
+	"team_status.cpp"
 	"skill_values.cpp"
 	"locus.cpp"
 	"mover_events.cpp"

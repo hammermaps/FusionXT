@@ -168,3 +168,10 @@ towards an enemy it cannot see.
 
 The map `ai_test` (`devkit/example_maps/ai_test/build.sh`) is an arena with
 cover, nodes and 20 soldiers; `entity_fire second` adds 20 more.
+
+### Team in the HUD
+
+The team members are shown at the top of the screen with name and health, a
+fallen one with the time that is left, the medic with a dot for each revive.
+The name is the role, or the key `teamname` of the monster; names and `DOWN` can
+be translated in `messages.<language>.json`. `cl_teamhud 0` hides it.

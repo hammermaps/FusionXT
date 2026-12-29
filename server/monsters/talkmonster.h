@@ -187,6 +187,7 @@ public:
 	virtual bool		TeamSoldier( void ) const { return false; }	// joins the team by following
 	bool			IsTeammate( void ) const { return m_iTeammate == 2 || ( m_iTeammate == 0 && m_bJoined && TeamSoldier( )); }
 	int			m_iTeammate;		// key "teammate": 0 usual, 1 never, 2 always
+	string_t		m_iszTeamName;		// key "teamname": shown in the HUD instead of the role
 	bool			m_bJoined;		// has followed the player
 	bool			m_bVisiting;		// its target is a player it only treats, not its leader
 

@@ -5064,6 +5064,7 @@ void CBasePlayer :: UpdateClientData( void )
 	SendInventory();
 	ObjectHints_Update( this );
 	UpdateObjectives();
+	UpdateTeamStatus();
 	CheckMessageBoxes();
 	if( m_bSendWeaponLimits )
 		SendWeaponLimits();

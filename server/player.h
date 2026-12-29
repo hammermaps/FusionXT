@@ -132,6 +132,7 @@ enum
 #define PLAYER_SEARCH_RADIUS	64.0f	// of the use key
 #define MAX_JOURNAL_SECTIONS	8
 #include "objective_state.h"
+#include <string>
 #define MAX_MESSAGE_BOXES	8
 #define SPECIAL_ITEMS		3	// antidotes, syringes against radiation, adrenaline
 
@@ -443,6 +444,11 @@ public:
 	string_t	m_iszObjectiveMarkers[MAX_OBJECTIVES];
 	Vector		m_vecObjectiveSent[MAX_OBJECTIVES];	// not saved, sent again
 	float		m_flNextObjectiveUpdate;
+
+	// health of the team at the top of the screen, team_status.cpp
+	void		UpdateTeamStatus( void );
+	float		m_flNextTeamUpdate;	// not saved
+	std::string	m_sTeamSent;
 	EHANDLE		m_hMessageBoxes[MAX_MESSAGE_BOXES];
 	Vector		m_vecMessageBoxOrigins[MAX_MESSAGE_BOXES];
 	float		m_flMessageBoxDistances[MAX_MESSAGE_BOXES];

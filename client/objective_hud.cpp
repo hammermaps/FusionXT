@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "objective_state.h"
 #include "hud_config.h"
 #include "hud_notes.h"
+#include "team_hud.h"
 #include "hud_text.h"
 #include <algorithm>
 #include <vector>
@@ -244,7 +245,7 @@ static void DrawBanner( float timeDelta )
 	const int width = (int)( Q_max( inner + ScreenWidth / 8, ScreenWidth / 3 ) * open );
 	const int height = lineHeight * 7 / 2;
 	const int x = ( ScreenWidth - width ) / 2;
-	const int y = (int)( ScreenHeight * 0.13f );
+	const int y = (int)( ScreenHeight * 0.13f ) + TeamHud_Height() / 2;
 
 	// fades out to both sides
 	const int STEPS = 32;

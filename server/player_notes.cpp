@@ -229,6 +229,8 @@ void CBasePlayer::ResendNotes( void )
 			SendObjective( i, OBJECTIVE_OPEN, false );
 	}
 	m_flNextObjectiveUpdate = 0.0f;
+	m_flNextTeamUpdate = 0.0f;
+	m_sTeamSent = "?";	// send again, also an empty team
 	for( EHANDLE &box : m_hMessageBoxes )
 	{
 		if( box != NULL )
