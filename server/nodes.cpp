@@ -2185,7 +2185,7 @@ void CQueue :: Insert ( int iValue, float fPriority )
 
 	m_tail++;
 
-	if ( m_tail == MAX_STACK_NODES )
+	if ( m_tail == MAX_QUEUE_NODES )
 	{//wrap around
 		m_tail = 0;
 	}
@@ -2200,7 +2200,7 @@ void CQueue :: Insert ( int iValue, float fPriority )
 //=========================================================
 int CQueue :: Remove ( float &fPriority )
 {
-	if ( m_head == MAX_STACK_NODES )
+	if ( m_head == MAX_QUEUE_NODES )
 	{// wrap
 		m_head = 0;
 	}
@@ -2622,7 +2622,19 @@ int CGraph :: CheckNODFile ( char *szMapName )
 	Q_snprintf( szBspFilename, sizeof( szBspFilename ), "maps/%s.bsp", szMapName );
 	Q_snprintf( szGraphFilename, sizeof( szBspFilename ), "maps/graphs/%s.nod", szMapName );
 
-	if (COMPARE_FILE_TIME(szBspFilename, szGraphFilename, &iCompare))
+	// a PXWM world has no .bsp, without its own date the graph would be built on every load
+	char szPxwmFilename[MAX_PATH];
+	Q_snprintf( szPxwmFilename, sizeof( szPxwmFilename ), "maps/%s.pxwm", szMapName );
+
+	bool found = COMPARE_FILE_TIME( szBspFilename, szGraphFilename, &iCompare ) != 0;
+	int iComparePxwm;
+	if( COMPARE_FILE_TIME( szPxwmFilename, szGraphFilename, &iComparePxwm ))
+	{
+		iCompare = found ? Q_max( iCompare, iComparePxwm ) : iComparePxwm;
+		found = true;
+	}
+
+	if( found )
 	{
 		if ( iCompare > 0 )
 		{

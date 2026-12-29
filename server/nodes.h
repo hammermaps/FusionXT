@@ -22,6 +22,7 @@
 // DEFINE
 //=========================================================
 #define MAX_STACK_NODES	    100
+#define MAX_QUEUE_NODES	    4096	// while the routes are computed, 100 were far too few for big graphs
 #define	NO_NODE				-1
 #define MAX_NODE_HULLS		4
 
@@ -303,7 +304,7 @@ class CQueue
 public:
 
 	CQueue( void );// constructor
-	inline int Full ( void ) { return ( m_cSize == MAX_STACK_NODES ); }
+	inline int Full ( void ) { return ( m_cSize == MAX_QUEUE_NODES ); }
 	inline int Empty ( void ) { return ( m_cSize == 0 ); }
 	//inline int Tail ( void ) { return ( m_queue[ m_tail ] ); }
 	inline int Size ( void ) { return ( m_cSize ); }
@@ -316,7 +317,7 @@ private:
     {
         int   Id;
         float Priority;
-    } m_queue[ MAX_STACK_NODES ];
+    } m_queue[ MAX_QUEUE_NODES ];
 	int m_head;
 	int m_tail;
 };
@@ -330,7 +331,7 @@ class CQueuePriority
 public:
 
 	CQueuePriority( void );// constructor
-	inline int Full ( void ) { return ( m_cSize == MAX_STACK_NODES ); }
+	inline int Full ( void ) { return ( m_cSize == MAX_QUEUE_NODES ); }
 	inline int Empty ( void ) { return ( m_cSize == 0 ); }
 	//inline int Tail ( float & ) { return ( m_queue[ m_tail ].Id ); }
 	inline int Size ( void ) { return ( m_cSize ); }
@@ -343,7 +344,7 @@ private:
     {
         int   Id;
         float Priority;
-    } m_heap[ MAX_STACK_NODES ];
+    } m_heap[ MAX_QUEUE_NODES ];
 	void Heap_SiftDown(int);
 	void Heap_SiftUp(void);
 
