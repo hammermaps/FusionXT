@@ -18,6 +18,7 @@ decision to the map.
 | Key and cvar | Meaning |
 | --- | --- |
 | `ai_hybrid` 0/1 | how the soldiers fight: decisions, cover, squads, grenades, traps |
+| `ai_light` 0/1 | enemies see a player in the dark only from nearby, see below |
 | `ai_aliens` 0/1 | vortigaunts and alien grunts fight differently, see below |
 | `ai_flashlights` 0/1 | soldiers light a lamp in the dark, see below |
 | `ai_follow_trail` 0/1 | followers walk the way of the player |
@@ -233,6 +234,13 @@ before.
   blurs the sight for a moment (`r_blast_feel` sets how much).
 
 `ai_hybrid_debug 1` tells what they decide.
+
+## Light and dark
+
+With `ai_light 1` enemies of the player see a player who stands in the dark only
+from nearby (320 units in full darkness, the usual distance in a lit place). An
+enemy which is already on to the player looks half as far again. The flashlight
+and the flash of a shot give the player away. Teammates are not affected.
 
 ## Choosing cover
 

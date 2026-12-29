@@ -927,6 +927,7 @@ bool R_PerDrawLightstyles(const uint16_t styles[MAXLIGHTMAPS]);
 // gl_rmain.cpp
 //
 void R_ClearScene( void );
+int R_PlayerLightLevel( void );
 int R_ComputeFxBlend( cl_entity_t *e );
 void R_RenderScene( const ref_viewpass_t *rvp, RefParams params );
 qboolean R_AddEntity( struct cl_entity_s *clent, int entityType );

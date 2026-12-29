@@ -77,6 +77,8 @@ typedef struct client_renderer_api_s
 	void	(*PressureWave)( const Vector &origin, float size );
 	// a hard blow on the player: shaken view and blurred sight, 0..1
 	void	(*BlowFelt)( float strength );
+	// how bright the player stands, 1..255; 0 while unknown
+	int	(*PlayerLightLevel)( void );
 	void	(*EnergyWave)( const struct energywave_params_t &params );
 	void	(*Lightning)( const struct lightning_params_t &params );
 	void	(*SetAirDust)( const struct airdust_params_t &params );

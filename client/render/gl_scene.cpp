@@ -232,6 +232,36 @@ void R_CheckChanges(void)
 
 static void R_ChooseNpcLamps( void );
 
+static int	g_playerLight;
+
+int R_PlayerLightLevel( void )
+{
+	return g_playerLight;
+}
+
+// for the server (ai_light): monsters see a player in the dark less well
+static void R_SamplePlayerLight( void )
+{
+	static float next;
+	const cl_entity_t *player = gEngfuncs.GetLocalPlayer();
+	if( !player || !worldmodel )
+	{
+		g_playerLight = 0;
+		return;
+	}
+	if( tr.time < next && next < tr.time + 1.0f )
+		return;
+	next = tr.time + 0.2f;
+
+	mstudiolight_t light = {};
+	R_LightForStudio( player->origin, &light, false );
+	R_FinishStudioLight( &light );
+	float level = 0.0f;
+	for( int i = 0; i < 3; i++ )
+		level += ( light.direct[i] + light.ambient[4][i] ) / 3.0f;
+	g_playerLight = bound( 1, (int)( level * 255.0f ), 255 );
+}
+
 /*
 ===============
 R_ClearScene
@@ -254,6 +284,7 @@ void R_ClearScene( void )
 	tr.local_client_added = false;
 	tr.num_draw_entities = 0;
 	R_ChooseNpcLamps();
+	R_SamplePlayerLight();
 	tr.cached_state.RemoveAll(); // invalidate cache
 	GET_ENTITY( 0 )->hCachedMatrix = GL_CacheState( g_vecZero, g_vecZero );
 

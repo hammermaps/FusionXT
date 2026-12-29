@@ -17,6 +17,7 @@
 
 #include "hud.h"
 #include "team_orders_hud.h"
+#include "render_api/renderer_public.h"
 #include "utils.h"
 #include "cvardef.h"
 #include "usercmd.h"
@@ -638,6 +639,8 @@ void CL_CreateMove( float frametime, usercmd_t *cmd, int active )
 		cmd->viewangles = viewangles;
 		oldangles = viewangles;
 	}
+
+	cmd->lightlevel = RendererAPI().PlayerLightLevel();
 }
 
 /*

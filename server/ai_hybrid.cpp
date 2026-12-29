@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fx_flags.h"
 #include "ai_hybrid.h"
 #include "profiler.h"
+#include "player.h"
 
 // the same order as AIExtension, -1 = the map decides
 static cvar_t ai_switches[AI_EXT_COUNT] =
@@ -34,6 +35,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_wounds", "-1", FCVAR_SERVER },
 	{ "ai_flashlights", "-1", FCVAR_SERVER },
 	{ "ai_aliens", "-1", FCVAR_SERVER },
+	{ "ai_light", "-1", FCVAR_SERVER },
 };
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
@@ -577,6 +579,35 @@ static void AI_Flashlight( CBaseMonster *monster )
 	if( AI_Setting( AI_EXT_FLASHLIGHT ) && monster->IsAlive( ))
 		SetBits( monster->pev->iuser1, CF_FLASHLIGHT );
 	else ClearBits( monster->pev->iuser1, CF_FLASHLIGHT );
+}
+
+#define LIGHT_DARK	12		// light level of the player up to which it is pitch dark
+#define LIGHT_BRIGHT	48		// and from which the player is seen as usual
+#define SIGHT_DARK	320.0f		// how far a monster sees into the dark
+#define SIGHT_BRIGHT	2048.0f
+
+bool AI_SeesInLight( CBaseMonster *monster, CBaseEntity *player )
+{
+	if( !AI_Setting( AI_EXT_LIGHT ))
+		return true;
+
+	// 0: the client has not told anything
+	const int level = player->pev->light_level;
+	// a lamp or a shot gives the player away
+	if( level == 0 || level >= LIGHT_BRIGHT || FBitSet( player->pev->effects, EF_DIMLIGHT )
+		|| static_cast<CBasePlayer *>( player )->m_iWeaponFlash > 0 )
+		return true;
+
+	const float share = bound( 0.0f, ( level - LIGHT_DARK ) / (float)( LIGHT_BRIGHT - LIGHT_DARK ), 1.0f );
+	float range = SIGHT_DARK + ( SIGHT_BRIGHT - SIGHT_DARK ) * share * share;
+	// who is already on to the player does not lose it that easily
+	if( (CBaseEntity *)monster->m_hEnemy == player )
+		range *= 1.5f;
+
+	const bool seen = ( player->GetAbsOrigin() - monster->GetAbsOrigin( )).Length() <= range;
+	if( !seen && ai_hybrid_debug.value != 0.0f && monster->entindex() % 4 == 0 )
+		ALERT( at_console, "ai %i: too dark, light %i, sight %.0f\n", monster->entindex(), level, range );
+	return seen;
 }
 
 void AI_Think( CBaseMonster *monster )

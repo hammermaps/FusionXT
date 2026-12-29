@@ -68,6 +68,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	Blast_ApplyShake,
 	Blast_Wave,
 	Blast_Blow,
+	R_PlayerLightLevel,
 	EnergyWave_Start,
 	Lightning_Start,
 	R_SetAirDust,

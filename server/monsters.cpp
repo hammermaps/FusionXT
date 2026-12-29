@@ -42,6 +42,7 @@
 #include "material.h"
 #include "profiler.h"
 #include "ai_traps.h"
+#include "ai_hybrid.h"
 
 #define MONSTER_CUT_CORNER_DIST		8 // 8 means the monster's bounding box is contained without the box of the node in WC
 
@@ -392,7 +393,8 @@ void CBaseMonster :: Look ( int iDistance )
 			{
 				// the looker will want to consider this entity
 				// don't check anything else about an entity that can't be seen, or an entity that you don't care about.
-				if ( IRelationship( pSightEnt ) != R_NO && FInViewCone( pSightEnt ) && !FBitSet( pSightEnt->pev->flags, FL_NOTARGET ) && FVisible( pSightEnt ) )
+				if ( IRelationship( pSightEnt ) != R_NO && FInViewCone( pSightEnt ) && !FBitSet( pSightEnt->pev->flags, FL_NOTARGET ) && FVisible( pSightEnt )
+					&& ( !pSightEnt->IsPlayer() || IRelationship( pSightEnt ) == R_AL || AI_SeesInLight( this, pSightEnt )))
 				{
 					if ( pSightEnt->IsPlayer() )
 					{
