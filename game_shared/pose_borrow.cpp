@@ -102,3 +102,62 @@ bool Borrow_Legs( studiohdr_t *target, studiohdr_t *source, int flags, float tim
 		pos[hips].z += ground - feet;
 	return true;
 }
+
+static Vector4D Borrow_QuatMul( const Vector4D &a, const Vector4D &b )
+{
+	Vector4D r;
+	r.x = a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y;
+	r.y = a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x;
+	r.z = a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w;
+	r.w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
+	return r;
+}
+
+bool Borrow_Body( CStudioBoneSetup &setup, studiohdr_t *target, studiohdr_t *source, const char *name, float cycle, Vector pos[], Vector4D q[] )
+{
+	if( !target || !source )
+		return false;
+
+	const mstudioseqdesc_t *sequences = (mstudioseqdesc_t *)((byte *)source + source->seqindex);
+	int sequence = 0;
+	while( sequence < source->numseq && Q_stricmp( sequences[sequence].label, name ))
+		sequence++;
+	if( sequence == source->numseq )
+		return false;
+
+	static Vector sourcePos[MAXSTUDIOBONES];
+	static Vector4D sourceQ[MAXSTUDIOBONES];
+	float params[MAXSTUDIOPOSEPARAM] = {};
+
+	setup.SetStudioPointers( source, params );
+	setup.InitPose( sourcePos, sourceQ );
+	setup.AccumulatePose( NULL, sourcePos, sourceQ, sequence, bound( 0.0f, cycle, 0.999f ), 1.0f );
+
+	// The skeletons don't have the same bones in between, so the directions in
+	// the model are compared and not those to the parent.
+	static Vector4D sourceWorld[MAXSTUDIOBONES];
+	static Vector4D targetWorld[MAXSTUDIOBONES];
+	const mstudiobone_t *from = Borrow_Bones( source );
+	for( int i = 0; i < source->numbones; i++ )
+		sourceWorld[i] = from[i].parent < 0 ? sourceQ[i] : Borrow_QuatMul( sourceWorld[from[i].parent], sourceQ[i] );
+
+	const mstudiobone_t *bones = Borrow_Bones( target );
+	char bone[32];
+	for( int i = 0; i < target->numbones; i++ )
+	{
+		const int parent = bones[i].parent;
+		Borrow_BoneName( bones[i].name, bone, sizeof( bone ));
+		const int match = strncmp( bone, "bip01", 5 ) ? -1 : Borrow_FindBone( source, bone );
+		if( match >= 0 )
+		{
+			Vector4D inverse( 0.0f, 0.0f, 0.0f, 1.0f );
+			if( parent >= 0 )
+				inverse.Init( -targetWorld[parent].x, -targetWorld[parent].y, -targetWorld[parent].z, targetWorld[parent].w );
+			q[i] = Borrow_QuatMul( inverse, sourceWorld[match] );
+			if( parent < 0 )
+				pos[i] = sourcePos[match];	// where the body is
+		}
+		targetWorld[i] = parent < 0 ? q[i] : Borrow_QuatMul( targetWorld[parent], q[i] );
+	}
+	return true;
+}

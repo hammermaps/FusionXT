@@ -45,6 +45,10 @@ BEGIN_DATADESC( CTalkMonster )
 	DEFINE_FIELD( m_iTeammate, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bJoined, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bVisiting, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bDown, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bRising, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_flDownUntil, FIELD_TIME ),
+	DEFINE_FUNCTION( DownThink ),
 	DEFINE_FIELD( m_flStandView, FIELD_FLOAT ),
 	DEFINE_KEYFIELD( m_iFollowPolicy, FIELD_INTEGER, "followage_policy" ),
 	DEFINE_KEYFIELD( m_iFollowFailPolicy, FIELD_INTEGER, "followfailpolicy" ),
@@ -1337,6 +1341,14 @@ bool CTalkMonster::PlayerHitProvokes( entvars_t *pevAttacker )
 
 int CTalkMonster :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType)
 {
+	if( m_bDown )
+	{
+		HitWhileDown( flDamage, bitsDamageType );
+		return 0;
+	}
+	if( GoDown( flDamage, bitsDamageType ))
+		return 0;
+
 	if ( IsAlive() )
 	{
 		// if player damaged this entity, have other friends talk about it

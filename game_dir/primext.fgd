@@ -13,6 +13,7 @@
 	ai_follow_room(string) : "Followers make room for the player, 0/1" : ""
 	ai_team_size(string) : "How many may follow the player (0 = as usual)" : ""
 	ai_team_fail(string) : "Mission fails if one of the team dies (0/1)" : ""
+	ai_team_revive(string) : "How often each medic revives a fallen teammate (0 = never)" : ""
 	ai_team_medic(string) : "The medic never runs out and heals everybody fully (0/1)" : ""
 	startsuit(choices) : "Player has the suit from the start" : 0 = [ 0 : "No" 1 : "Yes" ]
 	message(string) : "Map Description / Title"

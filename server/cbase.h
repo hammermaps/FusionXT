@@ -1207,7 +1207,7 @@ public:
 
 	// see ai_hybrid.h: "ai_extensions" and the single keys, stored as value + 1
 	int m_iAIAll;
-	int m_iAIKeys[6];	// AI_EXT_COUNT
+	int m_iAIKeys[7];	// AI_EXT_COUNT
 };
 
 extern CBaseEntity *g_pWorld;

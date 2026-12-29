@@ -9,3 +9,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Puts the legs which "flags" (CF_BORROW_*) ask for from "source" on the pose
 // of "target". False if one of the two is no model with such legs.
 bool Borrow_Legs( studiohdr_t *target, studiohdr_t *source, int flags, float time, Vector pos[], Vector4D q[] );
+
+// Puts the whole sequence "name" of "source" on the pose of "target", bone by
+// bone by their names. "cycle" runs from 0 to 1. "setup" has to be able to read
+// the sequence groups of "source", its animations may be in further files.
+bool Borrow_Body( CStudioBoneSetup &setup, studiohdr_t *target, studiohdr_t *source, const char *name, float cycle, Vector pos[], Vector4D q[] );

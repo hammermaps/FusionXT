@@ -22,6 +22,7 @@ decision to the map.
 | `ai_follow_room` 0/1 | followers make room for the player |
 | `ai_team_size` n | how many may follow the player, 0 = as usual, 5 with `ai_extensions` |
 | `ai_team_fail` 0/1 | the mission fails if one of the team dies |
+| `ai_team_revive` n | each medic gets a fallen teammate back up n times, 3 with `ai_extensions` |
 | `ai_team_medic` 0/1 | the medic never runs out and heals everybody fully |
 
 ## Decisions
@@ -112,6 +113,14 @@ that fired instead. Single player only.
 
 With `ai_team_medic` the medic has unlimited medicine, heals itself, and after
 a fight goes to the player and teammates until they are at full health.
+
+With `ai_team_revive` a teammate who would die goes down instead. The medic
+runs to him, kneels beside him for a few seconds and gets him back on his feet
+with half his health. A model with `wounded` and `get_up` sequences (the
+engineer) uses them, the other soldiers borrow `get_up` from
+`models/hgrunt_torch.mdl`. He dies after all if he was blown apart, no medic of the
+team is left who still may revive, or nobody reaches him within 45 seconds.
+A grenade tears a fallen one apart as well. The medic himself never goes down.
 
 ## Followers
 

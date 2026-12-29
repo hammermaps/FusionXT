@@ -189,6 +189,19 @@ public:
 	int			m_iTeammate;		// key "teammate": 0 usual, 1 never, 2 always
 	bool			m_bJoined;		// has followed the player
 	bool			m_bVisiting;		// its target is a player it only treats, not its leader
+
+	// ai_team_revive, talk_down.cpp
+	bool			IsDown( void ) const { return m_bDown; }
+	bool			GoDown( float damage, int damageType );
+	void			Revive( void );
+	void			HitWhileDown( float damage, int damageType );
+	void			DieDown( int gib );
+	void			StandUp( void );
+	void EXPORT		DownThink( void );
+	virtual int		RevivesLeft( void ) const { return 0; }
+	bool			m_bDown;
+	bool			m_bRising;
+	float			m_flDownUntil;
 	bool			m_bCoverDucked;
 	float			m_flStandView;		// eye height while ducked
 	void			TrailJump( const Vector &goal );

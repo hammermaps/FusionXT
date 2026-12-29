@@ -23,6 +23,9 @@
 #include "visuals.h"
 #include "entity_templates.h"
 #include "ai_hybrid.h"
+#include "pose_borrow.h"
+
+extern cvar_t ai_hybrid_debug;
 
 constexpr float PISTOL_DISTANCE = 1024.0f;
 constexpr int CLIP_EAGLE = 7, CLIP_HANDGUN = 17;
@@ -330,6 +333,7 @@ public:
 	void ScheduleChange( void ) override;
 	void SetAnswerQuestion( CTalkMonster *pSpeaker ) override;
 	void AIDuty( void ) override;
+	int RevivesLeft( void ) const override { return Q_max( AI_Setting( AI_EXT_REVIVE ) - m_iRevives, 0 ); }
 	float NativeResource( void ) override { return Q_max( m_flMedicine, 0.0f ); }
 	void SpendNativeResource( float amount ) override { m_flMedicine -= amount; }
 	bool ReadyToHeal( void ) override;
@@ -373,6 +377,8 @@ private:
 	bool	m_bHealing;		// in its schedule
 	bool	m_bSaidEmpty;
 	float	m_flNextTreatment;	// ai_team_medic
+	EHANDLE	m_hRevive;		// ai_team_revive: the fallen one it looks after
+	int	m_iRevives;		// how often it has done that
 };
 
 LINK_ENTITY_TO_CLASS( monster_human_medic_ally, CAllyMedic );
@@ -384,6 +390,8 @@ BEGIN_DATADESC( CAllyMedic )
 	DEFINE_FIELD( m_bHealing, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bSaidEmpty, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flNextTreatment, FIELD_TIME ),
+	DEFINE_FIELD( m_hRevive, FIELD_EHANDLE ),
+	DEFINE_FIELD( m_iRevives, FIELD_INTEGER ),
 END_DATADESC()
 
 static const sound_script_default_t SOUND_HEAL = { "MedicGrunt.Heal", CHAN_WEAPON, { "fgrunt/medic_give_shot.wav" } };
@@ -392,6 +400,7 @@ enum
 {
 	TASK_MEDIC_ANNOUNCE = LAST_GRUNT_TASK + 1,
 	TASK_MEDIC_HEAL,
+	TASK_MEDIC_REVIVE,
 };
 
 static Task_t tlMedicHeal[] =
@@ -415,9 +424,30 @@ static Schedule_t slMedicHeal[] =
 	},
 };
 
+static Task_t tlMedicRevive[] =
+{
+	{ TASK_MOVE_TO_TARGET_RANGE,		50.0f },
+	{ TASK_FACE_TARGET,			0.0f },
+	{ TASK_MEDIC_ANNOUNCE,			0.0f },
+	{ TASK_MEDIC_REVIVE,			0.0f },
+};
+
+// nothing interrupts it, a life depends on it
+static Schedule_t slMedicRevive[] =
+{
+	{
+		tlMedicRevive,
+		ARRAYSIZE( tlMedicRevive ),
+		0,
+		0,
+		"MedicRevive"
+	},
+};
+
 DEFINE_CUSTOM_SCHEDULES( CAllyMedic )
 {
 	slMedicHeal,
+	slMedicRevive,
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CAllyMedic, CAllySpecialist );
@@ -426,6 +456,7 @@ void CAllyMedic::Precache( void )
 {
 	BaseClass::Precache();
 	PRECACHE_SOUND( "fgrunt/medical.wav" );
+	PRECACHE_MODEL( BORROW_GETUP_MODEL );	// soldiers without "get_up" borrow it
 }
 
 void CAllyMedic::PrecacheGuns( void )
@@ -587,6 +618,47 @@ void CAllyMedic::EndHealing( void )
 void CAllyMedic::AIDuty( void )
 {
 	BaseClass::AIDuty();
+
+	// a fallen teammate comes before everything else
+	if( m_hRevive != NULL )
+	{
+		if( m_pSchedule == slMedicRevive )
+			return;
+		m_hRevive = NULL;
+		m_hTargetEnt = m_hLeader != NULL && m_hLeader->IsAlive() ? (CBaseEntity *)m_hLeader : NULL;
+		m_hLeader = NULL;
+		if( !HasGun( ))
+			ShowGun();
+	}
+	if( RevivesLeft() > 0 )
+	{
+		CBaseEntity *fallen = NULL;
+		float best = 4096.0f;
+		CBaseEntity *other = NULL;
+		while(( other = UTIL_FindEntityInSphere( other, GetAbsOrigin(), 4096.0f )) != NULL )
+		{
+			CBaseMonster *monster = other->MyMonsterPointer();
+			CTalkMonster *talk = monster ? monster->MyTalkMonsterPointer() : NULL;
+			const float distance = ( other->GetAbsOrigin() - GetAbsOrigin( )).Length();
+			if( talk && talk->IsDown() && distance < best )
+			{
+				fallen = other;
+				best = distance;
+			}
+		}
+		if( fallen )
+		{
+			if( m_bHealing )
+				EndHealing();
+			if( IsFollowing( ))
+				m_hLeader = m_hTargetEnt;
+			m_hRevive = fallen;
+			m_hTargetEnt = fallen;
+			ChangeSchedule( slMedicRevive );
+			return;
+		}
+	}
+
 	if( !AI_Setting( AI_EXT_MEDIC ))
 		return;
 	m_flMedicine = GetSkillValue( "medic_ally_heal" );
@@ -661,6 +733,21 @@ void CAllyMedic::StartTask( Task_t *pTask )
 		TaskComplete();
 		break;
 
+	case TASK_MEDIC_REVIVE:
+		{
+			// kneels down beside the fallen one
+			m_iTaskStatus = TASKSTATUS_RUNNING;
+			int sequence = LookupSequence( "heal_crouch" );
+			if( sequence < 0 )
+				sequence = LookupActivity( ACT_MELEE_ATTACK2 );
+			m_Activity = m_IdealActivity = ACT_RESET;
+			pev->sequence = Q_max( sequence, 0 );
+			pev->frame = 0;
+			ResetSequenceInfo();
+			EmitSoundScript( SOUND_HEAL.name );
+		}
+		break;
+
 	case TASK_MEDIC_HEAL:
 		m_iTaskStatus = TASKSTATUS_RUNNING;
 		if( TargetDistance() <= pTask->flData && GiveMedicine( ))
@@ -679,6 +766,24 @@ void CAllyMedic::StartTask( Task_t *pTask )
 
 void CAllyMedic::RunTask( Task_t *pTask )
 {
+	if( pTask->iTask == TASK_MEDIC_REVIVE )
+	{
+		if( !m_fSequenceFinished )
+			return;
+		CBaseMonster *monster = m_hRevive != NULL ? m_hRevive->MyMonsterPointer() : NULL;
+		CTalkMonster *patient = monster ? monster->MyTalkMonsterPointer() : NULL;
+		if( patient && patient->IsDown( ) && TargetDistance() <= 100.0f )
+		{
+			patient->Revive();
+			m_iRevives++;
+			if( ai_hybrid_debug.value != 0.0f )
+				ALERT( at_console, "ai %i: revives %i\n", entindex(), patient->entindex( ));
+		}
+		m_Activity = ACT_RESET;
+		TaskComplete();
+		return;
+	}
+
 	if( pTask->iTask != TASK_MEDIC_HEAL )
 	{
 		BaseClass::RunTask( pTask );

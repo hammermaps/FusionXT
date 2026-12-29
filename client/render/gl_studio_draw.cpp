@@ -37,6 +37,17 @@ GNU General Public License for more details.
 #include "render_api/renderer_callbacks.h"
 #include "pose_borrow_setup.h"
 
+// reads the animations of a model which isn't the one being drawn
+class CBorrowBoneSetup : public CStudioBoneSetup
+{
+public:
+	model_t *m_pModel;
+	mstudioanim_t *GetAnimSourceData( mstudioseqdesc_t *pseqdesc ) override
+	{
+		return g_StudioRenderer.StudioGetAnim( m_pModel, pseqdesc );
+	}
+};
+
 #define LIGHT_INTERP_UPDATE	0.1f
 #define LIGHT_INTERP_FACTOR	(1.0f / LIGHT_INTERP_UPDATE)
 
@@ -1316,8 +1327,20 @@ void CStudioModelRenderer :: StudioSetupBones( void )
 	// ducked or jumping humans without own animations borrow the legs of the player
 	if( !e->player && ( e->curstate.iuser1 & CF_BORROW_MASK ))
 	{
-		model_t *player = IEngineStudio.Mod_ForName( "models/player.mdl", false );
-		if( player )
+		const bool getUp = FBitSet( e->curstate.iuser1, CF_BORROW_GETUP );
+		model_t *player = IEngineStudio.Mod_ForName( getUp ? BORROW_GETUP_MODEL : "models/player.mdl", false );
+		if( player && getUp )
+		{
+			// "get_up" is in a further file of that model
+			static CBorrowBoneSetup setup;
+			studiohdr_t *own = m_pStudioHeader;
+			studiohdr_t *source = (studiohdr_t *)IEngineStudio.Mod_Extradata( player );
+			setup.m_pModel = player;
+			m_pStudioHeader = source;	// StudioGetAnim reads the groups of this one
+			Borrow_Body( setup, own, source, "get_up", e->curstate.frame / 255.0f, pos, q );
+			m_pStudioHeader = own;
+		}
+		else if( player )
 		{
 			Borrow_Legs( m_pStudioHeader, (studiohdr_t *)IEngineStudio.Mod_Extradata( player ),
 				e->curstate.iuser1, tr.time, pos, q );

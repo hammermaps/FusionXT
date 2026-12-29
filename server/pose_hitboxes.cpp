@@ -92,7 +92,7 @@ static void PoseHitboxes_SetupBones( struct model_s *model, float frame, int seq
 	g_engine->SV_StudioSetupBones( model, frame, sequence, angles, origin, controller, blending, bone, edict );
 
 	// only all bones at once, as for a hit
-	if( bone != -1 || !edict || FBitSet( edict->v.flags, FL_CLIENT ) || !( edict->v.iuser1 & CF_BORROW_MASK ))
+	if( bone != -1 || !edict || FBitSet( edict->v.flags, FL_CLIENT ) || !( edict->v.iuser1 & CF_BORROW_MASK & ~CF_BORROW_GETUP ))
 		return;
 
 	const int playerIndex = MODEL_INDEX( "models/player.mdl" );

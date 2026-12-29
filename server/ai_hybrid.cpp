@@ -27,6 +27,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_team_size", "-1", FCVAR_SERVER },
 	{ "ai_team_fail", "-1", FCVAR_SERVER },
 	{ "ai_team_medic", "-1", FCVAR_SERVER },
+	{ "ai_team_revive", "-1", FCVAR_SERVER },
 };
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
@@ -556,14 +557,16 @@ int AI_Setting( AIExtension extension )
 		return world->m_iAIKeys[extension] - 1;
 	if( !world->m_iAIAll )
 		return 0;
-	return extension == AI_EXT_TEAM ? AI_TEAM_SIZE : 1;
+#define AI_REVIVES		3	// per medic with "ai_extensions"
+	return extension == AI_EXT_TEAM ? AI_TEAM_SIZE : extension == AI_EXT_REVIVE ? AI_REVIVES : 1;
 }
 
 void AI_Think( CBaseMonster *monster )
 {
 	if( AI_Setting( AI_EXT_TRAIL ) || AI_Setting( AI_EXT_ROOM ))
 		monster->AIFollow();
-	if(( AI_Setting( AI_EXT_SOLDIERS ) || AI_Setting( AI_EXT_FAIL ) || AI_Setting( AI_EXT_MEDIC )) && monster->IsAlive() && monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine )
+	if(( AI_Setting( AI_EXT_SOLDIERS ) || AI_Setting( AI_EXT_FAIL ) || AI_Setting( AI_EXT_MEDIC ) || AI_Setting( AI_EXT_REVIVE ))
+		&& monster->IsAlive() && monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine )
 		monster->AIDuty();
 	if( !AI_Active( monster ))
 	{

@@ -14,7 +14,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define CF_BORROW_CROUCH	(1<<12)		// stands ducked
 #define CF_BORROW_CRAWL		(1<<13)		// moves ducked
 #define CF_BORROW_JUMP		(1<<14)		// in the air
-#define CF_BORROW_MASK		( CF_BORROW_CROUCH | CF_BORROW_CRAWL | CF_BORROW_JUMP )
+#define CF_BORROW_GETUP		(1<<15)		// gets up, whole body of the engineer, pev->frame says how far
+#define CF_BORROW_MASK		( CF_BORROW_CROUCH | CF_BORROW_CRAWL | CF_BORROW_JUMP | CF_BORROW_GETUP )
+#define BORROW_GETUP_MODEL	"models/hgrunt_torch.mdl"
 
 // the same bone in the other skeletons of Half-Life: "Bip02", "Thigh", "Calf"
 inline void Borrow_BoneName( const char *name, char *out, size_t size )

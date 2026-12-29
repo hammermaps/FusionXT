@@ -47,6 +47,7 @@ enum AIExtension
 	AI_EXT_TEAM,		// ai_team_size: how many may follow, 0 = as usual
 	AI_EXT_FAIL,		// ai_team_fail: the mission fails if one of the team dies
 	AI_EXT_MEDIC,		// ai_team_medic: the medic never runs out and heals everybody fully
+	AI_EXT_REVIVE,		// ai_team_revive: how often each medic gets a fallen teammate back up
 	AI_EXT_COUNT
 };
 int AI_Setting( AIExtension extension );
