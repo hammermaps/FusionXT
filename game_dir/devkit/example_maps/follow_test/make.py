@@ -61,7 +61,7 @@ def main():
         for x in (-192, 0, 192):
             entities.append(entity("info_node", origin=vector((x, y, 24))))
 
-    worldspawn = entity("worldspawn", world, mapversion="220", _format="pxwm", wad="develops.wad;zhlt.wad",
+    worldspawn = entity("worldspawn", world, mapversion="220", _format="pxwm", ai_extensions="1", wad="develops.wad;zhlt.wad",
                         maxrange="4096")
     out.write_text("\n".join([worldspawn] + entities) + "\n", encoding="latin-1")
 

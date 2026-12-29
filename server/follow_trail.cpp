@@ -21,8 +21,7 @@ static void AI_AddPoint( CBasePlayer *player, const Vector &spot, int flags )
 
 void AI_RecordTrail( CBasePlayer *player )
 {
-	// only the hybrid AI walks trails
-	if( !AI_HybridOn( ))
+	if( !AI_Setting( AI_EXT_TRAIL ))
 	{
 		player->m_bTrailBroken = true;
 		return;

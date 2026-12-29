@@ -47,6 +47,7 @@
 #include "env_message.h"
 #include "env_static.h"
 #include "entity_sounds.h"
+#include "ai_hybrid.h"
 
 extern CGraph WorldGraph;
 extern CSoundEnt *pSoundEnt;
@@ -683,6 +684,11 @@ LINK_ENTITY_TO_CLASS( worldspawn, CWorld );
 extern DLL_GLOBAL BOOL		g_fGameOver;
 float g_flWeaponCheat; 
 
+BEGIN_DATADESC( CWorld )
+	DEFINE_FIELD( m_iAIAll, FIELD_INTEGER ),
+	DEFINE_ARRAY( m_iAIKeys, FIELD_INTEGER, AI_EXT_COUNT ),
+END_DATADESC()
+
 void CWorld :: Spawn( void )
 {
 	SV_DetectMapFormat();
@@ -905,7 +911,22 @@ void CWorld :: Precache( void )
 //
 void CWorld :: KeyValue( KeyValueData *pkvd )
 {
-	if ( FStrEq(pkvd->szKeyName, "startsuit") )
+	for( int i = 0; i < AI_EXT_COUNT; i++ )
+	{
+		if( FStrEq( pkvd->szKeyName, AI_SettingName( i )))
+		{
+			m_iAIKeys[i] = Q_max( atoi( pkvd->szValue ), 0 ) + 1;
+			pkvd->fHandled = TRUE;
+			return;
+		}
+	}
+
+	if( FStrEq( pkvd->szKeyName, "ai_extensions" ))
+	{
+		m_iAIAll = atoi( pkvd->szValue ) != 0;
+		pkvd->fHandled = TRUE;
+	}
+	else if ( FStrEq(pkvd->szKeyName, "startsuit") )
 	{
 		if( atoi( KeyNumber( pkvd )))
 			pev->spawnflags |= SF_WORLD_STARTSUIT;

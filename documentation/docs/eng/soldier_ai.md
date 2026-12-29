@@ -6,7 +6,21 @@ title: Soldier AI
 # Soldier AI
 
 An extended AI for `monster_human_grunt`, built on top of the schedules of the
-game. It is off by default and switched with `ai_hybrid 1`.
+game. It is off by default.
+
+## Switching on
+
+Everything is off by default. A map switches all extensions on with the key
+`ai_extensions 1` of the `worldspawn`, or single ones with their own key. The
+console variable of the same name comes first; `-1`, its default, leaves the
+decision to the map.
+
+| Key and cvar | Meaning |
+| --- | --- |
+| `ai_hybrid` 0/1 | how the soldiers fight: decisions, cover, squads, grenades, traps |
+| `ai_follow_trail` 0/1 | followers walk the way of the player |
+| `ai_follow_room` 0/1 | followers make room for the player |
+| `ai_team_size` n | how many may follow the player, 0 = as usual, 5 with `ai_extensions` |
 
 ## Decisions
 
@@ -65,14 +79,14 @@ beam takes another way over the nodes.
 
 ## Followers
 
-With `ai_hybrid` 1 up to five guards or soldiers follow one player. One which
+With `ai_follow_trail` 1 one which
 is left behind (it gets no nearer, or the player is far and out of sight) walks
 the way the player went: it ducks where the player ducked and jumps where the
 player jumped or dropped down, so shafts and low obstacles don't stop it.
 Models with a crawl animation crawl, others walk with a lowered hull. The trail
 holds about 12000 units; teleporting or flying breaks it.
 
-With `ai_hybrid` 1 everyone who follows the player (guards, scientists, allied
+With `ai_follow_room` 1 everyone who follows the player (guards, scientists, allied
 soldiers) keeps out of the way: standing around, one which is closer than 80
 units, crowds another one or blocks a door or passage walks to a place of its
 own beside or behind the player.

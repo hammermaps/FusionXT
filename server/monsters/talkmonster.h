@@ -104,6 +104,8 @@ enum
 	LAST_TALKMONSTER_TASK,			// MUST be last
 };
 
+#include "ai_hybrid.h"
+
 class CTalkMonster : public CSquadMonster
 {
 	DECLARE_CLASS( CTalkMonster, CSquadMonster );
@@ -200,6 +202,11 @@ public:
 	virtual int		FriendNumber( int arrayNumber )	{ return arrayNumber; }
 	virtual const char	*FriendName( int arrayNumber )	{ return m_szFriends[FriendNumber( arrayNumber )]; }	// or NULL
 	virtual int		MaxFollowers( void )	{ return 1; }	// others that may follow the same player
+	int			TeamFollowers( void )	// the same with ai_team_size
+	{
+		const int size = AI_Setting( AI_EXT_TEAM );
+		return size > 0 ? size - 1 : MaxFollowers();
+	}
 
 	// medics
 	virtual bool		ReadyToHeal( void )	{ return false; }

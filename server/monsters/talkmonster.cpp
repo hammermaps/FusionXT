@@ -1365,14 +1365,14 @@ void CTalkMonster::AIFollow( void )
 	const float distance = ( m_hTargetEnt->GetAbsOrigin() - GetAbsOrigin( )).Length();
 	const bool stalled = distance > 200.0f && ( GetAbsOrigin() - m_vecTrailSeen ).Length2D() < 32.0f;
 	m_vecTrailSeen = GetAbsOrigin();
-	if( stalled || m_bTrailDucked || ( distance > 320.0f && !FVisible( m_hTargetEnt )))
+	if( AI_Setting( AI_EXT_TRAIL ) && ( stalled || m_bTrailDucked || ( distance > 320.0f && !FVisible( m_hTargetEnt ))))
 	{
 		if( StartTrail( static_cast<CBasePlayer *>( (CBaseEntity *)m_hTargetEnt )))
 			return;
 	}
 
 	// only while it stands around next to its leader
-	if( IsMoving() || m_hEnemy != NULL )
+	if( !AI_Setting( AI_EXT_ROOM ) || IsMoving() || m_hEnemy != NULL )
 		return;
 
 	Vector place;
@@ -1391,8 +1391,8 @@ Schedule_t* CTalkMonster :: GetScheduleOfType ( int Type )
 		// a follow schedule has failed
 		if( IsFollowing() && m_pSchedule && FStrEq( m_pSchedule->pName, "Follow" ))
 		{
-			// with ai_hybrid it finds its leader again by the trail
-			if( m_iFollowFailPolicy == FOLLOW_FAIL_STOP && !AI_HybridOn( ))
+			// with the trail it finds its leader again
+			if( m_iFollowFailPolicy == FOLLOW_FAIL_STOP && !AI_Setting( AI_EXT_TRAIL ))
 				StopFollowing( FALSE );
 			else if( m_iFollowFailPolicy == FOLLOW_FAIL_NEAREST && WorldGraph.m_fGraphPresent )
 			{
@@ -1667,7 +1667,7 @@ void CTalkMonster :: FollowerUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 		}
 		else if ( CanFollow() )
 		{
-			LimitFollowers( pCaller, AI_HybridOn() ? Q_max( MaxFollowers(), AI_TEAM_FOLLOWERS ) : MaxFollowers( ));
+			LimitFollowers( pCaller, TeamFollowers( ));
 
 			if ( m_afMemory & bits_MEMORY_PROVOKED )
 				ALERT( at_console, "I'm not following you, you evil person!\n" );
@@ -1706,7 +1706,7 @@ CTalkMonster::FOLLOW_RESULT CTalkMonster :: ScriptedFollow( CBaseEntity *pPlayer
 	if ( HasMemory( bits_MEMORY_PROVOKED ))
 		return FOLLOW_REFUSED;
 
-	LimitFollowers( pPlayer, AI_HybridOn() ? Q_max( MaxFollowers(), AI_TEAM_FOLLOWERS ) : MaxFollowers( ));
+	LimitFollowers( pPlayer, TeamFollowers( ));
 	StartFollowing( pPlayer, false );
 	SetBits( m_bitsSaid, bit_saidHelloPlayer );
 	return FOLLOW_STARTED;

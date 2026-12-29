@@ -308,7 +308,7 @@ inline float AI_FollowAngle( int place )
 #define AI_TRAIL_SPACING	48.0f
 #define AI_TRAIL_DUCKED		1
 #define AI_TRAIL_LEAP		2		// the way to this point went through the air
-#define AI_TEAM_FOLLOWERS	4		// others besides the first one with ai_hybrid
+#define AI_TEAM_SIZE		5		// followers with "ai_extensions" in the world
 
 // speed of a jump over "distance" which ends "rise" higher, "over" above the higher end
 inline void AI_Ballistic( float distance, float rise, float over, float gravity, float &forward, float &up )

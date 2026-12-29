@@ -37,7 +37,18 @@ struct AIState
 void AI_RegisterVariables( void );
 bool AI_Active( CBaseMonster *monster );
 void AI_Think( CBaseMonster *monster );
-bool AI_HybridOn( void );
+// Extensions which a map or the server switches on, all are off by default.
+// The cvar (not -1) comes before the key of the world, this before "ai_extensions".
+enum AIExtension
+{
+	AI_EXT_SOLDIERS = 0,	// ai_hybrid: how the soldiers fight
+	AI_EXT_TRAIL,		// ai_follow_trail: followers walk the way of the player
+	AI_EXT_ROOM,		// ai_follow_room: followers make room for the player
+	AI_EXT_TEAM,		// ai_team_size: how many may follow, 0 = as usual
+	AI_EXT_COUNT
+};
+int AI_Setting( AIExtension extension );
+const char *AI_SettingName( int extension );
 // an own place for a follower beside or behind its leader, false if it may stay where it is
 bool AI_FollowPlace( CBaseMonster *monster, CBaseEntity *leader, Vector &place );
 // an own grenade is about to go off near the place

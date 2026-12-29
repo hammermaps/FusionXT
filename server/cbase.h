@@ -1203,6 +1203,11 @@ public:
 	void Spawn( void );
 	void Precache( void );
 	void KeyValue( KeyValueData *pkvd );
+	DECLARE_DATADESC();
+
+	// see ai_hybrid.h: "ai_extensions" and the single keys, stored as value + 1
+	int m_iAIAll;
+	int m_iAIKeys[4];
 };
 
 extern CBaseEntity *g_pWorld;

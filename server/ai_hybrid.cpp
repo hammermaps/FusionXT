@@ -17,7 +17,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "ai_hybrid.h"
 #include "profiler.h"
 
-static cvar_t ai_hybrid = { "ai_hybrid", "0", FCVAR_SERVER };
+// the same order as AIExtension, -1 = the map decides
+static cvar_t ai_switches[AI_EXT_COUNT] =
+{
+	{ "ai_hybrid", "-1", FCVAR_SERVER },
+	{ "ai_follow_trail", "-1", FCVAR_SERVER },
+	{ "ai_follow_room", "-1", FCVAR_SERVER },
+	{ "ai_team_size", "-1", FCVAR_SERVER },
+};
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
 #define AI_DECISION_INTERVAL	0.3f
@@ -97,7 +104,8 @@ static void AI_Stats_f( void )
 
 void AI_RegisterVariables( void )
 {
-	CVAR_REGISTER( &ai_hybrid );
+	for( cvar_t &cvar : ai_switches )
+		CVAR_REGISTER( &cvar );
 	CVAR_REGISTER( &ai_hybrid_debug );
 	g_engfuncs.pfnAddServerCommand( "ai_stats", AI_Stats_f );
 }
@@ -105,7 +113,7 @@ void AI_RegisterVariables( void )
 bool AI_Active( CBaseMonster *monster )
 {
 	// scripts have priority
-	return ai_hybrid.value != 0.0f && monster->HybridAICapable() && monster->IsAlive()
+	return AI_Setting( AI_EXT_SOLDIERS ) && monster->HybridAICapable() && monster->IsAlive()
 		&& monster->m_MonsterState != MONSTERSTATE_SCRIPT && !monster->m_pCine;
 }
 
@@ -515,14 +523,29 @@ static void AI_Decide( CBaseMonster *monster, float unseen )
 		monster->ClearSchedule();	// the others wait for the running one to end
 }
 
-bool AI_HybridOn( void )
+const char *AI_SettingName( int extension )
 {
-	return ai_hybrid.value != 0.0f;
+	return ai_switches[extension].name;
+}
+
+int AI_Setting( AIExtension extension )
+{
+	if( ai_switches[extension].value >= 0.0f )
+		return (int)ai_switches[extension].value;
+
+	CWorld *world = static_cast<CWorld *>( g_pWorld );
+	if( !world )
+		return 0;
+	if( world->m_iAIKeys[extension] > 0 )
+		return world->m_iAIKeys[extension] - 1;
+	if( !world->m_iAIAll )
+		return 0;
+	return extension == AI_EXT_TEAM ? AI_TEAM_SIZE : 1;
 }
 
 void AI_Think( CBaseMonster *monster )
 {
-	if( ai_hybrid.value != 0.0f )
+	if( AI_Setting( AI_EXT_TRAIL ) || AI_Setting( AI_EXT_ROOM ))
 		monster->AIFollow();
 	if( !AI_Active( monster ))
 	{

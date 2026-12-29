@@ -7,6 +7,11 @@
 @SolidClass = worldspawn : "World entity"
 [
 	sky_ground(string) : "Height of the ground below the sky box (empty = none)" : ""
+	ai_extensions(choices) : "All AI extensions" : 0 = [ 0 : "Off" 1 : "On" ]
+	ai_hybrid(string) : "New soldier AI, 0/1 (empty = as above)" : ""
+	ai_follow_trail(string) : "Followers walk the way of the player, 0/1" : ""
+	ai_follow_room(string) : "Followers make room for the player, 0/1" : ""
+	ai_team_size(string) : "How many may follow the player (0 = as usual)" : ""
 	startsuit(choices) : "Player has the suit from the start" : 0 = [ 0 : "No" 1 : "Yes" ]
 	message(string) : "Map Description / Title"
 	freeroam(choices) : "Monsters wander between the nodes" : 0 =
