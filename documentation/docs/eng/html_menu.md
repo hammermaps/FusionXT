@@ -73,6 +73,10 @@ if the launcher can restart the engine with another game and more than one is
 installed. A game without a client library for the engine is grayed out: the
 Half-Life files of Steam bring 32 bit libraries only, so `valve` needs a 64 bit
 build of its own (`cl_dlls/client_amd64.so`, `dlls/hl_amd64.so`).
+`scripts/build_hlsdk.sh` builds them from
+[hlsdk-portable](https://github.com/FWGS/hlsdk-portable) with the structs of our
+engine (`patches/hlsdk-portable/`) and copies them to `mod/valve`. The engine
+widens the shorter weapon animation and beam messages of such libraries itself.
 
 The other game has no HTML pages. Its main menu is built from
 `resource/GameMenu.res` with the background of `resource/BackgroundLayout.txt`

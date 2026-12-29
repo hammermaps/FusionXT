@@ -1,0 +1,22 @@
+diff --git a/common/entity_state.h b/common/entity_state.h
+index 51a807e..0f91236 100644
+--- a/common/entity_state.h
++++ b/common/entity_state.h
+@@ -43,7 +43,7 @@ struct entity_state_s
+ 	int		sequence;
+ 	float		frame;
+ 	int		colormap;
+-	short		skin;
++	int		skin;	// FusionXT engine
+ 	short		solid;
+ 	int		effects;
+ 	float		scale;
+@@ -181,7 +181,7 @@ typedef struct local_state_s
+ {
+ 	entity_state_t	playerstate;
+ 	clientdata_t	client;
+-	weapon_data_t	weapondata[64];
++	weapon_data_t	weapondata[128];	// FusionXT engine
+ } local_state_t;
+ 
+ #endif//ENTITY_STATE_H
