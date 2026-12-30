@@ -30,6 +30,16 @@
 		"expect": ["\"snd_muffle\" is \"0\\.[0-9]*[1-9]"]
 	},
 	{
+		"name": "snow_steps",
+		"map": "weather_test",
+		"steps": [
+			"-|setpos 0 0 40|god|developer 2|sleep 1",
+			"-|entity_fire w_snow|sleep 3|entity_fire w_snow|sleep 2"
+		],
+		"expect": ["weather steps: snow"],
+		"forbid": ["weather steps: none"]
+	},
+	{
 		"name": "healthkit",
 		"map": "weather_demo",
 		"steps": [

@@ -31,6 +31,7 @@ BEGIN_DATADESC( CBaseWeather )
 	DEFINE_KEYFIELD( m_iMaxHeight, FIELD_INTEGER, "max_height" ),
 	DEFINE_KEYFIELD( m_iszPosition, FIELD_STRING, "position" ),
 	DEFINE_FIELD( m_vecPlace, FIELD_POSITION_VECTOR ),
+	DEFINE_FIELD( m_flStartSnow, FIELD_FLOAT ),
 	DEFINE_FIELD( m_vecFlakeSize.x, FIELD_FLOAT ),
 	DEFINE_FIELD( m_vecFlakeSize.y, FIELD_FLOAT ),
 	DEFINE_FIELD( m_vecSpeed.x, FIELD_FLOAT ),
@@ -46,7 +47,9 @@ void CBaseWeather::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 
-	if( FStrEq( pkvd->szKeyName, "snow_texture" ))
+	if( FStrEq( pkvd->szKeyName, "m_flSnow" ))
+		m_flStartSnow = Q_atof( KeyNumber( pkvd ));
+	else if( FStrEq( pkvd->szKeyName, "snow_texture" ))
 		;	// the renderer reads it from the map
 	else if( FStrEq( pkvd->szKeyName, "intensity" ))
 		m_iIntensity = Q_atoi( KeyNumber( pkvd ));
@@ -324,6 +327,20 @@ void CBaseWeather::SendVolume( CBaseEntity *pPlayer, bool moved )
 			}
 		}
 	MESSAGE_END();
+}
+
+bool Weather_MapStartsSnowy( void )
+{
+	for( const char *name : { "env_rain", "env_snow" } )
+	{
+		CBaseEntity *pEntity = NULL;
+		while(( pEntity = UTIL_FindEntityByClassname( pEntity, name )) != NULL )
+		{
+			if(((CBaseWeather *)pEntity)->StartSnow() > 0.2f )
+				return true;
+		}
+	}
+	return false;
 }
 
 bool Weather_GetGlobal( weather_state_t &state )

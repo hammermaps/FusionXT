@@ -212,6 +212,9 @@ public:
 	string_t	m_iszStepZone;
 	float		m_flStepZoneUntil;
 	float		m_flNextWeatherCheck = 0.0f;
+	// snow lies on the map for the steps, not saved: the client starts the cover anew, too
+	bool		m_bSnowCover = false;
+	int		m_iWeatherSteps = 0;
 
 	float		m_flMaxArmor;		// 0: that of the game features
 	float		m_flArmorStrength;		// health points that a point of armor protects, 0: usual

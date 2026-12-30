@@ -1866,28 +1866,55 @@ void CBasePlayer :: UpdateKeyCatchers( void )
 #define	CLIMB_PUNCH_X			-7  // how far to 'punch' client X axis when climbing
 #define CLIMB_PUNCH_Z			7	// how far to 'punch' client Z axis when climbing
 
-// Wet or snowy steps for a player under the open sky while the weather of the map runs
+// Snow steps wherever snow lies under the open sky, wet ones while it rains
 void CBasePlayer::UpdateWeatherSteps( void )
 {
 	if( m_flNextWeatherCheck > gpGlobals->time && m_flNextWeatherCheck < gpGlobals->time + 1.0f )
 		return;
 	m_flNextWeatherCheck = gpGlobals->time + 0.3f;
 
-	int kind = 0;
+	bool snow = false;
+	int drips = 0;
 	weather_state_t weather;
-	if( CVAR_GET_FLOAT( "sv_weather_footsteps" ) != 0.0f && Weather_GetGlobal( weather ) && weather.dripsPerSecond > 0 )
+	if( Weather_GetGlobal( weather ))
+	{
+		snow = weather.snow;
+		drips = weather.dripsPerSecond;
+	}
+	else
+	{
+		// env_rain which env_rainmodify controls
+		CBaseEntity *pRain = UTIL_FindEntityByClassname( NULL, "env_rain" );
+		if( pRain )
+		{
+			snow = pRain->pev->impulse == 1;
+			drips = m_iRainDripsPerSecond;
+		}
+	}
+
+	// it stays when it stops snowing, as the cover the client draws
+	if(( snow && drips > 0 ) || ( !m_bSnowCover && Weather_MapStartsSnowy( )))
+		m_bSnowCover = true;
+
+	int kind = 0;
+	if( CVAR_GET_FLOAT( "sv_weather_footsteps" ) != 0.0f && ( m_bSnowCover || ( !snow && drips > 0 )))
 	{
 		TraceResult tr;
 		const Vector start = GetAbsOrigin();
 		UTIL_TraceLine( start, start + Vector( 0, 0, 8192 ), ignore_monsters, edict(), &tr );
 		if( UTIL_PointContents( tr.vecEndPos ) == CONTENTS_SKY )
 		{
-			// the steps in snow come with the data of Opposing Force
-			if( !weather.snow )
+			// the steps in snow come with the data of Opposing Force, converted to ogg when staged
+			if( !m_bSnowCover )
 				kind = 1;
-			else if( fs::FileExists( "sound/player/pl_snow1.wav" ))
+			else if( fs::FileExists( "sound/player/pl_snow1.wav" ) || fs::FileExists( "sound/player/pl_snow1.ogg" ))
 				kind = 2;
 		}
+	}
+	if( kind != m_iWeatherSteps )
+	{
+		m_iWeatherSteps = kind;
+		ALERT( at_aiconsole, "weather steps: %s\n", kind == 2 ? "snow" : ( kind == 1 ? "wet" : "none" ));
 	}
 	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "wt", va( "%d", kind ));
 }
@@ -3374,7 +3401,8 @@ void CBasePlayer :: Precache( void )
 		for( int i = 1; i <= 4; i++ )
 		{
 			const std::string name = std::string( "player/pl_" ) + kind + std::to_string( i ) + ".wav";
-			if( fs::FileExists(( "sound/" + name ).c_str( )))
+			const std::string ogg = "sound/player/pl_" + std::string( kind ) + std::to_string( i ) + ".ogg";
+			if( fs::FileExists(( "sound/" + name ).c_str( )) || fs::FileExists( ogg.c_str( )))
 				UTIL_PrecacheSound( name.c_str( ));
 		}
 	}

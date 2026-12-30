@@ -17,6 +17,8 @@ struct weather_state_t
 	float	height;		// nothing falls above it
 };
 
+// some weather entity of the map starts with snow lying (key m_flSnow)
+bool Weather_MapStartsSnowy( void );
 // false if the map does not have such an entity, env_rainmodify decides then
 bool Weather_GetGlobal( weather_state_t &state );
 
@@ -37,6 +39,7 @@ public:
 	virtual bool IsWeather( void ) { return true; }	// false for the old kind of env_rain
 	virtual bool IsBrush( void ) const { return false; }
 	bool IsActive( void ) const;
+	float StartSnow( void ) const { return m_flStartSnow; }
 	bool IsGlobal( void ) const;
 	void GetState( weather_state_t &state ) const;
 	bool ActivatedAfter( const CBaseWeather *pOther ) const { return m_flActivated > pOther->m_flActivated; }
@@ -45,6 +48,7 @@ public:
 
 protected:
 	int		m_iIntensity;		// drops for each period
+	float		m_flStartSnow;	// 0 to 1, the cover itself is drawn by the client
 
 private:
 	bool GetPlace( Vector &origin );

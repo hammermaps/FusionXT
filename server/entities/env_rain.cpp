@@ -36,7 +36,7 @@ void CEnvRain::KeyValue( KeyValueData *pkvd )
 		pev->frags = Q_atof( KeyNumber( pkvd ));
 		pkvd->fHandled = TRUE;
 	}
-	else if( FStrEq( pkvd->szKeyName, "m_flWetness" ) || FStrEq( pkvd->szKeyName, "m_flSnow" ) || FStrEq( pkvd->szKeyName, "m_flMist" ))
+	else if( FStrEq( pkvd->szKeyName, "m_flWetness" ) || FStrEq( pkvd->szKeyName, "m_flMist" ))
 	{
 		// the renderer reads them from the map
 		pkvd->fHandled = TRUE;
