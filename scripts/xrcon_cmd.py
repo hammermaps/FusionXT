@@ -86,6 +86,20 @@ def main() -> int:
     buffer = bytearray()
     output = []
     try:
+        # the engine greets when it has taken the connection, which a busy frame delays. What is
+        # sent and closed before that gets lost.
+        deadline = time.time() + max(args.timeout, 10.0)
+        while not buffer and time.time() < deadline:
+            try:
+                data = sock.recv(8192)
+            except BlockingIOError:
+                time.sleep(0.02)
+                continue
+            if not data:
+                break
+            buffer.extend(data)
+        parse_frames(buffer, output)
+
         for command in args.commands:
             full = command if not args.source else "%s; %s" % (args.source, command)
             sock.sendall(build_cmnd(full))
@@ -103,6 +117,19 @@ def main() -> int:
             # short flush for commands which exit the engine and close the socket
             if "exit" in command or "quit" in command:
                 time.sleep(0.1)
+        # A game in a long frame has not even accepted the connection yet, and drops what
+        # a closed one has sent. It closes its side when it has read everything.
+        try:
+            sock.shutdown(socket.SHUT_WR)
+            sock.settimeout(10.0)
+            while True:
+                data = sock.recv(8192)
+                if not data:
+                    break
+                buffer.extend(data)
+                parse_frames(buffer, output)
+        except OSError:
+            pass  # "exit" resets the connection
     finally:
         sock.close()
 
