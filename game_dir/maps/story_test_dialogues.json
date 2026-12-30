@@ -1,22 +1,52 @@
 {
 	"speakers": {
-		"base": { "name": "Basis", "radio": true, "color": [90, 200, 255] },
-		"medic": { "name": "Sanitäter", "entity": "med" },
-		"eng": { "name": "Ingenieur", "entity": "eng" }
+		"base": {
+			"name": "Base",
+			"radio": true,
+			"color": [
+				90,
+				200,
+				255
+			]
+		},
+		"medic": {
+			"name": "Medic",
+			"entity": "med"
+		},
+		"eng": {
+			"name": "Engineer",
+			"entity": "eng"
+		}
 	},
 	"dialogues": {
 		"intro": {
 			"lines": [
-				{ "speaker": "base", "text": "Trupp Alpha, hier Basis. Die Verladehalle antwortet nicht mehr." },
-				{ "speaker": "medic", "text": "Verstanden. Wir sehen nach." }
+				{
+					"speaker": "base",
+					"text": "Squad Alpha, this is base. The loading hall has stopped answering."
+				},
+				{
+					"speaker": "medic",
+					"text": "Copy. We'll take a look."
+				}
 			]
 		},
 		"tunnel": {
-			"lines": [ { "speaker": "eng", "text": "Eng hier. Hintereinander bleiben." } ]
+			"lines": [
+				{
+					"speaker": "eng",
+					"text": "Eng here. Stay in single file."
+				}
+			]
 		},
 		"contact": {
 			"fight": "talk",
-			"lines": [ { "speaker": "eng", "text": "Kontakt! Da liegt Schrott, daraus kann ich ein Geschütz bauen." } ]
+			"lines": [
+				{
+					"speaker": "eng",
+					"text": "Contact! There's scrap over there, I can build a turret out of it."
+				}
+			]
 		}
 	}
 }

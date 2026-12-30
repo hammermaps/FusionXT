@@ -327,6 +327,9 @@ if compgen -G "$ROOT/build/menu_stories/*.jpg" >/dev/null; then
 	cp "$ROOT"/build/menu_stories/*.jpg "$MOD/primext/ui/html/stories/"
 fi
 
+# speech in English (primext) and German (primext_german), new sentences of the guards
+MOD="$MOD" python3 "$ROOT/scripts/stage_languages.py"
+
 # sounds as Ogg Vorbis, the WAV originals go to build/sound_originals (SOUND_OGG=0: keep WAV)
 if [ "${SOUND_OGG:-1}" != 0 ]; then
 	python3 "$ROOT/scripts/convert_sounds.py"

@@ -290,6 +290,8 @@ public:
 	float		m_flStopTalkTime;		// when in the future that I'll be done saying this sentence.
 
 	EHANDLE		m_hTalkTarget;		// who to look at while talking
+	char		m_szSaid[32];		// group and number of the last sentence of a group
+	char		m_szAsked[32];		// the question this one was asked, for a reply of its own
 	CUSTOM_SCHEDULES;
 };
 

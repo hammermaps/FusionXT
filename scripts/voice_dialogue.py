@@ -131,7 +131,7 @@ def join_clips(clips, target, seconds=25.0, tmp_clips=None):
 		# whole phrases tell more about a voice than words
 		for i, clip in enumerate(sorted(clips, key=os.path.getsize, reverse=True)):
 			part = os.path.join(tmp, "%04d.wav" % i)
-			if subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", clip, "-ac", "1", "-ar", "24000", part]).returncode:
+			if subprocess.run([ffmpeg(), "-nostdin", "-v", "error", "-y", "-i", clip, "-ac", "1", "-ar", "24000", part]).returncode:
 				continue
 			with wave.open(part) as w:
 				length = w.getnframes() / w.getframerate()
@@ -149,7 +149,7 @@ def join_clips(clips, target, seconds=25.0, tmp_clips=None):
 		with open(listing, "w") as f:
 			f.writelines("file '%s'\n" % p for p in parts)
 		os.makedirs(os.path.dirname(target), exist_ok=True)
-		subprocess.run([ffmpeg(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, target], check=True)
+		subprocess.run([ffmpeg(), "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, target], check=True)
 
 
 def game_clips(name):
@@ -309,7 +309,7 @@ class Speaker:
 		# first the clean voice, the radio comes over it afterwards and can be redone
 		clean = clean_file(target) if radio else target
 		os.makedirs(os.path.dirname(clean), exist_ok=True)
-		subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", raw, "-af",
+		subprocess.run([ffmpeg(), "-nostdin", "-v", "error", "-y", "-i", raw, "-af",
 			"silenceremove=start_periods=1:start_threshold=-45dB," + pitch_filter(pitch, rate) + "loudnorm=I=-16:TP=-1.5",
 			"-ac", "1", "-ar", str(rate),
 			"-c:a", "pcm_s16le", clean], check=True)
@@ -319,7 +319,7 @@ class Speaker:
 		with wave.open(target) as w:
 			seconds = round(w.getnframes() / w.getframerate(), 2)
 		if final.endswith(".ogg"):
-			subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", target, "-c:a", "libvorbis", "-q:a", "5", final], check=True)
+			subprocess.run([ffmpeg(), "-nostdin", "-v", "error", "-y", "-i", target, "-c:a", "libvorbis", "-q:a", "5", final], check=True)
 			os.remove(target)
 		return seconds
 
@@ -428,10 +428,13 @@ def serve(args):
 			answer(status="speaking", device=speaker.device)
 			seconds = speaker.record(request["text"], sample, request["out"], request.get("lang", "de"),
 				request.get("radio", False), request.get("exaggeration", 0.5), request.get("cfg", 0.5), request.get("seed", 1),
-				strength=request.get("strength", 0.5))
+				strength=request.get("strength", 0.5), pitch=request.get("pitch", 1.0))
 			answer(status="done", out=request["out"], seconds=seconds, device=speaker.device)
 		except (Exception, SystemExit) as error:
 			answer(status="error", message=str(error))
+			# after a CUDA error every later request fails, the caller starts anew
+			if "CUDA" in str(error):
+				break
 
 
 def speak(args):

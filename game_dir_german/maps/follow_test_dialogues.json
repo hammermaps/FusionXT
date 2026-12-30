@@ -1,0 +1,32 @@
+// example and test data for game_dialogue on the test map follow_test
+{
+	"speakers": {
+		"base": {
+			"name": "Team Bravo",
+			"radio": true,
+			"color": [
+				90,
+				200,
+				255
+			]
+		},
+		"medic": {
+			"name": "Sanitäter",
+			"entity": "med"
+		}
+	},
+	"dialogues": {
+		"test": {
+			"lines": [
+				{
+					"speaker": "base",
+					"text": "Alpha, hier Bravo. Das Funkzentrum steht, wir hören euch klar und deutlich."
+				},
+				{
+					"speaker": "medic",
+					"text": "Verstanden. Wir gehen weiter in Richtung Tunnel."
+				}
+			]
+		}
+	}
+}

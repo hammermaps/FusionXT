@@ -1,0 +1,1957 @@
+{
+	"speakers": {
+		"barney": {
+			"name": "Wachmann",
+			"radio": false
+		},
+		"barniel": {
+			"name": "Barniel",
+			"radio": false
+		},
+		"zbarney": {
+			"name": "Zombie-Wachmann",
+			"radio": false
+		},
+		"otis": {
+			"name": "Otis",
+			"radio": false
+		},
+		"kate": {
+			"name": "Kate",
+			"radio": false
+		},
+		"rosenberg": {
+			"name": "Doktor Rosenberg",
+			"radio": false
+		},
+		"wheelchair": {
+			"name": "Doktor Keller",
+			"radio": false
+		},
+		"scientist": {
+			"name": "Wissenschaftlerin",
+			"radio": false
+		},
+		"sitting_scientist": {
+			"name": "Wissenschaftler",
+			"radio": false
+		},
+		"cleansuit_scientist": {
+			"name": "Techniker im Schutzanzug",
+			"radio": false
+		},
+		"sitting_cleansuit_scientist": {
+			"name": "Techniker",
+			"radio": false
+		},
+		"civilian": {
+			"name": "Zivilist",
+			"radio": false
+		},
+		"worker": {
+			"name": "Arbeiter",
+			"radio": false
+		},
+		"gman": {
+			"name": "Der Mann im Anzug",
+			"radio": false
+		},
+		"gordon": {
+			"name": "Gordon",
+			"radio": false
+		},
+		"hevbarn": {
+			"name": "Wachmann im Schutzanzug",
+			"radio": false
+		},
+		"adrian": {
+			"name": "Korporal Shephard",
+			"radio": false
+		},
+		"human_grunt": {
+			"name": "Soldat",
+			"radio": false
+		},
+		"human_grunt_ally": {
+			"name": "Kamerad",
+			"radio": false
+		},
+		"human_medic_ally": {
+			"name": "Sanitäter",
+			"radio": false
+		},
+		"human_torch_ally": {
+			"name": "Pionier",
+			"radio": false
+		},
+		"drillsergeant": {
+			"name": "Ausbilder",
+			"radio": false
+		},
+		"recruit": {
+			"name": "Rekrut",
+			"radio": false
+		},
+		"hwgrunt": {
+			"name": "Schütze",
+			"radio": false
+		},
+		"human_assassin": {
+			"name": "Attentäterin",
+			"radio": false
+		},
+		"male_assassin": {
+			"name": "Attentäter",
+			"radio": false
+		},
+		"human_spforce": {
+			"name": "Spezialeinheit",
+			"radio": false
+		},
+		"human_terror": {
+			"name": "Söldner",
+			"radio": false
+		},
+		"robogrunt": {
+			"name": "Robotersoldat",
+			"radio": true
+		},
+		"robocop": {
+			"name": "Kampfroboter",
+			"radio": false
+		},
+		"zombie": {
+			"name": "Zombie",
+			"radio": false
+		},
+		"zombie_barney": {
+			"name": "Zombie-Wache",
+			"radio": false
+		},
+		"zombie_soldier": {
+			"name": "Zombie-Soldat",
+			"radio": false
+		},
+		"gonome": {
+			"name": "Gonome",
+			"radio": false
+		},
+		"alien_slave": {
+			"name": "Vortigaunt",
+			"radio": false
+		},
+		"exp_alien_slave": {
+			"name": "Freier Vortigaunt",
+			"radio": false
+		},
+		"alien_grunt": {
+			"name": "Alien-Soldat",
+			"radio": false
+		},
+		"alien_controller": {
+			"name": "Controller",
+			"radio": false
+		},
+		"alien_priest": {
+			"name": "Hohepriester",
+			"radio": false
+		},
+		"alien_voltigore": {
+			"name": "Voltigore",
+			"radio": false
+		},
+		"alien_babyvoltigore": {
+			"name": "Junger Voltigore",
+			"radio": false
+		},
+		"alien_tor": {
+			"name": "Tor",
+			"radio": false
+		},
+		"alien_panther": {
+			"name": "Alien-Panther",
+			"radio": false
+		},
+		"panthereye": {
+			"name": "Panthereye",
+			"radio": false
+		},
+		"panther": {
+			"name": "Panther",
+			"radio": false
+		},
+		"alienflyer": {
+			"name": "Alien-Gleiter",
+			"radio": false
+		},
+		"headcrab": {
+			"name": "Headcrab",
+			"radio": false
+		},
+		"babycrab": {
+			"name": "Kleine Headcrab",
+			"radio": false
+		},
+		"houndeye": {
+			"name": "Houndeye",
+			"radio": false
+		},
+		"bullchicken": {
+			"name": "Bullsquid",
+			"radio": false
+		},
+		"bloater": {
+			"name": "Bloater",
+			"radio": false
+		},
+		"floater": {
+			"name": "Floater",
+			"radio": false
+		},
+		"flybee": {
+			"name": "Flugdrohne der Aliens",
+			"radio": false
+		},
+		"stukabat": {
+			"name": "Stukabat",
+			"radio": false
+		},
+		"barnacle": {
+			"name": "Barnacle",
+			"radio": false
+		},
+		"ichthyosaur": {
+			"name": "Ichthyosaurus",
+			"radio": false
+		},
+		"leech": {
+			"name": "Egel",
+			"radio": false
+		},
+		"archer": {
+			"name": "Archer",
+			"radio": false
+		},
+		"snark": {
+			"name": "Snark",
+			"radio": false
+		},
+		"penguin": {
+			"name": "Pinguin",
+			"radio": false
+		},
+		"rat": {
+			"name": "Ratte",
+			"radio": false
+		},
+		"cockroach": {
+			"name": "Schabe",
+			"radio": false
+		},
+		"toad": {
+			"name": "Kröte",
+			"radio": false
+		},
+		"pitdrone": {
+			"name": "Pit-Drohne",
+			"radio": false
+		},
+		"shockroach": {
+			"name": "Schockschabe",
+			"radio": false
+		},
+		"shocktrooper": {
+			"name": "Schocktruppler",
+			"radio": false
+		},
+		"bigmomma": {
+			"name": "Gonarch",
+			"radio": false
+		},
+		"gargantua": {
+			"name": "Gargantua",
+			"radio": false
+		},
+		"babygarg": {
+			"name": "Kleiner Gargantua",
+			"radio": false
+		},
+		"kingpin": {
+			"name": "Kingpin",
+			"radio": false
+		},
+		"tentacle": {
+			"name": "Tentakel",
+			"radio": false
+		},
+		"pitworm": {
+			"name": "Grubenwurm",
+			"radio": false
+		},
+		"pitworm_up": {
+			"name": "Grubenwurm",
+			"radio": false
+		},
+		"geneworm": {
+			"name": "Genwurm",
+			"radio": false
+		},
+		"nihilanth": {
+			"name": "Nihilanth",
+			"radio": false
+		},
+		"apache": {
+			"name": "Kampfhubschrauber",
+			"radio": true
+		},
+		"blkop_apache": {
+			"name": "Schwarzer Hubschrauber",
+			"radio": true
+		},
+		"osprey": {
+			"name": "Transporter",
+			"radio": true
+		},
+		"blkop_osprey": {
+			"name": "Schwarzer Transporter",
+			"radio": true
+		},
+		"op4loader": {
+			"name": "Ladeeinheit",
+			"radio": true
+		},
+		"turret": {
+			"name": "Geschützturm",
+			"radio": true
+		},
+		"miniturret": {
+			"name": "Kleines Geschütz",
+			"radio": true
+		},
+		"sentry": {
+			"name": "Wachgeschütz",
+			"radio": true
+		},
+		"prof_weber": {
+			"name": "Professor Weber",
+			"entity": "prof1"
+		},
+		"prof_lindner": {
+			"name": "Professor Lindner",
+			"entity": "prof2"
+		},
+		"prof_keller": {
+			"name": "Doktor Keller",
+			"entity": "prof3"
+		}
+	},
+	"dialogues": {
+		"test_barney": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Halt! Bleiben Sie stehen, wo ich Sie sehen kann."
+				},
+				{
+					"speaker": "barney",
+					"text": "Die Tür klemmt. Gib mir eine Sekunde, ich habe den Code."
+				}
+			]
+		},
+		"test_barniel": {
+			"lines": [
+				{
+					"speaker": "barniel",
+					"text": "Ich halte hier die Stellung, geht ruhig vor."
+				},
+				{
+					"speaker": "barniel",
+					"text": "Irgendwer schuldet mir noch ein Bier."
+				}
+			]
+		},
+		"test_zbarney": {
+			"lines": [
+				{
+					"speaker": "zbarney",
+					"text": "Hilf mir, es sitzt in meinem Kopf."
+				},
+				{
+					"speaker": "zbarney",
+					"text": "Meine Schicht ist noch nicht vorbei."
+				}
+			]
+		},
+		"test_otis": {
+			"lines": [
+				{
+					"speaker": "otis",
+					"text": "Immer mit der Ruhe, ich komme ja schon."
+				},
+				{
+					"speaker": "otis",
+					"text": "Bei dem Lärm kann doch kein Mensch essen."
+				}
+			]
+		},
+		"test_kate": {
+			"lines": [
+				{
+					"speaker": "kate",
+					"text": "Ich kenne eine Abkürzung durch die Lüftung."
+				},
+				{
+					"speaker": "kate",
+					"text": "Bleib dicht hinter mir und sei leise."
+				}
+			]
+		},
+		"test_rosenberg": {
+			"lines": [
+				{
+					"speaker": "rosenberg",
+					"text": "Ohne den Zugangscode kommen wir nie an den Teleporter."
+				},
+				{
+					"speaker": "rosenberg",
+					"text": "Die Berechnungen stimmen, vertrauen Sie mir."
+				}
+			]
+		},
+		"test_wheelchair": {
+			"lines": [
+				{
+					"speaker": "wheelchair",
+					"text": "Schieben Sie mich zur Konsole, rasch."
+				},
+				{
+					"speaker": "wheelchair",
+					"text": "Ich habe schon Schlimmeres überstanden."
+				}
+			]
+		},
+		"test_scientist": {
+			"lines": [
+				{
+					"speaker": "scientist",
+					"text": "Um Himmels willen, die Messwerte sind außer Kontrolle."
+				},
+				{
+					"speaker": "scientist",
+					"text": "Bitte lassen Sie mich nicht allein hier zurück."
+				}
+			]
+		},
+		"test_sitting_scientist": {
+			"lines": [
+				{
+					"speaker": "sitting_scientist",
+					"text": "Ich rühre mich nicht von der Stelle."
+				},
+				{
+					"speaker": "sitting_scientist",
+					"text": "Haben Sie das Geräusch auch gehört?"
+				}
+			]
+		},
+		"test_cleansuit_scientist": {
+			"lines": [
+				{
+					"speaker": "cleansuit_scientist",
+					"text": "Die Schleuse ist kontaminiert, nicht öffnen."
+				},
+				{
+					"speaker": "cleansuit_scientist",
+					"text": "Mein Filter hält noch zehn Minuten."
+				}
+			]
+		},
+		"test_sitting_cleansuit_scientist": {
+			"lines": [
+				{
+					"speaker": "sitting_cleansuit_scientist",
+					"text": "Der Anzug ist undicht, ich spüre es."
+				},
+				{
+					"speaker": "sitting_cleansuit_scientist",
+					"text": "Setzen wir uns einen Moment."
+				}
+			]
+		},
+		"test_civilian": {
+			"lines": [
+				{
+					"speaker": "civilian",
+					"text": "Ich arbeite hier nur, bitte schießen Sie nicht."
+				},
+				{
+					"speaker": "civilian",
+					"text": "Wo geht es zum Ausgang?"
+				}
+			]
+		},
+		"test_worker": {
+			"lines": [
+				{
+					"speaker": "worker",
+					"text": "Die Pumpe läuft wieder, wurde auch Zeit."
+				},
+				{
+					"speaker": "worker",
+					"text": "Das stand nicht in meinem Vertrag."
+				}
+			]
+		},
+		"test_gman": {
+			"lines": [
+				{
+					"speaker": "gman",
+					"text": "Wir haben Ihre Fortschritte mit Interesse verfolgt."
+				},
+				{
+					"speaker": "gman",
+					"text": "Die richtige Person am falschen Ort."
+				}
+			]
+		},
+		"test_gordon": {
+			"lines": [
+				{
+					"speaker": "gordon",
+					"text": "Funktioniert, weiter geht's."
+				},
+				{
+					"speaker": "gordon",
+					"text": "Ich habe ein Brecheisen und wenig Geduld."
+				}
+			]
+		},
+		"test_hevbarn": {
+			"lines": [
+				{
+					"speaker": "hevbarn",
+					"text": "Dieser Anzug ist schwerer, als er aussieht."
+				},
+				{
+					"speaker": "hevbarn",
+					"text": "Energie bei vierzig Prozent."
+				}
+			]
+		},
+		"test_adrian": {
+			"lines": [
+				{
+					"speaker": "adrian",
+					"text": "Verstanden, ich rücke vor."
+				},
+				{
+					"speaker": "adrian",
+					"text": "Kein Funkkontakt, ich mache allein weiter."
+				}
+			]
+		},
+		"test_human_grunt": {
+			"lines": [
+				{
+					"speaker": "human_grunt",
+					"text": "Feindkontakt, alle in Deckung!"
+				},
+				{
+					"speaker": "human_grunt",
+					"text": "Ich brauche Feuerschutz, sofort!"
+				}
+			]
+		},
+		"test_human_grunt_ally": {
+			"lines": [
+				{
+					"speaker": "human_grunt_ally",
+					"text": "Sauber hier, weiter vorrücken."
+				},
+				{
+					"speaker": "human_grunt_ally",
+					"text": "Granate! Weg da!"
+				}
+			]
+		},
+		"test_human_medic_ally": {
+			"lines": [
+				{
+					"speaker": "human_medic_ally",
+					"text": "Halt still, ich flicke dich zusammen."
+				},
+				{
+					"speaker": "human_medic_ally",
+					"text": "Mein Verbandszeug geht zur Neige."
+				}
+			]
+		},
+		"test_human_torch_ally": {
+			"lines": [
+				{
+					"speaker": "human_torch_ally",
+					"text": "Gib mir eine Minute, ich schweiße das auf."
+				},
+				{
+					"speaker": "human_torch_ally",
+					"text": "Geschütz steht, ihr könnt euch bedanken."
+				}
+			]
+		},
+		"test_drillsergeant": {
+			"lines": [
+				{
+					"speaker": "drillsergeant",
+					"text": "Bewegung, Rekrut! Meine Oma ist schneller."
+				},
+				{
+					"speaker": "drillsergeant",
+					"text": "Noch einmal von vorn, und diesmal richtig."
+				}
+			]
+		},
+		"test_recruit": {
+			"lines": [
+				{
+					"speaker": "recruit",
+					"text": "Jawohl, Sir! Sofort, Sir!"
+				},
+				{
+					"speaker": "recruit",
+					"text": "Ich habe das noch nie im Ernstfall gemacht."
+				}
+			]
+		},
+		"test_hwgrunt": {
+			"lines": [
+				{
+					"speaker": "hwgrunt",
+					"text": "Schweres Maschinengewehr ist feuerbereit."
+				},
+				{
+					"speaker": "hwgrunt",
+					"text": "Kommt nur, ich habe genug Munition."
+				}
+			]
+		},
+		"test_human_assassin": {
+			"lines": [
+				{
+					"speaker": "human_assassin",
+					"text": "Ziel erfasst."
+				},
+				{
+					"speaker": "human_assassin",
+					"text": "Keine Zeugen."
+				}
+			]
+		},
+		"test_male_assassin": {
+			"lines": [
+				{
+					"speaker": "male_assassin",
+					"text": "Ich bin längst hinter dir."
+				},
+				{
+					"speaker": "male_assassin",
+					"text": "Auftrag wird ausgeführt."
+				}
+			]
+		},
+		"test_human_spforce": {
+			"lines": [
+				{
+					"speaker": "human_spforce",
+					"text": "Gebäude sichern, Raum für Raum."
+				},
+				{
+					"speaker": "human_spforce",
+					"text": "Zielperson gesichtet."
+				}
+			]
+		},
+		"test_human_terror": {
+			"lines": [
+				{
+					"speaker": "human_terror",
+					"text": "Niemand verlässt diese Anlage."
+				},
+				{
+					"speaker": "human_terror",
+					"text": "Ladung ist scharf."
+				}
+			]
+		},
+		"test_robogrunt": {
+			"lines": [
+				{
+					"speaker": "robogrunt",
+					"text": "Einheit aktiv. Ziel wird gesucht."
+				},
+				{
+					"speaker": "robogrunt",
+					"text": "Systemschaden. Rückzug nicht möglich."
+				}
+			]
+		},
+		"test_robocop": {
+			"lines": [
+				{
+					"speaker": "robocop",
+					"text": "Widerstand ist zwecklos."
+				},
+				{
+					"speaker": "robocop",
+					"text": "Legen Sie die Waffe nieder."
+				}
+			]
+		},
+		"test_zombie": {
+			"lines": [
+				{
+					"speaker": "zombie",
+					"text": "Es tut so weh."
+				},
+				{
+					"speaker": "zombie",
+					"text": "Töte mich, bitte."
+				}
+			]
+		},
+		"test_zombie_barney": {
+			"lines": [
+				{
+					"speaker": "zombie_barney",
+					"text": "Geh weg von mir, ich kann es nicht halten."
+				},
+				{
+					"speaker": "zombie_barney",
+					"text": "So kalt."
+				}
+			]
+		},
+		"test_zombie_soldier": {
+			"lines": [
+				{
+					"speaker": "zombie_soldier",
+					"text": "Befehl, ich höre keinen Befehl mehr."
+				},
+				{
+					"speaker": "zombie_soldier",
+					"text": "Lauf, solange du kannst."
+				}
+			]
+		},
+		"test_gonome": {
+			"lines": [
+				{
+					"speaker": "gonome",
+					"text": "Hunger."
+				},
+				{
+					"speaker": "gonome",
+					"text": "Komm näher."
+				}
+			]
+		},
+		"test_alien_slave": {
+			"lines": [
+				{
+					"speaker": "alien_slave",
+					"text": "Wir dienen nicht aus freiem Willen."
+				},
+				{
+					"speaker": "alien_slave",
+					"text": "Die Freiheit liegt jenseits des Halsbandes."
+				}
+			]
+		},
+		"test_exp_alien_slave": {
+			"lines": [
+				{
+					"speaker": "exp_alien_slave",
+					"text": "Unsere Fesseln sind gebrochen."
+				},
+				{
+					"speaker": "exp_alien_slave",
+					"text": "Wir stehen an deiner Seite."
+				}
+			]
+		},
+		"test_alien_grunt": {
+			"lines": [
+				{
+					"speaker": "alien_grunt",
+					"text": "Der Schwarm sieht dich."
+				},
+				{
+					"speaker": "alien_grunt",
+					"text": "Kein Schritt weiter."
+				}
+			]
+		},
+		"test_alien_controller": {
+			"lines": [
+				{
+					"speaker": "alien_controller",
+					"text": "Dein Geist ist offen wie ein Buch."
+				},
+				{
+					"speaker": "alien_controller",
+					"text": "Der Meister wacht."
+				}
+			]
+		},
+		"test_alien_priest": {
+			"lines": [
+				{
+					"speaker": "alien_priest",
+					"text": "Kniet nieder vor der Quelle."
+				},
+				{
+					"speaker": "alien_priest",
+					"text": "Euer Blut nährt das Portal."
+				}
+			]
+		},
+		"test_alien_voltigore": {
+			"lines": [
+				{
+					"speaker": "alien_voltigore",
+					"text": "Das Nest wird verteidigt."
+				},
+				{
+					"speaker": "alien_voltigore",
+					"text": "Strom sammelt sich."
+				}
+			]
+		},
+		"test_alien_babyvoltigore": {
+			"lines": [
+				{
+					"speaker": "alien_babyvoltigore",
+					"text": "Klein, aber bissig."
+				},
+				{
+					"speaker": "alien_babyvoltigore",
+					"text": "Mutter ist nah."
+				}
+			]
+		},
+		"test_alien_tor": {
+			"lines": [
+				{
+					"speaker": "alien_tor",
+					"text": "Zerquetschen."
+				},
+				{
+					"speaker": "alien_tor",
+					"text": "Der Stab richtet über euch."
+				}
+			]
+		},
+		"test_alien_panther": {
+			"lines": [
+				{
+					"speaker": "alien_panther",
+					"text": "Ich wittere dich."
+				},
+				{
+					"speaker": "alien_panther",
+					"text": "Die Jagd beginnt."
+				}
+			]
+		},
+		"test_panthereye": {
+			"lines": [
+				{
+					"speaker": "panthereye",
+					"text": "Aus dem Dunkeln."
+				},
+				{
+					"speaker": "panthereye",
+					"text": "Ein Sprung genügt."
+				}
+			]
+		},
+		"test_panther": {
+			"lines": [
+				{
+					"speaker": "panther",
+					"text": "Leise Pfoten."
+				},
+				{
+					"speaker": "panther",
+					"text": "Beute."
+				}
+			]
+		},
+		"test_alienflyer": {
+			"lines": [
+				{
+					"speaker": "alienflyer",
+					"text": "Von oben seht ihr so klein aus."
+				},
+				{
+					"speaker": "alienflyer",
+					"text": "Sturzflug."
+				}
+			]
+		},
+		"test_headcrab": {
+			"lines": [
+				{
+					"speaker": "headcrab",
+					"text": "Ein schöner Kopf."
+				},
+				{
+					"speaker": "headcrab",
+					"text": "Spring!"
+				}
+			]
+		},
+		"test_babycrab": {
+			"lines": [
+				{
+					"speaker": "babycrab",
+					"text": "Ich will auch einen Kopf."
+				},
+				{
+					"speaker": "babycrab",
+					"text": "Piep, piep, Mama."
+				}
+			]
+		},
+		"test_houndeye": {
+			"lines": [
+				{
+					"speaker": "houndeye",
+					"text": "Rudel, zusammen!"
+				},
+				{
+					"speaker": "houndeye",
+					"text": "Gleich knallt es."
+				}
+			]
+		},
+		"test_bullchicken": {
+			"lines": [
+				{
+					"speaker": "bullchicken",
+					"text": "Das riecht nach Mittagessen."
+				},
+				{
+					"speaker": "bullchicken",
+					"text": "Säure kommt."
+				}
+			]
+		},
+		"test_bloater": {
+			"lines": [
+				{
+					"speaker": "bloater",
+					"text": "Ich schwebe."
+				},
+				{
+					"speaker": "bloater",
+					"text": "Nicht anstechen."
+				}
+			]
+		},
+		"test_floater": {
+			"lines": [
+				{
+					"speaker": "floater",
+					"text": "Langsam treiben wir näher."
+				},
+				{
+					"speaker": "floater",
+					"text": "Gift in der Luft."
+				}
+			]
+		},
+		"test_flybee": {
+			"lines": [
+				{
+					"speaker": "flybee",
+					"text": "Summen und stechen."
+				},
+				{
+					"speaker": "flybee",
+					"text": "Folgt dem Signal."
+				}
+			]
+		},
+		"test_stukabat": {
+			"lines": [
+				{
+					"speaker": "stukabat",
+					"text": "Kopfüber ist es gemütlich."
+				},
+				{
+					"speaker": "stukabat",
+					"text": "Angriff aus der Höhe."
+				}
+			]
+		},
+		"test_barnacle": {
+			"lines": [
+				{
+					"speaker": "barnacle",
+					"text": "Komm unter mich."
+				},
+				{
+					"speaker": "barnacle",
+					"text": "Geduld, nur Geduld."
+				}
+			]
+		},
+		"test_ichthyosaur": {
+			"lines": [
+				{
+					"speaker": "ichthyosaur",
+					"text": "Das Wasser gehört mir."
+				},
+				{
+					"speaker": "ichthyosaur",
+					"text": "Du schwimmst zu langsam."
+				}
+			]
+		},
+		"test_leech": {
+			"lines": [
+				{
+					"speaker": "leech",
+					"text": "Durst."
+				},
+				{
+					"speaker": "leech",
+					"text": "Warmes Blut."
+				}
+			]
+		},
+		"test_archer": {
+			"lines": [
+				{
+					"speaker": "archer",
+					"text": "Aus der Tiefe."
+				},
+				{
+					"speaker": "archer",
+					"text": "Ich ziele genau."
+				}
+			]
+		},
+		"test_snark": {
+			"lines": [
+				{
+					"speaker": "snark",
+					"text": "Beißen, beißen!"
+				},
+				{
+					"speaker": "snark",
+					"text": "Gleich platze ich."
+				}
+			]
+		},
+		"test_penguin": {
+			"lines": [
+				{
+					"speaker": "penguin",
+					"text": "Watschel, watschel."
+				},
+				{
+					"speaker": "penguin",
+					"text": "Vorsicht, ich ticke."
+				}
+			]
+		},
+		"test_rat": {
+			"lines": [
+				{
+					"speaker": "rat",
+					"text": "Hier gibt es Krümel."
+				},
+				{
+					"speaker": "rat",
+					"text": "Nichts wie weg."
+				}
+			]
+		},
+		"test_cockroach": {
+			"lines": [
+				{
+					"speaker": "cockroach",
+					"text": "Licht aus!"
+				},
+				{
+					"speaker": "cockroach",
+					"text": "Mich kriegt keiner klein."
+				}
+			]
+		},
+		"test_toad": {
+			"lines": [
+				{
+					"speaker": "toad",
+					"text": "Quak."
+				},
+				{
+					"speaker": "toad",
+					"text": "Nicht anfassen, ich bin giftig."
+				}
+			]
+		},
+		"test_pitdrone": {
+			"lines": [
+				{
+					"speaker": "pitdrone",
+					"text": "Stacheln geladen."
+				},
+				{
+					"speaker": "pitdrone",
+					"text": "Die Grube ruft."
+				}
+			]
+		},
+		"test_shockroach": {
+			"lines": [
+				{
+					"speaker": "shockroach",
+					"text": "Ich brauche einen Wirt."
+				},
+				{
+					"speaker": "shockroach",
+					"text": "Funken!"
+				}
+			]
+		},
+		"test_shocktrooper": {
+			"lines": [
+				{
+					"speaker": "shocktrooper",
+					"text": "Die neue Ordnung beginnt."
+				},
+				{
+					"speaker": "shocktrooper",
+					"text": "Feuer mit Blitzen."
+				}
+			]
+		},
+		"test_bigmomma": {
+			"lines": [
+				{
+					"speaker": "bigmomma",
+					"text": "Meine Kinder haben Hunger."
+				},
+				{
+					"speaker": "bigmomma",
+					"text": "Wer stört die Brut?"
+				}
+			]
+		},
+		"test_gargantua": {
+			"lines": [
+				{
+					"speaker": "gargantua",
+					"text": "Ich zertrete euch."
+				},
+				{
+					"speaker": "gargantua",
+					"text": "Flammen für alle."
+				}
+			]
+		},
+		"test_babygarg": {
+			"lines": [
+				{
+					"speaker": "babygarg",
+					"text": "Ich werde noch groß."
+				},
+				{
+					"speaker": "babygarg",
+					"text": "Heiß, heiß!"
+				}
+			]
+		},
+		"test_kingpin": {
+			"lines": [
+				{
+					"speaker": "kingpin",
+					"text": "Ich höre eure Gedanken."
+				},
+				{
+					"speaker": "kingpin",
+					"text": "Alles gehorcht mir."
+				}
+			]
+		},
+		"test_tentacle": {
+			"lines": [
+				{
+					"speaker": "tentacle",
+					"text": "Ich höre jeden Schritt."
+				},
+				{
+					"speaker": "tentacle",
+					"text": "Klopf, klopf."
+				}
+			]
+		},
+		"test_pitworm": {
+			"lines": [
+				{
+					"speaker": "pitworm",
+					"text": "Mein Auge findet dich."
+				},
+				{
+					"speaker": "pitworm",
+					"text": "Aus dem grünen Schlamm."
+				}
+			]
+		},
+		"test_pitworm_up": {
+			"lines": [
+				{
+					"speaker": "pitworm_up",
+					"text": "Ich erhebe mich."
+				},
+				{
+					"speaker": "pitworm_up",
+					"text": "Kein Entkommen."
+				}
+			]
+		},
+		"test_geneworm": {
+			"lines": [
+				{
+					"speaker": "geneworm",
+					"text": "Diese Welt wird umgeschrieben."
+				},
+				{
+					"speaker": "geneworm",
+					"text": "Das Tor steht offen."
+				}
+			]
+		},
+		"test_nihilanth": {
+			"lines": [
+				{
+					"speaker": "nihilanth",
+					"text": "Die Wahrheit könnt ihr nicht ertragen."
+				},
+				{
+					"speaker": "nihilanth",
+					"text": "Du bist der Letzte."
+				}
+			]
+		},
+		"test_apache": {
+			"lines": [
+				{
+					"speaker": "apache",
+					"text": "Adler eins, Ziel im Visier."
+				},
+				{
+					"speaker": "apache",
+					"text": "Wir drehen noch eine Runde."
+				}
+			]
+		},
+		"test_blkop_apache": {
+			"lines": [
+				{
+					"speaker": "blkop_apache",
+					"text": "Schattenflug, keine Kennung."
+				},
+				{
+					"speaker": "blkop_apache",
+					"text": "Waffen frei."
+				}
+			]
+		},
+		"test_osprey": {
+			"lines": [
+				{
+					"speaker": "osprey",
+					"text": "Absetzpunkt erreicht, alle raus."
+				},
+				{
+					"speaker": "osprey",
+					"text": "Treibstoff für fünf Minuten."
+				}
+			]
+		},
+		"test_blkop_osprey": {
+			"lines": [
+				{
+					"speaker": "blkop_osprey",
+					"text": "Trupp wird abgesetzt."
+				},
+				{
+					"speaker": "blkop_osprey",
+					"text": "Keine Spuren hinterlassen."
+				}
+			]
+		},
+		"test_op4loader": {
+			"lines": [
+				{
+					"speaker": "op4loader",
+					"text": "Last wird angehoben."
+				},
+				{
+					"speaker": "op4loader",
+					"text": "Bitte Abstand halten."
+				}
+			]
+		},
+		"test_turret": {
+			"lines": [
+				{
+					"speaker": "turret",
+					"text": "Ziel erkannt. Feuer."
+				},
+				{
+					"speaker": "turret",
+					"text": "Sicherungsmodus aktiv."
+				}
+			]
+		},
+		"test_miniturret": {
+			"lines": [
+				{
+					"speaker": "miniturret",
+					"text": "Bewegung entdeckt."
+				},
+				{
+					"speaker": "miniturret",
+					"text": "Magazin fast leer."
+				}
+			]
+		},
+		"test_sentry": {
+			"lines": [
+				{
+					"speaker": "sentry",
+					"text": "Aufstellung beendet."
+				},
+				{
+					"speaker": "sentry",
+					"text": "Kein Freundsignal."
+				}
+			]
+		},
+		"banter_kate_01": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Wie fühlt man sich nochmal, abgeknallt zu werden?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Typisch Mann: erst schießen, dann fragen."
+				}
+			]
+		},
+		"banter_barniel_01": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Wie fühlt man sich nochmal, abgeknallt zu werden?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Frag mich noch mal, wenn du gelernt hast zu zielen."
+				}
+			]
+		},
+		"banter_kate_02": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Mann, hast du den Schuss gesehen?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Gesehen. Das Vieh stand ja auch still."
+				}
+			]
+		},
+		"banter_barniel_02": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Mann, hast du den Schuss gesehen?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Ja. Den zweiten, dritten und vierten auch."
+				}
+			]
+		},
+		"banter_kate_03": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Ich wette, du bist ganz schön froh, dass ich den kleinen Ballermann dabei hab, was?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Klein trifft es. Ich habe meinen eigenen, danke."
+				}
+			]
+		},
+		"banter_barniel_03": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Ich wette, du bist ganz schön froh, dass ich den kleinen Ballermann dabei hab, was?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Männer und ihre Ballermänner."
+				}
+			]
+		},
+		"banter_kate_04": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Könnte jetzt echt ein kühles Blondes gebrauchen.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Das Blonde steht neben dir und ist ganz und gar nicht kühl gelaunt."
+				}
+			]
+		},
+		"banter_barniel_04": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Könnte jetzt echt ein kühles Blondes gebrauchen.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Ich nehm das Bier, du übernimmst die Wache."
+				}
+			]
+		},
+		"banter_kate_05": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Bis später, ich gebe ein Bier aus.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Das sagst du seit drei Jahren."
+				}
+			]
+		},
+		"banter_barniel_05": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Bis später, ich gebe ein Bier aus.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Bier? Ich hatte mindestens ein Abendessen erwartet."
+				}
+			]
+		},
+		"banter_kate_06": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Sieht so aus, als würde sich das ganze Training auf dem Schießstand heute auszahlen.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Welches Training? Du warst immer beim Kaffee."
+				}
+			]
+		},
+		"banter_barniel_06": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Sieht so aus, als würde sich das ganze Training auf dem Schießstand heute auszahlen.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Bei dir zahlt sich höchstens die Munition nicht aus."
+				}
+			]
+		},
+		"banter_kate_07": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Du redest zu viel.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Einer muss ja etwas Kluges sagen."
+				}
+			]
+		},
+		"banter_barniel_07": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Du redest zu viel.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Und du hörst zu wenig. Passt doch."
+				}
+			]
+		},
+		"banter_kate_08": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Bist du sicher, dass wir in die richtige Richtung gehen?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Ja. Und nein, wir fragen trotzdem niemanden nach dem Weg. Das ist doch eure Regel."
+				}
+			]
+		},
+		"banter_barniel_08": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Bist du sicher, dass wir in die richtige Richtung gehen?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Ein Mann, der nach dem Weg fragt. Dass ich das noch erlebe."
+				}
+			]
+		},
+		"banter_kate_09": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Oh Mann, was ist das für ein Gestank?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Deine Stiefel. Schon seit Sektor C."
+				}
+			]
+		},
+		"banter_barniel_09": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Oh Mann, was ist das für ein Gestank?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Schau mich nicht so an."
+				}
+			]
+		},
+		"banter_kate_10": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Du hast doch keine Angst, oder?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Um dich? Ein bisschen."
+				}
+			]
+		},
+		"banter_barniel_10": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Du hast doch keine Angst, oder?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Vor deinen Schießkünsten schon."
+				}
+			]
+		},
+		"banter_kate_11": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Wenn das alles hier rum ist, ob dann wohl irgendwo ein kühles Blondes auf uns wartet?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Wenn du Glück hast. Ich warte dann woanders."
+				}
+			]
+		},
+		"banter_barniel_11": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Wenn das alles hier rum ist, ob dann wohl irgendwo ein kühles Blondes auf uns wartet?",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Auf dich wartet höchstens der Papierkram."
+				}
+			]
+		},
+		"banter_kate_12": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Möchte zu gern wissen, ob die das noch schlimmer hingekriegt hätten.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Klar. Sie hätten dich zum Leiter der Untersuchung machen können."
+				}
+			]
+		},
+		"banter_barniel_12": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Möchte zu gern wissen, ob die das noch schlimmer hingekriegt hätten.",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Gib den Wissenschaftlern bis Mittag Zeit."
+				}
+			]
+		},
+		"banter_kate_13": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Passen Sie auf, wo Sie hinschießen!",
+					"pause": 0.3
+				},
+				{
+					"speaker": "kate",
+					"text": "Ich passe auf. Du stehst nur immer genau dort."
+				}
+			]
+		},
+		"banter_barniel_13": {
+			"lines": [
+				{
+					"speaker": "barney",
+					"text": "Passen Sie auf, wo Sie hinschießen!",
+					"pause": 0.3
+				},
+				{
+					"speaker": "barniel",
+					"text": "Dann stell dich nicht ins Ziel, Schätzchen."
+				}
+			]
+		},
+		"prof_messwerte": {
+			"lines": [
+				{
+					"speaker": "prof_weber",
+					"text": "Die Messwerte liegen bei einhundertfünf Prozent.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Einhundertfünf? Kollege, das ist rechnerisch unmöglich.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Dann sagen Sie das bitte dem Messgerät.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Ich sage es ihm. Sehr bestimmt.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_kaffee": {
+			"lines": [
+				{
+					"speaker": "prof_lindner",
+					"text": "Wer hat den letzten Kaffee getrunken?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Laut meinem Protokoll Sie, um neun Uhr vierzehn.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Sie führen ein Protokoll über Kaffee?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Irgendjemand in diesem Labor muss sauber arbeiten.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_probe": {
+			"lines": [
+				{
+					"speaker": "prof_weber",
+					"text": "Die Probe sollte unter keinen Umständen erwärmt werden.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Definieren Sie erwärmt.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Warum fragen Sie das?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Nur so. Sagen wir, rein theoretisch, sie steht auf der Heizplatte.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_theorie": {
+			"lines": [
+				{
+					"speaker": "prof_lindner",
+					"text": "Meine Theorie erklärt den Riss im Kontinuum vollständig.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_keller",
+					"text": "Erklärt sie auch, wie man ihn wieder zumacht?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Das war nicht Teil der Fragestellung.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_keller",
+					"text": "Dann war es die falsche Frage.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_aufzug": {
+			"lines": [
+				{
+					"speaker": "prof_weber",
+					"text": "Der Aufzug ist seit gestern außer Betrieb. Ich habe drei Formulare eingereicht.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Und?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Man hat mir ein viertes geschickt.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_wachmann": {
+			"lines": [
+				{
+					"speaker": "prof_lindner",
+					"text": "Sollten wir nicht auf den Wachmann warten?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Auf welchen? Den, der schläft, oder den, der Bier holt?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Gibt es noch einen dritten?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Die Wachfrau. Mit der würde ich es wagen.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_headcrab": {
+			"lines": [
+				{
+					"speaker": "prof_weber",
+					"text": "Faszinierend. Das Exemplar reagiert auf Körperwärme.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Es sitzt auf Ihrem Schreibtisch.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Ja. Ich beobachte es.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Es beobachtet Sie auch.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_portal": {
+			"lines": [
+				{
+					"speaker": "prof_keller",
+					"text": "Meine Herren, das Portal öffnet sich wieder.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Laut Zeitplan erst um sechzehn Uhr.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_keller",
+					"text": "Dann hat es Ihren Zeitplan nicht gelesen.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_ruhestand": {
+			"lines": [
+				{
+					"speaker": "prof_keller",
+					"text": "Vierzig Jahre Forschung, und am Ende rennt man vor einem Huhn mit Säure davon.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Biologisch gesehen ist es kein Huhn.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_keller",
+					"text": "Biologisch gesehen ist mir das völlig egal.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_nobelpreis": {
+			"lines": [
+				{
+					"speaker": "prof_lindner",
+					"text": "Wenn wir das überleben, bekommen wir den Nobelpreis.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Wofür genau? Für das Auslösen oder für das Überleben?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Ich würde beides beantragen.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_notfall": {
+			"lines": [
+				{
+					"speaker": "prof_weber",
+					"text": "Im Notfall gilt Vorschrift sieben: Ruhe bewahren und langsam zum Ausgang gehen.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_keller",
+					"text": "Ich sitze im Rollstuhl.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Dann gilt Vorschrift sieben, Absatz zwei.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_keller",
+					"text": "Und der lautet?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_weber",
+					"text": "Er wird gerade überarbeitet.",
+					"pause": 0.35
+				}
+			]
+		},
+		"prof_militaer": {
+			"lines": [
+				{
+					"speaker": "prof_lindner",
+					"text": "Gute Nachrichten, das Militär ist da. Wir sind gerettet.",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_keller",
+					"text": "Haben Sie gesehen, worauf die schießen?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_lindner",
+					"text": "Auf die Außerirdischen?",
+					"pause": 0.35
+				},
+				{
+					"speaker": "prof_keller",
+					"text": "Auf alles mit einem Kittel.",
+					"pause": 0.35
+				}
+			]
+		}
+	}
+}

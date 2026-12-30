@@ -1,0 +1,5 @@
+{
+	"base": "grunt",
+	"medic": "grunt@0.95",
+	"eng": "grunt@0.9"
+}

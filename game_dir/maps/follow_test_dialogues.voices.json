@@ -1,0 +1,4 @@
+{
+	"base": "grunt",
+	"medic": "grunt@0.95"
+}

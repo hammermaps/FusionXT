@@ -75,6 +75,21 @@ dialogue `test_<monster>`. Creatures have no speech of their own: the file
 In the game: `entity_create game_dialogue targetname t netname test_houndeye`,
 then `entity_fire t`.
 
+## Two languages
+
+English is the base (`game_dir`), German the language folder
+(`game_dir_german`, staged to `primext_german`) with the same file names; the
+engine takes it with `ui_language german` and `fs_mount_l10n 1`.
+`scripts/voice_lines.py` records every line of the dialogue files and of
+`scripts/guard_lines.json` which is still missing into
+`build/voice/<language>/sound`, `scripts/stage_languages.py` (run by
+`stage_mod.sh`) copies them into the game, adds sounds and durations to the
+dialogue files and the new sentences of the guards to `sentences.json`.
+
+In `guard_lines.json` lines named `q..` are questions, `a..` answers, `own..`
+idle talk, `re..` replies to certain questions of Barney (sentence group
+`KA_R_<question>_`).
+
 ## Without the window
 
 `scripts/voice_dialogue.py` does the work and has the commands `learn`, `write`

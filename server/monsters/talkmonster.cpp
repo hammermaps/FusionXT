@@ -1037,7 +1037,19 @@ void CTalkMonster :: IdleRespond( void )
 	int pitch = GetVoicePitch();
 	
 	// play response
-	PlaySentence( m_szGrp[TLK_ANSWER], RANDOM_FLOAT(2.8, 3.2), VOL_NORM, ATTN_IDLE );
+	const char *answer = m_szGrp[TLK_ANSWER];
+	char reply[64];
+
+	// some questions have an answer of their own, e.g. KA_R_BA_QUESTION3_
+	reply[0] = '\0';
+	if( answer && m_szAsked[0] && strlen( answer ) > 2 && answer[2] == '_' )
+		Q_snprintf( reply, sizeof( reply ), "%.2s_R_%s_", answer, m_szAsked );
+
+	m_szAsked[0] = '\0';
+	if( reply[0] && SENTENCEG_GetIndex( reply ) >= 0 )
+		answer = STRING( ALLOC_STRING( reply ));
+
+	PlaySentence( answer, RANDOM_FLOAT(2.8, 3.2), VOL_NORM, ATTN_IDLE );
 }
 
 int CTalkMonster :: FOkToSpeak( void )
@@ -1289,13 +1301,26 @@ void CTalkMonster::PlaySentence( const char *pszSentence, float duration, float 
 	if ( !pszSentence )
 		return;
 
+	// a question takes longer than the usual remark, nobody answers into it
+	if( pszSentence[0] != '!' && strstr( pszSentence, "_QUESTION" ))
+		duration += 1.5f;
+
 	Talk ( duration );
 
 	CTalkMonster::g_talkWaitTime = gpGlobals->time + duration + 2.0;
+	m_szSaid[0] = '\0';
 	if ( pszSentence[0] == '!' )
 		EMIT_SOUND_DYN( edict(), CHAN_VOICE, pszSentence, volume, attenuation, 0, GetVoicePitch());
 	else
-		SENTENCEG_PlayRndSz( edict(), pszSentence, volume, attenuation, 0, GetVoicePitch() );
+	{
+		const int picked = SENTENCEG_PlayRndSz( edict(), pszSentence, volume, attenuation, 0, GetVoicePitch() );
+
+		if( picked >= 0 )
+		{
+			Q_snprintf( m_szSaid, sizeof( m_szSaid ), "%s%d", pszSentence, picked );
+			ALERT( at_aiconsole, "%s %d says %s\n", GetClassname(), entindex(), m_szSaid );
+		}
+	}
 
 	// If you say anything, don't greet the player - you may have already spoken to them
 	SetBits(m_bitsSaid, bit_saidHelloPlayer);
@@ -1321,6 +1346,7 @@ void CTalkMonster :: Talk( float flDuration )
 // Prepare this talking monster to answer question
 void CTalkMonster :: SetAnswerQuestion( CTalkMonster *pSpeaker )
 {
+	Q_strncpy( m_szAsked, pSpeaker->m_szSaid, sizeof( m_szAsked ));
 	// somebody at work does not stop for a chat
 	if ( !m_pCine && !IsBuilding( ))
 		ChangeSchedule( slIdleResponse );

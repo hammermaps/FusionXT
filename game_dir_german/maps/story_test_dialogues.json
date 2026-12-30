@@ -1,0 +1,52 @@
+{
+	"speakers": {
+		"base": {
+			"name": "Basis",
+			"radio": true,
+			"color": [
+				90,
+				200,
+				255
+			]
+		},
+		"medic": {
+			"name": "Sanitäter",
+			"entity": "med"
+		},
+		"eng": {
+			"name": "Ingenieur",
+			"entity": "eng"
+		}
+	},
+	"dialogues": {
+		"intro": {
+			"lines": [
+				{
+					"speaker": "base",
+					"text": "Trupp Alpha, hier Basis. Die Verladehalle antwortet nicht mehr."
+				},
+				{
+					"speaker": "medic",
+					"text": "Verstanden. Wir sehen nach."
+				}
+			]
+		},
+		"tunnel": {
+			"lines": [
+				{
+					"speaker": "eng",
+					"text": "Eng hier. Hintereinander bleiben."
+				}
+			]
+		},
+		"contact": {
+			"fight": "talk",
+			"lines": [
+				{
+					"speaker": "eng",
+					"text": "Kontakt! Da liegt Schrott, daraus kann ich ein Geschütz bauen."
+				}
+			]
+		}
+	}
+}

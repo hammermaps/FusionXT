@@ -90,7 +90,7 @@ void DialogueHud_Draw( float timeDelta )
 			const int bar = 2 + (int)(( lineHeight - 2 ) * wave );
 			Fill( nameEnd + i * 4, y + pad + ( lineHeight - bar ) / 2, 2, bar, accent, 230 * fade );
 		}
-		const std::string label = "RADIO";
+		const std::string label = HudNotes_Text( "RADIO" );
 		Text( x + width - HudText_Width( label ) - pad * 4, y + pad, label, accent, fade * 0.7f );
 	}
 
