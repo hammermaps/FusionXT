@@ -27,6 +27,7 @@
 #include "decals.h"
 #include "entity_sounds.h"
 #include "skill_values.h"
+#include "visuals.h"
 
 #define STUKABAT_AE_BOMB		1
 #define STUKABAT_AE_CLAW		2
@@ -58,6 +59,8 @@ static const sound_script_default_t SOUNDS_VOICE[] =
 //=========================================================
 // the poison it spits
 //=========================================================
+static const visual_default_t VISUAL_BOMB = visual_default_t( "Stukabat.Bomb" ).Model( "models/spit.mdl" ).Framerate( 1.0f );
+
 class CStukaBomb : public CBaseEntity
 {
 	DECLARE_CLASS( CStukaBomb, CBaseEntity );
@@ -69,12 +72,14 @@ public:
 		pev->movetype = MOVETYPE_TOSS;
 		pev->solid = SOLID_BBOX;
 		SET_MODEL( edict(), "models/spit.mdl" );
+		ApplyVisual( this, GetVisual( VISUAL_BOMB ));
 		UTIL_SetSize( pev, g_vecZero, g_vecZero );
 	}
 
 	void Precache( void ) override
 	{
 		PRECACHE_MODEL( "models/spit.mdl" );
+		PrecacheVisual( VISUAL_BOMB );
 		PrecacheSoundScript( SOUND_BOMB_HIT );
 	}
 

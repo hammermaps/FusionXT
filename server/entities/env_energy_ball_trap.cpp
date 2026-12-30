@@ -11,10 +11,14 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "cbase.h"
 #include "monsters.h"
 #include "skill_values.h"
+#include "visuals.h"
 
 static const sound_script_default_t SOUND_DETECT = { "ZapTrap.Detect", CHAN_ITEM, { "ambience/alien_frantic.wav" }, 110, 0.8f, ATTN_STATIC };
 static const sound_script_default_t SOUND_LAUNCH = { "ZapTrap.Launch", CHAN_WEAPON, { "debris/beamstart4.wav" }, PITCH_NORM, 1.0f, ATTN_STATIC };
 static const char *const BALL_SPRITE = "sprites/xspark4.spr";
+// the ball which waits; its size and brightness grow with the attention of the trap
+static const visual_default_t VISUAL_BALL = visual_default_t( "ZapTrap.EnergyBall" ).Model( BALL_SPRITE )
+	.RenderMode( kRenderTransAdd ).Color( 255, 255, 255 );
 
 static const int MAX_AWARENESS = 20;
 
@@ -71,6 +75,7 @@ void CEnergyBallTrap::KeyValue( KeyValueData *pkvd )
 void CEnergyBallTrap::Precache( void )
 {
 	PRECACHE_MODEL( BALL_SPRITE );
+	PrecacheVisual( VISUAL_BALL );
 	UTIL_PrecacheOther( "controller_head_ball" );
 	PrecacheSoundScript( SOUND_DETECT );
 	PrecacheSoundScript( SOUND_LAUNCH );
@@ -82,8 +87,7 @@ void CEnergyBallTrap::Spawn( void )
 	pev->movetype = MOVETYPE_NONE;
 	pev->solid = SOLID_NOT;
 	SET_MODEL( edict(), BALL_SPRITE );
-	pev->rendermode = kRenderTransAdd;
-	pev->rendercolor = Vector( 255, 255, 255 );
+	ApplyVisual( this, GetVisual( VISUAL_BALL ));
 	UTIL_SetSize( pev, g_vecZero, g_vecZero );
 	SetBits( pev->effects, EF_NODRAW );
 

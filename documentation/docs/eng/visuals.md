@@ -79,6 +79,11 @@ The console command `dump_visuals [beginning of the name]` shows all visuals of 
 | `BigMomma.` `Mortar`, `MortarSpray` | spit of `monster_bigmomma` |
 | `Garg.Stomp`, `BabyGarg.Stomp` | stomp attacks, `env_stompshooter` uses `Garg.Stomp` |
 | `Turret.Glow` | eye of `monster_turret` |
+| `Garg.FlameLight`, `BabyGarg.FlameLight` | light of the flames (colour, radius, life) |
+| `Garg.DeathSmoke` | size of the smoke when the Gargantua dies (`scale`) |
+| `XenLight.Glow` | glow of `xen_plantlight`; without a colour here the entity's colour counts |
+| `ZapTrap.EnergyBall` | waiting ball of `env_energy_ball_trap` |
+| `Stukabat.Bomb` | bomb of `monster_stukabat` |
 | `Tripmine.Beam` | `monster_tripmine` |
 | `Mortar.Beam` | `monster_mortar` |
 | `RPG.Trail`, `Grenade.Trail` | rockets and grenade rounds |

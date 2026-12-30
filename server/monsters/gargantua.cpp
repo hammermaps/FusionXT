@@ -65,19 +65,24 @@ float CGargantua::SlashDamage( void ) { return GetSkillValue( "gargantua_dmg_sla
 float CGargantua::FireDamage( void ) { return GetSkillValue( "gargantua_dmg_fire" ); }
 float CGargantua::StompDamage( void ) { return GetSkillValue( "gargantua_dmg_stomp" ); }
 
-// eye, wide and narrow flame of the grown one and of the young
-enum { GARG_EYE, GARG_FLAME_WIDE, GARG_FLAME_NARROW };
-static const visual_default_t GARG_VISUALS[2][3] =
+// eye, wide and narrow flame and its light, of the grown one and of the young
+enum { GARG_EYE, GARG_FLAME_WIDE, GARG_FLAME_NARROW, GARG_FLAME_LIGHT, GARG_VISUAL_COUNT };
+// the size of the smoke when it dies, in units of the sprite
+static const visual_default_t VISUAL_DEATH_SMOKE = visual_default_t( "Garg.DeathSmoke" ).Scale( 4.6f );
+
+static const visual_default_t GARG_VISUALS[2][GARG_VISUAL_COUNT] =
 {
 	{
 		visual_default_t( "Garg.Eye" ).Model( GARG_EYE_SPRITE_NAME ).RenderMode( kRenderGlow ).Color( 255, 255, 255 ).Alpha( 200 ).RenderFx( kRenderFxNoDissipation ).Scale( 1.0f ),
 		visual_default_t( "Garg.FlameWide" ).Model( GARG_BEAM_SPRITE_NAME ).Color( 255, 130, 90 ).Alpha( 190 ).Beam( 240, 0, 20 ).BeamFlags( BEAM_FSHADEIN ),
 		visual_default_t( "Garg.FlameNarrow" ).Model( GARG_BEAM_SPRITE2 ).Color( 0, 120, 255 ).Alpha( 190 ).Beam( 140, 0, 20 ).BeamFlags( BEAM_FSHADEIN ),
+		visual_default_t( "Garg.FlameLight" ).Color( 255, 255, 255 ).Life( 0.2f ).Radius( { 32.0f, 48.0f } ),
 	},
 	{
 		visual_default_t( "BabyGarg.Eye" ).Model( GARG_EYE_SPRITE_NAME ).RenderMode( kRenderGlow ).Color( 255, 255, 255 ).Alpha( 200 ).RenderFx( kRenderFxNoDissipation ).Scale( 0.5f ),
 		visual_default_t( "BabyGarg.FlameWide" ).Model( GARG_BEAM_SPRITE_NAME ).Color( 255, 130, 90 ).Alpha( 190 ).Beam( 120, 0, 20 ).BeamFlags( BEAM_FSHADEIN ),
 		visual_default_t( "BabyGarg.FlameNarrow" ).Model( GARG_BEAM_SPRITE2 ).Color( 0, 120, 255 ).Alpha( 190 ).Beam( 70, 0, 20 ).BeamFlags( BEAM_FSHADEIN ),
+		visual_default_t( "BabyGarg.FlameLight" ).Color( 255, 255, 255 ).Life( 0.2f ).Radius( { 32.0f, 48.0f } ),
 	},
 };
 
@@ -370,19 +375,9 @@ void CGargantua :: FlameUpdate( void )
 			// RadiusDamage( trace.vecEndPos, pev, pev, GetSkillValue( "gargantua_dmg_fire" ), CLASS_ALIEN_MONSTER, DMG_BURN );
 			FlameDamage( vecStart, trace.vecEndPos, pev, pev, FireDamage(), CLASS_ALIEN_MONSTER, DMG_BURN );
 
-			MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
-				WRITE_BYTE( TE_ELIGHT );
-				WRITE_LONG( entindex( ) + 0x10000 * (i + 2) );		// entity, attachment
-				WRITE_COORD( vecStart.x );		// origin
-				WRITE_COORD( vecStart.y );
-				WRITE_COORD( vecStart.z );
-				WRITE_COORD( RANDOM_FLOAT( 32, 48 ) );	// radius
-				WRITE_BYTE( 255 );	// R
-				WRITE_BYTE( 255 );	// G
-				WRITE_BYTE( 255 );	// B
-				WRITE_BYTE( 2 );	// life * 10
-				WRITE_COORD( 0 ); // decay
-			MESSAGE_END();
+			const visual_t *light = GetVisual( Visuals()[GARG_FLAME_LIGHT] );
+			if( light )	// entity and attachment
+				SendVisualElight( entindex() + 0x10000 * (i + 2), vecStart, Visual_Pick( light->radius ), light );
 		}
 	}
 	if ( streaks )
@@ -572,8 +567,9 @@ void CGargantua :: Spawn()
 //=========================================================
 void CGargantua :: Precache()
 {
-	for( int i = 0; i < 3; i++ )
+	for( int i = 0; i < GARG_VISUAL_COUNT; i++ )
 		PrecacheVisual( Visuals()[i] );
+	PrecacheVisual( VISUAL_DEATH_SMOKE );
 	int i;
 
 	if (pev->model)
@@ -692,7 +688,8 @@ void CGargantua::DeathEffect( void )
 
 	CBaseEntity *pSmoker = CBaseEntity::Create( "env_smoker", GetAbsOrigin(), g_vecZero, NULL );
 	pSmoker->pev->health = 1;	// 1 smoke balls
-	pSmoker->pev->scale = 46;	// 4.6X normal size
+	const visual_t *smoke = GetVisual( VISUAL_DEATH_SMOKE );
+	pSmoker->pev->scale = ( smoke ? Visual_Pick( smoke->scale ) : 4.6f ) * 10.0f;
 	pSmoker->pev->dmg = 0;		// 0 radial distribution
 	pSmoker->pev->nextthink = gpGlobals->time + 2.5;	// Start in 2.5 seconds
 }

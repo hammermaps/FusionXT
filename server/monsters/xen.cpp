@@ -18,6 +18,7 @@
 #include "animation.h"
 #include "env_sprite.h"
 #include "entity_sounds.h"
+#include "visuals.h"
 
 
 #define XEN_PLANT_GLOW_SPRITE		"sprites/flare3.spr"
@@ -55,6 +56,8 @@ void CActAnimating :: SetActivity( Activity act )
 	}
 }
 
+static const visual_default_t VISUAL_PLANT_GLOW = visual_default_t( "XenLight.Glow" ).Model( XEN_PLANT_GLOW_SPRITE ).RenderMode( kRenderGlow );
+
 class CXenPLight : public CActAnimating
 {
 	DECLARE_CLASS( CXenPLight, CActAnimating );
@@ -91,8 +94,13 @@ void CXenPLight :: Spawn( void )
 	pev->nextthink = gpGlobals->time + 0.1;
 	pev->frame = RANDOM_FLOAT(0,255);
 
-	m_pGlow = CSprite::SpriteCreate( XEN_PLANT_GLOW_SPRITE, GetAbsOrigin() + Vector(0 ,0 , (pev->mins.z + pev->maxs.z ) * 0.5 ), FALSE );
+	// the colour of the entity, unless visuals.json says another one
+	const visual_t *glow = GetVisual( VISUAL_PLANT_GLOW );
+	m_pGlow = CreateSpriteFromVisual( glow, GetAbsOrigin() + Vector( 0, 0, ( pev->mins.z + pev->maxs.z ) * 0.5f ));
+	if( !m_pGlow )
+		return;
 	m_pGlow->SetTransparency( kRenderGlow, pev->rendercolor.x, pev->rendercolor.y, pev->rendercolor.z, pev->renderamt, pev->renderfx );
+	ApplyVisual( m_pGlow, glow, VISUAL_MODEL );
 	m_pGlow->SetAttachment( edict(), 1 );
 	m_pGlow->pev->effects |= pev->effects;
 }
@@ -100,6 +108,7 @@ void CXenPLight :: Spawn( void )
 void CXenPLight :: Precache( void )
 {
 	PRECACHE_MODEL( "models/light.mdl" );
+	PrecacheVisual( VISUAL_PLANT_GLOW );
 	PRECACHE_MODEL( XEN_PLANT_GLOW_SPRITE );
 }
 
