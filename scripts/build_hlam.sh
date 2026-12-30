@@ -13,6 +13,10 @@ JOBS="${JOBS:-$(nproc)}"
 # tools, but pick up the optional user-local prefix when present.
 if [ -d "$AUTOTOOLS_PREFIX/bin" ]; then
 	export PATH="$AUTOTOOLS_PREFIX/bin:$PATH"
+	# the macros of autoconf-archive, which a local aclocal does not look for by itself
+	if [ -d "$AUTOTOOLS_PREFIX/share/aclocal" ]; then
+		export ACLOCAL_PATH="$AUTOTOOLS_PREFIX/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
+	fi
 fi
 if [ -d "$QT5_PREFIX/lib/x86_64-linux-gnu" ]; then
 	export LD_LIBRARY_PATH="$QT5_PREFIX/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
