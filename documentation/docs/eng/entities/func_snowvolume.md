@@ -18,3 +18,8 @@ Snow inside of a brush, also below a roof. The brush itself is not visible. [env
 
 - It ends at the bottom of the brush, so let the brush end at the ground or at the surface of the water.
 - It does not make the ground wet or white, and the wind has no influence.
+
+## Harm
+
+With `damage` above 0, a player who stays too long takes damage every two seconds; `exposure` is the time until then (30
+seconds). Halfway there a warning shows. Everywhere inside the brush is cold, also under a roof, so it can be a freezer. Out of it one recovers three times as fast as the harm built up.

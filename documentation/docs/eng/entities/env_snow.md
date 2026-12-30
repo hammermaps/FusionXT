@@ -31,3 +31,8 @@ These have an effect with the flag "Localized" and in `func_rainvolume`/`func_sn
 - Flag 128: no splashes on water. Flag 512: fall through water.
 
 The drops and flakes are drawn by the renderer.
+
+## Harm
+
+With `damage` above 0, a player who stays too long takes damage every two seconds; `exposure` is the time until then (30
+seconds). Halfway there a warning shows. Only the open sky is cold: a roof or a room protects. Out of it one recovers three times as fast as the harm built up.

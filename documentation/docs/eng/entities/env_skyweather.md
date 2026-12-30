@@ -22,3 +22,8 @@ dynamic sun of the map.
 The fog is a matter of the view only, monsters see as far as before.
 
 `r_sky_weather 0` turns the sky effects off (also with the quality level "low"), the fog of the sandstorm stays, `r_sky_weather_info` prints what is shown.
+
+## Harm
+
+With `damage` above 0, a player who stays too long takes damage every two seconds; `exposure` is the time until then (30
+seconds). Halfway there a warning shows. This is the choking in the sandstorm: it needs a sandstorm with a `visibility` above 0 and only reaches under the open sky. Out of it one recovers three times as fast as the harm built up.

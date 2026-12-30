@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "locus.h"
 #include "user_messages.h"
 #include "fx_flags.h"
+#include "weather_exposure.h"
 
 extern DLL_GLOBAL BOOL g_fGameOver;
 
@@ -39,6 +40,8 @@ BEGIN_DATADESC( CBaseWeather )
 	DEFINE_FIELD( m_vecSplashColor, FIELD_VECTOR ),
 	DEFINE_FIELD( m_vecRippleColor, FIELD_VECTOR ),
 	DEFINE_FIELD( m_flActivated, FIELD_TIME ),
+	DEFINE_KEYFIELD( m_flHarmDamage, FIELD_FLOAT, "damage" ),
+	DEFINE_KEYFIELD( m_flHarmExposure, FIELD_FLOAT, "exposure" ),
 	DEFINE_KEYFIELD( m_flLightning, FIELD_FLOAT, "lightning" ),
 	DEFINE_FIELD( m_flNextStrike, FIELD_TIME ),
 END_DATADESC()
@@ -51,6 +54,10 @@ void CBaseWeather::KeyValue( KeyValueData *pkvd )
 		m_flStartSnow = Q_atof( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "snow_texture" ))
 		;	// the renderer reads it from the map
+	else if( FStrEq( pkvd->szKeyName, "damage" ))
+		m_flHarmDamage = Q_max( (float)Q_atof( KeyNumber( pkvd )), 0.0f );
+	else if( FStrEq( pkvd->szKeyName, "exposure" ))
+		m_flHarmExposure = Q_max( (float)Q_atof( KeyNumber( pkvd )), 0.0f );
 	else if( FStrEq( pkvd->szKeyName, "intensity" ))
 		m_iIntensity = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "lightning" ))
@@ -369,6 +376,52 @@ bool Weather_GetGlobal( weather_state_t &state )
 	else if( UTIL_FindEntityByClassname( NULL, "env_rainmodify" ))
 		return false;
 	return found;
+}
+
+bool CBaseWeather::Covers( const Vector &place ) const
+{
+	if( IsBrush( ))
+		return place.x >= pev->absmin.x && place.x <= pev->absmax.x && place.y >= pev->absmin.y && place.y <= pev->absmax.y
+			&& place.z >= pev->absmin.z && place.z <= pev->absmax.z;
+	return ( place - m_vecPlace ).Length2D() <= (float)m_iDistance;
+}
+
+// the hardest of what is at the place of the player
+bool Weather_ColdAt( CBasePlayer *pPlayer, weather_harm_t &harm, bool &needsSky )
+{
+	CBaseWeather *pGlobal = NULL;
+	CBaseWeather *pFound = NULL;
+
+	for( const char *name : { "env_rain", "env_snow", "func_rainvolume", "func_snowvolume" } )
+	{
+		CBaseEntity *pEntity = NULL;
+		while(( pEntity = UTIL_FindEntityByClassname( pEntity, name )) != NULL )
+		{
+			CBaseWeather *pWeather = (CBaseWeather *)pEntity;
+			if( !pWeather->IsWeather() || !pWeather->IsActive( ))
+				continue;
+			if( pWeather->IsGlobal( ))
+			{
+				if( !pGlobal || pWeather->ActivatedAfter( pGlobal ))
+					pGlobal = pWeather;
+			}
+			else if( pWeather->HarmDamage() > 0.0f && pWeather->Covers( pPlayer->GetAbsOrigin( ))
+				&& ( !pFound || pWeather->HarmDamage() > pFound->HarmDamage( )))
+				pFound = pWeather;
+		}
+	}
+
+	// of the weather of the whole map the newest decides
+	if( pGlobal && pGlobal->HarmDamage() > 0.0f && ( !pFound || pGlobal->HarmDamage() > pFound->HarmDamage( )))
+		pFound = pGlobal;
+	if( !pFound )
+		return false;
+
+	harm.damage = pFound->HarmDamage();
+	if( pFound->HarmExposure() > 0.0f )
+		harm.exposure = pFound->HarmExposure();
+	needsSky = !pFound->IsBrush();
+	return true;
 }
 
 class CEnvSnow : public CBaseWeather

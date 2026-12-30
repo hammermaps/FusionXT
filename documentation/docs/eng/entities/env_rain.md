@@ -83,3 +83,8 @@ These have an effect with the flag "Localized" and in `func_rainvolume`/`func_sn
 The drops and flakes are drawn by the renderer.
 
 Rain of the whole map also brings clouds over the sky, see [env_clouds](./env_clouds.md).
+
+## Harm
+
+With `damage` above 0, a player who stays too long takes damage every two seconds; `exposure` is the time until then (30
+seconds). Halfway there a warning shows. Only the open sky is cold: a roof or a room protects. Out of it one recovers three times as fast as the harm built up.

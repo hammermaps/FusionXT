@@ -2768,6 +2768,8 @@
 
 @PointClass base(Targetname) iconsprite("sprites/env.spr") size(16 16 16) iconsprite("sprites/fgd/env_rain.spr") = env_rain : "Rain" 
 [
+	damage(string) : "Damage every two seconds to who stays too long (0 = none)" : "0"
+	exposure(string) : "Seconds it takes until the damage begins" : "30"
 	m_flDistance(integer) : "Rain Distance" : 1000
 	m_iMode(choices) : "Weather Type" : 0 =
 	[
@@ -2816,6 +2818,8 @@
 ]
 @PointClass base(Targetname) iconsprite("sprites/env.spr") size(16 16 16) iconsprite("sprites/fgd/env_rain.spr") = env_snow : "Snow"
 [
+	damage(string) : "Damage every two seconds to who stays too long (0 = none)" : "0"
+	exposure(string) : "Seconds it takes until the damage begins" : "30"
 	snow_texture(string) : "Picture of the snow cover" : "" : "File like gfx/weather/snow.tga (tga, dds, png). Empty is that file, none is plain white. Repeats every 256 units"
 	intensity(integer) : "Drops for each period" : 150
 	lightning(string) : "Strokes of lightning per minute" : "0"
@@ -2840,6 +2844,8 @@
 ]
 @SolidClass base(Targetname) = func_rainvolume : "Rain inside of a brush"
 [
+	damage(string) : "Damage every two seconds to who stays too long (0 = none)" : "0"
+	exposure(string) : "Seconds it takes until the damage begins" : "30"
 	intensity(integer) : "Drops for each period" : 150
 	lightning(string) : "Strokes of lightning per minute" : "0"
 	update_period(string) : "Period (seconds)" : "0.3"
@@ -2857,6 +2863,8 @@
 ]
 @SolidClass base(Targetname) = func_snowvolume : "Snow inside of a brush"
 [
+	damage(string) : "Damage every two seconds to who stays too long (0 = none)" : "0"
+	exposure(string) : "Seconds it takes until the damage begins" : "30"
 	intensity(integer) : "Drops for each period" : 150
 	lightning(string) : "Strokes of lightning per minute" : "0"
 	update_period(string) : "Period (seconds)" : "0.5"
@@ -2922,6 +2930,8 @@
 ]
 @PointClass base(Targetname, Angles) iconsprite("sprites/env.spr") size(16 16 16) = env_skyweather : "Heat lightning, rainbow and sandstorm wall in the sky"
 [
+	damage(string) : "Damage every two seconds to who stays too long (0 = none)" : "0"
+	exposure(string) : "Seconds it takes until the damage begins" : "30"
 	flashes(string) : "Heat lightning per minute" : "0"
 	rumble(string) : "Volume of the far thunder (0-1)" : "0.5"
 	rainbow(string) : "Rainbow opposite of the sun (0-1)" : "0"

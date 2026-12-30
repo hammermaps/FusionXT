@@ -52,6 +52,7 @@ list(APPEND SVDLL_SOURCES
 	"follow_trail.cpp"
 	"pose_hitboxes.cpp"
 	"team.cpp"
+	"weather_exposure.cpp"
 	"charger_type.cpp"
 	"entity_sounds.cpp"
 	"entity_template_rules.cpp"

@@ -572,6 +572,8 @@ public:
 	float	m_flRainIdealRandY;
 
 	float	m_flRainEndFade;		// 0 means off
+	float	m_flColdExposure, m_flSandExposure;	// see weather_exposure.h
+	float	m_flNextExposureCheck;
 	float	m_flRainNextFadeUpdate;
 
 	bool	m_bRainNeedsUpdate;		// don't save\restore this

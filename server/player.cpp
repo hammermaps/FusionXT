@@ -29,6 +29,7 @@
 #include "filesystem_utils.h"
 #include "env_weather.h"
 #include "player.h"
+#include "weather_exposure.h"
 #include "monster_info.h"
 #include "game_features.h"
 #include "skill_values.h"
@@ -187,6 +188,9 @@ BEGIN_DATADESC( CBasePlayer )
 
 	DEFINE_FIELD( m_flRainEndFade, FIELD_TIME ),
 	DEFINE_FIELD( m_flRainNextFadeUpdate, FIELD_TIME ),
+	DEFINE_FIELD( m_flColdExposure, FIELD_FLOAT ),
+	DEFINE_FIELD( m_flSandExposure, FIELD_FLOAT ),
+	DEFINE_FIELD( m_flNextExposureCheck, FIELD_TIME ),
 
 	DEFINE_AUTO_ARRAY( m_hKeyCatchers, FIELD_EHANDLE ),
 	DEFINE_FIELD( m_iNumKeyCatchers, FIELD_INTEGER ),
@@ -1573,6 +1577,7 @@ void CBasePlayer::PreThink(void)
 {
 	UpdateWeatherSteps();
 	UpdateStepMaterial();
+	Weather_UpdateExposure( this );
 	int buttonsChanged = (m_afButtonLast ^ pev->button);	// These buttons have changed this frame
 	
 	// Debounced button codes for pressed/released
@@ -2651,6 +2656,7 @@ void CBasePlayer::Spawn( void )
 	m_flRainIdealRandY = 0;
 	m_flRainEndFade = 0;
 	m_flRainNextFadeUpdate = 0;
+	m_flColdExposure = m_flSandExposure = 0.0f;
 
 	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "slj", "0" );
 	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "hl", "1" );

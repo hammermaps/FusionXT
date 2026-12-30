@@ -58,6 +58,15 @@
 		"expect": ["sky weather: [1-9][0-9]* flashes, rainbow 1.00, sandstorm 0.60, fog 1.00"]
 	},
 	{
+		"name": "weather_harm",
+		"map": "weather_test",
+		"steps": [
+			"-|setpos 0 0 40|sleep 2|developer 2|entity_create env_snow targetname cold damage 10 exposure 4|entity_fire cold|sleep 9",
+			"-|entity_fire cold|sleep 1|entity_create env_skyweather targetname dust sandstorm 0.8 damage 5 exposure 4 fadetime 0|entity_fire dust|sleep 9"
+		],
+		"expect": ["weather harm: You are freezing", "weather harm: You are choking"]
+	},
+	{
 		"name": "healthkit",
 		"map": "weather_demo",
 		"steps": [

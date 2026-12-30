@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "util.h"
 #include "cbase.h"
 #include "user_messages.h"
+#include "weather_exposure.h"
 
 extern DLL_GLOBAL BOOL g_fGameOver;
 
@@ -26,6 +27,9 @@ public:
 	void SendInitialState( CBaseEntity *pPlayer );
 	STATE GetState( void ) { return IsActive() ? STATE_ON : STATE_OFF; }
 
+	bool GetSandstormHarm( weather_harm_t &harm ) const;
+	static CEnvSkyWeather *Newest( void );
+
 	DECLARE_DATADESC();
 
 private:
@@ -37,6 +41,7 @@ private:
 	float	m_flVisibility = 500.0f;
 	float	m_flFadeTime = 20.0f;
 	float	m_flActivated = 0.0f;
+	float	m_flHarmDamage = 0.0f, m_flHarmExposure = 0.0f;
 };
 
 LINK_ENTITY_TO_CLASS( env_skyweather, CEnvSkyWeather );
@@ -47,6 +52,8 @@ BEGIN_DATADESC( CEnvSkyWeather )
 	DEFINE_KEYFIELD( m_flRainbow, FIELD_FLOAT, "rainbow" ),
 	DEFINE_KEYFIELD( m_flSandstorm, FIELD_FLOAT, "sandstorm" ),
 	DEFINE_KEYFIELD( m_flVisibility, FIELD_FLOAT, "visibility" ),
+	DEFINE_KEYFIELD( m_flHarmDamage, FIELD_FLOAT, "damage" ),
+	DEFINE_KEYFIELD( m_flHarmExposure, FIELD_FLOAT, "exposure" ),
 	DEFINE_KEYFIELD( m_flFadeTime, FIELD_FLOAT, "fadetime" ),
 	DEFINE_FIELD( m_flActivated, FIELD_TIME ),
 END_DATADESC()
@@ -66,6 +73,10 @@ void CEnvSkyWeather::KeyValue( KeyValueData *pkvd )
 		m_flSandstorm = bound( 0.0f, value, 1.0f );
 	else if( FStrEq( pkvd->szKeyName, "visibility" ))
 		m_flVisibility = bound( 0.0f, value, 30000.0f );
+	else if( FStrEq( pkvd->szKeyName, "damage" ))
+		m_flHarmDamage = Q_max( value, 0.0f );
+	else if( FStrEq( pkvd->szKeyName, "exposure" ))
+		m_flHarmExposure = Q_max( value, 0.0f );
 	else if( FStrEq( pkvd->szKeyName, "fadetime" ))
 		m_flFadeTime = Q_max( value, 0.0f );
 	else
@@ -116,7 +127,7 @@ void CEnvSkyWeather::SendInitialState( CBaseEntity *pPlayer )
 		Send( pPlayer, 0.0f );
 }
 
-void CEnvSkyWeather::Send( CBaseEntity *pPlayer, float fadeTime )
+CEnvSkyWeather *CEnvSkyWeather::Newest( void )
 {
 	CEnvSkyWeather *pNewest = NULL;
 	CBaseEntity *pEntity = NULL;
@@ -126,6 +137,13 @@ void CEnvSkyWeather::Send( CBaseEntity *pPlayer, float fadeTime )
 		if( pWeather->IsActive() && ( !pNewest || pWeather->m_flActivated > pNewest->m_flActivated ))
 			pNewest = pWeather;
 	}
+
+	return pNewest;
+}
+
+void CEnvSkyWeather::Send( CBaseEntity *pPlayer, float fadeTime )
+{
+	CEnvSkyWeather *pNewest = Newest();
 
 	MESSAGE_BEGIN( pPlayer ? MSG_ONE : MSG_ALL, gmsgSkyWeather, NULL, pPlayer ? pPlayer->edict() : NULL );
 		WRITE_BYTE( pNewest != NULL );
@@ -140,4 +158,21 @@ void CEnvSkyWeather::Send( CBaseEntity *pPlayer, float fadeTime )
 		}
 		WRITE_SHORT( bound( 0.0f, fadeTime * 10.0f, 32767.0f ));
 	MESSAGE_END();
+}
+
+bool CEnvSkyWeather::GetSandstormHarm( weather_harm_t &harm ) const
+{
+	// one without sight stays on the horizon and reaches nobody
+	if( m_flHarmDamage <= 0.0f || m_flSandstorm <= 0.0f || m_flVisibility <= 0.0f )
+		return false;
+	harm.damage = m_flHarmDamage;
+	if( m_flHarmExposure > 0.0f )
+		harm.exposure = m_flHarmExposure;
+	return true;
+}
+
+bool SkyWeather_SandstormHarm( weather_harm_t &harm )
+{
+	const CEnvSkyWeather *pWeather = CEnvSkyWeather::Newest();
+	return pWeather && pWeather->GetSandstormHarm( harm );
 }

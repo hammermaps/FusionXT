@@ -43,6 +43,10 @@ public:
 	bool IsGlobal( void ) const;
 	void GetState( weather_state_t &state ) const;
 	bool ActivatedAfter( const CBaseWeather *pOther ) const { return m_flActivated > pOther->m_flActivated; }
+	// whether a place is in the volume of one which is not everywhere
+	bool Covers( const Vector &place ) const;
+	float HarmDamage( void ) const { return m_flHarmDamage; }
+	float HarmExposure( void ) const { return m_flHarmExposure; }
 
 	DECLARE_DATADESC();
 
@@ -68,4 +72,5 @@ private:
 	Vector		m_vecSplashColor, m_vecRippleColor;	// ripples are the splashes on water
 	Vector	m_vecPlace;
 	float	m_flActivated;	// the newest one counts
+	float	m_flHarmDamage, m_flHarmExposure;	// see weather_exposure.h
 };
