@@ -1,8 +1,9 @@
 /*
-gl_footprints.cpp - footprints in the snow
+gl_footprints.cpp - footprints in the snow and on wet ground
 
 The client sets them itself: a print after every step length a player or a monster has
-walked on snow under the open sky. scripts/footprints.json says which models leave which. They point where the body faces, so walking backwards leaves them as
+walked on snow, or on ground which the rain has made wet, under the open sky. Wet prints are
+fainter and dry soon. scripts/footprints.json says which models leave which. They point where the body faces, so walking backwards leaves them as
 it should. The sole is drawn by the particle shader, no picture is needed.
 Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
@@ -31,6 +32,7 @@ struct print_t
 	Vector	corners[4];
 	float	start;
 	float	alpha;
+	float	life;		// share of r_footprint_time
 	bool	left;
 	int	shape;
 };
@@ -73,7 +75,7 @@ static void PrintCount( void )
 	int seen[3] = {};
 	for( int i = 0; i < g_count; i++ )
 	{
-		if( time - g_prints[i].start < r_footprint_time->value )
+		if( time - g_prints[i].start < r_footprint_time->value * g_prints[i].life )
 			seen[bound( 0, g_prints[i].shape, 2 )]++;
 	}
 	gEngfuncs.Con_Printf( "footprints: %i boot, %i claw, %i paw\n", seen[0], seen[1], seen[2] );
@@ -107,7 +109,9 @@ void Footprints_AddEntity( const cl_entity_t *entity )
 static void Walk( walker_t &walker, const Vector &origin, float height, const footprints::Foot &foot, float yaw, float time )
 {
 	const float cover = R_WeatherSurfaceParams()[1];
-	if( cover < 0.2f )
+	const float wet = R_WeatherSurfaceParams()[0];
+	const bool snow = cover >= 0.2f;
+	if( !snow && wet < 0.3f )
 	{
 		walker.walking = false;
 		return;
@@ -139,7 +143,7 @@ static void Walk( walker_t &walker, const Vector &origin, float height, const fo
 	walker.last = ground;
 	walker.left = !walker.left;
 
-	// snow lies only where it has fallen
+	// snow lies and rain falls only under the open sky
 	if( R_WeatherHeightAt( ground.x, ground.y ) > ground.z + 8.0f )
 		return;
 
@@ -159,7 +163,8 @@ static void Walk( walker_t &walker, const Vector &origin, float height, const fo
 	print.corners[3] = center + across + along;
 	print.shape = foot.shape;
 	print.start = time;
-	print.alpha = 0.7f * bound( 0.0f, cover, 1.0f );
+	print.alpha = snow ? 0.7f * bound( 0.0f, cover, 1.0f ) : 0.4f * bound( 0.0f, wet, 1.0f );
+	print.life = snow ? 1.0f : 0.25f;
 	print.left = walker.left;
 }
 
@@ -214,7 +219,7 @@ void Footprints_AddToDrawList( void )
 	for( int i = 0; i < g_count; i++ )
 	{
 		const print_t &print = g_prints[i];
-		const float age = ( time - print.start ) / lifetime;
+		const float age = ( time - print.start ) / ( lifetime * print.life );
 		if( age < 0.0f || age >= 1.0f )
 			continue;
 
