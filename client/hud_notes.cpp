@@ -61,23 +61,67 @@ struct notification_t
 };
 
 static CMessageTexts g_texts;
+static bool g_texts_loaded;
 static journal_config_t g_journal;
 static std::vector<journal_page_t> g_pages;
 static std::vector<notification_t> g_notifications;
 static std::vector<message_box_t> g_boxes;
 static std::vector<hint_t> g_hints;
 
+// messages.json of the game and of the map, read when a text of a new map is asked for
+static void LoadTexts( void )
+{
+	static std::string loaded;
+	const char *level = gEngfuncs.pfnGetLevelName();	// "maps/<name>.bsp"
+	if( g_texts_loaded && loaded == level )
+		return;
+	g_texts_loaded = true;
+	loaded = level;
+
+	// the later ones replace single texts
+	const char *language = gEngfuncs.pfnGetCvarString( "ui_language" );
+	const std::string map = loaded.substr( 0, loaded.find_last_of( '.' ));
+	std::vector<std::string> files;
+	for( const std::string &base : { std::string( "messages" ), map.empty() ? std::string() : map + "_messages" })
+	{
+		if( base.empty( ))
+			continue;
+		files.push_back( base + ".en.json" );
+		files.push_back( base + ".json" );
+		if( language && *language )
+			files.push_back( base + "." + language + ".json" );
+	}
+
+	config::ErrorList errors;
+	std::string text;
+	g_texts.Clear();
+	for( const std::string &file : files )
+	{
+		if( HudText_ReadFile( file, text ))
+			g_texts.Read( text, file, errors, HudText_ReadFile );
+	}
+	for( const std::string &message : errors.Messages( ))
+		gEngfuncs.Con_Printf( "^1Error:^7 %s\n", message.c_str( ));
+}
+
 static std::string FindText( const std::string &name )
 {
+	LoadTexts();
 	if( const std::string *text = g_texts.Find( name ))
 		return *text;
 	const client_textmessage_t *title = name.empty() ? nullptr : TextMessageGet( name.c_str( ));
 	return title && title->pMessage ? title->pMessage : name;
 }
 
+// maps write "#NAME"; a name which is not known stays as it is written
 std::string HudNotes_Text( const std::string &name )
 {
-	return FindText( name );
+	if( name.size() < 2 || name[0] != '#' )
+		return FindText( name );
+
+	const std::string rest = name.substr( 1 );
+	const std::string text = FindText( rest );
+	return text == rest ? name : text;
 }
 
 static std::string KeyName( const char *command )
@@ -97,6 +141,7 @@ static std::string CommandText( const std::string &command )
 		{ "+speed", "Walk" }, { "+showscores", "Journal" }, { "impulse 100", "Flashlight" }, { "impulse 201", "Spray logo" },
 		{ "lastinv", "Last weapon" }, { "save quick", "Quick save" }, { "load quick", "Quick load" },
 	};
+	LoadTexts();
 	if( const std::string *text = g_texts.Find( command ))
 		return *text;
 
@@ -430,12 +475,8 @@ void HudNotes_VidInit( void )
 	config::ErrorList errors;
 	std::string text;
 
-	// the later ones replace single texts
-	g_texts.Clear();
-	std::vector<std::string> files = { "messages.en.json", "messages.json" };
+	g_texts_loaded = false;	// the name of the map is not known yet, see LoadTexts
 	const char *language = gEngfuncs.pfnGetCvarString( "ui_language" );
-	if( language && *language )
-		files.push_back( std::string( "messages." ) + language + ".json" );
 	// the engine starts with the Cyrillic font, which has no umlauts or accents
 	const char *charset = gEngfuncs.pfnGetCvarString( "con_charset" );
 	static const char *const CYRILLIC[] = { "russian", "ukrainian", "bulgarian", "belarusian", "serbian" };
@@ -443,12 +484,6 @@ void HudNotes_VidInit( void )
 		[language]( const char *name ) { return !Q_stricmp( language, name ); });
 	if( charset && !Q_stricmp( charset, "cp1251" ) && !cyrillic )
 		gEngfuncs.Cvar_Set( "con_charset", "cp1252" );
-
-	for( const std::string &file : files )
-	{
-		if( HudText_ReadFile( file, text ))
-			g_texts.Read( text, file, errors, HudText_ReadFile );
-	}
 
 	g_journal = journal_config_t();
 	if( HudText_ReadFile( "journal.json", text ))

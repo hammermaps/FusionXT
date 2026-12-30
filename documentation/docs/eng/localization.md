@@ -24,4 +24,19 @@ English is the base and lies in `primext/`. A change takes full effect after a r
   A dialogue needs the same number of lines in both files.
 - Sounds and durations come from `<name>.json`. The speech folder may have its own one for its recordings.
 
-Not all texts are translatable yet: texts written into a map and fixed texts of the HUD stay as they are.
+## Texts of a map
+
+A map writes `#NAME` instead of a text, in `game_text`, `game_objective`, `game_dialogue` and `teamname`. The names are
+looked up in `messages.json` of the game and in the files of the map:
+
+```json
+// maps/c1_messages.json
+{ "RADIO_GOAL": "Set up the radio station" }
+// maps/c1_messages.german.json
+{ "RADIO_GOAL": "Die Funkstation aufbauen" }
+```
+
+A name which is not found is shown as it is. The font of `game_text` has no accented letters; a translated text shows
+`ä ö ü ß` there as `ae oe ue ss`.
+
+Not all texts are translatable yet: some fixed texts of the HUD stay as they are.

@@ -18,6 +18,7 @@
 // implementation of CHudMessage class
 //
 
+#include "hud_notes.h"
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
@@ -447,6 +448,26 @@ void CHudMessage::MessageAdd( const char *pName, float time )
 				g_pCustomMessage.pMessage = g_pCustomText;
 
 				tempMessage = &g_pCustomMessage;
+			}
+
+			// "#NAME" of a game_text: the text of messages.json
+			if( tempMessage->pMessage && tempMessage->pMessage[0] == '#' )
+			{
+				static client_textmessage_t translated[maxHUDMessages];
+				static char text[maxHUDMessages][1024];
+				translated[i] = *tempMessage;
+				// the font of these messages (gfx.wad) has Cyrillic letters where cp1252 has the accented ones
+				std::string utf8 = HudNotes_Text( tempMessage->pMessage );
+				static const char *const LETTERS[][2] = { { "\xc3\xa4", "ae" }, { "\xc3\xb6", "oe" }, { "\xc3\xbc", "ue" },
+					{ "\xc3\x84", "Ae" }, { "\xc3\x96", "Oe" }, { "\xc3\x9c", "Ue" }, { "\xc3\x9f", "ss" } };
+				for( const auto &letter : LETTERS )
+				{
+					for( size_t at; ( at = utf8.find( letter[0] )) != std::string::npos; )
+						utf8.replace( at, 2, letter[1] );
+				}
+				Q_strncpy( text[i], utf8.c_str(), sizeof( text[i] ));
+				translated[i].pMessage = text[i];
+				tempMessage = &translated[i];
 			}
 
 			for( int j = 0; j < maxHUDMessages; j++ )
