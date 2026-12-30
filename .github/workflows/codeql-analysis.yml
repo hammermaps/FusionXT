@@ -51,14 +51,14 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: recursive
         fetch-depth: 0
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@v3
+      uses: github/codeql-action/init@v4
       with:
         languages: ${{ matrix.language }}
         # If you wish to specify custom queries, you can do so here or in a config file.
@@ -73,7 +73,7 @@ jobs:
         sudo apt-get install qtbase5-dev
 
     - name: Install ninja-build tool
-      uses: seanmiddleditch/gha-setup-ninja@v4
+      uses: seanmiddleditch/gha-setup-ninja@v6
 
     - name: Create build environment
       # Some projects don't allow in-source building, so create a separate build directory
@@ -85,12 +85,12 @@ jobs:
       run: mkdir -p $VCPKG_DEFAULT_BINARY_CACHE
 
     - name: Obtain running job information
-      uses: qoomon/actions--context@v4
+      uses: qoomon/actions--context@v5
       
     # Restore vcpkg from the GitHub Action cache service. Note that packages are restored by vcpkg's binary caching
     # when it is being run afterwards by CMake.
     - name: Restore cached vcpkg binary assets
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         # The first path is the location of vcpkg: it contains the vcpkg executable and data files, as long as the
         # built package archives (aka binary cache) which are located by VCPKG_DEFAULT_BINARY_CACHE env var.
@@ -118,4 +118,4 @@ jobs:
       run: cmake --build . --parallel $(nproc)
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@v3
+      uses: github/codeql-action/analyze@v4
