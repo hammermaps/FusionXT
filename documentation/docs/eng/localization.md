@@ -11,6 +11,9 @@ The language of the texts and the language of the speech are set separately, und
 | Text language | `ui_language` | menu, HUD, captions, texts of dialogues |
 | Speech | `ui_voice_language` | sounds from `primext_<language>/`; empty: like the text |
 
+`stage_mod.sh` fills `primext_german/` with the own recordings and, if installed, the voices of the German Half-Life,
+Blue Shift and Opposing Force.
+
 English is the base and lies in `primext/`. A change takes full effect after a restart. Both are saved in `vfs.cfg`.
 
 ## Files of a translation

@@ -7,7 +7,8 @@ mod/primext has English, mod/primext_german the German files of the same names; 
 takes them with ui_language "german" (fs_mount_l10n 1 in vfs.cfg). The dialogue files get
 the sounds and durations of the recordings which exist, sentences.json gets the new lines
 of the guards, the same for both languages. Barney's German is the one of the German
-Half-Life (Steam). Nothing of this is committed.
+games (Steam): Half-Life, Blue Shift, Opposing Force, as far as installed. Nothing of this is
+committed.
 """
 import glob
 import json
@@ -20,6 +21,10 @@ import voice_lines as lines
 
 MOD = os.environ.get("MOD", os.path.join(lines.ROOT, "mod"))
 FOLDERS = {"english": os.path.join(MOD, "primext"), "german": os.path.join(MOD, "primext_german")}
+# folders with speech; sounds of weapons and the sentence list stay as they are
+VOICES = ("barney", "scientist", "hgrunt", "fgrunt", "gman", "holo", "nihilanth", "otis", "rosenberg", "ba_holo",
+	"tride", "tram", "vox", "intro", "ops", "radio", "drill", "sentences")
+GERMAN_GAMES = ("valve_german", "bshift_german", "gearbox_german")
 STEAM = os.environ.get("HALF_LIFE_DIR", os.path.expanduser("~/.steam/steam/steamapps/common/Half-Life"))
 
 
@@ -49,9 +54,12 @@ def stage_sounds(language):
 		os.makedirs(os.path.dirname(target), exist_ok=True)
 		shutil.copyfile(path, target)
 	if language == "german":
-		for game in ("valve_german", "bshift_german"):
-			for path in glob.glob(os.path.join(STEAM, game, "sound", "barney", "*.wav")):
-				copy(path, os.path.join(sounds, "barney", os.path.splitext(os.path.basename(path))[0].lower()))
+		# own recordings first, then the first game which has the file
+		for game in GERMAN_GAMES:
+			source = os.path.join(STEAM, game, "sound")
+			for folder in VOICES:
+				for path in glob.glob(os.path.join(source, folder, "**", "*.wav"), recursive=True):
+					copy(path, os.path.join(sounds, os.path.splitext(os.path.relpath(path, source))[0].lower()))
 	for name in lines.OPENERS:
 		if name != "new01":
 			copy(barney_original(language, name), os.path.join(sounds, "story", "banter", "barney_" + name))
