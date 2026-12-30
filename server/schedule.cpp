@@ -1606,6 +1606,11 @@ Schedule_t *CBaseMonster :: GetFreeroamSchedule( void )
 
 Schedule_t *CBaseMonster :: GetSchedule ( void )
 {
+	const template_behaviour_t &behaviour = EntityTemplates_Behaviour( this );
+	// for the classes which do not flee by themselves
+	if( behaviour.coverFromDanger == 1 && m_MonsterState != MONSTERSTATE_DEAD && HearsDanger( ))
+		return GetScheduleOfType( SCHED_TAKE_COVER_FROM_BEST_SOUND );
+
 	switch	( m_MonsterState )
 	{
 	case MONSTERSTATE_PRONE:
@@ -1660,7 +1665,9 @@ Schedule_t *CBaseMonster :: GetSchedule ( void )
 			else if ( HasConditions ( bits_COND_HEAR_SOUND ) )
 			{
 				// after a fight it goes and looks where else there is fighting
-				if( HasMemory( bits_MEMORY_ACTIVE_AFTER_COMBAT ) && IsActiveAfterCombat( ))
+				// "investigate_sounds": goes to what it hears, or never does
+				const bool afterCombat = HasMemory( bits_MEMORY_ACTIVE_AFTER_COMBAT ) && IsActiveAfterCombat();
+				if( behaviour.investigateSounds == 1 || ( behaviour.investigateSounds != 0 && afterCombat ))
 				{
 					CSound *pSound = PBestSound();
 					if( pSound && FBitSet( pSound->m_iType, bits_SOUND_COMBAT ) && !FBitSet( pSound->m_iType, bits_SOUND_DANGER )

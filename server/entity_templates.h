@@ -31,6 +31,17 @@ void EntityTemplates_ApplyToGib( const CBaseEntity *victim, CBaseEntity *gib );
 enum { CHASE_FAILED_FAIL, CHASE_FAILED_RETREAT, CHASE_FAILED_WANDER, CHASE_FAILED_RETREAT_OR_WANDER };
 int EntityTemplates_ChaseFailed( const CBaseEntity *entity );	// -1: as the class does
 
+// the other switches of "npc_behavior", -1 and 0: as the class does
+struct template_behaviour_t
+{
+	int	followFail = 0;	// "on_follow_fail", a FOLLOW_FAIL_* of talkmonster.h
+	int	playerCanInteract = -1;
+	int	investigateSounds = -1;
+	int	coverFromDanger = -1;
+	int	fallOffLedges = -1;
+};
+const template_behaviour_t &EntityTemplates_Behaviour( const CBaseEntity *entity );
+
 void EntityTemplates_Precache( CBaseEntity *entity );	// before Precache of the entity
 void EntityTemplates_Inherit( CBaseEntity *child, const CBaseEntity *owner );
 

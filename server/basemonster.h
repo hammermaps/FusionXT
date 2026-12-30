@@ -340,6 +340,8 @@ public:
 		virtual void SetActivity ( Activity NewActivity );
 		virtual int SequenceForActivity( Activity activity ) { return LookupActivity( activity ); }
 		bool HearsDanger( void );	// a grenade or something like it
+		// "fall_off_ledges" of the template: walks over an edge instead of stopping in front of it
+		bool CanFallOffLedges( void ) const;
 		void SetSequenceByName ( char *szSequence );
 		void SetState ( MONSTERSTATE State );
 		virtual void ReportAIState( void );

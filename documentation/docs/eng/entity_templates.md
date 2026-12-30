@@ -424,6 +424,20 @@ The remaining properties of Half-Life Featureful are accepted, but they have no 
 
 A wrong value is ignored, the rest of the file is used. The host of the game sees a notice, the console shows the reason. `dump_templates` lists all templates.
 
+## Behaviour
+
+```json
+"deaf_guard": { "npc_behavior": { "investigate_sounds": false, "player_can_interact": false } }
+```
+
+| Property | Meaning |
+| --- | --- |
+| `investigate_sounds` | `true`: the monster goes to what it hears while it is alert. `false`: it never does, also not after a fight |
+| `cover_from_danger` | `true`: it runs from grenades and the like, also a kind which usually does not. `false`: it stays |
+| `fall_off_ledges` | `true`: it walks over an edge and drops down instead of stopping in front of it, however high it is |
+| `player_can_interact` | `false`: use by the player does nothing (allies) |
+| `on_follow_fail` | Allies that cannot keep up: `retry`, `stop` or `try_nearest_node`. The key `followfailpolicy` of the map counts before it |
+
 ## Behaviour after a failed chase
 
 ```json

@@ -12,6 +12,7 @@
 #include "filesystem_utils.h"
 #include "entity_sounds.h"
 #include "entity_templates.h"
+#include "talkmonster.h"
 #include "monster_jump.h"
 #include <tuple>
 #include "entity_template_rules.h"
@@ -90,6 +91,7 @@ static std::vector<EHANDLE> g_launched;
 		std::optional<template_health_t>	health;
 		std::optional<box_t>	size;
 		std::optional<int>	chaseFailed;	// CHASE_FAILED_*
+		template_behaviour_t	behaviour;
 		NameMap		visuals, soundScripts, sounds;
 		std::vector<std::string>	precachedSounds, precachedScripts;
 		std::vector<damage_rule_t>	takeDamage, traceAttack;
@@ -205,7 +207,14 @@ static std::vector<EHANDLE> g_launched;
 				"classify": { "type": "string" },
 				"npc_behavior": {
 					"type": "object",
-					"properties": { "chase_enemy_failed": { "enum": ["fail", "retreat", "wander", "retreat_or_wander"] } }
+					"properties": {
+						"chase_enemy_failed": { "enum": ["fail", "retreat", "wander", "retreat_or_wander"] },
+						"on_follow_fail": { "enum": ["retry", "stop", "try_nearest_node"] },
+						"player_can_interact": { "type": "boolean" },
+						"investigate_sounds": { "type": "boolean" },
+						"cover_from_danger": { "type": "boolean" },
+						"fall_off_ledges": { "type": "boolean" }
+					}
 				},
 				"health": { "type": ["number", "string", "array", "object"] },
 				"size": {
@@ -412,8 +421,23 @@ static std::vector<EHANDLE> g_launched;
 				};
 				for( const auto &member : value["npc_behavior"].GetObject( ))
 				{
-					if( FStrEq( member.name.GetString(), "chase_enemy_failed" ))
+					static const named_value_t FOLLOW[] =
+					{
+						{ "retry", FOLLOW_FAIL_RETRY }, { "stop", FOLLOW_FAIL_STOP }, { "try_nearest_node", FOLLOW_FAIL_NEAREST },
+					};
+					const char *key = member.name.GetString();
+					if( FStrEq( key, "chase_enemy_failed" ))
 						result.chaseFailed = FindValue( POLICIES, member.value.GetString( ));
+					else if( FStrEq( key, "on_follow_fail" ))
+						result.behaviour.followFail = FindValue( FOLLOW, member.value.GetString( )).value_or( 0 );
+					else if( FStrEq( key, "player_can_interact" ))
+						result.behaviour.playerCanInteract = member.value.GetBool();
+					else if( FStrEq( key, "investigate_sounds" ))
+						result.behaviour.investigateSounds = member.value.GetBool();
+					else if( FStrEq( key, "cover_from_danger" ))
+						result.behaviour.coverFromDanger = member.value.GetBool();
+					else if( FStrEq( key, "fall_off_ledges" ))
+						result.behaviour.fallOffLedges = member.value.GetBool();
 					else
 						m_unsupported.insert( std::string( "npc_behavior/" ) + member.name.GetString( ));
 				}
@@ -1138,6 +1162,13 @@ int EntityTemplates_ChaseFailed( const CBaseEntity *entity )
 {
 	const entity_template_t *source = TemplateOf( entity );
 	return source && source->chaseFailed ? *source->chaseFailed : -1;
+}
+
+const template_behaviour_t &EntityTemplates_Behaviour( const CBaseEntity *entity )
+{
+	static const template_behaviour_t usual;
+	const entity_template_t *source = TemplateOf( entity );
+	return source ? source->behaviour : usual;
 }
 
 void EntityTemplates_ApplyToGib( const CBaseEntity *victim, CBaseEntity *gib )
@@ -1929,6 +1960,10 @@ float CBaseEntity::GetSkillValue( const char *name ) const
 
 int EntityTemplates_SoundMask( const CBaseEntity *entity, int usual )
 {
+	// who shall flee from danger has to hear it
+	if( EntityTemplates_Behaviour( entity ).coverFromDanger == 1 )
+		usual |= bits_SOUND_DANGER;
+
 	const entity_template_t *source = TemplateOf( entity );
 	if( !source )
 		return usual;

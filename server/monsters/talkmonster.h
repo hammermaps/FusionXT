@@ -17,6 +17,7 @@
 
 #define FOLLOW_FAIL_DEFAULT	0	// keeps trying
 #define FOLLOW_FAIL_REGULAR	1
+#define FOLLOW_FAIL_RETRY	1	// keeps trying
 #define FOLLOW_FAIL_STOP	2	// stops following
 #define FOLLOW_FAIL_NEAREST	3	// runs to the path node nearest to its leader
 
@@ -167,7 +168,7 @@ public:
 	// guards and scientists don't form squads
 	CSquadMonster		*MySquadMonsterPointer( void ) override { return FBitSet( m_afCapability, bits_CAP_SQUAD ) ? this : NULL; }
 	BOOL			CanFollow( void );
-	bool			IsUsefulFor( CBasePlayer *pPlayer ) override { return CanFollow() || IsFollowing(); }
+	bool			IsUsefulFor( CBasePlayer *pPlayer ) override;
 	// a script can also have the player as its target
 	void			AllowUse( void ) { m_useTime = 0.0f; }	// also while it talks
 	BOOL			IsFollowing( void ) { return !m_pCine && m_hTargetEnt != NULL && m_hTargetEnt->IsPlayer(); }

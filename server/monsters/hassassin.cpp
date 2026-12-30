@@ -21,6 +21,7 @@
 #include "entity_sounds.h"
 #include "scripted_sequence.h"
 #include "game_features.h"
+#include "entity_templates.h"
 
 // silent unless sound/soundscripts.json gives them files
 static const sound_script_default_t SOUND_HOOK_HASSASSIN_DIE = { "HAssassin.Die", CHAN_VOICE, {} };
@@ -786,7 +787,7 @@ Schedule_t *CHAssassin :: GetSchedule ( void )
 				{
 					return GetScheduleOfType( SCHED_TAKE_COVER_FROM_BEST_SOUND );
 				}
-				if ( pSound && (pSound->m_iType & bits_SOUND_COMBAT) )
+				if ( pSound && (pSound->m_iType & bits_SOUND_COMBAT) && EntityTemplates_Behaviour( this ).investigateSounds != 0 )
 				{
 					return GetScheduleOfType( SCHED_INVESTIGATE_SOUND );
 				}

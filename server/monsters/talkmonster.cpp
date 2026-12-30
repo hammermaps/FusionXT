@@ -15,6 +15,7 @@
 #include	"extdll.h"
 #include	"util.h"
 #include	"cbase.h"
+#include "entity_templates.h"
 #include	"monsters.h"
 #include	"schedule.h"
 #include	"talkmonster.h"
@@ -1563,9 +1564,15 @@ Schedule_t* CTalkMonster :: GetScheduleOfType ( int Type )
 		if( IsFollowing() && m_pSchedule && FStrEq( m_pSchedule->pName, "Follow" ))
 		{
 			// with the trail it finds its leader again
-			if( m_iFollowFailPolicy == FOLLOW_FAIL_STOP && !AI_Setting( AI_EXT_TRAIL ))
+			// the key of the map counts before the template
+			int policy = m_iFollowFailPolicy > 0 ? m_iFollowFailPolicy : EntityTemplates_Behaviour( this ).followFail;
+			// one who only a script may stop does not stop by itself
+			if( policy == FOLLOW_FAIL_STOP && m_iFollowPolicy != 0 )
+				policy = FOLLOW_FAIL_RETRY;
+
+			if( policy == FOLLOW_FAIL_STOP && !AI_Setting( AI_EXT_TRAIL ))
 				StopFollowing( FALSE );
-			else if( m_iFollowFailPolicy == FOLLOW_FAIL_NEAREST && WorldGraph.m_fGraphPresent )
+			else if( policy == FOLLOW_FAIL_NEAREST && WorldGraph.m_fGraphPresent )
 			{
 				const int node = WorldGraph.FindNearestNode( m_hTargetEnt->GetAbsOrigin(), this );
 				ALERT( at_aiconsole, "%s cannot keep up, node %i\n", GetClassname(), node );
@@ -1824,10 +1831,19 @@ BOOL CTalkMonster::CanFollow( void )
 }
 
 
+bool CTalkMonster :: IsUsefulFor( CBasePlayer *pPlayer )
+{
+	// "player_can_interact" of the template
+	return EntityTemplates_Behaviour( this ).playerCanInteract != 0 && ( CanFollow() || IsFollowing( ));
+}
+
 void CTalkMonster :: FollowerUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	// Don't allow use during a scripted_sentence
 	if ( m_useTime > gpGlobals->time )
+		return;
+
+	if( pCaller != NULL && pCaller->IsPlayer() && EntityTemplates_Behaviour( this ).playerCanInteract == 0 )
 		return;
 
 	if ( pCaller != NULL && pCaller->IsPlayer() && m_iFollowPolicy != FOLLOW_SCRIPTED )

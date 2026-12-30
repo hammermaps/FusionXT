@@ -1323,9 +1323,14 @@ BOOL CBaseMonster :: PopEnemy( )
 	return FALSE;
 }
 
+bool CBaseMonster :: CanFallOffLedges( void ) const
+{
+	return pev->movetype == MOVETYPE_STEP && EntityTemplates_Behaviour( this ).fallOffLedges == 1;
+}
+
 bool CBaseMonster :: HearsDanger( void )
 {
-	if( !HasConditions( bits_COND_HEAR_SOUND ))
+	if( !HasConditions( bits_COND_HEAR_SOUND ) || EntityTemplates_Behaviour( this ).coverFromDanger == 0 )
 		return false;
 	CSound *pSound = PBestSound();
 	return pSound && FBitSet( pSound->m_iType, bits_SOUND_DANGER );
@@ -1443,6 +1448,8 @@ int CBaseMonster :: CheckLocalMove ( const Vector &vecStart, const Vector &vecEn
 		UTIL_DropToFloor( this );//make sure monster is on the floor!
 	}
 
+	const int oldFlags = pev->flags;
+
 	// this loop takes single steps to the goal.
 	for ( flStep = 0 ; flStep < flDist ; flStep += LOCAL_STEP_SIZE )
 	{
@@ -1453,6 +1460,9 @@ int CBaseMonster :: CheckLocalMove ( const Vector &vecStart, const Vector &vecEn
 		
 //		UTIL_ParticleEffect ( GetAbsOrigin(), g_vecZero, 255, 25 );
 
+		// with these flags the engine steps over an edge, and on beyond it
+		if( CanFallOffLedges( ))
+			SetBits( pev->flags, FL_PARTIALGROUND | FL_ONGROUND );
 		if ( !WALK_MOVE( ENT(pev), flYaw, stepSize, WALKMOVE_CHECKONLY ) )
 		{// can't take the next step, fail!
 
@@ -1483,13 +1493,14 @@ int CBaseMonster :: CheckLocalMove ( const Vector &vecStart, const Vector &vecEn
 	{
 		// The monster can move to a spot UNDER the target, but not to it. Don't try to triangulate, go directly to the node graph.
 		// UNDONE: Magic # 64 -- this used to be pev->size.z but that won't work for small creatures like the headcrab
-		if ( fabs(vecEnd.z - GetAbsOrigin().z) > 64 )
+		if ( fabs(vecEnd.z - GetAbsOrigin().z) > 64 && !( CanFallOffLedges() && vecEnd.z < GetAbsOrigin().z ))
 		{
 			iReturn = LOCALMOVE_INVALID_DONT_TRIANGULATE;
 		}
 	}
 
 	// since we've actually moved the monster during the check, undo the move.
+	pev->flags = oldFlags;
 	UTIL_SetOrigin( this, vecStartPos );
 
 	return iReturn;
@@ -2038,6 +2049,8 @@ void CBaseMonster::MoveExecute( CBaseEntity *pTargetEnt, const Vector &vecDir, f
 		// don't walk more than 16 units or stairs stop working
 		flStep = Q_min( 16.0, flTotal );
 		// facing away from the way it has to be told to go straight there
+		if( CanFallOffLedges( ))
+			SetBits( pev->flags, FL_PARTIALGROUND );
 		UTIL_MoveToOrigin ( ENT(pev), m_Route[ m_iRouteIndex ].vecLocation, flStep, ( pev->iuser1 & CF_STRAFE ) ? MOVE_STRAFE : MOVE_NORMAL );
 		flTotal -= flStep;
 	}
