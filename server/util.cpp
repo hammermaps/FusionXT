@@ -2528,15 +2528,31 @@ int UTIL_PrecacheSound( const char* s )
 
 	int iCompare;
 
+	const char *ext = UTIL_FileExtension( s );
+
 	// verify file exists
 	// g-cont. idea! use COMPARE_FILE_TIME instead of LOAD_FILE_FOR_ME
-	if( COMPARE_FILE_TIME( path, path, &iCompare ))
+	bool found = COMPARE_FILE_TIME( path, path, &iCompare ) != 0;
+
+	// the engine plays "name.ogg" for "name.wav", so must the check (soundlib, snd_utils.c)
+	if( !found && ( FStrEq( ext, "wav" ) || FStrEq( ext, "mp3" )))
+	{
+		const int stem = (int)( strlen( path ) - strlen( ext ));
+		static const char *const others[] = { "wav", "mp3", "ogg", "opus", "flac" };
+
+		for( int i = 0; i < ARRAYSIZE( others ) && !found; i++ )
+		{
+			char other[256];
+			Q_snprintf( other, sizeof( other ), "%.*s%s", stem, path, others[i] );
+			found = COMPARE_FILE_TIME( other, other, &iCompare ) != 0;
+		}
+	}
+
+	if( found )
 	{
 		g_engfuncs.pfnPrecacheSound( s );
 		return MAKE_STRING( s );
 	}
-
-	const char *ext = UTIL_FileExtension( s );
 
 	if( FStrEq( ext, "wav" ) || FStrEq( ext, "mp3" ))
 		ALERT( at_warning, "sound \"%s\" not found!\n", path );
