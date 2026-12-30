@@ -39,6 +39,9 @@ GNU General Public License for more details.
 #include <stdint.h>
 #include "gl_foliage.h"
 
+#define LIGHT_INTERP_UPDATE	0.1f
+#define LIGHT_INTERP_FACTOR	(1.0f / LIGHT_INTERP_UPDATE)
+
 #define EVENT_CLIENT	5000		// less than this value it's a server-side studio events
 #define MAX_MODEL_MESHES	(MAXSTUDIOBODYPARTS * MAXSTUDIOMODELS)
 #define SHADE_LAMBERT	1.495f
