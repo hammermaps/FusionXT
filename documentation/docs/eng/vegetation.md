@@ -42,6 +42,20 @@ The models `water_lily`, `water_lily_pink`, `water_leaves` and `duckweed` are in
 ## Spacing
 Bushes and trees (models which reach further than 28 units from their origin) keep a distance from each other, so that they don't grow into one another; their crowns may overlap a little. `density` is therefore an upper limit for them: once an area is full, more does not add plants. Grass and flowers have no such limit.
 
+## Solid trunks
+
+The stems of trees stop players and monsters, everything else can be walked through. Which models have a stem is listed at the
+top of `scripts/foliage.json` (a map file or a preset can add to it): the radius in units at scale 1, `0` makes a stem passable.
+
+```json
+"trunks": { "models/foliage/oak.mdl": 17, "models/foliage/birch.mdl": 5 }
+```
+
+A stem is a box of 96 units height, scaled with the plant. It also works for trees set with
+[env_foliage](./entities/env_foliage.md), in PXWM maps. Only stems near players and monsters are solid (384 units,
+at most 192 at once), so bullets fly through trees which are far away from everybody. `entity_list foliage_trunk` shows the
+solid ones. `r_foliage_reload` and `r_foliage_profile` change what you see; the stems follow with the next map start.
+
 ## Presets
 
 A preset is a mix of plants in its own file, `scripts/foliage/<name>.json`. It has the same format as `scripts/foliage.json` and is read after the other files. `"use"` gives one of its profiles to all textures which grow something; textures with the profile `none` stay free.

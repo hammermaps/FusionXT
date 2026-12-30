@@ -2,6 +2,21 @@
 // this file: it can assign textures, change profiles and add new ones. "r_foliage_reload" reads both files again,
 // "r_foliage_profile <name>" tries a profile on all assigned textures. Format: game_shared/foliage_profiles.h
 {
+	// solid stems, radius at scale 1
+	"trunks": {
+		"models/foliage/tree.mdl": 9,
+		"models/foliage/birch.mdl": 5,
+		"models/foliage/autumn.mdl": 8,
+		"models/foliage/conifer.mdl": 8,
+		"models/foliage/deadtree.mdl": 8,
+		"models/foliage/oak.mdl": 17,
+		"models/foliage/pine.mdl": 9,
+		"models/foliage/poplar.mdl": 8,
+		"models/foliage/willow.mdl": 14,
+		"models/foliage/cherry.mdl": 7,
+		"models/foliage/appletree.mdl": 7,
+		"models/foliage/tree_young.mdl": 3
+	},
 	"profiles": {
 		"water_lilies": [
 			{

@@ -97,6 +97,7 @@ void UTIL_PrecacheFoliage( void )
 		return;
 	for( const std::string &model : models )
 		PRECACHE_MODEL( STRING( ALLOC_STRING( model.c_str( ))));
+	PRECACHE_MODEL( "sprites/null.spr" );	// of the solid trunks
 }
 
 void CEnvStatic :: Precache( void )

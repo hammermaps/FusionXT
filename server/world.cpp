@@ -45,6 +45,7 @@
 #include "meshdesc_factory.h"
 #include "sv_materials.h"
 #include "env_message.h"
+#include "foliage_trunks.h"
 #include "env_static.h"
 #include "entity_sounds.h"
 #include "ai_hybrid.h"
@@ -769,6 +770,7 @@ void CWorld :: Precache( void )
 
 	COM_PrecacheMaterialsSounds();
 	UTIL_PrecacheFoliage();
+	FoliageTrunks_Load( STRING( gpGlobals->mapname ));
 
 // sounds used from C physics code
 	PRECACHE_SOUND("common/null.wav");				// clears sound channels

@@ -234,7 +234,7 @@ endif()
 find_package(fmt CONFIG REQUIRED)
 find_package(RapidJSON CONFIG REQUIRED)
 target_link_libraries(${PROJECT_NAME} PRIVATE fmt::fmt rapidjson)
-target_link_libraries(${PROJECT_NAME} PRIVATE pxwm_runtime pxwm_meta)
+target_link_libraries(${PROJECT_NAME} PRIVATE pxwm_runtime pxwm_meta pxwm_format)
 
 if(ENABLE_PHYSX)
 	find_package(PhysX REQUIRED)

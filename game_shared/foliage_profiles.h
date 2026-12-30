@@ -23,6 +23,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //
 // "floating": the plant lies on water instead of growing on solid ground.
 //
+// "trunks": { "<model>": radius } at the top of a file makes the stem of that plant solid.
+//
 // density: plants per 1024 x 1024 units, groups: size of the groups in units, 0 is an even spread
 // Keeps bushes and trees from growing into each other: plants whose model reaches further than
 // MIN_REACH from its origin keep a distance. utils/pxmaptools/Foliage/Scene.cs does the same.
@@ -101,6 +103,7 @@ public:
 	};
 
 	std::vector<texture_t>	textures;
+	std::map<std::string, float> trunks;	// by model, lower case
 	std::string		use;	// profile for all textures, empty: each one has its own
 	std::string		preset;	// name of a file in scripts/foliage/
 
@@ -121,6 +124,7 @@ public:
 					},
 					"additionalProperties": false
 				} } },
+				"trunks": { "type": "object", "additionalProperties": { "type": "number" } },
 				"textures": { "type": "object", "additionalProperties": {
 					"type": "object",
 					"properties": { "profile": { "type": "string" }, "factor": { "type": "number" } },
@@ -175,6 +179,12 @@ public:
 			}
 		}
 
+		if( document.HasMember( "trunks" ))
+		{
+			for( const auto &source : document["trunks"].GetObject( ))
+				trunks[Lower( source.name.GetString( ))] = source.value.GetFloat();
+		}
+
 		if( document.HasMember( "textures" ))
 		{
 			for( const auto &source : document["textures"].GetObject( ))
@@ -196,6 +206,13 @@ public:
 			}
 		}
 		return true;
+	}
+
+	// radius of the solid trunk of a model at scale 1, 0: one walks through
+	float Trunk( const std::string &model ) const
+	{
+		const auto it = trunks.find( Lower( model ));
+		return it == trunks.end() ? 0.0f : it->second;
 	}
 
 	// all plants of a profile, false if it doesn't exist

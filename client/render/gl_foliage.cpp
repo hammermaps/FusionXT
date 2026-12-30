@@ -22,7 +22,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "studio.h"
 #include "studio_material.h"
 #include "world_scene.h"
-#include "foliage_profiles.h"
+#include "foliage_scatter.h"
 #include <stringlib.h>
 #include <algorithm>
 #include <chrono>
@@ -44,7 +44,6 @@ extern engine_studio_api_t IEngineStudio;
 #define FOLIAGE_LOD_BLEND	0.15f	// share of a level where it changes to the next one
 #define FOLIAGE_MAX_LODS	4		// meshes of one model, the flat image comes on top
 #define FOLIAGE_MAX_PLANTS	200000
-#define FOLIAGE_AREA	( 1024.0f * 1024.0f )	// the density in foliage.json counts plants per this area
 
 // must match foliage.h
 #define FOLIAGE_VIEWS	16
@@ -146,36 +145,6 @@ static struct
 
 ==============================================================================
 */
-static matrix3x4 R_FoliageBone( const studiohdr_t *header, int num )
-{
-	const mstudiobone_t *bone = (const mstudiobone_t *)((const byte *)header + header->boneindex ) + num;
-	float value[6];
-
-	// first frame of the first sequence
-	const mstudioanim_t *anim = nullptr;
-	if( header->numseq > 0 )
-	{
-		const mstudioseqdesc_t *seq = (const mstudioseqdesc_t *)((const byte *)header + header->seqindex );
-		if( seq->seqgroup == 0 && seq->animindex > 0 )
-			anim = (const mstudioanim_t *)((const byte *)header + seq->animindex ) + num;
-	}
-
-	for( int i = 0; i < 6; i++ )
-	{
-		value[i] = bone->value[i];
-		if( !anim || !anim->offset[i] )
-			continue;
-		const mstudioanimvalue_t *data = (const mstudioanimvalue_t *)((const byte *)anim + anim->offset[i] );
-		if( data->num.valid > 0 )
-			value[i] += data[1].value * bone->scale[i];
-	}
-
-	const matrix3x4 local( Vector( value[0], value[1], value[2] ), Radian( value[3], value[4], value[5] ));
-	if( bone->parent < 0 )
-		return local;
-	return R_FoliageBone( header, bone->parent ).ConcatTransforms( local );
-}
-
 bool R_StudioModelTriangles( const char *name, int body, std::vector<Vector> &triangles )
 {
 	int index = 0;
@@ -191,7 +160,7 @@ bool R_StudioModelTriangles( const char *name, int body, std::vector<Vector> &tr
 	const bool weighted = FBitSet( header->flags, STUDIO_HAS_BONEWEIGHTS );
 	std::vector<matrix3x4> bones;
 	for( int i = 0; i < header->numbones; i++ )
-		bones.push_back( R_FoliageBone( header, i ));
+		bones.push_back( foliage::Bone( header, i ));
 
 	for( int i = 0; i < header->numbodyparts; i++ )
 	{
@@ -494,7 +463,7 @@ static std::unique_ptr<foliage_model_t> R_LoadFoliageModel( const char *name, bo
 	std::vector<matrix3x4> bones;
 	model->name = name;
 	for( int i = 0; i < header->numbones; i++ )
-		bones.push_back( R_FoliageBone( header, i ));
+		bones.push_back( foliage::Bone( header, i ));
 
 	// the body part "studioLOD" holds the levels of detail, everything else is drawn with each of them
 	const mstudiobodyparts_t *parts = (const mstudiobodyparts_t *)((const byte *)header + header->bodypartindex );
@@ -668,33 +637,6 @@ static void R_ReadFoliageEntities( std::vector<foliage_request_t> &plants, std::
 	}
 }
 
-static float R_FoliageRandom( uint32_t &seed )
-{
-	// own generator, the places must not depend on the C library
-	seed ^= seed << 13;
-	seed ^= seed >> 17;
-	seed ^= seed << 5;
-	return ( seed >> 8 ) * ( 1.0f / 16777216.0f );
-}
-
-// smooth noise from 0 to 1, for plants that grow in groups
-static float R_FoliageNoise( float x, float y, uint32_t seed )
-{
-	const int cx = (int)floor( x ), cy = (int)floor( y );
-	auto corner = [&]( int dx, int dy )
-	{
-		uint32_t h = ( uint32_t( cx + dx ) * 374761393u + uint32_t( cy + dy ) * 668265263u ) ^ seed;
-		h = ( h ^ ( h >> 13 )) * 1274126177u;
-		return (( h ^ ( h >> 16 )) & 0xFFFF ) * ( 1.0f / 65535.0f );
-	};
-	float u = x - cx, v = y - cy;
-	u = u * u * ( 3.0f - 2.0f * u );
-	v = v * v * ( 3.0f - 2.0f * v );
-	const float low = corner( 0, 0 ) + ( corner( 1, 0 ) - corner( 0, 0 )) * u;
-	const float high = corner( 0, 1 ) + ( corner( 1, 1 ) - corner( 0, 1 )) * u;
-	return low + ( high - low ) * v;
-}
-
 // false at the shore: the water surface goes on below the ground
 static bool R_FoliageOpenWater( const Vector &origin )
 {
@@ -784,9 +726,7 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 	{
 		const CFoliageProfiles::plant_t &entry = job.plant;
 		int num = -1;
-		uint32_t seed = ( (uint32_t)abs( entry.seed ) + 1 ) * 2654435761u + ++line;
-		const uint32_t groups = seed;
-		float open = 0.0f;	// part of a plant that is left over from the last triangles
+		++line;
 		for( const world_scene_surface_t &surface : scene->surfaces )
 		{
 			if( surface.is_liquid != entry.floating || surface.submodel > 0 || Q_stricmp( surface.texture_name.c_str(), job.texture.c_str( )))
@@ -796,42 +736,29 @@ static void R_ScatterFoliage( std::vector<foliage_request_t> &plants, std::map<s
 
 			for( uint32_t k = surface.first_index; k + 2 < surface.first_index + surface.index_count; k += 3 )
 			{
-				const Vector &v0 = scene->vertices[scene->indices[k+0]].position;
-				const Vector e1 = scene->vertices[scene->indices[k+1]].position - v0;
-				const Vector e2 = scene->vertices[scene->indices[k+2]].position - v0;
-				if( scene->vertices[scene->indices[k]].normal.z < 0.7f )
+				const world_vertex_t &first = scene->vertices[scene->indices[k]];
+				if( first.normal.z < 0.7f )
 					continue; // too steep
 
-				open += CrossProduct( e1, e2 ).Length() * 0.5f * Q_max( 0.0f, entry.density ) / FOLIAGE_AREA;
-				for( ; open >= 1.0f && plants.size() < FOLIAGE_MAX_PLANTS; open -= 1.0f )
+				foliage::ScatterTriangle( first.position, scene->vertices[scene->indices[k+1]].position,
+					scene->vertices[scene->indices[k+2]].position, entry, line, [&]( const Vector &origin, float yaw, float scale )
 				{
-					float u = R_FoliageRandom( seed ), v = R_FoliageRandom( seed );
-					if( u + v > 1.0f )
-					{
-						u = 1.0f - u;
-						v = 1.0f - v;
-					}
-					const Vector origin = v0 + e1 * u + e2 * v;
-					if( entry.groups > 0.0f && R_FoliageNoise( origin.x / entry.groups, origin.y / entry.groups, groups ) < 0.6f )
-						continue;
-					if( entry.floating && !R_FoliageOpenWater( origin ))
-						continue;
-					foliage_request_t plant = { (uint16_t)num, entry.floating, true, origin, R_FoliageRandom( seed ) * 360.0f, 0.0f };
-					plant.scale = bound( 0.01f, entry.minScale + ( entry.maxScale - entry.minScale ) * R_FoliageRandom( seed ), 16.0f );
-					plants.push_back( plant );
-				}
+					if( plants.size() >= FOLIAGE_MAX_PLANTS || ( entry.floating && !R_FoliageOpenWater( origin )))
+						return;
+					plants.push_back( { (uint16_t)num, entry.floating, true, origin, yaw, scale } );
+				} );
 			}
 		}
 	}
 
-	// bushes and trees keep apart; who gets a place first is a matter of chance, so that the mix stays
+	// bushes and trees keep apart
 	CFoliageSpacing spacing;
 	for( size_t i = 0; i < placed; i++ )
 		spacing.Add( plants[i].origin.x, plants[i].origin.y, plants[i].origin.z, g_foliage.models[plants[i].model]->reach * plants[i].scale );
 	std::vector<size_t> order( plants.size() - placed );
 	for( size_t i = 0; i < order.size(); i++ )
 		order[i] = placed + i;
-	std::stable_sort( order.begin(), order.end(), [&plants]( size_t a, size_t b ) { return plants[a].yaw < plants[b].yaw; } );
+	std::stable_sort( order.begin(), order.end(), [&plants]( size_t a, size_t b ) { return foliage::PlacedBefore( plants[a], plants[b] ); } );
 	std::vector<bool> keep( plants.size(), true );
 	for( size_t i : order )
 		keep[i] = spacing.Take( plants[i].origin.x, plants[i].origin.y, plants[i].origin.z, g_foliage.models[plants[i].model]->reach * plants[i].scale );
@@ -902,7 +829,7 @@ static void R_PlaceFoliage( void )
 		const auto scattered = std::stable_partition( it.second.begin(), it.second.end(), []( const foliage_request_t *plant ) { return !plant->scattered; } );
 		patch.fixed = scattered - it.second.begin();
 		for( size_t i = patch.count; i > patch.fixed + 1; i-- )
-			std::swap( it.second[i - 1], it.second[patch.fixed + size_t( R_FoliageRandom( seed ) * ( i - patch.fixed ))] );
+			std::swap( it.second[i - 1], it.second[patch.fixed + size_t( foliage::Random( seed ) * ( i - patch.fixed ))] );
 		if( g_foliage.models[it.second[0]->model]->radius > FOLIAGE_SMALL_SIZE )
 			patch.fixed = patch.count;
 		ClearBounds( patch.mins, patch.maxs );

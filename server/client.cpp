@@ -53,6 +53,7 @@
 #include "ai_traps.h"
 #include "worldformat/pxwm_c_api.h"
 #include "worldformat/pxwm_meta.h"
+#include "foliage_trunks.h"
 #include <unordered_set>
 #include <set>
 #include "sv_materials.h"
@@ -786,6 +787,7 @@ void StartFrame( void )
 	EntityDebug_Frame();
 	AI_Frame();
 	EntityTemplates_Frame();
+	FoliageTrunks_Frame();
 }
 
 void EndFrame( void )
