@@ -110,6 +110,10 @@ uniform vec3		u_ViewOrigin;
 #include "weather_surface.h"
 #endif
 
+#if !defined( LIQUID_SURFACE )
+uniform vec4		u_RenderColor;		// alpha is the opacity of glass, 1 for solid surfaces
+#endif
+
 void main()
 {
 	vec2 vec_TexDiffuse = var_TexDiffuse.xy; 
@@ -274,6 +278,11 @@ void main()
 
 #if !defined( LIQUID_SURFACE ) // disable diffuse lighting on liquid
 	result += (albedo.rgb / M_PI) * lighting.diffuse;
+#endif
+
+#if !defined( LIQUID_SURFACE )
+	// glass which lets the background through takes only that share of the light
+	result *= u_RenderColor.a;
 #endif
 
 	// compute final color
