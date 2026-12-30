@@ -14,6 +14,7 @@ GNU General Public License for more details.
 */
 
 #define EXTERN
+#include "gl_footprints.h"
 #include "gl_export.h"
 #include "gl_common.h"
 #include "gl_local.h"
@@ -1100,6 +1101,7 @@ bool GL_Init( void )
 	R_InitCubemaps();
 	R_InitWeather();
 	R_InitWeatherSurfaces();
+	R_InitFootprints();
 	R_InitSkyClouds();
 	R_InitSkyAurora();
 	R_InitSkyNight();

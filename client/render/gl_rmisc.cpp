@@ -17,6 +17,7 @@ GNU General Public License for more details.
 #include "gl_local.h"
 #include "gl_effect_lights.h"
 #include "gl_blast.h"
+#include "gl_footprints.h"
 #include "gl_energywave.h"
 #include "gl_lightning.h"
 #include "world_scene.h"
@@ -926,6 +927,7 @@ void R_NewMap( void )
 	R_ReadWorldFog();
 	R_ResetFog();
 	R_WeatherSurfacesNewMap();
+	Footprints_Clear();
 	R_SkyCloudsNewMap();
 	R_SkyAuroraNewMap();
 	R_SkyNightNewMap();

@@ -46,8 +46,8 @@ float Distance( float depth )
 
 void main( void )
 {
-	float shape = mod( var_Params.x, 8.0 );
-	bool additive = var_Params.x >= 7.5;
+	float shape = mod( var_Params.x, 16.0 );
+	bool additive = var_Params.x >= 15.5;
 	float soft = var_Params.y;
 	float age = var_TexCoord.z;
 	float seed = var_TexCoord.w;
@@ -84,6 +84,16 @@ void main( void )
 		float glow = saturate( 1.0 - length( p ));
 		color.rgb = mix( color.rgb, vec3( 1.0 ), glow * glow ) * 1.5;
 		color.a *= glow * glow;
+	}
+	else if( shape > 7.5 )
+	{
+		// footprint: the sole of a boot, sole and heel with the grooves of the tread
+		float side = seed > 0.5 ? 1.0 : -1.0;
+		vec2 q = vec2( p.x * side - 0.12 * ( 1.0 - p.y * p.y ), p.y );
+		float sole = length(( q - vec2( 0.0, 0.36 )) / vec2( 0.82, 0.60 ));
+		float heel = length(( q - vec2( 0.0, -0.62 )) / vec2( 0.68, 0.34 ));
+		float tread = smoothstep( 0.25, 0.45, abs( fract( q.y * 4.5 + abs( q.x )) - 0.5 ));
+		color.a *= ( 1.0 - smoothstep( 0.8, 1.0, min( sole, heel ))) * ( 0.65 + 0.35 * tread );
 	}
 	else if( shape > 6.5 )
 	{

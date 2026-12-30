@@ -36,6 +36,7 @@ enum
 	PARTICLE_ENERGY,	// part of a texture which flows (gl_energywave.cpp)
 	PARTICLE_BOLT,		// a glowing line along the quad (gl_lightning.cpp)
 	PARTICLE_PLAIN,		// its colour alone, for shells
+	PARTICLE_FOOTPRINT,	// the sole of a boot in the snow (gl_footprints.cpp)
 };
 
 // quad of a particle with a shader: soft border, procedural smoke or fire

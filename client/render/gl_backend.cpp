@@ -791,7 +791,7 @@ void R_RenderParticlePrimitive( CSolidEntry *entry )
 	int r, g, b, a;
 	UnpackRGBA( r, g, b, a, entry->m_iColor );
 	pglColor4ub( r, g, b, a );
-	pglMultiTexCoord2f( GL_TEXTURE1_ARB, quad.shape + ( additive ? 8 : 0 ), soft );
+	pglMultiTexCoord2f( GL_TEXTURE1_ARB, quad.shape + ( additive ? 16 : 0 ), soft );
 
 	static const float corners[4][2] = { { 0.0f, 1.0f }, { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f } };
 
@@ -799,7 +799,7 @@ void R_RenderParticlePrimitive( CSolidEntry *entry )
 	const bool energy = quad.shape == PARTICLE_ENERGY;
 	const float uv[4] = { energy ? quad.uv[0] : 0.0f, energy ? quad.uv[1] : 0.0f, energy ? quad.uv[2] : 1.0f, energy ? quad.uv[3] : 1.0f };
 	// the pieces of a bolt are turned to the view in either way round
-	const bool twoSided = energy || quad.shape == PARTICLE_BOLT;
+	const bool twoSided = energy || quad.shape == PARTICLE_BOLT || quad.shape == PARTICLE_FOOTPRINT;
 	if( twoSided )
 		GL_Cull( GL_NONE );
 
