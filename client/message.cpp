@@ -19,6 +19,7 @@
 //
 
 #include "hud_notes.h"
+#include "hud_text.h"
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
@@ -450,28 +451,20 @@ void CHudMessage::MessageAdd( const char *pName, float time )
 				tempMessage = &g_pCustomMessage;
 			}
 
-			// "#NAME" of a game_text: the text of messages.json. This font draws single
-			// bytes, so with cp1252 the accented letters of UTF-8 become one byte each.
-			const char *charset = gEngfuncs.pfnGetCvarString( "con_charset" );
-			const bool western = charset && !Q_stricmp( charset, "cp1252" );
+			// "#NAME" of a game_text: the text of messages.json
 			const char *message = tempMessage->pMessage;
-			if( message && ( message[0] == '#' || ( western && ( strchr( message, '\xc2' ) || strchr( message, '\xc3' )))))
+			if( message )
 			{
-				static client_textmessage_t translated[maxHUDMessages];
-				static char text[maxHUDMessages][1024];
-				const std::string utf8 = message[0] == '#' ? HudNotes_Text( message ) : message;
-				size_t length = 0;
-				for( size_t n = 0; n < utf8.size() && length + 1 < sizeof( text[i] ); n++ )
+				const std::string shown = HudText_SingleByte( message[0] == '#' ? HudNotes_Text( message ) : message );
+				if( shown != message )
 				{
-					const unsigned char c = utf8[n];
-					if( western && ( c == 0xC2 || c == 0xC3 ) && n + 1 < utf8.size() && ( utf8[n + 1] & 0xC0 ) == 0x80 )
-						text[i][length++] = char((( c & 0x03 ) << 6 ) | ( utf8[++n] & 0x3F ));
-					else text[i][length++] = c;
+					static client_textmessage_t translated[maxHUDMessages];
+					static char text[maxHUDMessages][1024];
+					translated[i] = *tempMessage;
+					Q_strncpy( text[i], shown.c_str(), sizeof( text[i] ));
+					translated[i].pMessage = text[i];
+					tempMessage = &translated[i];
 				}
-				text[i][length] = 0;
-				translated[i] = *tempMessage;
-				translated[i].pMessage = text[i];
-				tempMessage = &translated[i];
 			}
 
 			for( int j = 0; j < maxHUDMessages; j++ )

@@ -23,6 +23,7 @@
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
+#include "hud_notes.h"
 
 DECLARE_MESSAGE( m_TextMessage, TextMsg );
 
@@ -184,6 +185,11 @@ int CHudTextMessage::MsgFunc_TextMsg( const char *pszName, int iSize, void *pbuf
 	{
 	case HUD_PRINTCENTER:
 		Q_snprintf( psz, sizeof( szBuf[5] ), msg_text, sstr1, sstr2, sstr3, sstr4 );
+		{
+			// fixed texts of the game are names in messages.<language>.json
+			const std::string shown = HudNotes_Text( psz );	// the engine reads UTF-8 here
+			Q_strncpy( psz, shown.c_str(), sizeof( szBuf[5] ));
+		}
 		CenterPrint( ConvertCRtoNL( psz ));
 		break;
 	case HUD_PRINTNOTIFY:

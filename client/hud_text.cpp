@@ -67,6 +67,24 @@ void HudText_Draw( int x, int y, const std::string &text, int r, int g, int b )
 	DrawConsoleString( x, y, const_cast<char *>( text.c_str( )));
 }
 
+std::string HudText_SingleByte( const std::string &utf8 )
+{
+	const char *charset = gEngfuncs.pfnGetCvarString( "con_charset" );
+	if( !charset || Q_stricmp( charset, "cp1252" ))
+		return utf8;
+
+	std::string result;
+	result.reserve( utf8.size( ));
+	for( size_t n = 0; n < utf8.size(); n++ )
+	{
+		const unsigned char c = utf8[n];
+		if(( c == 0xC2 || c == 0xC3 ) && n + 1 < utf8.size() && ( utf8[n + 1] & 0xC0 ) == 0x80 )
+			result += char((( c & 0x03 ) << 6 ) | ( utf8[++n] & 0x3F ));
+		else result += char( c );
+	}
+	return result;
+}
+
 bool HudText_ReadFile( const std::string &path, std::string &text )
 {
 	std::vector<uint8_t> data;

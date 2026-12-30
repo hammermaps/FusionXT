@@ -111,14 +111,14 @@ int CHudScoreboard :: Draw( float fTime )
 	int xpos = NAME_RANGE_MIN + xpos_rel;
 
 	if( !gHUD.m_Teamplay ) 
-		gHUD.DrawHudString( xpos, ypos, NAME_RANGE_MAX + xpos_rel, "Player", 255, 140, 0 );
+		gHUD.DrawHudString( xpos, ypos, NAME_RANGE_MAX + xpos_rel, const_cast<char *>( HudNotes_Text( "Player" ).c_str()), 255, 140, 0 );
 	else
-		gHUD.DrawHudString( xpos, ypos, NAME_RANGE_MAX + xpos_rel, "Teams", 255, 140, 0 );
+		gHUD.DrawHudString( xpos, ypos, NAME_RANGE_MAX + xpos_rel, const_cast<char *>( HudNotes_Text( "Teams" ).c_str()), 255, 140, 0 );
 
 	gHUD.DrawHudStringReverse( KILLS_RANGE_MAX + xpos_rel, ypos, 0, "frags", 255, 140, 0 );
 	gHUD.DrawHudString( DIVIDER_POS + xpos_rel, ypos, ScreenWidth, "/", 255, 140, 0 );
-	gHUD.DrawHudString( DEATHS_RANGE_MIN + xpos_rel + 5, ypos, ScreenWidth, "deaths", 255, 140, 0 );
-	gHUD.DrawHudString( PING_RANGE_MAX + xpos_rel - 35, ypos, ScreenWidth, "ping", 255, 140, 0 );
+	gHUD.DrawHudString( DEATHS_RANGE_MIN + xpos_rel + 5, ypos, ScreenWidth, const_cast<char *>( HudNotes_Text( "deaths" ).c_str()), 255, 140, 0 );
+	gHUD.DrawHudString( PING_RANGE_MAX + xpos_rel - 35, ypos, ScreenWidth, const_cast<char *>( HudNotes_Text( "ping" ).c_str()), 255, 140, 0 );
 
 	list_slot += 1.2f;
 	ypos = ROW_RANGE_MIN + (list_slot * ROW_GAP);
