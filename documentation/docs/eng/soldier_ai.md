@@ -329,3 +329,10 @@ With `ai_wounds` red edges with veins, like in a bloodshot eye, close in on the 
 pulse below 25 and flash on a hit. `cl_woundfx` (0 to 1) sets their strength.
 Human soldiers below 35 percent of their health move more slowly and, in a
 fight, go for cover every few seconds.
+
+## Path finding
+
+Monsters walk straight, around one corner or along the nodes of the map, as in Half-Life. Where all of that fails, they search
+over the ground: out of pockets, around walls and through door openings, also on maps without `info_node`. The search runs for
+ground monsters only, not more than once a second for each of them, and `ai_pathfind 0` turns it off.
+`game_dir/devkit/example_maps/path_test` shows it.

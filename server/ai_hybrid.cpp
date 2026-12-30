@@ -39,6 +39,7 @@ static cvar_t ai_switches[AI_EXT_COUNT] =
 	{ "ai_light", "-1", FCVAR_SERVER },
 	{ "ai_moves", "-1", FCVAR_SERVER },
 };
+void PathSearch_Register( void );	// monsters/path_search.cpp
 cvar_t ai_hybrid_debug = { "ai_hybrid_debug", "0", FCVAR_SERVER };
 
 #define AI_DECISION_INTERVAL	0.3f
@@ -122,6 +123,7 @@ void AI_RegisterVariables( void )
 	for( cvar_t &cvar : ai_switches )
 		CVAR_REGISTER( &cvar );
 	CVAR_REGISTER( &ai_hybrid_debug );
+	PathSearch_Register();
 	g_engfuncs.pfnAddServerCommand( "ai_stats", AI_Stats_f );
 }
 

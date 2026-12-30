@@ -177,7 +177,7 @@ const char *Value( const pxwm::Entity &entity, const char *key )
 
 // calls found( num ) for the trunks between two points, widening the radius by the factor
 template<class Found>
-void TrunksOnLine( const Vector &start, const Vector &end, float wide, Found found )
+void TrunksOnLine( const Vector &start, const Vector &end, float wide, float width, Found found )
 {
 	const float dx = end.x - start.x, dy = end.y - start.y;
 	const float length = dx * dx + dy * dy;
@@ -197,7 +197,8 @@ void TrunksOnLine( const Vector &start, const Vector &end, float wide, Found fou
 				t = bound( 0.0f, t, 1.0f );
 				const float px = start.x + dx * t - trunk.origin.x, py = start.y + dy * t - trunk.origin.y;
 				const float z = start.z + ( end.z - start.z ) * t - trunk.origin.z;
-				if( px * px + py * py <= trunk.radius * trunk.radius * wide && z >= -32.0f && z <= trunk.height + 32.0f )
+				const float reach = trunk.radius * wide + width;
+				if( px * px + py * py <= reach * reach && z >= -32.0f && z <= trunk.height + 32.0f )
 					found( num );
 			}
 		}
@@ -206,11 +207,11 @@ void TrunksOnLine( const Vector &start, const Vector &end, float wide, Found fou
 
 }
 
-bool FoliageTrunks_Blocks( const Vector &start, const Vector &end )
+bool FoliageTrunks_Blocks( const Vector &start, const Vector &end, float width )
 {
 	bool blocked = false;
 	if( !g_trunks.empty( ))
-		TrunksOnLine( start, end, 1.0f, [&]( int num )
+		TrunksOnLine( start, end, 1.0f, width, [&]( int num )
 		{
 			// whoever stands inside of one looks out of it
 			const trunk_t &trunk = g_trunks[num];
@@ -367,7 +368,7 @@ void FoliageTrunks_Along( const Vector &start, const Vector &end )
 		return;
 
 	// with the corners of the box
-	TrunksOnLine( start, end, 2.0f, []( int num )
+	TrunksOnLine( start, end, 1.414f, 0.0f, []( int num )
 	{
 		g_trunks[num].wanted = g_pass;
 		MakeSolid( num );

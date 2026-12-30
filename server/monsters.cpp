@@ -1690,8 +1690,8 @@ BOOL CBaseMonster :: BuildRoute ( const Vector &vecGoal, int iMoveFlag, CBaseEnt
 		return TRUE;
 	}
 
-	// b0rk
-	return FALSE;
+	// search over the ground
+	return BuildGridRoute( vecGoal, iMoveFlag, pTarget );
 }
 
 
