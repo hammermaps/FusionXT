@@ -534,6 +534,9 @@ void World_BindSurfaceUniforms( word hProgram, const world_surface_t &surface, b
 		case UT_WEATHERMAP:
 			u->SetValue( R_WeatherMap().ToInt() );
 			break;
+		case UT_SNOWMAP:
+			u->SetValue( R_SnowMap().ToInt() );
+			break;
 		case UT_WEATHERSKY:
 			u->SetValue( R_SkyCube().Initialized() ? R_SkyCube().ToInt() : world->defaultCubemap.texture.ToInt() );
 			break;
@@ -971,6 +974,10 @@ word World_ResolveLightShader( CDynLight *dl, const world_surface_t &surface )
 		GL_AddShaderDirective( options, "LIQUID_SURFACE" );
 		if( tr.waterlevel >= 3 )
 			GL_AddShaderDirective( options, "LIQUID_UNDERWATER" );
+	}
+	else if( FBitSet( mat->flags, BRUSH_TRANSPARENT|BRUSH_HAS_ALPHA ) && !FBitSet( mat->flags, BRUSH_MULTI_LAYERS ) && !mirror )
+	{
+		GL_AddShaderDirective( options, "ALPHA_TEST" );
 	}
 
 	// R_RenderShadowmaps is skipped on fullbright worlds (including the PXWM

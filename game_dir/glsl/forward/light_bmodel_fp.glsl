@@ -21,6 +21,7 @@ GNU General Public License for more details.
 #include "terrain.h"
 #include "parallax.h"
 #include "material.h"
+#include "alpha2coverage.h"
 
 // texture units
 #if defined( APPLY_TERRAIN )
@@ -105,6 +106,7 @@ varying vec3		var_TangentViewDir;
 #if !defined( LIGHT_COUNT )
 uniform vec3		u_ViewOrigin;
 #endif
+#define WEATHER_SNOW_TEXTURE
 #include "weather_surface.h"
 #endif
 
@@ -227,6 +229,12 @@ void main()
 	vec4 albedo = TerrainMixDiffuse( u_ColorMap, vec_TexDiffuse, mask0, mask1, mask2, mask3 );
 #else
 	vec4 albedo = colormap2D( u_ColorMap, vec_TexDiffuse );
+#endif
+
+#if defined( ALPHA_TEST )
+	// the pass adds light on top of the surface: a hole of the texture must not get any
+	if( AlphaRescaling( u_ColorMap, vec_TexDiffuse, albedo.a ) <= 0.25 )
+		discard;
 #endif
 
 #if defined( HAS_DETAIL )
