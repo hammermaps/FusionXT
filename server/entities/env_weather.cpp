@@ -46,7 +46,9 @@ void CBaseWeather::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 
-	if( FStrEq( pkvd->szKeyName, "intensity" ))
+	if( FStrEq( pkvd->szKeyName, "snow_texture" ))
+		;	// the renderer reads it from the map
+	else if( FStrEq( pkvd->szKeyName, "intensity" ))
 		m_iIntensity = Q_atoi( KeyNumber( pkvd ));
 	else if( FStrEq( pkvd->szKeyName, "lightning" ))
 		m_flLightning = Q_atof( KeyNumber( pkvd ));

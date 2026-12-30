@@ -86,6 +86,7 @@ namespace
 
 	cvar_t *r_weather_surfaces, *r_weather_wet, *r_weather_snow, *r_weather_wet_time, *r_weather_dry_time, *r_weather_mist, *r_weather_cover_time;
 	WeatherState g_weather;
+	std::string g_snow_picture;	// key "snow_texture" of env_rain or env_snow, empty is the usual one
 	TextureHandle g_map;
 	std::vector<Cell> g_cells;
 	std::vector<float> g_heights;
@@ -423,6 +424,7 @@ void R_WeatherSurfacesNewMap( void )
 	g_kept_heights.assign( GRID_SIZE * GRID_SIZE, SHELTERED );
 	g_kept.assign( GRID_SIZE * GRID_SIZE, 0.0f );
 	g_fading.clear();
+	g_snow_picture.clear();
 
 	bool dust_on_map = false;
 	char key[1024], value[1024];
@@ -435,6 +437,7 @@ void R_WeatherSurfacesNewMap( void )
 		bool rain = false, snow_mode = false, is_static = false, allows_rain = false, local = false, from_sky = false;
 		int intensity = 0;
 		StaticModel model;
+		std::string snow_picture;
 		float scale = 1.0f;
 		float height = 0.0f, wet = 0.0f, snow = 0.0f, mist = 1.0f;
 		while(( data = COM_ParseFile( data, key )) != NULL && key[0] != '}' )
@@ -449,6 +452,8 @@ void R_WeatherSurfacesNewMap( void )
 				is_static = !Q_strcmp( value, "env_static" );
 				dust_on_map |= !Q_strcmp( value, "env_airdust" );
 			}
+			else if( !Q_strcmp( key, "snow_texture" ))
+				snow_picture = value;
 			else if( !Q_strcmp( key, "model" ))
 				model.model = value;
 			else if( !Q_strcmp( key, "angles" ))
@@ -493,6 +498,8 @@ void R_WeatherSurfacesNewMap( void )
 				model.scale[i] = model.scale[i] < 0.01f ? 1.0f : Q_min( model.scale[i], 16.0f );
 			g_static_models.push_back( model );
 		}
+		if( rain && g_snow_picture.empty( ))
+			g_snow_picture = snow_picture;
 		if( rain && ( !allows_rain || intensity > 0 ))
 		{
 			// it can be turned on and off, see env_weather.cpp. The place of the entity means nothing
@@ -624,11 +631,27 @@ TextureHandle R_WeatherMap( void )
 TextureHandle R_SnowMap( void )
 {
 	static TextureHandle texture;
+	static std::string loaded;
+	const char *usual = "gfx/weather/snow.tga";
+	const std::string wanted = g_snow_picture.empty() ? usual : g_snow_picture;
 
-	if( !texture.Initialized( ))
+	if( !texture.Initialized() || loaded != wanted )
 	{
-		if( FILE_EXISTS( "gfx/weather/snow.tga" ))
-			texture = LOAD_TEXTURE( "gfx/weather/snow.tga", NULL, 0, 0 );
+		loaded = wanted;
+		texture = TextureHandle();
+		// "none" is plain white
+		if( wanted != "none" )
+		{
+			if( FILE_EXISTS( wanted.c_str( )))
+				texture = LOAD_TEXTURE( wanted.c_str(), NULL, 0, 0 );
+			if( !texture.Initialized( ))
+			{
+				if( wanted != usual )
+					gEngfuncs.Con_Printf( "^1snow_texture:^7 can't load %s\n", wanted.c_str( ));
+				if( wanted != usual && FILE_EXISTS( usual ))
+					texture = LOAD_TEXTURE( usual, NULL, 0, 0 );
+			}
+		}
 		if( !texture.Initialized( ))
 			texture = tr.whiteTexture;
 	}

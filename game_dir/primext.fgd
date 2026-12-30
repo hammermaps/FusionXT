@@ -2777,6 +2777,7 @@
 	m_flWetness(string) : "Wet surfaces at the start (0-1)" : "0"
 	m_flSnow(string) : "Snow on surfaces at the start (0-1)" : "0"
 	m_flMist(string) : "Mist on the ground while it rains (0 = off)" : "1"
+	snow_texture(string) : "Picture of the snow cover" : "" : "File like gfx/weather/snow.tga (tga, dds, png). Empty is that file, none is plain white. Repeats every 256 units"
 	intensity(integer) : "Drops for each period (0 = use env_rainmodify)" : 0
 	lightning(string) : "Strokes of lightning per minute" : "0"
 	update_period(string) : "Period (seconds)" : "0.3"
@@ -2815,6 +2816,7 @@
 ]
 @PointClass base(Targetname) iconsprite("sprites/env.spr") size(16 16 16) iconsprite("sprites/fgd/env_rain.spr") = env_snow : "Snow"
 [
+	snow_texture(string) : "Picture of the snow cover" : "" : "File like gfx/weather/snow.tga (tga, dds, png). Empty is that file, none is plain white. Repeats every 256 units"
 	intensity(integer) : "Drops for each period" : 150
 	lightning(string) : "Strokes of lightning per minute" : "0"
 	update_period(string) : "Period (seconds)" : "0.5"

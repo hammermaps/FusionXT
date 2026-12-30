@@ -17,7 +17,7 @@ void R_WeatherSurfacesFrame( void );
 // the map has weather, its surfaces need the shaders for it
 bool R_HasWeatherSurfaces( void );
 TextureHandle R_WeatherMap( void );
-// picture of the snow cover (gfx/weather/snow.tga), the white texture without the file
+// picture of the snow cover: key "snow_texture" of the map, else gfx/weather/snow.tga, white without a file
 TextureHandle R_SnowMap( void );
 // the map exists and has been measured close to the player
 bool R_WeatherMapReady( void );
