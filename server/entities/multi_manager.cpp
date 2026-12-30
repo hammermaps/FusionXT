@@ -112,16 +112,6 @@ USE_TYPE CMultiManager::GetTargetUse( int index ) const
 	}
 }
 
-bool CMultiManager::PassesUse( void ) const
-{
-	for( int i = 0; i < m_cTargets; i++ )
-	{
-		if( m_iTargetUse[i] == TARGET_FORWARD || m_iTargetUse[i] == TARGET_REVERSE )
-			return true;
-	}
-	return false;
-}
-
 void CMultiManager :: Spawn( void )
 {
 	pev->solid = SOLID_NOT;
@@ -301,12 +291,13 @@ void CMultiManager :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 		return;
 	}
 
-	// "off" stops a running manager, a waiting one passes it on
-	const bool passOff = useType == USE_OFF && m_iState == STATE_OFF && PassesUse();
+	// "off" stops a running manager. A waiting one starts, like in Half-Life and Spirit: their maps start whole
+	// sequences with it (trigger_auto with "triggerstate 0" in the Opposing Force intro)
+	const bool startOff = useType == USE_OFF && m_iState == STATE_OFF;
 
-	if( passOff || ShouldToggle( useType ))
+	if( startOff || ShouldToggle( useType ))
 	{
-		if( passOff || useType == USE_ON || useType == USE_TOGGLE || useType == USE_RESET )
+		if( startOff || useType == USE_ON || useType == USE_TOGGLE || useType == USE_RESET )
 		{
 			if( m_iState == STATE_OFF || useType == USE_RESET )
 			{

@@ -64,7 +64,6 @@ protected:
 	// a delay can have a suffix for the use type: "1.5#off"
 	static float ReadDelay( const char *text, int &use );
 	USE_TYPE GetTargetUse( int index ) const;
-	bool PassesUse( void ) const;	// has targets that depend on the received type
 
 private:
 	inline BOOL IsClone( void )
