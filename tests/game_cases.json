@@ -40,6 +40,16 @@
 		"forbid": ["weather steps: none"]
 	},
 	{
+		"name": "footprints",
+		"map": "weather_test",
+		"steps": [
+			"-|god|noclip|notarget|r_footprints 1|r_weather_snow 1|setpos 0 0 40|setang 0 0 0|sleep 3",
+			"-|+forward|sleep 2|-forward|sleep 1|r_footprints_info",
+			"-|setpos -620 -100 40|setang 0 0 0|notarget|sleep 1|entity_create monster_houndeye targetname walker origin \"-150 -100 4\" angles \"0 180 0\"|sleep 6|r_footprints_info"
+		],
+		"expect": ["footprints: [1-9][0-9]* boot", "footprints: [0-9]+ boot, [0-9]+ claw, [1-9][0-9]* paw"]
+	},
+	{
 		"name": "healthkit",
 		"map": "weather_demo",
 		"steps": [

@@ -66,8 +66,22 @@ static void LoadFile( void )
 		gEngfuncs.Con_Printf( "^1%s^7\n", message.c_str( ));
 }
 
+// how many prints are still to be seen, for the tests
+static void PrintCount( void )
+{
+	const float time = GET_CLIENT_TIME();
+	int seen[3] = {};
+	for( int i = 0; i < g_count; i++ )
+	{
+		if( time - g_prints[i].start < r_footprint_time->value )
+			seen[bound( 0, g_prints[i].shape, 2 )]++;
+	}
+	gEngfuncs.Con_Printf( "footprints: %i boot, %i claw, %i paw\n", seen[0], seen[1], seen[2] );
+}
+
 void R_InitFootprints( void )
 {
+	ADD_COMMAND( "r_footprints_info", PrintCount );
 	ADD_COMMAND( "r_footprints_reload", LoadFile );
 	LoadFile();
 	r_footprints = CVAR_REGISTER( "r_footprints", "1", FCVAR_ARCHIVE );
