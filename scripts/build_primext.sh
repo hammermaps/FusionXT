@@ -39,6 +39,9 @@ if [ -d "$QT5_PREFIX" ]; then
 fi
 if [ "${ENABLE_TRACY_PROFILER:-0}" = "1" ] || [ "${ENABLE_TRACY_PROFILER:-0}" = "ON" ]; then
 	cmake_args+=("-DENABLE_TRACY_PROFILER=ON")
+else
+	# the cache of an earlier build would keep it on
+	cmake_args+=("-DENABLE_TRACY_PROFILER=OFF")
 fi
 cmake -E make_directory build
 cd build
