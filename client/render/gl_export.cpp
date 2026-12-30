@@ -23,6 +23,7 @@ GNU General Public License for more details.
 #include "gl_sky_clouds.h"
 #include "gl_sky_aurora.h"
 #include "gl_sky_night.h"
+#include "gl_sky_weather.h"
 #include "gl_postprocess.h"
 #include <stringlib.h>
 #include "gl_world.h"
@@ -1105,6 +1106,7 @@ bool GL_Init( void )
 	R_InitSkyClouds();
 	R_InitSkyAurora();
 	R_InitSkyNight();
+	R_InitSkyWeather();
 	R_InitNightVision();
 	DecalsInit();
 	R_GrassInit();

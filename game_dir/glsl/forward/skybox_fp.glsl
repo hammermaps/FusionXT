@@ -241,6 +241,64 @@ vec3 ApplyClouds( vec3 sky, vec3 dir )
 	return sky;
 }
 
+// env_skyweather, see gl_sky_weather.cpp
+uniform vec4		u_SkyStorm;	// direction of the sandstorm, rainbow, height of the sandstorm
+uniform vec4		u_SkyFlash;	// direction of the flash, unused, strength
+uniform vec4		u_SkyDrift;	// billowing of the sand, shape of the flash
+
+// colors of a bow from violet (0) to red (1)
+vec3 Spectrum( float t )
+{
+	vec3 color = clamp( 1.5 - abs( t * 4.0 - vec3( 3.0, 2.0, 1.0 )), 0.0, 1.0 );
+	return color * smoothstep( -0.3, 0.15, t ) * ( 1.0 - smoothstep( 0.85, 1.3, t ));
+}
+
+vec3 ApplyRainbow( vec3 sky, vec3 dir, vec3 sun )
+{
+	// opposite of the sun; a high sun is lowered, else the bow is below the horizon
+	float height = min( asin( clamp( sun.z, -1.0, 1.0 )), 0.44 );
+	vec3 axis = -vec3( normalize( sun.xy + vec2( 0.0001, 0.0 )) * cos( height ), sin( height ));
+	float angle = degrees( acos( clamp( dot( dir, axis ), -1.0, 1.0 )));
+	vec3 bow = Spectrum(( angle - 40.4 ) / 2.2 ) + Spectrum(( 53.6 - angle ) / 3.0 ) * 0.35;
+	// the sky inside of the bow is a bit brighter
+	bow += vec3( 0.12 ) * smoothstep( 30.0, 40.4, angle ) * ( 1.0 - smoothstep( 40.4, 41.0, angle ));
+	return sky + bow * u_SkyStorm.z * 0.55 * smoothstep( 0.0, 0.1, dir.z ) * step( 0.0, sun.z );
+}
+
+vec3 ApplyHeatLightning( vec3 sky, vec3 dir )
+{
+	float toward = max( dot( normalize( dir.xy + vec2( 0.0001, 0.0 )), u_SkyFlash.xy ), 0.0 );
+	float low = exp( -max( dir.z - 0.05, 0.0 ) * 5.0 ) * smoothstep( -0.04, 0.01, dir.z );
+	float patches = texture2D( u_CloudMap, vec2( atan( dir.y, dir.x ) * 0.64 + u_SkyDrift.y, dir.z * 2.5 )).r;
+	return sky + vec3( 0.45, 0.5, 0.85 ) * ( u_SkyFlash.w * pow( toward, 5.0 ) * low * ( 0.15 + patches * patches * 3.0 ));
+}
+
+// returns how much of the pixel the wall covers
+float ApplySandstorm( inout vec3 sky, vec3 dir )
+{
+	float amount = u_SkyStorm.w;
+	float toward = dot( normalize( dir.xy + vec2( 0.0001, 0.0 )), u_SkyStorm.xy );
+	float spread = smoothstep( mix( 0.6, -0.6, amount ), 1.0, toward );
+	float around = atan( dir.y, dir.x ) * 0.3183;
+	float billow = texture2D( u_CloudMap, vec2( around * 2.0 + u_SkyDrift.x, dir.z * 1.5 - u_SkyDrift.x )).r;
+	float detail = texture2D( u_CloudMap, vec2( around * 6.0 - u_SkyDrift.x, dir.z * 5.0 - u_SkyDrift.x * 3.0 )).r;
+	float top = amount * ( 0.55 * ( 0.35 + 0.65 * spread ) + ( billow - 0.5 ) * 0.3 + ( detail - 0.5 ) * 0.1 );
+	float wall = ( 1.0 - smoothstep( top - 0.04, top + 0.02, dir.z )) * smoothstep( 0.0, 0.25, spread ) * smoothstep( 0.0, 0.05, amount );
+	if( wall <= 0.0 )
+		return 0.0;
+
+#if defined( SKYBOX_CUBEMAP )
+	vec3 above = ConvertSRGBToLinear( textureCube( u_ColorMap, vec3( dir.xy * 0.4, 1.0 )).rgb );
+#else
+	vec3 above = sky;
+#endif
+	float light = dot( above, vec3( 0.2126, 0.7152, 0.0722 )) * 0.8 + 0.04;
+	// darker at the foot, the billows catch the light
+	float shade = ( 0.45 + 0.9 * billow ) * ( 0.8 + 0.4 * detail ) * ( 0.65 + 0.35 * smoothstep( 0.0, 0.3, dir.z ));
+	sky = mix( sky, vec3( 0.5, 0.26, 0.11 ) * light * shade, wall * 0.98 );
+	return wall;
+}
+
 varying vec4		var_Vertex;
 varying vec2		var_TexCoord;
 
@@ -275,6 +333,12 @@ void main()
 		sky_color = ApplyAurora( sky_color, -eye );
 	if( u_CloudParams.x > 0.0 || u_CloudParams.z > 0.0 )
 		sky_color = ApplyClouds( sky_color, -eye );
+	if( u_SkyStorm.z > 0.0 )
+		sky_color = ApplyRainbow( sky_color, -eye, sun );
+	if( u_SkyFlash.w > 0.0 )
+		sky_color = ApplyHeatLightning( sky_color, -eye );
+	if( u_SkyStorm.w > 0.0 )
+		sun_factor *= 1.0 - 0.9 * ApplySandstorm( sky_color, -eye );
 
 	vec3 diffuse = sky_color + sun_color * sun_factor;
 

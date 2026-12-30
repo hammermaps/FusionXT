@@ -2920,6 +2920,18 @@
 		1: "Start active" : 0
 	]
 ]
+@PointClass base(Targetname, Angles) iconsprite("sprites/env.spr") size(16 16 16) = env_skyweather : "Heat lightning, rainbow and sandstorm wall in the sky"
+[
+	flashes(string) : "Heat lightning per minute" : "0"
+	rumble(string) : "Volume of the far thunder (0-1)" : "0.5"
+	rainbow(string) : "Rainbow opposite of the sun (0-1)" : "0"
+	sandstorm(string) : "Sandstorm wall, its height (0-1)" : "0"
+	fadetime(string) : "Seconds to change" : "20"
+	spawnflags(flags) =
+	[
+		1: "Start active" : 0
+	]
+]
 @PointClass base(Targetname) iconsprite("sprites/env.spr") size(16 16 16) = env_fog : "Fog that can be turned on and off"
 [
 	rendercolor(color255) : "Color" : "200 200 200"

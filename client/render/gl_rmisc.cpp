@@ -25,6 +25,7 @@ GNU General Public License for more details.
 #include "gl_sky_clouds.h"
 #include "gl_sky_aurora.h"
 #include "gl_sky_night.h"
+#include "gl_sky_weather.h"
 #include "gl_postprocess.h"
 #include "gl_studio.h"
 #include "gl_aurora.h"
@@ -931,6 +932,7 @@ void R_NewMap( void )
 	R_SkyCloudsNewMap();
 	R_SkyAuroraNewMap();
 	R_SkyNightNewMap();
+	R_SkyWeatherNewMap();
 	R_NightVisionNewMap();
 
 	// reset light settings

@@ -8,6 +8,7 @@
 #include "gl_sky_clouds.h"
 #include "gl_sky_aurora.h"
 #include "gl_sky_night.h"
+#include "gl_sky_weather.h"
 #include "gl_world.h"
 #include "gl_shader.h"
 #include "gl_cvars.h"
@@ -685,6 +686,24 @@ static void GL_DrawSkySide( word hProgram, int skyside )
 		case UT_METEORTO:
 		{
 			const float *v = R_SkyNightState().meteorTo;
+			u->SetValue( v[0], v[1], v[2], v[3] );
+			break;
+		}
+		case UT_SKYSTORM:
+		{
+			const float *v = R_SkyWeatherState().storm;
+			u->SetValue( v[0], v[1], v[2], v[3] );
+			break;
+		}
+		case UT_SKYFLASH:
+		{
+			const float *v = R_SkyWeatherState().flash;
+			u->SetValue( v[0], v[1], v[2], v[3] );
+			break;
+		}
+		case UT_SKYDRIFT:
+		{
+			const float *v = R_SkyWeatherState().drift;
 			u->SetValue( v[0], v[1], v[2], v[3] );
 			break;
 		}

@@ -196,6 +196,7 @@ static const quality_setting_t g_qualitySettings[] =
 	{ "r_weather_lens",		{ 0.0f,	1.0f,	1.0f,	1.0f } },
 	{ "r_sky_aurora",		{ 0.0f,	1.0f,	1.0f,	1.0f } },
 	{ "r_sky_night",		{ 0.0f,	1.0f,	1.0f,	1.0f } },
+	{ "r_sky_weather",		{ 0.0f,	1.0f,	1.0f,	1.0f } },
 	{ "r_foliage_shadows",	{ 0.0f,	1024.0f,	2048.0f,	4096.0f } },
 	{ "r_model_shadows",	{ 0.0f,	6.0f,	12.0f,	16.0f } },
 	{ "r_model_shadows_dist",	{ 768.0f,	768.0f,	1024.0f,	1536.0f } },

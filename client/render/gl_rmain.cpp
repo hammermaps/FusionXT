@@ -26,6 +26,7 @@ GNU General Public License for more details.
 #include "gl_sky_clouds.h"
 #include "gl_sky_aurora.h"
 #include "gl_sky_night.h"
+#include "gl_sky_weather.h"
 #include <mathlib.h>
 #include "gl_aurora.h"
 #include "gl_rpart.h"
@@ -1212,6 +1213,7 @@ int HUD_RenderFrame( const struct ref_viewpass_s *rvp )
 	R_SkyCloudsFrame();
 	R_SkyAuroraFrame();
 	R_SkyNightFrame();
+	R_SkyWeatherFrame();
 	R_RenderScene( &defVP, refParams );
 
 	defVP = R_ScaleViewport( *rvp );

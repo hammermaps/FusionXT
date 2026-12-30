@@ -92,6 +92,17 @@ typedef struct
 	float	fadeTime;	// seconds
 } sky_night_t;
 
+// heat lightning, rainbow and sandstorm of env_skyweather, see gl_sky_weather.cpp
+typedef struct
+{
+	bool	active;
+	float	flashes;	// per minute
+	float	rumble;		// volume of the far thunder, 0 - 1
+	float	rainbow, sandstorm;	// 0 - 1
+	float	yaw;		// where the weather is, degrees
+	float	fadeTime;	// seconds
+} sky_weather_t;
+
 // light types
 #define LIGHT_SPOT	0	// standard projection light
 #define LIGHT_OMNI	1	// omnidirectional light

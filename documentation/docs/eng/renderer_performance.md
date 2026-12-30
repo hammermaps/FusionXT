@@ -87,3 +87,5 @@ The command only sets these values, the level isn't stored itself. Single settin
 `scripts/benchmark_render.py` measures whole frames with [MangoHud](https://github.com/flightlessmango/MangoHud) on Linux and can compare two runs. Large maps need a longer `--load` time. Always measure an optimized build (`scripts/build_all.sh --release`); debug builds are several times slower.
 
 `r_sky_night` draws stars, moon and shooting stars of `env_nightsky`, 0.07 ms at 720p on a current card.
+
+`r_sky_weather` draws heat lightning, rainbow and sandstorm of `env_skyweather`.
