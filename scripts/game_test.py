@@ -4,6 +4,10 @@
 The staged game in mod/ is started in a window, console commands are sent, and after every
 step a picture can be taken. config.cfg and opengl.cfg are put back afterwards.
 
+With Xephyr installed, the game runs on an X server of its own: one window "FusionXT Tests",
+which can be moved aside, holds all the windows of a run, and other programs on the desktop
+are neither covered nor lose the focus. --desktop uses the desktop instead.
+
   game_test.py run <map> 'step|command|command|sleep 2' ...   a test by hand
   game_test.py check [case ...]                                the cases of tests/game_cases.json
 
@@ -16,6 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 """
 
 import argparse
+import atexit
 import json
 import os
 import re
@@ -41,6 +46,26 @@ def free_port():
 		return sock.getsockname()[1]
 
 
+_nested = None	# display of the Xephyr server of this run
+
+
+def nested_display():
+	"""Starts an X server inside a window, once per run; None if there is no Xephyr."""
+	global _nested
+	if _nested is None and shutil.which('Xephyr'):
+		read, write = os.pipe()
+		server = subprocess.Popen(['Xephyr', '-displayfd', str(write), '-screen', '1280x720', '-ac', '-title', 'FusionXT Tests'],
+			pass_fds=(write,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+		os.close(write)
+		with os.fdopen(read) as pipe:
+			number = pipe.readline().strip()
+		if not number:
+			raise TestError('Xephyr did not start, --desktop runs without it')
+		atexit.register(server.terminate)
+		_nested = ':' + number
+	return _nested
+
+
 class Game:
 	def __init__(self, map_name, log_path, args):
 		self.env = dict(os.environ, LD_LIBRARY_PATH='.')
@@ -48,6 +73,13 @@ class Game:
 		gdm = '/run/user/%d/gdm/Xauthority' % os.getuid()
 		if os.path.exists(gdm):
 			self.env.setdefault('XAUTHORITY', gdm)
+		display = None if args.desktop else nested_display()
+		if display:
+			self.env.update(DISPLAY=display, SDL_VIDEODRIVER='x11', SDL_VIDEO_DRIVER='x11')
+			self.env.pop('WAYLAND_DISPLAY', None)
+			if shutil.which('nvidia-smi'):
+				# without this the nested server renders in software
+				self.env.update(__NV_PRIME_RENDER_OFFLOAD='1', __GLX_VENDOR_LIBRARY_NAME='nvidia')
 		if args.audio:
 			# the sound goes to a file instead of the speakers
 			self.env.update(SDL_AUDIODRIVER='disk', SDL_AUDIO_DRIVER='disk', SDL_AUDIO_DISK_OUTPUT_FILE=os.path.abspath(args.audio))
@@ -156,6 +188,8 @@ def run(name, map_name, steps, args, pictures=True):
 	saved = []
 	for config in CONFIGS:
 		path = os.path.join(GAME, 'primext', config)
+		if os.path.exists(path + '.game_test'):
+			os.replace(path + '.game_test', path)	# left over by a run which was killed
 		if os.path.exists(path):
 			shutil.copy2(path, path + '.game_test')
 			saved.append(path)
@@ -211,6 +245,7 @@ def main():
 	parser.add_argument('--game-args', default='', help='more arguments for the game')
 	parser.add_argument('--load-timeout', type=float, default=90)
 	parser.add_argument('--settle', type=float, default=2, help='seconds to wait after loading')
+	parser.add_argument('--desktop', action='store_true', help='open the game on the desktop, not in a nested X server')
 	commands = parser.add_subparsers(dest='command', required=True)
 	by_hand = commands.add_parser('run')
 	by_hand.add_argument('map')
@@ -219,6 +254,8 @@ def main():
 	cases.add_argument('cases', nargs='*')
 	cases.add_argument('--pictures', action='store_true', help='take the pictures of the steps, too')
 	args = parser.parse_args()
+	# a stopped run still has to close the game and put the settings back
+	signal.signal(signal.SIGTERM, lambda number, frame: sys.exit(1))
 
 	try:
 		if args.command == 'check':
