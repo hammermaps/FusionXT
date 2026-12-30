@@ -48,4 +48,18 @@ done < <(cd "$SRC" && find models sound sprites maps -type f -iregex '.*\.\(mdl\
 if [ -f "$SRC/sound/sentences.txt" ] && [ -f "$MOD/primext/sound/sentences.json" ]; then
 	python3 -I "$ROOT/scripts/txt_to_json.py" append-sentences "$MOD/primext/sound/sentences.json" "$SRC/sound/sentences.txt" "Opposing Force"
 fi
+# the snow of the weather effects, taken from the textures of the capture the flag maps
+if [ -f "$SRC/op4ctf.wad" ] && [ ! -e "$MOD/primext/gfx/weather/snow.tga" ]; then
+	mkdir -p "$MOD/primext/gfx/weather"
+	python3 -I -B - "$ROOT/scripts/asset_tools" "$SRC/op4ctf.wad" "$MOD/primext/gfx/weather/snow.tga" <<'PY' || echo "note: snow texture skipped"
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from extract_wad import read_wad
+for name, image in read_wad(Path(sys.argv[2])):
+    if name.lower() == "snow_01":
+        image.save(sys.argv[3])
+        break
+PY
+fi
 echo "Opposing Force: $copied files copied, $kept already there (from $SRC)"

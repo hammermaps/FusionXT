@@ -24,6 +24,10 @@ description: "Rain, snow, wet and snowy ground, clouds, lightning and dust."
 `r_weather_wet` and `r_weather_snow` set wetness and snow from 0 to 1 for testing (-1 takes the map).
 `r_weather_particles 0` draws rain and snow the old way.
 
+The snow on the ground takes its picture from `gfx/weather/snow.tga` (repeating, one texture covers
+256 units) and is plain white without the file. With an installed Opposing Force the staging script
+`stage_opfor.sh` takes `snow_01` of its textures. Put a picture of your own there to change it.
+
 ## Trying it
 
 `map weather_test` (and `weather_bsp` for BSP30): all kinds of weather, switched with buttons.

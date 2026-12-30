@@ -247,6 +247,7 @@ static uniformTable_t glsl_uniformTable[] =
 { "u_FitNormalMap",		UT_FITNORMALMAP,		UFL_TEXTURE_UNIT },
 { "u_WeatherMap",		UT_WEATHERMAP,		UFL_TEXTURE_UNIT },
 { "u_WeatherSky",		UT_WEATHERSKY,		UFL_TEXTURE_UNIT },
+{ "u_SnowMap",		UT_SNOWMAP,		UFL_TEXTURE_UNIT },
 { "u_ModelMatrix",		UT_MODELMATRIX,		0 },
 { "u_ReflectMatrix",	UT_REFLECTMATRIX,		0 },
 { "u_BonesArray",		UT_BONESARRAY,		0 },	

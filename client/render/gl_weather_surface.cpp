@@ -571,6 +571,20 @@ TextureHandle R_WeatherMap( void )
 	return g_map.Initialized() ? g_map : tr.whiteTexture;
 }
 
+TextureHandle R_SnowMap( void )
+{
+	static TextureHandle texture;
+
+	if( !texture.Initialized( ))
+	{
+		if( FILE_EXISTS( "gfx/weather/snow.tga" ))
+			texture = LOAD_TEXTURE( "gfx/weather/snow.tga", NULL, 0, 0 );
+		if( !texture.Initialized( ))
+			texture = tr.whiteTexture;
+	}
+	return texture;
+}
+
 bool R_WeatherMapReady( void )
 {
 	return g_weather.present && g_weather.has_center;

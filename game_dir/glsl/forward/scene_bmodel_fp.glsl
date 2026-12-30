@@ -84,6 +84,7 @@ varying vec3	var_Normal;
 #endif
 
 #if defined( APPLY_WEATHER )
+#define WEATHER_SNOW_TEXTURE
 #include "weather_surface.h"
 centroid varying vec3	var_WorldNormal;
 #endif

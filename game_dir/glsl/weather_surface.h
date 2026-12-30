@@ -13,6 +13,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 uniform sampler2D	u_WeatherMap;		// height where rain and snow land, see gl_weather_surface.cpp
 uniform vec4		u_WeatherParams;	// wetness, snow, 1 / size of the map, size of a cell
 
+#if defined( WEATHER_SNOW_TEXTURE )
+uniform sampler2D	u_SnowMap;		// repeats every 256 units
+#endif
+
 float WeatherHash( vec2 p )
 {
 	vec3 v = fract( vec3( p.xyx ) * 0.1031 );
@@ -85,7 +89,13 @@ vec2 ApplyWeather( vec3 position, vec3 worldNormal, vec3 viewOrigin, vec3 flatNo
 
 	float slope = smoothstep( 0.3, 0.8, worldNormal.z );
 	float cover = exposure * slope * smoothstep( 0.0, 0.25, u_WeatherParams.y * 1.35 - 0.1 - noise * 0.9 );
-	albedo = mix( albedo, vec3( 0.78, 0.82, 0.88 ) * ( 0.92 + 0.08 * noise ), cover );
+	vec3 snowColor = vec3( 0.78, 0.82, 0.88 );
+#if defined( WEATHER_SNOW_TEXTURE )
+	// without the file the white texture is bound, which is tiny
+	if( textureSize( u_SnowMap, 0 ).x > 32 )
+		snowColor = min( colormap2D( u_SnowMap, position.xy / 256.0 ).rgb * 1.35, vec3( 1.0 )); // pictures of snow are painted dim
+#endif
+	albedo = mix( albedo, snowColor * ( 0.92 + 0.08 * noise ), cover );
 	mat.smoothness = mix( mat.smoothness, 0.25, cover );
 	mat.metalness = mix( mat.metalness, 0.0, cover );
 	N = normalize( mix( N, flatNormal, cover * 0.7 ));
