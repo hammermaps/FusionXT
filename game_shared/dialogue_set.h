@@ -43,6 +43,8 @@ class CDialogueSet
 public:
 	void Clear();
 	bool Read( std::string_view text, std::string_view fileName, config::ErrorList &errors );
+	// another language: only names of speakers and texts of lines, of what Read() knows
+	bool ReadTexts( std::string_view text, std::string_view fileName, config::ErrorList &errors );
 	const dialogue_t *Find( std::string_view id ) const;
 	const dialogue_speaker_t *FindSpeaker( std::string_view id ) const;
 	std::vector<std::string> Sounds() const;

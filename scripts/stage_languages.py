@@ -77,6 +77,15 @@ def stage_dialogues(language):
 			json.dump(data, f, ensure_ascii=False, indent="\t")
 
 
+def stage_dialogue_texts():
+	"""the game shows them in ui_language, whatever the language of the speech is"""
+	for language in FOLDERS:
+		for name in lines.MAPS:
+			target = os.path.join(FOLDERS["english"], "maps", "%s_dialogues_%s.json" % (name, language))
+			os.makedirs(os.path.dirname(target), exist_ok=True)
+			shutil.copyfile(lines.dialogue_path(language, name), target)
+
+
 def stage_sentences():
 	path = os.path.join(FOLDERS["english"], "sound", "sentences.json")
 	if not os.path.isfile(path):
@@ -142,6 +151,7 @@ def main():
 	for language in lines.LANGUAGES:
 		stage_sounds(language)
 		stage_dialogues(language)
+	stage_dialogue_texts()
 	stage_sentences()
 	stage_texts()
 	mount_languages()

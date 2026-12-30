@@ -38,6 +38,20 @@ int main( int argc, char **argv )
 	assert( !set.Read( R"({ "dialogues": { "x": {} } })", "b", errors ));
 	assert( set.Find( "intro" ));
 
+	// another language: names and texts only, sounds and times stay
+	errors.Clear();
+	assert( set.ReadTexts( R"({
+		"speakers": { "base": { "name": "Basis" }, "new": { "name": "x" } },
+		"dialogues": { "intro": { "lines": [ { "speaker": "base", "text": "eins" }, { "speaker": "doc", "text": "zwei", "duration": 1 } ] },
+			"other": { "lines": [] } }
+	})", "c", errors ));
+	intro = set.Find( "intro" );
+	assert( errors.Messages().empty() && !set.FindSpeaker( "new" ) && !set.Find( "other" ));
+	assert( set.FindSpeaker( "base" )->name == "Basis" && set.FindSpeaker( "base" )->radio );
+	assert( intro->lines[0].text == "eins" && intro->lines[0].sound == "b.wav" && intro->lines[1].duration == 7.0f );
+	assert( set.ReadTexts( R"({ "dialogues": { "intro": { "lines": [ { "speaker": "base", "text": "one" } ] } } })", "d", errors ));
+	assert( errors.Messages().size() == 1 && set.Find( "intro" )->lines[0].text == "eins" );
+
 	for( int i = 1; i < argc; i++ )
 	{
 		std::ifstream file( argv[i], std::ios::binary );

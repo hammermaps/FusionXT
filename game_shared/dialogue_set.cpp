@@ -124,6 +124,35 @@ bool CDialogueSet::Read( std::string_view text, std::string_view fileName, confi
 	return true;
 }
 
+bool CDialogueSet::ReadTexts( std::string_view text, std::string_view fileName, config::ErrorList &errors )
+{
+	CDialogueSet other;
+	if( !other.Read( text, fileName, errors ))
+		return false;
+
+	for( const auto &speaker : other.m_speakers )
+	{
+		const auto it = m_speakers.find( speaker.first );
+		if( it != m_speakers.end( ))
+			it->second.name = speaker.second.name;
+	}
+	for( const auto &dialogue : other.m_dialogues )
+	{
+		const auto it = m_dialogues.find( dialogue.first );
+		if( it == m_dialogues.end( ))
+			continue;
+		std::vector<dialogue_line_t> &lines = it->second.lines;
+		if( lines.size() != dialogue.second.lines.size( ))
+		{
+			errors.Add( fileName, 0, "dialogue \"" + dialogue.first + "\": other number of lines" );
+			continue;
+		}
+		for( size_t i = 0; i < lines.size(); i++ )
+			lines[i].text = dialogue.second.lines[i].text;
+	}
+	return true;
+}
+
 const dialogue_t *CDialogueSet::Find( std::string_view id ) const
 {
 	const auto it = m_dialogues.find( id );

@@ -11,19 +11,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 static CDialogueSet g_dialogues;
 
-static void ReadDialogues( const std::string &path, config::ErrorList &errors )
+static bool ReadFile( const std::string &path, std::vector<uint8_t> &data )
+{
+	return fs::FileExists( path.c_str( )) && fs::LoadFileToBuffer( path.c_str(), data );
+}
+
+static std::string_view Text( const std::vector<uint8_t> &data )
+{
+	return std::string_view( reinterpret_cast<const char *>( data.data( )), data.size( ));
+}
+
+// "<name>.json" and the texts of "<name>_<ui_language>.json", the first may be of the language of the speech
+static void ReadDialogues( const std::string &name, config::ErrorList &errors )
 {
 	std::vector<uint8_t> data;
-	if( fs::FileExists( path.c_str( )) && fs::LoadFileToBuffer( path.c_str(), data ))
-		g_dialogues.Read( std::string_view( reinterpret_cast<const char *>( data.data( )), data.size( )), path, errors );
+	if( ReadFile( name + ".json", data ))
+		g_dialogues.Read( Text( data ), name + ".json", errors );
+
+	const char *language = CVAR_GET_STRING( "ui_language" );
+	const std::string texts = name + "_" + ( *language ? language : "english" ) + ".json";
+	if( ReadFile( texts, data ))
+		g_dialogues.ReadTexts( Text( data ), texts, errors );
 }
 
 void Dialogues_Load( void )
 {
 	config::ErrorList errors;
 	g_dialogues.Clear();
-	ReadDialogues( "dialogues.json", errors );
-	ReadDialogues( std::string( "maps/" ) + STRING( gpGlobals->mapname ) + "_dialogues.json", errors );
+	ReadDialogues( "dialogues", errors );
+	ReadDialogues( std::string( "maps/" ) + STRING( gpGlobals->mapname ) + "_dialogues", errors );
 	for( const std::string &message : errors.Messages( ))
 		ALERT( at_error, "%s\n", message.c_str( ));
 

@@ -316,8 +316,12 @@ const settings = {
 		head("Menü"),
 		row("Menü aus HTML", action("Zum alten Menü wechseln", () => dialog(
 			"Zum alten Menü wechseln?\nZurück mit \"ui_html 1\" in der Konsole.", [["Ja", () => set("ui_html", 0)], ["Nein", null]]))),
-		row("Sprache", drop([["auto", "Automatisch"], ["german", "Deutsch"], ["english", "English"]], value("ui_html_language"),
-			chosen => set("ui_html_language", chosen))),
+		head("Sprache"),
+		row("Textsprache", drop([["german", "Deutsch"], ["english", "English"]], value("ui_language"),
+			chosen => { set("ui_language", chosen); set("ui_html_language", "auto"); })),
+		row("Sprachausgabe", drop([["", "Wie der Text"], ["german", "Deutsch"], ["english", "English"]], value("ui_voice_language"),
+			chosen => set("ui_voice_language", chosen))),
+		empty("Die Sprache im Spiel wechselt nach einem Neustart."),
 	]],
 };
 
@@ -370,7 +374,7 @@ const wanted = {
 	sound: "volume MP3Volume suitvolume cl_subtitles r_blast_ringing room_off dsp_coeff_table snd_mute_losefocus vibration_enable vibration_length",
 	mouse: "sensitivity m_pitch m_rawinput look_filter crosshair sv_aim lookspring lookstrafe joy_enable osk_enable joy_side joy_forward joy_pitch joy_yaw "
 		+ "joy_gyro_enable joy_gyro_pitch joy_gyro_yaw joy_gyro_roll joy_gyro_pitch_deadzone joy_gyro_yaw_deadzone joy_gyro_roll_deadzone",
-	game: "cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language",
+	game: "cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language ui_language ui_voice_language",
 	player: "name model topcolor bottomcolor cl_himodels voice_modenable voice_transmit_scale voice_scale cl_logofile cl_logocolor",
 	host: "hostname maxplayers sv_password",
 	join: "password",
