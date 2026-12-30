@@ -17,6 +17,7 @@
 #include "entity_sounds.h"
 #include "entity_templates.h"
 #include "visuals.h"
+#include "func_break.h"
 
 // silent unless sound/soundscripts.json gives them files
 static const sound_script_default_t SOUND_HOOK_OSPREY_PAIN = { "Osprey.Pain", CHAN_VOICE, {} };
@@ -639,40 +640,8 @@ void COsprey :: DyingThink( void )
 
 
 		vecSpot = GetAbsOrigin() + (pev->mins + pev->maxs) * 0.5;
-		MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecSpot );
-			WRITE_BYTE( TE_BREAKMODEL);
-
-			// position
-			WRITE_COORD( vecSpot.x );
-			WRITE_COORD( vecSpot.y );
-			WRITE_COORD( vecSpot.z );
-
-			// size
-			WRITE_COORD( 800 );
-			WRITE_COORD( 800 );
-			WRITE_COORD( 132 );
-
-			// velocity
-			WRITE_COORD( vecVel.x ); 
-			WRITE_COORD( vecVel.y );
-			WRITE_COORD( vecVel.z );
-
-			// randomization
-			WRITE_BYTE( 50 ); 
-
-			// Model
-			WRITE_SHORT( m_iTailGibs );	//model id#
-
-			// # of shards
-			WRITE_BYTE( 8 );	// let client decide
-
-			// duration
-			WRITE_BYTE( 200 );// 10.0 seconds
-
-			// flags
-
-			WRITE_BYTE( BREAK_METAL );
-		MESSAGE_END();
+		CBreakable::ThrowGibs( vecSpot, Vector( 800, 800, 132 ),
+			Vector( vecVel.x, vecVel.y, vecVel.z ), m_iTailGibs, 8, BREAK_METAL, 1.0f );
 
 
 
@@ -723,40 +692,8 @@ void COsprey :: DyingThink( void )
 
 		// gibs
 		vecSpot = vecOrigin + (pev->mins + pev->maxs) * 0.5;
-		MESSAGE_BEGIN( MSG_PAS, SVC_TEMPENTITY, vecSpot );
-			WRITE_BYTE( TE_BREAKMODEL);
-
-			// position
-			WRITE_COORD( vecSpot.x );
-			WRITE_COORD( vecSpot.y );
-			WRITE_COORD( vecSpot.z + 64);
-
-			// size
-			WRITE_COORD( 800 );
-			WRITE_COORD( 800 );
-			WRITE_COORD( 128 );
-
-			// velocity
-			WRITE_COORD( m_velocity.x ); 
-			WRITE_COORD( m_velocity.y );
-			WRITE_COORD( fabs( m_velocity.z ) * 0.25 );
-
-			// randomization
-			WRITE_BYTE( 40 ); 
-
-			// Model
-			WRITE_SHORT( m_iBodyGibs );	//model id#
-
-			// # of shards
-			WRITE_BYTE( 128 );
-
-			// duration
-			WRITE_BYTE( 200 );// 10.0 seconds
-
-			// flags
-
-			WRITE_BYTE( BREAK_METAL );
-		MESSAGE_END();
+		CBreakable::ThrowGibs( vecSpot + Vector( 0, 0, 64 ), Vector( 800, 800, 128 ),
+			Vector( m_velocity.x, m_velocity.y, fabs( m_velocity.z ) * 0.25 ), m_iBodyGibs, 128, BREAK_METAL, 1.0f );
 
 		UTIL_Remove( this );
 	}

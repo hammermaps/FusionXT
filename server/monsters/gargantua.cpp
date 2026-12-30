@@ -26,6 +26,7 @@
 #include "entity_templates.h"
 #include "user_messages.h"
 #include "safe_string.h"
+#include "func_break.h"
 
 class CSmoker;
 
@@ -944,40 +945,8 @@ void CGargantua::RunTask( Task_t *pTask )
 
 			Vector vecOrigin = GetAbsOrigin();
 
-			MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecOrigin );
-				WRITE_BYTE( TE_BREAKMODEL);
-
-				// position
-				WRITE_COORD( vecOrigin.x );
-				WRITE_COORD( vecOrigin.y );
-				WRITE_COORD( vecOrigin.z );
-
-				// size
-				WRITE_COORD( 200 );
-				WRITE_COORD( 200 );
-				WRITE_COORD( 128 );
-
-				// velocity
-				WRITE_COORD( 0 ); 
-				WRITE_COORD( 0 );
-				WRITE_COORD( 0 );
-
-				// randomization
-				WRITE_BYTE( 200 ); 
-
-				// Model
-				WRITE_SHORT( gGargGibModel );	//model id#
-
-				// # of shards
-				WRITE_BYTE( 50 );
-
-				// duration
-				WRITE_BYTE( 20 );// 3.0 seconds
-
-				// flags
-
-				WRITE_BYTE( BREAK_FLESH );
-			MESSAGE_END();
+			CBreakable::ThrowGibs( vecOrigin, Vector( 200, 200, 128 ),
+				g_vecZero, gGargGibModel, 50, BREAK_FLESH, 1.0f );
 
 			return;
 		}

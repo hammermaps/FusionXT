@@ -17,6 +17,7 @@
 #include "entity_sounds.h"
 #include "visuals.h"
 #include "entity_templates.h"
+#include "func_break.h"
 
 // silent unless sound/soundscripts.json gives them files
 static const sound_script_default_t SOUND_HOOK_APACHE_PAIN = { "Apache.Pain", CHAN_VOICE, {} };
@@ -204,40 +205,8 @@ void CApache :: DyingThink( void )
 		SendVisualSmoke( Vector( vecOrigin.x + RANDOM_FLOAT( -150, 150 ), vecOrigin.y + RANDOM_FLOAT( -150, 150 ), vecOrigin.z + RANDOM_FLOAT( -150, -50 ) ), GetVisual( VISUAL_FALLING_SMOKE ));
 
 		Vector vecSpot = vecOrigin + (pev->mins + pev->maxs) * 0.5;
-		MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecSpot );
-			WRITE_BYTE( TE_BREAKMODEL);
-
-			// position
-			WRITE_COORD( vecSpot.x );
-			WRITE_COORD( vecSpot.y );
-			WRITE_COORD( vecSpot.z );
-
-			// size
-			WRITE_COORD( 400 );
-			WRITE_COORD( 400 );
-			WRITE_COORD( 132 );
-
-			// velocity
-			WRITE_COORD( vecVelocity.x ); 
-			WRITE_COORD( vecVelocity.y );
-			WRITE_COORD( vecVelocity.z );
-
-			// randomization
-			WRITE_BYTE( 50 ); 
-
-			// Model
-			WRITE_SHORT( m_iBodyGibs );	//model id#
-
-			// # of shards
-			WRITE_BYTE( 4 );	// let client decide
-
-			// duration
-			WRITE_BYTE( 30 );// 3.0 seconds
-
-			// flags
-
-			WRITE_BYTE( BREAK_METAL );
-		MESSAGE_END();
+		CBreakable::ThrowGibs( vecSpot, Vector( 400, 400, 132 ),
+			Vector( vecVelocity.x, vecVelocity.y, vecVelocity.z ), m_iBodyGibs, 4, BREAK_METAL, 1.0f );
 
 		// don't stop it we touch a entity
 		pev->flags &= ~FL_ONGROUND;
@@ -287,40 +256,8 @@ void CApache :: DyingThink( void )
 
 		// gibs
 		vecSpot = vecOrigin + (pev->mins + pev->maxs) * 0.5;
-		MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecSpot );
-			WRITE_BYTE( TE_BREAKMODEL);
-
-			// position
-			WRITE_COORD( vecSpot.x );
-			WRITE_COORD( vecSpot.y );
-			WRITE_COORD( vecSpot.z + 64);
-
-			// size
-			WRITE_COORD( 400 );
-			WRITE_COORD( 400 );
-			WRITE_COORD( 128 );
-
-			// velocity
-			WRITE_COORD( 0 ); 
-			WRITE_COORD( 0 );
-			WRITE_COORD( 200 );
-
-			// randomization
-			WRITE_BYTE( 30 ); 
-
-			// Model
-			WRITE_SHORT( m_iBodyGibs );	//model id#
-
-			// # of shards
-			WRITE_BYTE( 200 );
-
-			// duration
-			WRITE_BYTE( 200 );// 10.0 seconds
-
-			// flags
-
-			WRITE_BYTE( BREAK_METAL );
-		MESSAGE_END();
+		CBreakable::ThrowGibs( vecSpot + Vector( 0, 0, 64 ), Vector( 400, 400, 128 ),
+			Vector( 0, 0, 200 ), m_iBodyGibs, 200, BREAK_METAL, 1.0f );
 
 		SetThink( &CBaseEntity::SUB_Remove );
 		pev->nextthink = gpGlobals->time + 0.1;

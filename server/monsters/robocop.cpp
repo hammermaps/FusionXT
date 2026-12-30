@@ -32,6 +32,7 @@
 #include "visuals.h"
 #include "skill_values.h"
 #include "entity_templates.h"
+#include "func_break.h"
 
 // silent unless sound/soundscripts.json gives them files
 static const sound_script_default_t SOUND_HOOK_ROBOCOP_PAIN = { "RoboCop.Pain", CHAN_VOICE, {} };
@@ -640,23 +641,8 @@ void CRoboCop::Wreck( void )
 	const Vector origin = GetAbsOrigin();
 	StopSoundScript( "RoboCop.Die" );
 
-	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, origin );
-		WRITE_BYTE( TE_BREAKMODEL );
-		WRITE_COORD( origin.x );
-		WRITE_COORD( origin.y );
-		WRITE_COORD( origin.z );
-		WRITE_COORD( 200 ); // size
-		WRITE_COORD( 200 );
-		WRITE_COORD( 128 );
-		WRITE_COORD( 0 ); // velocity
-		WRITE_COORD( 0 );
-		WRITE_COORD( 0 );
-		WRITE_BYTE( 200 ); // randomness
-		WRITE_SHORT( m_iGibModel );
-		WRITE_BYTE( 20 ); // pieces
-		WRITE_BYTE( 20 ); // duration
-		WRITE_BYTE( BREAK_METAL );
-	MESSAGE_END();
+	CBreakable::ThrowGibs( origin, Vector( 200, 200, 128 ),
+		g_vecZero, m_iGibModel, 20, BREAK_METAL, 1.0f );
 
 	SpawnExplosion( origin, 70, 0, 150 );
 
