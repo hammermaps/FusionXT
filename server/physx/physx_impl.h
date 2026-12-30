@@ -119,6 +119,8 @@ private:
 	bool TracingStateChanges(physx::PxActor *actor) const;
 	void HandleEvents();
 	void ApplyWaterForces();
+	void ApplyWorldWaterForces();
+	void AddBuoyancy( physx::PxRigidDynamic *pBody, const physx::PxVec3 &sizes );
 	void ApplyProjectileForces();
 	std::vector<physx::PxActor*> m_actorList;	// scratch space of ApplyProjectileForces
 	void StepVehicles( float dt );

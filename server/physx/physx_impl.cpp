@@ -1133,22 +1133,61 @@ void CPhysicPhysX::ApplyWaterForces()
 			PxBounds3 waterBounds = triggerActor->getWorldBounds();
 			PxBounds3 intersectionBounds = GetIntersectionBounds(objectBounds, waterBounds);
 			if (!intersectionBounds.isEmpty())
-			{
-				PxVec3 intersectionSizes = intersectionBounds.getDimensions();
-				float displacedVolume = intersectionSizes.x * intersectionSizes.y * intersectionSizes.z;
-				PxVec3 byoyancyForce = displacedVolume * k_WaterDensity * -PxVec3(0.f, 0.f, -g_psv_gravity->value);
-				dynamicActor->addForce(byoyancyForce);
-
-				// in practice this velocity should be relative to water shape, since water can be moved
-				PxVec3 velocityDir = dynamicActor->getLinearVelocity();// -triggerActor->getLinearVelocity();
-				float velocityMag = velocityDir.normalizeSafe();
-				PxVec3 linearDragForce = k_WaterLinearDragFactor * k_WaterDensity * velocityMag * velocityMag * -velocityDir;
-				dynamicActor->addForce(linearDragForce);
-
-				PxVec3 angularDragForce = k_WaterAngularDragFactor * displacedVolume * -dynamicActor->getAngularVelocity();
-				dynamicActor->addTorque(angularDragForce);
-			}
+				AddBuoyancy( dynamicActor, intersectionBounds.getDimensions( ));
 		}
+	}
+
+	ApplyWorldWaterForces();
+}
+
+// sizes: of the part of the body's bounds which is under water
+void CPhysicPhysX::AddBuoyancy( PxRigidDynamic *pBody, const PxVec3 &sizes )
+{
+	const float displacedVolume = sizes.x * sizes.y * sizes.z;
+	pBody->addForce( displacedVolume * k_WaterDensity * -PxVec3( 0.f, 0.f, -g_psv_gravity->value ));
+
+	// in practice this velocity should be relative to water shape, since water can be moved
+	PxVec3 velocityDir = pBody->getLinearVelocity();
+	const float velocityMag = velocityDir.normalizeSafe();
+	pBody->addForce( k_WaterLinearDragFactor * k_WaterDensity * velocityMag * velocityMag * -velocityDir );
+	pBody->addTorque( k_WaterAngularDragFactor * displacedVolume * -pBody->getAngularVelocity( ));
+}
+
+// water which is a part of the map has no trigger: ask for the contents below the body
+void CPhysicPhysX::ApplyWorldWaterForces()
+{
+	const PxU32 count = m_pScene->getNbActors( PxActorTypeFlag::eRIGID_DYNAMIC );
+	if( !count )
+		return;
+
+	m_actorList.resize( count );
+	m_pScene->getActors( PxActorTypeFlag::eRIGID_DYNAMIC, m_actorList.data(), count );
+	const auto &waterContactPairs = m_eventHandler->getWaterContactPairs();
+
+	for( PxActor *pActor : m_actorList )
+	{
+		PxRigidDynamic *pBody = pActor->is<PxRigidDynamic>();
+		PxShape *pShape = nullptr;
+		if( !pBody || !pBody->userData || pBody->getShapes( &pShape, 1 ) < 1 )
+			continue;
+		// a force would wake a body which has come to rest
+		if( FBitSet( pBody->getRigidBodyFlags(), PxRigidBodyFlag::eKINEMATIC ) || pBody->isSleeping( ))
+			continue;
+		if( CollisionFilterData( pShape->getSimulationFilterData( )).HasProjectileFlag( ))
+			continue;	// see ApplyProjectileForces
+		if( std::any_of( waterContactPairs.begin(), waterContactPairs.end(), [pActor]( const auto &pair ) { return pair.objectActor == pActor; } ))
+			continue;	// a func_water has it already
+
+		const PxBounds3 bounds = pBody->getWorldBounds();
+		const PxVec3 center = bounds.getCenter();
+		const Vector position( center.x, center.y, center.z );
+		const float bottom = bounds.minimum.z + 1.0f;
+		if( UTIL_PointContents( Vector( center.x, center.y, bottom )) != CONTENTS_WATER )
+			continue;
+
+		PxVec3 sizes = bounds.getDimensions();
+		sizes.z = UTIL_WaterLevel( position, bottom, bounds.maximum.z ) - bounds.minimum.z;
+		AddBuoyancy( pBody, sizes );
 	}
 }
 

@@ -34,3 +34,7 @@ If you need to use a model with rigid-body physics, use the [`env_physbox`](/doc
 ## Notes
 - To create **func_physbox**, place an **origin** brush at its center: create a box, place an **origin** brush in the center, select both the box and **origin**, then create the **func_physbox** brush entity.
 - Brush entities cannot move between levels, while the `env_physbox` entity can do so by default.
+
+## Water
+
+A body in water is pushed up and slowed down, in a `func_water` as well as in water which is a part of the map, so a crate floats.
