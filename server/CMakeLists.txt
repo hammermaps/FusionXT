@@ -126,6 +126,9 @@ if(ENABLE_PHYSX)
 	include(FindPhysX)
 	list(APPEND SVDLL_SOURCES
 		"physx/physx_impl.cpp"
+		"physx/physx_bodies.cpp"
+		"physx/physx_meshes.cpp"
+		"physx/physx_world.cpp"
 		"physx/physx_vehicle.cpp"
 		"physx/physx_rope.cpp"
 		"physx/event_handler.cpp"
