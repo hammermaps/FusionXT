@@ -120,9 +120,7 @@ static void PoseHitboxes_SetupBones( struct model_s *model, float frame, int seq
 
 	if( edict->v.iuser1 & CF_STRAFE )
 	{
-		static CStudioBoneSetup setup;
-		float params[MAXSTUDIOPOSEPARAM] = {};
-		setup.SetStudioPointers( header, params );
+		CStudioBoneSetup &setup = Animation_SetupFor( model );
 		if( !Borrow_Strafe( setup, header, sequence, frame / 256.0f, Borrow_StrafeAngle( edict->v.iuser1 ), pos, q ))
 			return;
 	}

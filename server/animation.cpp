@@ -100,6 +100,14 @@ public:
 
 static CBaseBoneSetup g_boneSetup;
 
+CStudioBoneSetup &Animation_SetupFor( struct model_s *model )
+{
+	float params[MAXSTUDIOPOSEPARAM] = {};
+	g_boneSetup.SetStudioPointers( (studiohdr_t *)IEngineStudio.Mod_Extradata( model ), params );
+	g_boneSetup.SetBaseModel( model );
+	return g_boneSetup;
+}
+
 //================================================================================================
 //			HUD_GetStudioModelInterface
 //	Export this function for the engine to use the studio renderer class to render objects.
