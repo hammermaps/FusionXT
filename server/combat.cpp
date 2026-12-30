@@ -1583,6 +1583,10 @@ BOOL CBaseEntity :: FVisible ( CBaseEntity *pEntity )
 	vecLookerOrigin = EyePosition(); // look through the caller's 'eyes'
 	vecTargetOrigin = pEntity->EyePosition();
 
+	// monsters don't see through trees; the trace passes their trunks
+	if( FBitSet( pev->flags, FL_MONSTER ) && FoliageTrunks_Blocks( vecLookerOrigin, vecTargetOrigin ))
+		return FALSE;
+
 	UTIL_TraceLine(vecLookerOrigin, vecTargetOrigin, ignore_monsters, ignore_glass, ENT(pev)/*pentIgnore*/, &tr);
 
 	if( FClassnameIs( pEntity, "monster_target" ) && tr.fInOpen )

@@ -72,10 +72,28 @@ uint64_t CellKey( int x, int y )
 	return ( uint64_t( uint32_t( x )) << 32 ) | uint32_t( y );
 }
 
+// someone who stands there already would be stuck in the trunk
+bool IsTaken( const trunk_t &trunk )
+{
+	for( int i = 1; i < gpGlobals->maxEntities; i++ )
+	{
+		edict_t *edict = INDEXENT( i );
+		if( !edict || edict->free || !( edict->v.flags & ( FL_CLIENT|FL_MONSTER )) || edict->v.health <= 0
+			|| edict->v.solid == SOLID_NOT || edict->v.movetype == MOVETYPE_NOCLIP )
+			continue;
+		const Vector mins = edict->v.origin + edict->v.mins, maxs = edict->v.origin + edict->v.maxs;
+		if( mins.x < trunk.origin.x + trunk.radius && maxs.x > trunk.origin.x - trunk.radius
+			&& mins.y < trunk.origin.y + trunk.radius && maxs.y > trunk.origin.y - trunk.radius
+			&& mins.z < trunk.origin.z + trunk.height && maxs.z > trunk.origin.z )
+			return true;
+	}
+	return false;
+}
+
 void MakeSolid( int num )
 {
 	trunk_t &trunk = g_trunks[num];
-	if( (CBaseEntity *)trunk.entity )
+	if( (CBaseEntity *)trunk.entity || IsTaken( trunk ))
 		return;
 	CBaseEntity *entity = CBaseEntity::Create( (char *)"foliage_trunk", trunk.origin, g_vecZero );
 	if( !entity )
@@ -157,6 +175,49 @@ const char *Value( const pxwm::Entity &entity, const char *key )
 	return "";
 }
 
+// calls found( num ) for the trunks between two points, widening the radius by the factor
+template<class Found>
+void TrunksOnLine( const Vector &start, const Vector &end, float wide, Found found )
+{
+	const float dx = end.x - start.x, dy = end.y - start.y;
+	const float length = dx * dx + dy * dy;
+	const int x0 = (int)floor(( Q_min( start.x, end.x ) - 32.0f ) / TRUNK_CELL ), x1 = (int)floor(( Q_max( start.x, end.x ) + 32.0f ) / TRUNK_CELL );
+	const int y0 = (int)floor(( Q_min( start.y, end.y ) - 32.0f ) / TRUNK_CELL ), y1 = (int)floor(( Q_max( start.y, end.y ) + 32.0f ) / TRUNK_CELL );
+	for( int x = x0; x <= x1; x++ )
+	{
+		for( int y = y0; y <= y1; y++ )
+		{
+			const auto cell = g_cells.find( CellKey( x, y ));
+			if( cell == g_cells.end( ))
+				continue;
+			for( int num : cell->second )
+			{
+				const trunk_t &trunk = g_trunks[num];
+				float t = length > 0.0f ? (( trunk.origin.x - start.x ) * dx + ( trunk.origin.y - start.y ) * dy ) / length : 0.0f;
+				t = bound( 0.0f, t, 1.0f );
+				const float px = start.x + dx * t - trunk.origin.x, py = start.y + dy * t - trunk.origin.y;
+				const float z = start.z + ( end.z - start.z ) * t - trunk.origin.z;
+				if( px * px + py * py <= trunk.radius * trunk.radius * wide && z >= -32.0f && z <= trunk.height + 32.0f )
+					found( num );
+			}
+		}
+	}
+}
+
+}
+
+bool FoliageTrunks_Blocks( const Vector &start, const Vector &end )
+{
+	bool blocked = false;
+	if( !g_trunks.empty( ))
+		TrunksOnLine( start, end, 1.0f, [&]( int num )
+		{
+			// whoever stands inside of one looks out of it
+			const trunk_t &trunk = g_trunks[num];
+			if(( start - trunk.origin ).Length2D() > trunk.radius && ( end - trunk.origin ).Length2D() > trunk.radius )
+				blocked = true;
+		} );
+	return blocked;
 }
 
 void FoliageTrunks_Load( const char *map )
@@ -305,32 +366,12 @@ void FoliageTrunks_Along( const Vector &start, const Vector &end )
 	if( g_trunks.empty( ))
 		return;
 
-	const float dx = end.x - start.x, dy = end.y - start.y;
-	const float length = dx * dx + dy * dy;
-	const int x0 = (int)floor(( Q_min( start.x, end.x ) - 32.0f ) / TRUNK_CELL ), x1 = (int)floor(( Q_max( start.x, end.x ) + 32.0f ) / TRUNK_CELL );
-	const int y0 = (int)floor(( Q_min( start.y, end.y ) - 32.0f ) / TRUNK_CELL ), y1 = (int)floor(( Q_max( start.y, end.y ) + 32.0f ) / TRUNK_CELL );
-	for( int x = x0; x <= x1; x++ )
+	// with the corners of the box
+	TrunksOnLine( start, end, 2.0f, []( int num )
 	{
-		for( int y = y0; y <= y1; y++ )
-		{
-			const auto cell = g_cells.find( CellKey( x, y ));
-			if( cell == g_cells.end( ))
-				continue;
-			for( int num : cell->second )
-			{
-				const trunk_t &trunk = g_trunks[num];
-				float t = length > 0.0f ? (( trunk.origin.x - start.x ) * dx + ( trunk.origin.y - start.y ) * dy ) / length : 0.0f;
-				t = bound( 0.0f, t, 1.0f );
-				const float px = start.x + dx * t - trunk.origin.x, py = start.y + dy * t - trunk.origin.y;
-				const float z = start.z + ( end.z - start.z ) * t - trunk.origin.z;
-				// the box, with the corners
-				if( px * px + py * py > trunk.radius * trunk.radius * 2.0f || z < -32.0f || z > trunk.height + 32.0f )
-					continue;
-				g_trunks[num].wanted = g_pass;
-				MakeSolid( num );
-			}
-		}
-	}
+		g_trunks[num].wanted = g_pass;
+		MakeSolid( num );
+	} );
 }
 
 void FoliageTrunks_Frame( void )
