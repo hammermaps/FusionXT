@@ -777,12 +777,6 @@ bool CStudioBoneSetup :: SolveIK( int iThigh, int iKnee, int iFoot, Vector &targ
 	}
 	else
 	{
-#if 0
-		debugLine( worldThigh, worldThigh + ikKnee, 255, 0, 0, true, 0 );
-		debugLine( worldThigh + ikKnee, worldThigh + ikFoot, 255, 0, 0, true, 0 );
-		debugLine( worldThigh + ikFoot, worldThigh, 255, 0, 0, true, 0 );
-		debugLine( worldThigh + ikKnee, worldThigh + ikTargetKnee, 255, 0, 0, true, 0 );
-#endif
 		return false;
 	}
 }

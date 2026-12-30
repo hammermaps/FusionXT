@@ -738,10 +738,6 @@ void DLLEXPORT HUD_TempEntUpdate (
 				}
 			}
 // Experiment
-#if 0
-			if ( pTemp->flags & FTENT_SCALE )
-				pTemp->entity.curstate.framerate += 20.0 * (frametime / pTemp->entity.curstate.framerate);
-#endif
 
 			if ( pTemp->flags & FTENT_ROTATE )
 			{

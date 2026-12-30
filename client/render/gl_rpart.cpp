@@ -268,36 +268,6 @@ bool CQuakePart :: Evaluate( float gravity )
 	ClearBounds( absmin, absmax );
 	for( int i = 0; i < 4; i++ )
 		AddPointToBounds( verts[i], absmin, absmax );
-#if 0
-	GL_Blend( GL_TRUE );
-
-	if( FBitSet( m_iFlags, FPART_ADDITIVE ))
-		pglBlendFunc( GL_SRC_ALPHA, GL_ONE );
-	else pglBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-
-	// draw the particle
-	GL_Bind( GL_TEXTURE0, m_hTexture );
-
-	pglTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
-
-	if( FBitSet( m_iFlags, FPART_ADDITIVE ))
-		pglColor4f( 1.0f, 1.0f, 1.0f, curAlpha );
-	else pglColor4f( curColor.x, curColor.y, curColor.z, curAlpha );
-
-	pglBegin( GL_QUADS );
-		pglTexCoord2f( 0.0f, 1.0f );
-		pglVertex3fv( verts[0] );
-
-		pglTexCoord2f( 0.0f, 0.0f );
-		pglVertex3fv( verts[1] );
-
-		pglTexCoord2f( 1.0f, 0.0f );
-		pglVertex3fv( verts[2] );
-
-		pglTexCoord2f( 1.0f, 1.0f );
-		pglVertex3fv( verts[3] );
-	pglEnd();
-#else
 	CTransEntry entry;
 	Vector4D partColor;
 	int rendermode;
@@ -316,7 +286,6 @@ bool CQuakePart :: Evaluate( float gravity )
 	entry.SetRenderPrimitive( verts, partColor, m_hTexture, rendermode);
 	entry.ComputeViewDistance( absmin, absmax );
 	RI->frame.trans_list.AddToTail( entry );
-#endif
 	return true;
 }
 

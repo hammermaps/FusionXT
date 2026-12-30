@@ -311,14 +311,6 @@ int CHud :: MsgFunc_WeaponAnim( const char *pszName, int iSize, void *pbuf )
 	if( framerate > 0.0f )
 		view->curstate.framerate = framerate;
 	else view->curstate.framerate = 1.0f;
-#if 0
-	// just for test Glow Shell effect
-	view->curstate.renderfx = kRenderFxGlowShell;
-	view->curstate.rendercolor.r = 255;
-	view->curstate.rendercolor.g = 255;
-	view->curstate.rendercolor.b = 255;
-	view->curstate.renderamt = 100;
-#endif	
 	return 1;
 }
 

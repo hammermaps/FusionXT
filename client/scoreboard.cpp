@@ -253,11 +253,6 @@ int CHudScoreboard :: Draw( float fTime )
 		xpos = ((PING_RANGE_MAX - PING_RANGE_MIN) / 2) + PING_RANGE_MIN + xpos_rel + 25;
 		UnpackRGB( r, g, b, RGB_YELLOWISH );
 		gHUD.DrawHudStringReverse( xpos, ypos, xpos - 50, buf, r, g, b );
-#if 0
-		// Packetloss removed on Kelly 'shipping nazi' Bailey's orders
-		Q_snprintf( buf, sizeof( buf ), " %d", team_info->packetloss );
-		gHUD.DrawHudString( xpos, ypos, xpos+50, buf, r, g, b );
-#endif
 		team_info->already_drawn = TRUE;  // set the already_drawn to be TRUE, so this team won't get drawn again
 		list_slot++;
 
@@ -354,19 +349,6 @@ int CHudScoreboard :: DrawPlayers( int xpos_rel, float list_slot, int nameoffset
 		Q_snprintf( buf, sizeof( buf ), "%d", g_PlayerInfoList[best_player].ping );
 		xpos = ((PING_RANGE_MAX - PING_RANGE_MIN) / 2) + PING_RANGE_MIN + xpos_rel + 25;
 		gHUD.DrawHudStringReverse( xpos, ypos, xpos - 50, buf, r, g, b );
-#if 0		
-		// Packetloss removed on Kelly 'shipping nazi' Bailey's orders
-		if( g_PlayerInfoList[best_player].packetloss >= 63 )
-		{
-			UnpackRGB( r, g, b, RGB_REDISH );
-			Q_snprintf( buf, sizeof( buf ), " !!!!" );
-		}
-		else
-		{
-			Q_snprintf( buf, sizeof( buf ), " %d", g_PlayerInfoList[best_player].packetloss );
-		}
-		gHUD.DrawHudString( xpos, ypos, xpos+50, buf, r, g, b );
-#endif
 		pl_info->name = NULL;  // set the name to be NULL, so this client won't get drawn again
 		list_slot++;
 	}

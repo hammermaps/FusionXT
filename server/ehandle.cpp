@@ -52,11 +52,6 @@ edict_t *EHANDLE::Get(void)
 {
 	if (m_pent)
 	{
-#if 0
-		// keep client entity always in actual state
-		if (ENTINDEX(m_pent) == 1)
-			m_serialnumber = m_pent->serialnumber;
-#endif
 		if (m_pent->serialnumber == m_serialnumber)
 			return m_pent;
 	}

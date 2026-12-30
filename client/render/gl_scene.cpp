@@ -728,10 +728,6 @@ qboolean R_AddEntity( struct cl_entity_s *clent, int entityType )
 		return true;	// gl_blast.cpp draws the explosion
 	if( Blast_HidesSmoke( clent ))
 		return true;
-#if 0
-	if( clent->model->type == mod_brush && CVAR_TO_BOOL( r_test ))
-		return true;
-#endif
 	if( clent->model->type == mod_brush || clent->model->type == mod_pxwm )
 		clent->hCachedMatrix = GL_CacheState( clent->origin, clent->angles );
 	clent->curstate.entityType = entityType;

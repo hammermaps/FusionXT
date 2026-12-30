@@ -1236,28 +1236,6 @@ void CParticleSystem :: DrawParticle( CParticle *part, const vec3_t &right, cons
 		{
 			partColor = Vector4D( pDraw->m_fRed, pDraw->m_fGreen, pDraw->m_fBlue, pDraw->m_fAlpha );
 		}
-#if 0
-		if( !gEngfuncs.pTriAPI->SpriteTexture( pModel, (int)pDraw->frame ))
-			continue;
-
-		gEngfuncs.pTriAPI->RenderMode( pDraw->pType->m_iRenderMode );
-		pglColor4f( partColor.x, partColor.y, partColor.z, partColor.w );
-		pglTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
-
-		pglBegin( GL_QUADS );
-			pglTexCoord2f( 0.0f, 1.0f );
-			pglVertex3fv( point[0] );
-
-			pglTexCoord2f( 0.0f, 0.0f );
-			pglVertex3fv( point[1] );
-
-			pglTexCoord2f( 1.0f, 0.0f );
-			pglVertex3fv( point[2] );
-
-			pglTexCoord2f( 1.0f, 1.0f );
-			pglVertex3fv( point[3] );
-		pglEnd();
-#else
 		const CParticleType *type = pDraw->pType;
 		TextureHandle hTexture = pModel ? R_GetSpriteTexture( pModel, pDraw->frame ) : tr.whiteTexture;
 		if (hTexture == TextureHandle::Null()) {
@@ -1280,6 +1258,5 @@ void CParticleSystem :: DrawParticle( CParticle *part, const vec3_t &right, cons
 		else entry.SetRenderPrimitive( point, partColor, hTexture, type->m_iRenderMode );
 		entry.ComputeViewDistance( absmin, absmax );
 		RI->frame.trans_list.AddToTail( entry );
-#endif
 	}
 }

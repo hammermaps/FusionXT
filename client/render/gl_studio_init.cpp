@@ -601,10 +601,6 @@ void CStudioModelRenderer :: LoadStudioMaterials( void )
 		Q_snprintf( matname, sizeof( matname ), "%s/%s", mdlname, texname ); // material description
 		// setup material constants
 		matdesc_t *desc = CL_FindMaterial( matname );
-#if 0
-		if( Q_strlen( desc->diffusemap ) && !IMAGE_EXISTS( desc->diffusemap ))
-			Msg( "need: %s\n", desc->diffusemap );
-#endif
 		if( Q_strlen( desc->diffusemap ) && IMAGE_EXISTS( desc->diffusemap ))
 			Q_strncpy( diffuse, desc->diffusemap, sizeof( diffuse ));
 		else Q_snprintf( diffuse, sizeof( diffuse ), "textures/%s/%s", mdlname, texname );
@@ -619,15 +615,6 @@ void CStudioModelRenderer :: LoadStudioMaterials( void )
 
 		Q_snprintf( glowmap, sizeof( glowmap ), "textures/%s/%s_luma", mdlname, texname );
 		Q_snprintf( heightmap, sizeof( heightmap ), "textures/%s/%s_hmap", mdlname, texname );
-#if 0
-		Msg( "\"%s\"\n", matname );
-		Msg( "{\n" );
-		Msg( "\t\"diffuseMap\"\t\"%s\"\n", diffuse );
-		Msg( "\t\"normalMap\"\t\"%s\"\n", bumpmap );
-		Msg( "\t\"glossMap\"\t\"%s\"\n", glossmap );
-		Msg( "\t\"material\"\t\"%s\"\n", desc->effects->name );
-		Msg( "}\n\n" );
-#endif
 		pmaterial->pSource = ptexture;
 		pmaterial->flags = ptexture->flags;
 
@@ -1435,52 +1422,6 @@ void CStudioModelRenderer :: SetupSubmodelVerts( const mstudiomodel_t *pSubModel
 		pCurMesh->numvertices = m_nNumArrayVerts - pCurMesh->firstvertex;
 		pCurMesh->numindices = m_nNumArrayElems - pCurMesh->firstindex;
 	}
-#if 0
-	if( lightmode == LIGHTSTATIC_SURFACE )
-	{
-		Vector	*normals = (Vector *)Mem_Alloc( m_nNumArrayVerts * sizeof( Vector ));
-
-		for( int hashSize = 1; hashSize < m_nNumArrayVerts; hashSize <<= 1 );
-		hashSize = hashSize >> 2;
-
-		// build a map from vertex to a list of triangles that share the vert.
-		CUtlArray<CIntVector> vertHashMap;
-
-		vertHashMap.AddMultipleToTail( hashSize );
-
-		for( int vertID = 0; vertID < m_nNumArrayVerts; vertID++ )
-		{
-			svert_t *v = &m_arrayxvert[vertID];
-			uint hash = VertexHashKey( v->vertex, hashSize );
-			vertHashMap[hash].AddToTail( vertID );
-		}
-
-		for( int hashID = 0; hashID < hashSize; hashID++ )
-		{
-			for( int i = 0; i < vertHashMap[hashID].Size(); i++ )
-			{
-				int vertID = vertHashMap[hashID][i];
-				svert_t *v0 = &m_arrayxvert[vertID];
-
-				for( int j = 0; j < vertHashMap[hashID].Size(); j++ )
-				{
-					svert_t *v1 = &m_arrayxvert[vertHashMap[hashID][j]];
-
-					if( !VectorCompareEpsilon( v0->vertex, v1->vertex, ON_EPSILON ))
-						continue;
-
-					if( DotProduct( v0->normal, v1->normal ) >= tr.smoothing_threshold )
-						VectorAdd( normals[vertID], v1->normal, normals[vertID] );
-				}
-			}
-		}
-
-		// copy smoothed normals back
-		for( i = 0; i < m_nNumArrayVerts; i++ )
-			m_arrayxvert[i].normal = normals[i].Normalize();
-		Mem_Free( normals );
-	}
-#endif
 	if( use_fan_sequence )
 	{
 		CUtlArray<svert_t>	tempxvert;

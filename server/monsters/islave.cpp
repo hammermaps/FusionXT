@@ -284,30 +284,6 @@ void CISlave :: IdleSound( void )
 		EmitSoundScript( Voice( "Vortigaunt.Idle" ), GetVoice() );
 	}
 
-#if 0
-	int side = RANDOM_LONG( 0, 1 ) * 2 - 1;
-
-	ClearBeams( );
-	ArmBeam( side );
-
-	UTIL_MakeAimVectors( GetAbsAngles() );
-	Vector vecSrc = GetAbsOrigin() + gpGlobals->v_right * 2 * side;
-
-	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecSrc );
-		WRITE_BYTE( TE_DLIGHT );
-		WRITE_COORD( vecSrc.x );	// X
-		WRITE_COORD( vecSrc.y );	// Y
-		WRITE_COORD( vecSrc.z );	// Z
-		WRITE_BYTE( 8 );		// radius * 0.1
-		WRITE_BYTE( 255 );		// r
-		WRITE_BYTE( 180 );		// g
-		WRITE_BYTE( 96 );		// b
-		WRITE_BYTE( 10 );		// time * 10
-		WRITE_BYTE( 0 );		// decay * 0.1
-	MESSAGE_END( );
-
-	EmitSoundScript( SOUND_BEAM_ZAP.name );
-#endif
 }
 
 //=========================================================

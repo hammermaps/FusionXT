@@ -1047,15 +1047,6 @@ static void Mod_PrecacheShaders( void )
 	}
 
 	tr.params_changed = true;
-#if 0
-	Msg( "sorted faces:\n" );
-	for( i = 0; i < worldmodel->numsurfaces; i++ )
-	{
-		surf = &worldmodel->surfaces[world->sortedfaces[i]];
-		mextrasurf_t *esrf = SURF_INFO( surf, worldmodel );
-		Msg( "face %i (local %s), style[1] %i\n", i, FBitSet( surf->flags, SURF_LOCAL_SPACE ) ? "Yes" : "No", surf->styles[1] );
-	}
-#endif
 }
 
 /*
@@ -1079,17 +1070,6 @@ void Mod_ResortFaces( void )
 
 	// resort faces
 	qsort( world->sortedfaces, worldmodel->numsurfaces, sizeof( unsigned short ), (cmpfunc)Mod_SurfaceCompareInGame );
-#if 0
-	Msg( "resorted faces:\n" );
-	for( i = 0; i < worldmodel->numsurfaces; i++ )
-	{
-		msurface_t *surf = &worldmodel->surfaces[world->sortedfaces[i]];
-		mextrasurf_t *esrf = SURF_INFO( surf, worldmodel );
-		Msg( "face %i (submodel %s) (local %s), shader %i, lightmap %i, style[1] %i\n",
-		i, FBitSet( surf->flags, SURF_OF_SUBMODEL ) ? "Yes" : "No", FBitSet( surf->flags, SURF_LOCAL_SPACE ) ? "Yes" : "No",
-		esrf->shaderNum, esrf->lightmaptexturenum, surf->styles[1] );
-	}
-#endif
 }
 
 /*

@@ -239,15 +239,6 @@ void CBaseEntity :: SetAbsAvelocity( const Vector &vecAbsAvelocity )
 
 	// DAMN! we can't transform avelocity because it's not angle and not vector!!!
 	// i've just leave unchanged
-#if 0
-	// this transforms the local ang velocity into world space
-	matrix4x4	avel = matrix4x4( g_vecZero, vecAbsAvelocity );
-	matrix4x4 iparentSpace = pParent->GetParentToWorldTransform().Invert();
-	matrix4x4 worldAvel = iparentSpace.ConcatTransforms( avel );
-	worldAvel.GetAngles( pev->avelocity );	// but.. this is no more avelocity? this is some angles
-
-	// g-cont. trying to get avelocity length, normalize, rotate by parent space and apply length again?
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -279,21 +270,6 @@ matrix4x4 CBaseEntity :: GetParentToWorldTransform( void )
 		return temp;
 	}
 
-#if 0	// UNDONE
-	if( m_iParentAttachment != 0 )
-	{
-		Vector vOrigin, vAngles;
-
-		CBaseAnimating *pAnimating = pParent->GetBaseAnimating();
-		if( pAnimating && pAnimating->GetAttachment( m_iParentAttachment, vOrigin, vAngles ))
-		{
-			// NOTE: we need to set sv_allow_studio_attachment_angles to 1
-			// if we want give valid attachment angles here
-			temp = matrix4x4( vOrigin, vAngles );
-			return temp;
-		}
-	}
-#endif	
 	// allow to attach at end of the laser beam
 	if( pParent->pev->flags & FL_CUSTOMENTITY )
 	{
@@ -426,15 +402,6 @@ void CBaseEntity :: CalcAbsoluteAvelocity( void )
 
 	// DAMN! we can't transform avelocity because it's not angle and not vector!!!
 	// i've just leave unchanged
-#if 0
-	// this transforms the local ang velocity into world space
-	matrix4x4	avel = matrix4x4( g_vecZero, m_vecAvelocity );
-	matrix4x4 parentSpace = pParent->GetParentToWorldTransform();
-	matrix4x4 worldAvel = parentSpace.ConcatTransforms( avel );
-	worldAvel.GetAngles( pev->avelocity );	// but.. this is no more avelocity? this is some angles
-
-	// g-cont. trying to get avelocity length, normalize, rotate by parent space and apply length again?
-#endif
 }
 
 Vector CBaseEntity::GetScale() const
@@ -810,11 +777,6 @@ void CBaseEntity::RelinkEntity( BOOL touch_triggers, const Vector *pPrevOrigin, 
 			g_fTouchLinkSemaphore = TRUE;
  
 			// moving triggers retouches objects
-#if 0			// g-cont. disabled until is done
-			if( pev->solid == SOLID_TRIGGER )
-				ClipLinks( edict(), entmins, entmaxs, GET_AREANODE() );
-			else
-#endif
 				TouchLinks( edict(), entmins, entmaxs, pPrevOrigin, GET_AREANODE() );
 			g_fTouchLinkSemaphore = FALSE;
 		}

@@ -1562,11 +1562,6 @@ bool CMeshDesc :: FinishMeshBuild( void )
 
 void CMeshDesc :: PrintMeshInfo( void )
 {
-#if 0	// g-cont. just not needs
-	ALERT( at_console, "FinishMesh: %s %s", m_debugName, Q_memprint( mesh_size ));
-	ALERT( at_console, " (planes reduced from %i to %i)", m_iTotalPlanes, m_mesh.numplanes );
-	ALERT( at_console, "\n" );
-#endif
 }
 
 void CMeshDesc :: FreeMeshBuild( void )

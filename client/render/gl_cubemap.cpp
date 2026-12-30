@@ -129,29 +129,6 @@ void CL_FindTwoNearestCubeMap( const Vector &pos, mcubemap_t **result1, mcubemap
 {
 	if( !result1 || !result2 )
 		return;
-#if 0
-	// faster, but not reliable
-	float maxDist1 = 999999.0f;
-	float maxDist2 = 999999.0f;
-	*result1 = *result2 = NULL;
-
-	for( int i = 0; i < world->num_cubemaps; i++ )
-	{
-		mcubemap_t *check = &world->cubemaps[i];
-		float dist = VectorDistance( check->origin, pos );
-
-		if( dist < maxDist1 )
-		{
-			*result1 = check;
-			maxDist1 = dist;
-		}
-		else if( dist < maxDist2 && dist > maxDist1 )
-		{
-			*result2 = check;
-			maxDist2 = dist;
-		}
-	}
-#else
 	// slower 2x, but reliable
 	float distances[2] = { 999999.f, 999999.f };
 	mcubemap_t **results[2] = { result1, result2 };
@@ -171,7 +148,6 @@ void CL_FindTwoNearestCubeMap( const Vector &pos, mcubemap_t **result1, mcubemap
 			}
 		}
 	}
-#endif
 
 	if( !*result1 )
 	{

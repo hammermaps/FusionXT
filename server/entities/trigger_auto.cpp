@@ -61,11 +61,6 @@ void CAutoTrigger::Spawn( void )
 	// HACKHACK: run circles on a final map
 	if( FStrEq( STRING( gpGlobals->mapname ), "c5a1" ) && FStrEq( GetTarget(), "hoop_1" ))
 		triggerType = USE_ON;
-#if 0
-	// don't confuse level-designers with firing after loading savedgame
-	if( m_globalstate == NULL_STRING )
-		SetBits( pev->spawnflags, SF_AUTO_FIREONCE );
-#endif
 	Precache();
 }
 

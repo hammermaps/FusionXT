@@ -1007,25 +1007,6 @@ Frac is 0.0 to 1.0 ( i.e., should probably be clamped, but doesn't have to be )
 */
 void InterpolateAngles( const Vector& start, const Vector& end, Vector& output, float frac, bool back )
 {
-#if 0
-	Vector4D src, dest;
-
-	// convert to quaternions
-	AngleQuaternion( start, src );
-	AngleQuaternion( end, dest );
-
-	Vector4D result;
-	Vector out;
-
-	// slerp
-	QuaternionSlerp( src, dest, frac, result );
-
-	// convert to euler
-	QuaternionAngle( result, out );
-
-	if( back ) output += out;
-	else output = out;
-#else
 	for( int i = 0; i < 3; i++ )
 	{
 		float	ang1, ang2;
@@ -1040,7 +1021,6 @@ void InterpolateAngles( const Vector& start, const Vector& end, Vector& output, 
 
 		output[i] += d * frac;
 	}
-#endif
 }
 
 void NormalizeAngles( Vector &angles )

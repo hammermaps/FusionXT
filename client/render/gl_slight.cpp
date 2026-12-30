@@ -472,10 +472,6 @@ static void ComputeLightmapColorFromPoint( lightpoint_t *info, mworldlight_t* pS
 
 		if( average ) color = info->average * scale;
 		else color = info->diffuse * scale;
-#if 0
-		if( reflectivity != g_vecZero )
-			color *= reflectivity;
-#endif
 		radcolor += color;
 	}
 }

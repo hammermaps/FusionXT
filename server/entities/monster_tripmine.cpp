@@ -227,14 +227,6 @@ void CTripmineGrenade::MakeBeam(void)
 	m_pBeam->PointEntInit(tr.vecEndPos, entindex());
 	m_pBeam->SetParent(this);
 
-#if 0	// for testing parent system
-	CBaseEntity *pEnt = CBaseEntity::Create("info_target", tr.endpos + tr.plane.normal * 8, g_vecZero, NULL);
-	pEnt->SetModel("sprites/laserdot.spr");
-	pEnt->SetParent(this);
-	pEnt->pev->rendermode = kRenderGlow;
-	pEnt->pev->renderfx = kRenderFxNoDissipation;
-	pEnt->pev->renderamt = 255;
-#endif
 }
 
 void CTripmineGrenade::BeamBreakThink(void)
