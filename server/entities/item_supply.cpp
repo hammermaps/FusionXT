@@ -22,6 +22,7 @@
 #include "gamerules.h"
 #include "entity_templates.h"
 #include "entity_sounds.h"
+#include "weapons/medkit.h"
 
 static const sound_script_default_t SOUND_PICKUP = { "Supply.Pickup", CHAN_ITEM,
 	{ "items/9mmclip1.wav" } };
@@ -69,8 +70,19 @@ BOOL CItemSupply::MyTouch( CBasePlayer *pPlayer )
 			pPlayer->pev->health = before + health;
 			taken = true;
 		}
-		else if( pPlayer->TakeHealth( health, DMG_GENERIC ))
-			taken = true;
+		else
+		{
+			const float before = pPlayer->pev->health;
+			if( pPlayer->TakeHealth( health, DMG_GENERIC ))
+				taken = true;
+
+			// what the player cannot use goes into the medkit
+			const int rest = (int)( health - ( pPlayer->pev->health - before ));
+			const int medicine = CBasePlayer::GetAmmoIndex( "Medicine" );
+			if( rest > 0 && medicine > 0 && pPlayer->HasWeapon( WEAPON_MEDKIT ) && EntityTemplates_SupplyChargesMedkit( this ) &&
+				pPlayer->GiveAmmo( rest, (char *)"Medicine", pPlayer->GetMaxAmmo( medicine )) != -1 )
+				taken = true;
+		}
 	}
 
 	const float armor = EntityTemplates_SupplyArmor( this, 0.0f );
@@ -80,7 +92,8 @@ BOOL CItemSupply::MyTouch( CBasePlayer *pPlayer )
 		if( overcharge )
 			pPlayer->pev->armorvalue += armor;
 		else pPlayer->TakeArmor( armor );
-		pPlayer->ReportArmor();
+		if( EntityTemplates_SupplyReportsArmor( this ))
+			pPlayer->ReportArmor();
 		taken = true;
 	}
 

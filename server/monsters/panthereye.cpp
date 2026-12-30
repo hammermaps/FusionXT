@@ -229,6 +229,7 @@ void CPantherEye::Leap( void )
 
 	m_flNextLeapTime = gpGlobals->time + PANTHEREYE_LEAP_DELAY;
 	EmitSoundScript( "PantherEye.LeapAttack" );
+	EntityTemplates_LeapVolume( this, EntityTemplates_Leap( this ).jumpVolume );
 }
 
 void CPantherEye::LeapTouch( CBaseEntity *pOther )
@@ -236,10 +237,15 @@ void CPantherEye::LeapTouch( CBaseEntity *pOther )
 	if( !pOther->pev->takedamage || pOther->Classify() == Classify( ))
 		return;
 
-	if( !FBitSet( pev->flags, FL_ONGROUND ))
+	const template_leap_t &leap = EntityTemplates_Leap( this );
+	if( !FBitSet( pev->flags, FL_ONGROUND ) || leap.hitOnGround.value_or( false ))
 	{
 		EmitSoundScript( "PantherEye.AttackHit" );
+		const float health = pOther->pev->health;
 		pOther->TakeDamage( pev, pev, EntityTemplates_LeapDamage( this, GetSkillValue( "panthereye_dmg_claw" )), DMG_SLASH );
+		if( leap.blood.value_or( false ))
+			EntityTemplates_Blood( this, pOther, health );
+		EntityTemplates_LeapVolume( this, leap.hitVolume );
 		if( pOther->IsPlayer( ))
 		{
 			pOther->pev->punchangle.x = 5.0f;
@@ -257,6 +263,9 @@ void CPantherEye::StartTask( Task_t *pTask )
 {
 	m_fLeaping = m_fLeapHit = false;
 	SetTouch( NULL );
+	// "set_touch_early": hits already what it runs into before it leaves the ground
+	if( pTask->iTask == TASK_RANGE_ATTACK1 && EntityTemplates_Leap( this ).touchEarly.value_or( false ))
+		SetTouch( &CPantherEye::LeapTouch );
 	BaseClass::StartTask( pTask );
 }
 

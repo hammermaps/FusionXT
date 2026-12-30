@@ -266,11 +266,54 @@ namespace
 						filter.classnames.push_back( name.GetString( ));
 				}
 			}
-			else if( FStrEq( member.name.GetString(), "body" ) && item.IsObject() && item.HasMember( "bodygroup" ) && item["bodygroup"].IsInt( ))
+			else if( FStrEq( member.name.GetString(), "body" ))
 			{
-				filter.bodygroup = item["bodygroup"].GetInt();
-				if( item.HasMember( "submodel" ) && item["submodel"].IsInt( ))
-					filter.submodel = item["submodel"].GetInt();
+				const auto add = [&filter]( const rapidjson::Value &body )
+				{
+					if( body.IsInt( ))
+						filter.bodies.emplace_back( -1, body.GetInt( ));
+					else if( body.IsObject() && body.HasMember( "bodygroup" ) && body["bodygroup"].IsInt() &&
+						body.HasMember( "submodel" ) && body["submodel"].IsInt( ))
+						filter.bodies.emplace_back( body["bodygroup"].GetInt(), body["submodel"].GetInt( ));
+					else return false;
+					return true;
+				};
+				bool known = true;
+				if( item.IsArray( ))
+				{
+					for( const auto &body : item.GetArray( ))
+						known &= add( body );
+				}
+				else known = add( item );
+				if( !known )
+					return std::string( "\"body\" is a number or has \"bodygroup\" and \"submodel\"" );
+			}
+			else if( FStrEq( member.name.GetString(), "invert_body_check" ) && item.IsBool( ))
+				filter.invertBodies = item.GetBool();
+			else if( FStrEq( member.name.GetString(), "is_combat_character" ) && item.IsBool( ))
+				filter.combatCharacter = item.GetBool();
+			else if( FStrEq( member.name.GetString(), "life_state" ))
+			{
+				const auto add = [&filter]( const rapidjson::Value &state )
+				{
+					if( !state.IsString( ))
+						return false;
+					const char *text = state.GetString();
+					const int bit = !Q_stricmp( text, "alive" ) ? damage_filter_t::LIFE_ALIVE :
+						!Q_stricmp( text, "dying" ) ? damage_filter_t::LIFE_DYING :
+						!Q_stricmp( text, "dead" ) ? damage_filter_t::LIFE_DEAD : 0;
+					filter.lifeState |= bit;
+					return bit != 0;
+				};
+				bool known = true;
+				if( item.IsArray( ))
+				{
+					for( const auto &state : item.GetArray( ))
+						known &= add( state );
+				}
+				else known = add( item );
+				if( !known )
+					return std::string( "\"life_state\" is \"alive\", \"dying\" or \"dead\"" );
 			}
 			else return std::string( "a filter cannot use \"" ) + member.name.GetString() + "\" yet";
 		}
@@ -283,8 +326,28 @@ namespace
 		bool found = filter.classnames.empty();
 		for( const std::string &name : filter.classnames )
 			found |= pev && FStrEq( STRING( pev->classname ), !Q_stricmp( name.c_str(), "same" ) ? STRING( self->pev->classname ) : name.c_str( ));
-		if( filter.bodygroup >= 0 )	// monsters only, they are animating
-			found &= static_cast<CBaseAnimating *>( const_cast<CBaseEntity *>( self ))->GetBodygroup( filter.bodygroup ) == filter.submodel;
+		CBaseEntity *entity = pev ? CBaseEntity::Instance( pev ) : nullptr;
+		if( !filter.bodies.empty( ))
+		{
+			bool body = false;
+			for( const auto &[group, submodel] : filter.bodies )
+			{
+				if( group < 0 )
+					body |= pev && pev->body == submodel;
+				else if( entity && entity->MyMonsterPointer( ))	// only monsters are known to have a model with groups
+					body |= entity->MyMonsterPointer()->GetBodygroup( group ) == submodel;
+			}
+			found &= body != filter.invertBodies;
+		}
+		if( filter.combatCharacter >= 0 )
+			found &= pev && ( FBitSet( pev->flags, FL_MONSTER | FL_CLIENT ) != 0 ) == ( filter.combatCharacter != 0 );
+		if( filter.lifeState && pev )
+		{
+			const bool alive = pev->deadflag == DEAD_NO && pev->health > 0.0f;
+			found &= (( filter.lifeState & damage_filter_t::LIFE_ALIVE ) && alive ) ||
+				(( filter.lifeState & damage_filter_t::LIFE_DYING ) && pev->deadflag == DEAD_DYING ) ||
+				(( filter.lifeState & damage_filter_t::LIFE_DEAD ) && !alive );
+		}
 		return found != filter.negate;
 	}
 
@@ -672,6 +735,12 @@ std::string ReadTemplateMelee( const rapidjson::Value &value, template_melee_t &
 		}
 		melee.replaceTypes = info.HasMember( "type_policy" ) && info["type_policy"].IsString() && FStrEq( info["type_policy"].GetString(), "replace" );
 	}
+	if( value.HasMember( "spawn_blood" ) && value["spawn_blood"].IsBool( ))
+		melee.blood = value["spawn_blood"].GetBool();
+	if( value.HasMember( "soundscript_chance" ) && value["soundscript_chance"].IsNumber( ))
+		melee.voiceChance = value["soundscript_chance"].GetFloat();
+	if( value.HasMember( "combat_volume" ) && value["combat_volume"].IsInt( ))
+		melee.combatVolume = value["combat_volume"].GetInt();
 	return {};
 }
 

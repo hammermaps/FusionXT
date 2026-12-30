@@ -1486,6 +1486,9 @@ CBaseEntity* CBaseMonster :: CheckTraceHullAttack( float flDist, int iDamage, in
 
 	UTIL_TraceHull( vecStart, vecEnd, dont_ignore_monsters, head_hull, edict(), &tr );
 	
+	if( m_iAttackEvent && iDamage > 0 )
+		m_iAttackHit = tr.pHit && CBaseEntity::Instance( tr.pHit )->pev->takedamage ? 1 : -1;
+
 	if ( tr.pHit )
 	{
 		CBaseEntity *pEntity = CBaseEntity::Instance( tr.pHit );
@@ -1495,6 +1498,7 @@ CBaseEntity* CBaseMonster :: CheckTraceHullAttack( float flDist, int iDamage, in
 			m_pAttackHurt = pEntity;
 			m_vecHurtPunch = pEntity->pev->punchangle;
 			m_vecHurtVelocity = pEntity->GetAbsVelocity();
+			m_flHurtHealth = pEntity->pev->health;
 		}
 
 		if ( iDamage > 0 )

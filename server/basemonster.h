@@ -145,6 +145,8 @@ public:
 	// the animation event that runs, and what it has hit (not saved, only during the event)
 	int		m_iAttackEvent = 0;
 	CBaseEntity	*m_pAttackHurt = nullptr;
+	int		m_iAttackHit = 0;	// of the last attack trace: 1 hit, -1 missed
+	float		m_flHurtHealth = 0.0f;
 	Vector		m_vecHurtPunch, m_vecHurtVelocity;
 	int		HeardSounds( void );	// sound mask with the key of the map
 	bool		IsPrisonerFor( CBaseEntity *pOther );	// one of them is the prisoner of the other

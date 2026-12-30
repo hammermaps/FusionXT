@@ -17,7 +17,12 @@ struct damage_filter_t
 {
 	std::vector<std::string>	classnames;	// "same": the class of the one with the template
 	bool	negate = false;
-	int	bodygroup = -1, submodel = 0;	// of the one with the template, only for "self"
+	// "body": any of them; group -1: the value of "body" itself
+	std::vector<std::pair<int, int>>	bodies;
+	bool	invertBodies = false;		// "invert_body_check"
+	int	combatCharacter = -1;		// "is_combat_character": monsters and players
+	int	lifeState = 0;			// "life_state", LIFE_*, 0: any
+	enum { LIFE_ALIVE = 1, LIFE_DYING = 2, LIFE_DEAD = 4 };
 };
 
 // what a hit shows, only for trace_attack
@@ -99,6 +104,11 @@ struct template_melee_t
 	std::optional<template_skill_t>	damage;
 	int	types = 0;
 	bool	replaceTypes = false;
+	std::optional<bool>	blood;		// "spawn_blood": blood where the hit lands
+	// "soundscript" (voice), "hit_soundscript", "miss_soundscript": instead of those of the monster
+	std::string	voiceSound, hitSound, missSound;
+	float	voiceChance = 1.0f;	// "soundscript_chance"
+	int	combatVolume = 0;	// "combat_volume": how far monsters hear the attack
 };
 
 // "passive_regeneration": health comes back by itself; "active_regeneration": the monster stops for it

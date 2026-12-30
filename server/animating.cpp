@@ -320,10 +320,12 @@ void CBaseAnimating :: DispatchAnimEvents ( float flInterval )
 		}
 		monster->m_iAttackEvent = event.event;
 		monster->m_pAttackHurt = nullptr;
+		monster->m_iAttackHit = 0;
 		HandleAnimEvent( &event );
 		if( monster->m_pAttackHurt )
 			EntityTemplates_MeleeAftermath( monster, event.event, monster->m_pAttackHurt, monster->m_vecHurtPunch, monster->m_vecHurtVelocity );
-		monster->m_iAttackEvent = 0;
+		monster->m_iAttackEvent = 0;	// from here on the sounds are not held back
+		EntityTemplates_AttackDone( monster, event.event, monster->m_iAttackHit, monster->m_pAttackHurt, monster->m_flHurtHealth );
 	}
 }
 

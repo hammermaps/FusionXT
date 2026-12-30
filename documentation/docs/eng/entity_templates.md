@@ -62,6 +62,10 @@ Values that the map sets for an entity (model, health, render mode, class) alway
 | `damage_info` | `damage` (written like a value of `skill`), `type` (a damage type or a list) and `type_policy`: `add` (default) or `replace` |
 | `punchangle` | kick of the view of the one that was hit: `pitch`, `yaw`, `roll` |
 | `knock` | speed it gets: `forward`, `right`, `up`, with `player_only` only players |
+| `hit_soundscript`, `miss_soundscript` | sound of a hit or a miss: the name of a sound script or one written here. It replaces the own sound of the monster |
+| `soundscript`, `soundscript_chance` | voice of the attack instead of the own one, and how often it is heard (0 to 1) |
+| `spawn_blood` | `true`: blood where the one that was hit lost health |
+| `combat_volume` | how far monsters hear the attack, in units |
 
 This works for attacks of the monsters that use the usual test (not the kicks and swipes of the gargantuas). The sounds of the attacks are changed with `soundscripts`.
 
@@ -77,6 +81,10 @@ This works for attacks of the monsters that use the usual test (not the kicks an
 | `punchangle` | kick of the view of a player: `pitch`, `yaw`, `roll` |
 | `max_jump_speed` | fastest jump, a smaller value makes it shorter |
 | `max_jump_height` | highest point of the arc above the monster |
+| `spawn_blood` | `true`: blood at the hit |
+| `allow_hit_on_ground` | `true`: it also hits while it is on the ground |
+| `set_touch_early` | `true`: it hits what it touches as soon as the attack starts, `false`: only once it has jumped. Headcrabs do the first, panther eyes the second |
+| `jump_combat_volume`, `hit_combat_volume` | how far monsters hear the jump and the hit |
 
 ## Projectiles
 
@@ -123,6 +131,8 @@ or after the part `start_frame_fraction` of the sequence, at once without both. 
 `air_time` is the number of seconds of air from `item_airtank` (usually 12). With `allow_overheal` a health kit also heals
 past the full health, with `allow_armor_overcharge` a battery charges past the full armor. A number alone (`"supply": 30`) is
 the amount of the item itself: of a health kit, a battery or an air tank.
+
+What a `item_supply` cannot add to the health of a player with a medkit goes into the medkit, unless `allow_medkit_charge` is `false`. `suit_armor_update: false` keeps the suit silent about new armor.
 
 ```json
 "strong_kit": { "supply": { "health": 50, "allow_overheal": true } }
@@ -217,7 +227,7 @@ Without `classname` the entity creates what it always creates. `parameters` are 
 | --- | --- |
 | `dmg_type` | the damage has one of these types (`"bullet"`, `"blast"`, a list …); with `"dmg_type_match": "all"` all of them |
 | `dmg` | the amount is `"<10"`, `"<=10"`, `">10"` or `">=10"` |
-| `inflictor`, `attacker`, `self` | the class is `classname` (a name or a list, `"same"`: the class of the entity itself); `negate` turns it around |
+| `inflictor`, `attacker`, `self` | the class is `classname` (a name or a list, `"same"`: the class of the entity itself); `negate` turns it around. Also `body` (a number, `{ "bodygroup": 1, "submodel": 0 }` or a list; `invert_body_check` turns it around), `is_combat_character` (monsters and players) and `life_state` (`alive`, `dying`, `dead`) |
 | `attack_affinity` | list of `enemy`, `friendly`, `neutral`, `self`: how the attacker and the entity stand to each other |
 
 | Modifier | Effect |

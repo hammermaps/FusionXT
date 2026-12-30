@@ -217,6 +217,11 @@ static bool ChooseSound( const char *name, const sound_modifier_t &modifier, con
 
 int CBaseEntity::EmitSoundScript( const char *name, const sound_modifier_t &modifier )
 {
+	// an attack of a monster whose template has another sound for it
+	CBaseMonster *attacker = MyMonsterPointer();
+	if( attacker && attacker->m_iAttackEvent && !EntityTemplates_KeepsAttackSound( attacker, attacker->m_iAttackEvent, name ))
+		return 0;
+
 	chosen_sound_t sound;
 	if( !ChooseSound( name, modifier, this, sound ))
 		return -1;

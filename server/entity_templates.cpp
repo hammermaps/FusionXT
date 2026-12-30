@@ -26,6 +26,7 @@
 #include <set>
 #include "grapple_target.h"
 #include "soundent.h"
+#include "weapons.h"
 #include "studio.h"
 #include "scriptevent.h"
 
@@ -127,6 +128,7 @@ static std::vector<EHANDLE> g_launched;
 		std::optional<template_skill_t>	leapDamage;
 		std::optional<float>	leapSpeed, leapHeight;
 		std::optional<Vector>	leapPunch;
+		template_leap_t		leap;
 		// "projectile": damage of what the entity launches
 		std::optional<template_skill_t>	projectileDamage, projectileRadiusDamage, projectileRadius;
 		std::optional<template_skill_t>	auraDamage, auraRadius;
@@ -139,7 +141,7 @@ static std::vector<EHANDLE> g_launched;
 		// "supply": what an item gives
 		std::optional<template_skill_t>	supplyHealth, supplyArmor, supplyAirTime;
 		std::optional<template_skill_t>	supplyBase;	// "supply": 30, the amount of the item itself
-		std::optional<bool>		supplyOverheal, supplyOvercharge, supplyArmorNeedsSuit;
+		std::optional<bool>		supplyOverheal, supplyOvercharge, supplyArmorNeedsSuit, supplyMedkit, supplyArmorReport;
 		std::map<std::string, int, config::NoCase>	supplyAmmo;
 	};
 
@@ -487,7 +489,13 @@ static std::vector<EHANDLE> g_launched;
 					else if( !message.empty( ))
 						Report( name, "\"trace_hull_attacks\": " + message );
 					else
+					{
+						const std::string own = name + "#attack" + member.name.GetString();
+						ReadAttackSound( own, member.value, "soundscript", melee.voiceSound, result );
+						ReadAttackSound( own, member.value, "hit_soundscript", melee.hitSound, result );
+						ReadAttackSound( own, member.value, "miss_soundscript", melee.missSound, result );
 						result.melee[event] = std::move( melee );
+					}
 				}
 			}
 			for( int attack = 0; attack < 2; attack++ )
@@ -742,6 +750,22 @@ static std::vector<EHANDLE> g_launched;
 				names.push_back( item.GetString( ));
 		}
 
+		// a sound of an attack: the name of a soundscript or one written here
+		void ReadAttackSound( const std::string &own, const rapidjson::Value &value, const char *key, std::string &script, entity_template_t &result )
+		{
+			if( !value.HasMember( key ))
+				return;
+			if( value[key].IsString( ))
+				script = value[key].GetString();
+			else if( value[key].IsObject( ))
+			{
+				script = own + "#" + key;
+				SoundScripts_Read( config::WrapJson( script, value[key] ), m_fileName, g_templateErrors );
+			}
+			else return;
+			result.precachedScripts.push_back( script );
+		}
+
 		void ReadLeap( const std::string &name, const rapidjson::Value &value, entity_template_t &result )
 		{
 			// damage, punchangle are written like those of a melee attack
@@ -758,6 +782,18 @@ static std::vector<EHANDLE> g_launched;
 					result.leapSpeed = member.value.GetFloat();
 				else if( FStrEq( key, "max_jump_height" ) && member.value.IsNumber( ))
 					result.leapHeight = member.value.GetFloat();
+				else if( FStrEq( key, "max_jump_distance" ) && member.value.IsNumber( ))
+					result.leapSpeed = member.value.GetFloat();	// an old name of the speed
+				else if( FStrEq( key, "spawn_blood" ) && member.value.IsBool( ))
+					result.leap.blood = member.value.GetBool();
+				else if( FStrEq( key, "allow_hit_on_ground" ) && member.value.IsBool( ))
+					result.leap.hitOnGround = member.value.GetBool();
+				else if( FStrEq( key, "set_touch_early" ) && member.value.IsBool( ))
+					result.leap.touchEarly = member.value.GetBool();
+				else if( FStrEq( key, "jump_combat_volume" ) && member.value.IsInt( ))
+					result.leap.jumpVolume = member.value.GetInt();
+				else if( FStrEq( key, "hit_combat_volume" ) && member.value.IsInt( ))
+					result.leap.hitVolume = member.value.GetInt();
 				else if( !FStrEq( key, "damage_info" ) && !FStrEq( key, "punchangle" ))
 					m_unsupported.insert( std::string( "leap_attack/" ) + key );
 			}
@@ -920,6 +956,10 @@ static std::vector<EHANDLE> g_launched;
 					else
 						result.supplyAirTime = skill;
 				}
+				else if( FStrEq( key, "allow_medkit_charge" ) && member.value.IsBool( ))
+					result.supplyMedkit = member.value.GetBool();
+				else if( FStrEq( key, "suit_armor_update" ) && member.value.IsBool( ))
+					result.supplyArmorReport = member.value.GetBool();
 				else if(( FStrEq( key, "allow_overheal" ) || FStrEq( key, "allow_armor_overcharge" )) && member.value.IsBool( ))
 					( FStrEq( key, "allow_overheal" ) ? result.supplyOverheal : result.supplyOvercharge ) = member.value.GetBool();
 				else if( FStrEq( key, "ammo" ) && member.value.IsObject( ))
@@ -2084,6 +2124,64 @@ int EntityTemplates_CheckMelee( const CBaseEntity *monster, int attack, float do
 	return distance <= source->checkDistance[attack].value_or( 64.0f ) && dot >= source->checkDot[attack].value_or( 0.7f );
 }
 
+static bool EndsWith( const char *name, const char *end )
+{
+	const size_t length = strlen( name ), tail = strlen( end );
+	return length >= tail && !strcmp( name + length - tail, end );
+}
+
+bool EntityTemplates_KeepsAttackSound( CBaseMonster *monster, int event, const char *name )
+{
+	const template_melee_t *melee = MeleeOf( monster, event );
+	if( !melee )
+		return true;
+	if( EndsWith( name, ".AttackHit" ) || EndsWith( name, ".KickHit" ))
+		return melee->hitSound.empty();
+	if( EndsWith( name, ".AttackMiss" ) || EndsWith( name, ".KickMiss" ))
+		return melee->missSound.empty();
+	if( EndsWith( name, ".Attack" ))
+		return melee->voiceSound.empty() && ( melee->voiceChance >= 1.0f || RANDOM_FLOAT( 0.0f, 1.0f ) < melee->voiceChance );
+	return true;
+}
+
+void EntityTemplates_Blood( CBaseEntity *attacker, CBaseEntity *hurt, float oldHealth )
+{
+	if( hurt->pev->health >= oldHealth || hurt->BloodColor() == DONT_BLEED )
+		return;
+	TraceResult tr;
+	UTIL_TraceLine( attacker->Center(), hurt->Center(), dont_ignore_monsters, attacker->edict(), &tr );
+	if( tr.pHit == hurt->edict( ))
+		SpawnBlood( tr.vecEndPos, hurt->BloodColor(), oldHealth - hurt->pev->health );
+}
+
+void EntityTemplates_AttackDone( CBaseMonster *monster, int event, int hit, CBaseEntity *hurt, float oldHealth )
+{
+	const template_melee_t *melee = hit ? MeleeOf( monster, event ) : nullptr;
+	if( !melee )
+		return;
+	if( !melee->voiceSound.empty() && RANDOM_FLOAT( 0.0f, 1.0f ) < melee->voiceChance )
+		monster->EmitSoundScript( melee->voiceSound.c_str( ));
+	const std::string &sound = hit > 0 ? melee->hitSound : melee->missSound;
+	if( !sound.empty( ))
+		monster->EmitSoundScript( sound.c_str( ));
+	if( hurt && melee->blood.value_or( false ))
+		EntityTemplates_Blood( monster, hurt, oldHealth );
+	EntityTemplates_LeapVolume( monster, melee->combatVolume );
+}
+
+const template_leap_t &EntityTemplates_Leap( const CBaseEntity *monster )
+{
+	static const template_leap_t usual;
+	const entity_template_t *source = TemplateOf( monster );
+	return source ? source->leap : usual;
+}
+
+void EntityTemplates_LeapVolume( CBaseEntity *monster, int volume )
+{
+	if( volume > 0 )
+		CSoundEnt::InsertSound( bits_SOUND_COMBAT, monster->Center(), volume, 0.3f );
+}
+
 float EntityTemplates_LeapSpeed( const CBaseEntity *monster, float usual )
 {
 	const entity_template_t *source = TemplateOf( monster );
@@ -2278,6 +2376,18 @@ bool EntityTemplates_SupplyArmorNeedsSuit( const CBaseEntity *item )
 {
 	const entity_template_t *source = TemplateOf( item );
 	return !source || source->supplyArmorNeedsSuit.value_or( true );
+}
+
+bool EntityTemplates_SupplyChargesMedkit( const CBaseEntity *item )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return !source || source->supplyMedkit.value_or( true );
+}
+
+bool EntityTemplates_SupplyReportsArmor( const CBaseEntity *item )
+{
+	const entity_template_t *source = TemplateOf( item );
+	return !source || source->supplyArmorReport.value_or( true );
 }
 
 int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual )

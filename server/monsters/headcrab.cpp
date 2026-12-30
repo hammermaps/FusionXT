@@ -205,6 +205,9 @@ void CHeadCrab :: HandleAnimEvent( MonsterEvent_t *pEvent )
 				AttackSound();
 
 			SetAbsVelocity( vecJumpDir );
+			if( !EntityTemplates_Leap( this ).touchEarly.value_or( true ))
+				SetTouch( &CHeadCrab::LeapTouch );
+			EntityTemplates_LeapVolume( this, EntityTemplates_Leap( this ).jumpVolume );
 			m_flNextAttack = gpGlobals->time + 2;
 		}
 		break;
@@ -309,11 +312,16 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 	}
 
 	// Don't hit if back on ground
-	if ( !FBitSet( pev->flags, FL_ONGROUND ) )
+	const template_leap_t &leap = EntityTemplates_Leap( this );
+	if ( !FBitSet( pev->flags, FL_ONGROUND ) || leap.hitOnGround.value_or( false ))
 	{
 		BiteSound();
 		
+		const float health = pOther->pev->health;
 		pOther->TakeDamage( pev, pev, EntityTemplates_LeapDamage( this, GetDamageAmount( )), DMG_SLASH );
+		if( leap.blood.value_or( false ))
+			EntityTemplates_Blood( this, pOther, health );
+		EntityTemplates_LeapVolume( this, leap.hitVolume );
 		EntityTemplates_LeapPunch( this, pOther );
 	}
 
@@ -342,7 +350,9 @@ void CHeadCrab :: StartTask ( Task_t *pTask )
 		{
 			LeapSound();
 			m_IdealActivity = ACT_RANGE_ATTACK1;
-			SetTouch( &CHeadCrab::LeapTouch );
+			// "set_touch_early" false: only when it is off the ground
+			if( EntityTemplates_Leap( this ).touchEarly.value_or( true ))
+				SetTouch( &CHeadCrab::LeapTouch );
 			break;
 		}
 	default:

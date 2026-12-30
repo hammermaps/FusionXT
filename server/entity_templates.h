@@ -5,6 +5,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #pragma once
+#include <optional>
+
+class CBaseEntity;
+class CBaseMonster;
 #include <string>
 #include <string_view>
 #include <vector>
@@ -42,7 +46,22 @@ struct template_behaviour_t
 };
 const template_behaviour_t &EntityTemplates_Behaviour( const CBaseEntity *entity );
 
-void EntityTemplates_Precache( CBaseEntity *entity );	// before Precache of the entity
+void EntityTemplates_Precache( CBaseEntity *entity );
+
+// false: the template of the monster has its own sound for this animation event of an attack
+bool EntityTemplates_KeepsAttackSound( CBaseMonster *monster, int event, const char *name );
+// after the event: "hit_soundscript" and the like, blood. hit: 1 something was hit, -1 missed, 0 no attack
+void EntityTemplates_AttackDone( CBaseMonster *monster, int event, int hit, CBaseEntity *hurt, float oldHealth );
+
+// "leap_attack"
+struct template_leap_t
+{
+	std::optional<bool>	blood, hitOnGround, touchEarly;
+	int	jumpVolume = 0, hitVolume = 0;
+};
+const template_leap_t &EntityTemplates_Leap( const CBaseEntity *monster );
+void EntityTemplates_LeapVolume( CBaseEntity *monster, int volume );
+void EntityTemplates_Blood( CBaseEntity *attacker, CBaseEntity *hurt, float oldHealth );	// before Precache of the entity
 void EntityTemplates_Inherit( CBaseEntity *child, const CBaseEntity *owner );
 
 // The entity whose Precache or Spawn is running. Names that it precaches belong to its template.
@@ -112,6 +131,8 @@ float EntityTemplates_SupplyAirTime( const CBaseEntity *item, float usual );	// 
 bool EntityTemplates_SupplyOverheal( const CBaseEntity *item );	// "allow_overheal": past the full health
 bool EntityTemplates_SupplyOvercharge( const CBaseEntity *item );	// "allow_armor_overcharge"
 bool EntityTemplates_SupplyArmorNeedsSuit( const CBaseEntity *item );	// "armor_requires_suit"
+bool EntityTemplates_SupplyChargesMedkit( const CBaseEntity *item );	// "allow_medkit_charge"
+bool EntityTemplates_SupplyReportsArmor( const CBaseEntity *item );	// "suit_armor_update"
 int EntityTemplates_SupplyAmmo( const CBaseEntity *item, const char *name, int usual );
 std::vector<std::pair<std::string, int>> EntityTemplates_SupplyAmmoList( const CBaseEntity *item );
 float EntityTemplates_LeapDamage( const CBaseEntity *monster, float usual );
