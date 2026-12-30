@@ -33,25 +33,30 @@ float WeatherNoise( vec2 p )
 		mix( WeatherHash( cell + vec2( 0.0, 1.0 )), WeatherHash( cell + vec2( 1.0, 1.0 )), f.x ), f.y );
 }
 
-// part of the rain that reaches this point
-float WeatherExposure( vec3 position, vec3 normal, vec3 viewOrigin )
+// part of the rain (x) and of the snow on the ground (y) that reaches this point
+vec2 WeatherExposure( vec3 position, vec3 normal, vec3 viewOrigin )
 {
 	// a wall gets what falls in front of it
 	vec2 cells = ( position.xy + normal.xy * u_WeatherParams.w ) / u_WeatherParams.w - 0.5;
 	vec2 corner = floor( cells );
 	vec2 f = cells - corner;
 	float texel = u_WeatherParams.w * u_WeatherParams.z;
-	vec4 height;
-	height.x = texture( u_WeatherMap, ( corner + vec2( 0.5, 0.5 )) * texel ).r;
-	height.y = texture( u_WeatherMap, ( corner + vec2( 1.5, 0.5 )) * texel ).r;
-	height.z = texture( u_WeatherMap, ( corner + vec2( 0.5, 1.5 )) * texel ).r;
-	height.w = texture( u_WeatherMap, ( corner + vec2( 1.5, 1.5 )) * texel ).r;
+	// height, height before it was covered, how much of the snow is left from then
+	vec3 c00 = texture( u_WeatherMap, ( corner + vec2( 0.5, 0.5 )) * texel ).rgb;
+	vec3 c10 = texture( u_WeatherMap, ( corner + vec2( 1.5, 0.5 )) * texel ).rgb;
+	vec3 c01 = texture( u_WeatherMap, ( corner + vec2( 0.5, 1.5 )) * texel ).rgb;
+	vec3 c11 = texture( u_WeatherMap, ( corner + vec2( 1.5, 1.5 )) * texel ).rgb;
+	vec4 height = vec4( c00.r, c10.r, c01.r, c11.r );
+	vec4 before = vec4( c00.g, c10.g, c01.g, c11.g );
+	vec4 left = vec4( c00.b, c10.b, c01.b, c11.b );
 	vec4 open = smoothstep( vec4( -32.0 ), vec4( -8.0 ), vec4( position.z ) - height );
-	float exposure = smoothstep( 0.15, 0.65, mix( mix( open.x, open.y, f.x ), mix( open.z, open.w, f.x ), f.y ));
+	vec4 lying = max( open, smoothstep( vec4( -32.0 ), vec4( -8.0 ), vec4( position.z ) - before ) * left );
+	vec2 exposure = vec2( smoothstep( 0.15, 0.65, mix( mix( open.x, open.y, f.x ), mix( open.z, open.w, f.x ), f.y )),
+		smoothstep( 0.15, 0.65, mix( mix( lying.x, lying.y, f.x ), mix( lying.z, lying.w, f.x ), f.y )));
 
 	// nothing is known far away, most of what is visible there is outside
 	vec2 delta = abs( position.xy - viewOrigin.xy ) * u_WeatherParams.z;
-	exposure = mix( exposure, 1.0, smoothstep( 0.4, 0.46, max( delta.x, delta.y )));
+	exposure = mix( exposure, vec2( 1.0 ), smoothstep( 0.4, 0.46, max( delta.x, delta.y )));
 	return exposure * smoothstep( -0.4, 0.0, normal.z ); // not from below
 }
 
@@ -71,9 +76,10 @@ vec2 ApplyWeather( vec3 position, vec3 worldNormal, vec3 viewOrigin, vec3 flatNo
 {
 	if( u_WeatherParams.x + u_WeatherParams.y <= 0.0 )
 		return vec2( 0.0 );
-	float exposure = WeatherExposure( position, worldNormal, viewOrigin );
-	if( exposure <= 0.0 )
+	vec2 reach = WeatherExposure( position, worldNormal, viewOrigin );
+	if( max( reach.x, reach.y ) <= 0.0 )
 		return vec2( 0.0 );
+	float exposure = reach.x;
 
 	float noise = WeatherNoise( position.xy / 170.0 ) * 0.75 + WeatherNoise( position.xy / 47.0 ) * 0.25;
 	float level = smoothstep( 0.9, 0.98, worldNormal.z );
@@ -88,7 +94,7 @@ vec2 ApplyWeather( vec3 position, vec3 worldNormal, vec3 viewOrigin, vec3 flatNo
 	N = normalize( mix( N, flatNormal, puddle * 0.9 ));
 
 	float slope = smoothstep( 0.3, 0.8, worldNormal.z );
-	float cover = exposure * slope * smoothstep( 0.0, 0.25, u_WeatherParams.y * 1.35 - 0.1 - noise * 0.9 );
+	float cover = reach.y * slope * smoothstep( 0.0, 0.25, u_WeatherParams.y * 1.35 - 0.1 - noise * 0.9 );
 	vec3 snowColor = vec3( 0.78, 0.82, 0.88 );
 #if defined( WEATHER_SNOW_TEXTURE )
 	// without the file the white texture is bound, which is tiny
@@ -108,16 +114,17 @@ float ApplyWeatherModel( vec3 position, vec3 worldNormal, vec3 viewOrigin, vec2 
 {
 	if( u_WeatherParams.x + u_WeatherParams.y <= 0.0 )
 		return 0.0;
-	float exposure = WeatherExposure( position, worldNormal, viewOrigin );
-	if( exposure <= 0.0 )
+	vec2 reach = WeatherExposure( position, worldNormal, viewOrigin );
+	if( max( reach.x, reach.y ) <= 0.0 )
 		return 0.0;
+	float exposure = reach.x;
 
 	float wet = u_WeatherParams.x * exposure * mix( 0.5, 1.0, smoothstep( 0.0, 0.7, worldNormal.z ));
 	albedo *= mix( 1.0, 0.6, wet * ( 1.0 - mat.metalness ));
 	mat.smoothness = mix( mat.smoothness, max( mat.smoothness, 0.75 ), wet );
 
 	float noise = WeatherNoise( pattern * 24.0 ) * 0.6 + WeatherNoise( pattern * 71.0 ) * 0.4;
-	float cover = exposure * smoothstep( 0.2, 0.7, worldNormal.z ) * smoothstep( 0.0, 0.3, u_WeatherParams.y * 1.3 - noise );
+	float cover = reach.y * smoothstep( 0.2, 0.7, worldNormal.z ) * smoothstep( 0.0, 0.3, u_WeatherParams.y * 1.3 - noise );
 	albedo = mix( albedo, vec3( 0.78, 0.82, 0.88 ), cover );
 	mat.smoothness = mix( mat.smoothness, 0.25, cover );
 	mat.metalness = mix( mat.metalness, 0.0, cover );

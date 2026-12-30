@@ -24,6 +24,9 @@ description: "Rain, snow, wet and snowy ground, clouds, lightning and dust."
 `r_weather_wet` and `r_weather_snow` set wetness and snow from 0 to 1 for testing (-1 takes the map).
 `r_weather_particles 0` draws rain and snow the old way.
 
+Snow that lies somewhere stays for a while when something covers the place, a passing platform for
+example: `r_weather_cover_time` sets the seconds until it is gone (120).
+
 The snow on the ground takes its picture from `gfx/weather/snow.tga` (repeating, one texture covers
 256 units) and is plain white without the file. With an installed Opposing Force the staging script
 `stage_opfor.sh` takes `snow_01` of its textures. Put a picture of your own there to change it.

@@ -84,11 +84,16 @@ namespace
 		float	mist_params[4] = {};
 	};
 
-	cvar_t *r_weather_surfaces, *r_weather_wet, *r_weather_snow, *r_weather_wet_time, *r_weather_dry_time, *r_weather_mist;
+	cvar_t *r_weather_surfaces, *r_weather_wet, *r_weather_snow, *r_weather_wet_time, *r_weather_dry_time, *r_weather_mist, *r_weather_cover_time;
 	WeatherState g_weather;
 	TextureHandle g_map;
 	std::vector<Cell> g_cells;
 	std::vector<float> g_heights;
+	// What was open before something covered it: the snow there stays for a while. A passing
+	// platform doesn't sweep the ground clean.
+	std::vector<float> g_kept_heights, g_kept;	// height before, 1 to 0
+	std::vector<size_t> g_fading;				// cells with g_kept above 0
+	std::vector<float> g_pixels;				// height, height before, kept
 	std::vector<std::pair<int, int>> g_pending;
 	std::vector<float> g_ground_heights;
 	std::vector<StaticModel> g_static_models;	// not measured yet
@@ -225,11 +230,51 @@ namespace
 		height = Q_max( height, ModelHeight( x, y ));
 
 		const size_t index = CellIndex( x, y );
+		const bool measured = g_cells[index].known && g_cells[index].x == x && g_cells[index].y == y;
+		if( !measured || ( g_kept[index] > 0.0f && height <= g_kept_heights[index] + 4.0f ))
+			g_kept[index] = 0.0f;	// open again, or another place
+		else if( g_kept[index] <= 0.0f && height > g_heights[index] + 4.0f )
+		{
+			g_kept_heights[index] = g_heights[index];
+			g_kept[index] = 1.0f;
+			g_fading.push_back( index );
+			g_weather.dirty = true;
+		}
 		g_cells[index] = { x, y, true };
 		if( g_heights[index] != height )
 		{
 			g_heights[index] = height;
 			g_weather.dirty = true;
+		}
+	}
+
+	const float *MapPixels( void )
+	{
+		g_pixels.resize( g_heights.size() * 3 );
+		for( size_t i = 0; i < g_heights.size(); ++i )
+		{
+			g_pixels[i*3+0] = g_heights[i];
+			g_pixels[i*3+1] = g_kept_heights[i];
+			g_pixels[i*3+2] = g_kept[i];
+		}
+		return g_pixels.data();
+	}
+
+	void FadeKeptSnow( float time )
+	{
+		const float step = time / Q_max( r_weather_cover_time->value, 0.1f );
+		for( size_t i = 0; i < g_fading.size(); )
+		{
+			float &kept = g_kept[g_fading[i]];
+			kept = Q_max( kept - step, 0.0f );
+			g_weather.dirty = true;
+			if( kept > 0.0f )
+				++i;
+			else
+			{
+				g_fading[i] = g_fading.back();
+				g_fading.pop_back();
+			}
 		}
 	}
 
@@ -294,7 +339,7 @@ namespace
 		if( g_weather.dirty && ( first || now - g_weather.last_upload > UPLOAD_INTERVAL ))
 		{
 			GL_Bind( GL_TEXTURE0, g_map );
-			pglTexSubImage2D( GL_TEXTURE_2D, 0, 0, 0, GRID_SIZE, GRID_SIZE, GL_RED, GL_FLOAT, g_heights.data( ));
+			pglTexSubImage2D( GL_TEXTURE_2D, 0, 0, 0, GRID_SIZE, GRID_SIZE, GL_RGB, GL_FLOAT, MapPixels( ));
 			g_weather.dirty = false;
 			g_weather.last_upload = now;
 		}
@@ -339,7 +384,7 @@ namespace
 			g_map = CREATE_TEXTURE( "*weathermap", GRID_SIZE, GRID_SIZE, pixels.data(), TF_NOMIPMAP | TF_NEAREST );
 		}
 		GL_Bind( GL_TEXTURE0, g_map );
-		pglTexImage2D( GL_TEXTURE_2D, 0, GL_R32F, GRID_SIZE, GRID_SIZE, 0, GL_RED, GL_FLOAT, g_heights.data( ));
+		pglTexImage2D( GL_TEXTURE_2D, 0, GL_RGB32F, GRID_SIZE, GRID_SIZE, 0, GL_RGB, GL_FLOAT, MapPixels( ));
 		pglTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
 		pglTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
 	}
@@ -361,6 +406,7 @@ void R_InitWeatherSurfaces( void )
 	r_weather_mist = CVAR_REGISTER( "r_weather_mist", "1", FCVAR_ARCHIVE );
 	r_weather_wet_time = CVAR_REGISTER( "r_weather_wet_time", "30", 0 );
 	r_weather_dry_time = CVAR_REGISTER( "r_weather_dry_time", "120", 0 );
+	r_weather_cover_time = CVAR_REGISTER( "r_weather_cover_time", "120", 0 );
 	R_InitPrecipitation();
 }
 
@@ -374,6 +420,9 @@ void R_WeatherSurfacesNewMap( void )
 	g_model_heights.clear();
 	g_cells.assign( GRID_SIZE * GRID_SIZE, Cell{ 0, 0, false } );
 	g_heights.assign( GRID_SIZE * GRID_SIZE, SHELTERED );
+	g_kept_heights.assign( GRID_SIZE * GRID_SIZE, SHELTERED );
+	g_kept.assign( GRID_SIZE * GRID_SIZE, 0.0f );
+	g_fading.clear();
 
 	bool dust_on_map = false;
 	char key[1024], value[1024];
@@ -546,6 +595,7 @@ void R_WeatherSurfacesFrame( void )
 	g_weather.mist = Approach( g_weather.mist, g_weather.mist_target, time / ( mist_rises ? MIST_RISE_TIME : MIST_FALL_TIME ));
 	const float density = g_weather.mist * g_weather.mist_scale * Q_max( r_weather_mist->value, 0.0f ) * MIST_DENSITY;
 
+	FadeKeptSnow( time );
 	const bool surfaces = CVAR_TO_BOOL( r_weather_surfaces ) && ( g_weather.params[0] > 0.0f || g_weather.params[1] > 0.0f );
 	R_PrecipitationFrame( g_weather.height );
 	if( R_HasAirDust( ))
