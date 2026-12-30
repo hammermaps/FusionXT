@@ -57,6 +57,7 @@ public:
 	void	*CreateBoxFromEntity( CBaseEntity *pObject );
 	void	*CreateKinematicBodyFromEntity( CBaseEntity *pEntity );
 	void	*CreateStaticBodyFromEntity( CBaseEntity *pObject );
+	void	CreateStaticPillar( const Vector &base, float radius, float height );
 	void	*CreateVehicle( CBaseEntity *pObject, string_t scriptName = 0 );
 	void	*CreateTriggerFromEntity( CBaseEntity *pEntity );
 	int		CreateRaycastVehicle( const vehicle_setup_t &setup );

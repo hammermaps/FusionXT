@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "foliage_trunks.h"
 #include "server_weapon_layer_impl.h"
 #include "gamerules.h"
 #include "game.h"
@@ -153,6 +154,7 @@ Vector CServerWeaponLayerImpl::FireBullets(int bullets, Vector origin, matrix3x3
 						y * spread * orientation.GetUp();
 		Vector vecEnd = origin + vecDir * distance;
 
+		FoliageTrunks_Along( origin, vecEnd );
 		SetBits(gpGlobals->trace_flags, FTRACE_MATERIAL_TRACE);
 		UTIL_TraceLine(origin, vecEnd, dont_ignore_monsters, ENT(player->pev), &tr);
 		ClearBits(gpGlobals->trace_flags, FTRACE_MATERIAL_TRACE);

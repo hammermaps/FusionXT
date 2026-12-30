@@ -86,6 +86,7 @@ public:
 	virtual void	*CreateBoxFromEntity( CBaseEntity *pObject ) { return NULL; }
 	virtual void	*CreateKinematicBodyFromEntity( CBaseEntity *pEntity ) { return NULL; }
 	virtual void	*CreateStaticBodyFromEntity( CBaseEntity *pObject ) { return NULL; }
+	virtual void	CreateStaticPillar( const Vector &base, float radius, float height ) {}
 	virtual void	*CreateTriggerFromEntity( CBaseEntity *pEntity ) { return NULL; }
 	virtual void	*CreateVehicle( CBaseEntity *pObject, string_t scriptName = 0 ) { return NULL; }
 	virtual int	CreateRaycastVehicle( const vehicle_setup_t &setup ) { return 0; }

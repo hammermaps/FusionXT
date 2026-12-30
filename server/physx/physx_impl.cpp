@@ -1523,6 +1523,19 @@ void *CPhysicPhysX::CreateKinematicBodyFromEntity(CBaseEntity *pObject)
 	return pActor;
 }
 
+void CPhysicPhysX :: CreateStaticPillar( const Vector &base, float radius, float height )
+{
+	if( !m_pScene )
+		return;
+
+	const PxTransform pose( PxVec3( base.x, base.y, base.z + height * 0.5f ));
+	PxRigidStatic *pActor = m_pPhysics->createRigidStatic( pose );
+	if( !pActor )
+		return;
+	PxRigidActorExt::createExclusiveShape( *pActor, PxBoxGeometry( radius, radius, height * 0.5f ), *m_pDefaultMaterial );
+	m_pScene->addActor( *pActor );
+}
+
 void *CPhysicPhysX :: CreateStaticBodyFromEntity( CBaseEntity *pObject )
 {
 	PxTriangleMesh *pCollision = TriangleMeshFromEntity( pObject );

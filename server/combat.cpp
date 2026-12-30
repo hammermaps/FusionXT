@@ -23,6 +23,7 @@
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
+#include "foliage_trunks.h"
 #include "entity_templates.h"
 #include "entity_template_rules.h"
 #include "monsters.h"
@@ -1763,6 +1764,7 @@ void CBaseEntity::FireBullets(ULONG cShots, Vector vecSrc, Vector vecDirShooting
 		Vector vecEnd;
 
 		vecEnd = vecSrc + vecDir * flDistance;
+		FoliageTrunks_Along( vecSrc, vecEnd );
 		SetBits(gpGlobals->trace_flags, FTRACE_MATERIAL_TRACE);
 		UTIL_TraceLine(vecSrc, vecEnd, dont_ignore_monsters, ENT(pev)/*pentIgnore*/, &tr);
 		ClearBits(gpGlobals->trace_flags, FTRACE_MATERIAL_TRACE);

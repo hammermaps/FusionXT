@@ -52,9 +52,10 @@ top of `scripts/foliage.json` (a map file or a preset can add to it): the radius
 ```
 
 A stem is a box of 96 units height, scaled with the plant. It also works for trees set with
-[env_foliage](./entities/env_foliage.md), in PXWM maps. Only stems near players and monsters are solid (384 units,
-at most 192 at once), so bullets fly through trees which are far away from everybody. `entity_list foliage_trunk` shows the
-solid ones. `r_foliage_reload` and `r_foliage_profile` change what you see; the stems follow with the next map start.
+[env_foliage](./entities/env_foliage.md), in PXWM maps. For the game only stems near players,
+monsters and things in flight are solid (384 units, at most 192 at once), shots make the stems on their way solid before
+they are traced. PhysX bodies and vehicles collide with all of them. `entity_list foliage_trunk` shows the solid ones.
+`r_foliage_reload` and `r_foliage_profile` change what you see; the stems follow with the next map start.
 
 ## Presets
 

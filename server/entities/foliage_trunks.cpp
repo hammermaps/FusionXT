@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "env_static.h"
 #include "foliage_scatter.h"
 #include "com_model.h"
+#include "physic.h"
 #include "worldformat/pxwm.h"
 #include <algorithm>
 #include <map>
@@ -64,10 +65,32 @@ std::unordered_map<uint64_t, std::vector<int>> g_cells;
 std::vector<int> g_solid;
 float g_next;
 int g_pass;
+bool g_bodies;	// the physics engine knows the trunks
 
 uint64_t CellKey( int x, int y )
 {
 	return ( uint64_t( uint32_t( x )) << 32 ) | uint32_t( y );
+}
+
+void MakeSolid( int num )
+{
+	trunk_t &trunk = g_trunks[num];
+	if( (CBaseEntity *)trunk.entity )
+		return;
+	CBaseEntity *entity = CBaseEntity::Create( (char *)"foliage_trunk", trunk.origin, g_vecZero );
+	if( !entity )
+		return;
+	UTIL_SetSize( entity->pev, Vector( -trunk.radius, -trunk.radius, -8.0f ), Vector( trunk.radius, trunk.radius, trunk.height ));
+	UTIL_SetOrigin( entity, trunk.origin );
+	trunk.entity = entity;
+	g_solid.push_back( num );
+}
+
+// things in flight hit trees far away from all players, too
+bool IsFlying( const entvars_t &v )
+{
+	return ( v.movetype == MOVETYPE_FLY || v.movetype == MOVETYPE_FLYMISSILE || v.movetype == MOVETYPE_TOSS || v.movetype == MOVETYPE_BOUNCE )
+		&& v.velocity.Length() > 100.0f;
 }
 
 // how far the plant reaches from its origin, 0: no usable model
@@ -142,6 +165,7 @@ void FoliageTrunks_Load( const char *map )
 	g_cells.clear();
 	g_solid.clear();
 	g_next = 0.0f;
+	g_bodies = false;
 
 	int length = 0;
 	byte *file = LOAD_FILE( UTIL_VarArgs( "maps/%s.pxwm", map ), &length );
@@ -275,18 +299,62 @@ void FoliageTrunks_Load( const char *map )
 			g_trunks[0].origin.x, g_trunks[0].origin.y, g_trunks[0].origin.z );
 }
 
+// before a shot is traced
+void FoliageTrunks_Along( const Vector &start, const Vector &end )
+{
+	if( g_trunks.empty( ))
+		return;
+
+	const float dx = end.x - start.x, dy = end.y - start.y;
+	const float length = dx * dx + dy * dy;
+	const int x0 = (int)floor(( Q_min( start.x, end.x ) - 32.0f ) / TRUNK_CELL ), x1 = (int)floor(( Q_max( start.x, end.x ) + 32.0f ) / TRUNK_CELL );
+	const int y0 = (int)floor(( Q_min( start.y, end.y ) - 32.0f ) / TRUNK_CELL ), y1 = (int)floor(( Q_max( start.y, end.y ) + 32.0f ) / TRUNK_CELL );
+	for( int x = x0; x <= x1; x++ )
+	{
+		for( int y = y0; y <= y1; y++ )
+		{
+			const auto cell = g_cells.find( CellKey( x, y ));
+			if( cell == g_cells.end( ))
+				continue;
+			for( int num : cell->second )
+			{
+				const trunk_t &trunk = g_trunks[num];
+				float t = length > 0.0f ? (( trunk.origin.x - start.x ) * dx + ( trunk.origin.y - start.y ) * dy ) / length : 0.0f;
+				t = bound( 0.0f, t, 1.0f );
+				const float px = start.x + dx * t - trunk.origin.x, py = start.y + dy * t - trunk.origin.y;
+				const float z = start.z + ( end.z - start.z ) * t - trunk.origin.z;
+				// the box, with the corners
+				if( px * px + py * py > trunk.radius * trunk.radius * 2.0f || z < -32.0f || z > trunk.height + 32.0f )
+					continue;
+				g_trunks[num].wanted = g_pass;
+				MakeSolid( num );
+			}
+		}
+	}
+}
+
 void FoliageTrunks_Frame( void )
 {
 	if( g_trunks.empty() || gpGlobals->time < g_next )
 		return;
-	g_next = gpGlobals->time + 0.2f;
+	g_next = gpGlobals->time + 0.1f;
 	g_pass++;
+
+	// not while loading: the physics world is built after the plants
+	if( !g_bodies )
+	{
+		g_bodies = true;
+		for( const trunk_t &trunk : g_trunks )
+			WorldPhysic->CreateStaticPillar( trunk.origin, trunk.radius, trunk.height );
+	}
 
 	std::vector<std::pair<float, int>> near;
 	for( int i = 1; i < gpGlobals->maxEntities; i++ )
 	{
 		edict_t *edict = INDEXENT( i );
-		if( !edict || edict->free || !( edict->v.flags & ( FL_CLIENT|FL_MONSTER )) || edict->v.health <= 0 )
+		if( !edict || edict->free )
+			continue;
+		if( !(( edict->v.flags & ( FL_CLIENT|FL_MONSTER )) && edict->v.health > 0 ) && !IsFlying( edict->v ))
 			continue;
 		const Vector at = edict->v.origin;
 		const int cx = (int)floor( at.x / TRUNK_CELL ), cy = (int)floor( at.y / TRUNK_CELL );
@@ -318,27 +386,19 @@ void FoliageTrunks_Frame( void )
 		near.resize( MAX_TRUNKS );
 	}
 
-	for( int num : g_solid )
+	std::vector<int> old;
+	old.swap( g_solid );
+	for( int num : old )
 	{
 		trunk_t &trunk = g_trunks[num];
-		if( trunk.wanted != g_pass && (CBaseEntity *)trunk.entity )
+		if( trunk.wanted == g_pass )
+			g_solid.push_back( num );
+		else if( (CBaseEntity *)trunk.entity )
 		{
 			UTIL_Remove( trunk.entity );
 			trunk.entity = nullptr;
 		}
 	}
-	g_solid.clear();
 	for( const auto &found : near )
-	{
-		trunk_t &trunk = g_trunks[found.second];
-		g_solid.push_back( found.second );
-		if( (CBaseEntity *)trunk.entity )
-			continue;
-		CBaseEntity *entity = CBaseEntity::Create( (char *)"foliage_trunk", trunk.origin, g_vecZero );
-		if( !entity )
-			continue;
-		UTIL_SetSize( entity->pev, Vector( -trunk.radius, -trunk.radius, -8.0f ), Vector( trunk.radius, trunk.radius, trunk.height ));
-		UTIL_SetOrigin( entity, trunk.origin );
-		trunk.entity = entity;
-	}
+		MakeSolid( found.second );
 }
