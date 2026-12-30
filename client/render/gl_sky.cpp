@@ -7,6 +7,7 @@
 #include "gl_local.h"
 #include "gl_sky_clouds.h"
 #include "gl_sky_aurora.h"
+#include "gl_sky_night.h"
 #include "gl_world.h"
 #include "gl_shader.h"
 #include "gl_cvars.h"
@@ -655,6 +656,36 @@ static void GL_DrawSkySide( word hProgram, int skyside )
 		{
 			const Vector &upper = R_SkyAuroraState().upper;
 			u->SetValue( upper.x, upper.y, upper.z );
+			break;
+		}
+		case UT_NIGHTPARAMS:
+		{
+			const float *v = R_SkyNightState().params;
+			u->SetValue( v[0], v[1], v[2], v[3] );
+			break;
+		}
+		case UT_MOON:
+		{
+			const float *v = R_SkyNightState().moon;
+			u->SetValue( v[0], v[1], v[2], v[3] );
+			break;
+		}
+		case UT_MOONSHAPE:
+		{
+			const float *v = R_SkyNightState().moonShape;
+			u->SetValue( v[0], v[1] );
+			break;
+		}
+		case UT_METEORFROM:
+		{
+			const float *v = R_SkyNightState().meteorFrom;
+			u->SetValue( v[0], v[1], v[2], v[3] );
+			break;
+		}
+		case UT_METEORTO:
+		{
+			const float *v = R_SkyNightState().meteorTo;
+			u->SetValue( v[0], v[1], v[2], v[3] );
 			break;
 		}
 		case UT_ZFAR:

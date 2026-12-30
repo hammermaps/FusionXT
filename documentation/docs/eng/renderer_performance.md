@@ -85,3 +85,5 @@ The command only sets these values, the level isn't stored itself. Single settin
 `r_speeds 8` shows the GPU time of each pass, averaged over several frames. The command `r_gputimes` prints the same numbers to the console. Time spent in an inner pass isn't counted for the outer one: `lights` is not part of `world`. The driver has to support `GL_ARB_timer_query`.
 
 `scripts/benchmark_render.py` measures whole frames with [MangoHud](https://github.com/flightlessmango/MangoHud) on Linux and can compare two runs. Large maps need a longer `--load` time. Always measure an optimized build (`scripts/build_all.sh --release`); debug builds are several times slower.
+
+`r_sky_night` draws stars, moon and shooting stars of `env_nightsky`, 0.07 ms at 720p on a current card.

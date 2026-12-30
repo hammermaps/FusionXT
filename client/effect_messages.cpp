@@ -542,6 +542,32 @@ static int __MsgFunc_SkyClouds( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+static int __MsgFunc_NightSky( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+
+	sky_night_t night = {};
+	night.active = READ_BYTE() != 0;
+	if( night.active )
+	{
+		night.stars = READ_BYTE() / 255.0f;
+		night.milkyway = READ_BYTE() / 255.0f;
+		night.rotation = READ_SHORT() / 90.0f;
+		night.meteors = READ_SHORT() / 100.0f;
+		night.fireballs = READ_BYTE() / 255.0f;
+		night.moon = READ_BYTE() / 85.0f;
+		night.moonYaw = READ_SHORT();
+		night.moonPitch = READ_SHORT() / 100.0f;
+		night.moonSize = READ_SHORT() / 100.0f;
+		night.moonPhase = READ_BYTE() / 255.0f;
+	}
+	night.fadeTime = READ_SHORT() / 10.0f;
+
+	if( RendererAPI().IsInitialized( ))
+		RendererAPI().SetSkyNight( night );
+	return 1;
+}
+
 static int __MsgFunc_Aurora( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -751,6 +777,7 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( WeatherVolume );
 	HOOK_MESSAGE( SkyClouds );
 	HOOK_MESSAGE( Aurora );
+	HOOK_MESSAGE( NightSky );
 	HOOK_MESSAGE( NightVision );
 	HOOK_MESSAGE( Smoke );
 	HOOK_MESSAGE( BreakModel );

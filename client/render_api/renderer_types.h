@@ -77,6 +77,21 @@ typedef struct
 	Vector	lower, upper;	// colors, 0 - 1
 } sky_aurora_t;
 
+// stars, moon and shooting stars of env_nightsky, see gl_sky_night.cpp
+typedef struct
+{
+	bool	active;
+	float	stars, milkyway;	// 0 - 1
+	float	rotation;	// degrees per minute
+	float	meteors;	// shooting stars per minute
+	float	fireballs;	// share of them which are large, 0 - 1
+	float	moon;		// brightness, 0 = none
+	float	moonYaw, moonPitch;	// degrees, pitch above the horizon
+	float	moonSize;	// degrees across
+	float	moonPhase;	// 0 = new, 0.5 = full, 1 = new again
+	float	fadeTime;	// seconds
+} sky_night_t;
+
 // light types
 #define LIGHT_SPOT	0	// standard projection light
 #define LIGHT_OMNI	1	// omnidirectional light

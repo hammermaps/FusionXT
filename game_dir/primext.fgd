@@ -2901,6 +2901,23 @@
 		1: "Start active" : 0
 	]
 ]
+@PointClass base(Targetname, Angles) iconsprite("sprites/env.spr") size(16 16 16) = env_nightsky : "Stars, moon and shooting stars"
+[
+	stars(string) : "Stars (0-1)" : "1"
+	milkyway(string) : "Milky way (0-1)" : "0.7"
+	rotation(string) : "Turning of the sky (degrees per minute)" : "1"
+	meteors(string) : "Shooting stars per minute" : "2"
+	fireballs(string) : "Share of large fireballs (0-1)" : "0.05"
+	moon(string) : "Moon brightness (0 = no moon)" : "1"
+	moonheight(string) : "Moon above the horizon (degrees)" : "30"
+	moonsize(string) : "Moon size (degrees)" : "4"
+	moonphase(string) : "Moon phase (0 new, 0.5 full, 1 new)" : "0.5"
+	fadetime(string) : "Seconds to change" : "10"
+	spawnflags(flags) =
+	[
+		1: "Start active" : 0
+	]
+]
 @PointClass base(Targetname) iconsprite("sprites/env.spr") size(16 16 16) = env_fog : "Fog that can be turned on and off"
 [
 	rendercolor(color255) : "Color" : "200 200 200"
