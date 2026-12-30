@@ -36,7 +36,8 @@ looked up in `messages.json` of the game and in the files of the map:
 { "RADIO_GOAL": "Die Funkstation aufbauen" }
 ```
 
-A name which is not found is shown as it is. The font of `game_text` has no accented letters; a translated text shows
-`ä ö ü ß` there as `ae oe ue ss`.
+A name which is not found is shown as it is. With `con_charset cp1252` (the HUD sets it for Western languages) the
+messages of `game_text` use `creditsfont_cp1252.fnt`, which has `Ä Ö Ü ä ö ü ß`; other accented letters appear without
+accent. `scripts/asset_tools/make_creditsfont_cp1252.py` makes the file from the font of `gfx.wad`.
 
 Not all texts are translatable yet: some fixed texts of the HUD stay as they are.
