@@ -16,6 +16,7 @@ GNU General Public License for more details.
 #include "gl_common.h"
 #include "entity_types.h"
 #include "gl_local.h"
+#include "gl_footprints.h"
 #include "gl_effect_lights.h"
 #include "gl_blast.h"
 #include <mathlib.h>
@@ -700,6 +701,9 @@ qboolean R_AddEntity( struct cl_entity_s *clent, int entityType )
 			return false; // already present in list
 		tr.local_client_added = true;
 	}
+
+	if( entityType != ET_PLAYER && clent->curstate.movetype == MOVETYPE_STEP )
+		Footprints_AddEntity( clent );
 
 	if (R_HandleLightEntity(clent))
 		return true;

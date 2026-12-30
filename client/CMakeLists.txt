@@ -77,6 +77,7 @@ list(APPEND CLDLL_SOURCES
 	"${CMAKE_SOURCE_DIR}/game_shared/config_file.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/hud_sprite_set.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/effect_light_set.cpp"
+	"${CMAKE_SOURCE_DIR}/game_shared/footprint_set.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/mathlib.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/matrix.cpp"
 	"${CMAKE_SOURCE_DIR}/game_shared/bounding_box.cpp"

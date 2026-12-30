@@ -87,13 +87,45 @@ void main( void )
 	}
 	else if( shape > 7.5 )
 	{
-		// footprint: the sole of a boot, sole and heel with the grooves of the tread
-		float side = seed > 0.5 ? 1.0 : -1.0;
-		vec2 q = vec2( p.x * side - 0.12 * ( 1.0 - p.y * p.y ), p.y );
-		float sole = length(( q - vec2( 0.0, 0.36 )) / vec2( 0.82, 0.60 ));
-		float heel = length(( q - vec2( 0.0, -0.62 )) / vec2( 0.68, 0.34 ));
-		float tread = smoothstep( 0.25, 0.45, abs( fract( q.y * 4.5 + abs( q.x )) - 0.5 ));
-		color.a *= ( 1.0 - smoothstep( 0.8, 1.0, min( sole, heel ))) * ( 0.65 + 0.35 * tread );
+		// footprint, the seed tells the shape ( 0 boot, 1 claw, 2 paw ) and the foot
+		float kind = floor( seed * 0.5 + 0.25 );
+		float side = mod( floor( seed + 0.5 ), 2.0 ) > 0.5 ? 1.0 : -1.0;
+		float body;
+		if( kind < 0.5 )
+		{
+			// sole and heel of a boot with the grooves of the tread
+			vec2 q = vec2( p.x * side - 0.12 * ( 1.0 - p.y * p.y ), p.y );
+			float sole = length(( q - vec2( 0.0, 0.36 )) / vec2( 0.82, 0.60 ));
+			float heel = length(( q - vec2( 0.0, -0.62 )) / vec2( 0.68, 0.34 ));
+			float tread = smoothstep( 0.25, 0.45, abs( fract( q.y * 4.5 + abs( q.x )) - 0.5 ));
+			body = ( 1.0 - smoothstep( 0.8, 1.0, min( sole, heel ))) * ( 0.65 + 0.35 * tread );
+		}
+		else if( kind < 1.5 )
+		{
+			// claw: a pad with three toes which end in a point
+			vec2 q = vec2( p.x * side, p.y );
+			float shapes = length(( q - vec2( 0.0, -0.45 )) / vec2( 0.34, 0.36 ));
+			for( int toe = -1; toe <= 1; toe++ )
+			{
+				vec2 way = vec2( float( toe ) * 0.62, toe == 0 ? 1.30 : 0.95 );
+				vec2 from = q - vec2( 0.0, -0.40 );
+				float along = clamp( dot( from, way ) / dot( way, way ), 0.0, 1.0 );
+				shapes = min( shapes, length( from - way * along ) / ( 0.19 * ( 1.15 - along )));
+			}
+			body = 1.0 - smoothstep( 0.75, 1.0, shapes );
+		}
+		else
+		{
+			// paw: a pad with four toes
+			vec2 q = vec2( p.x * side, p.y );
+			float shapes = length(( q - vec2( 0.0, -0.32 )) / vec2( 0.55, 0.45 ));
+			shapes = min( shapes, length( q - vec2( -0.62, 0.20 )) / 0.21 );
+			shapes = min( shapes, length( q - vec2( -0.23, 0.55 )) / 0.23 );
+			shapes = min( shapes, length( q - vec2( 0.23, 0.55 )) / 0.23 );
+			shapes = min( shapes, length( q - vec2( 0.62, 0.20 )) / 0.21 );
+			body = 1.0 - smoothstep( 0.75, 1.0, shapes );
+		}
+		color.a *= body;
 	}
 	else if( shape > 6.5 )
 	{
