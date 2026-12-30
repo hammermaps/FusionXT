@@ -12,6 +12,7 @@ volume of rain or snow is cold wherever it is, so that it can be a freezer.
 #include "cbase.h"
 #include "player.h"
 #include "weather_exposure.h"
+#include "hud_notice.h"
 
 namespace
 {
@@ -39,11 +40,11 @@ namespace
 		const float before = time;
 		time += CHECK_TIME;
 		if( before < harm.exposure * 0.5f && time >= harm.exposure * 0.5f )
-			ClientPrint( pPlayer->pev, HUD_PRINTCENTER, warning );
+			UTIL_HudNotice( pPlayer, notice_t::Warning, "Weather", warning );
 		if( time < harm.exposure )
 			return;
 		if( before < harm.exposure )
-			ClientPrint( pPlayer->pev, HUD_PRINTCENTER, pain );
+			UTIL_HudNotice( pPlayer, notice_t::Danger, "Weather", pain );
 		// every other check
 		if( time < harm.exposure + CHECK_TIME * 2.0f )
 			return;

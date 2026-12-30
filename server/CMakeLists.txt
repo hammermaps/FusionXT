@@ -53,6 +53,7 @@ list(APPEND SVDLL_SOURCES
 	"pose_hitboxes.cpp"
 	"team.cpp"
 	"weather_exposure.cpp"
+	"hud_notice.cpp"
 	"charger_type.cpp"
 	"entity_sounds.cpp"
 	"entity_template_rules.cpp"

@@ -17,6 +17,11 @@ LANGUAGES = {"german": ROOT / "game_dir_german"}
 # texts which the code looks up in messages.<language>.json
 CODE = (("client", r'HudNotes_Text\( *"([^"]+)"'),
 	("client", r'\{ ORDER_\w+, "([^"]+)" \}'),
+	("server", r'UTIL_HudNotice\([^"]*"([^"]+)"'),
+	("server", r'UTIL_HudNotice\([^"]*"[^"]+", *(?:\w+ \? )?"([^"]+)"'),
+	("server", r'UTIL_HudNotice\([^"]*"[^"]+", *\w+ \? "[^"]+" : "([^"]+)"'),
+	("server", r'DMG_\w+,\s*"([^"]+)"'),
+	("server", r'DMG_\w+,\s*"[^"]+", "([^"]+)"'),
 	("server", r'HUD_PRINTCENTER, *(?:\w+ \? )?"([^"#%]+)"'),
 	("server", r'HUD_PRINTCENTER, *\w+ \? "[^"]+" : "([^"#%]+)"'))
 

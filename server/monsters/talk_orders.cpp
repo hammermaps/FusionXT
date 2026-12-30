@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "player.h"
 #include "ai_hybrid.h"
 #include "team_order.h"
+#include "hud_notice.h"
 
 #define ORDER_REACHED	48.0f
 
@@ -134,7 +135,7 @@ void Team_Order( CBasePlayer *player, int order, int only, const Vector &spot )
 			any = any || ( member->HasTurrets() && member->AutoTurret( ));
 		for( CTalkMonster *member : team )
 			member->SetAutoTurret( !any );
-		ClientPrint( player->pev, HUD_PRINTCENTER, any ? "Auto turret off" : "Auto turret on" );
+		UTIL_HudNotice( player, notice_t::Info, "Team", any ? "Auto turret off" : "Auto turret on" );
 		return;
 	}
 
@@ -145,7 +146,7 @@ void Team_Order( CBasePlayer *player, int order, int only, const Vector &spot )
 			if( member->DismantleTurret( ))
 				return;
 		}
-		ClientPrint( player->pev, HUD_PRINTCENTER, "No turret to take down" );
+		UTIL_HudNotice( player, notice_t::Info, "Team", "No turret to take down" );
 		return;
 	}
 
@@ -157,7 +158,7 @@ void Team_Order( CBasePlayer *player, int order, int only, const Vector &spot )
 			if( member->BuildTurret( spot ))
 				return;
 		}
-		ClientPrint( player->pev, HUD_PRINTCENTER, "No engineer can build a turret now" );
+		UTIL_HudNotice( player, notice_t::Info, "Team", "No engineer can build a turret now" );
 		return;
 	}
 

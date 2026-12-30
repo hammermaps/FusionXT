@@ -66,7 +66,7 @@ END_DATADESC()
 static void SendDialogue( const dialogue_speaker_t *speaker, const char *name, const char *text, float time )
 {
 	MESSAGE_BEGIN( MSG_ALL, gmsgDialogue );
-		WRITE_BYTE( speaker && speaker->radio );
+		WRITE_BYTE( speaker && speaker->radio );	// 2 is a notice, see hud_notice.cpp
 		for( int i = 0; i < 3; i++ )
 			WRITE_BYTE( speaker && speaker->hasColor ? speaker->color[i] : 0 );
 		WRITE_STRING( name );

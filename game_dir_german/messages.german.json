@@ -66,5 +66,10 @@
 	"SECONDARY_OBJECTIVE_UPDATED2": "] lesen",
 	"THOUGHTS_HEADER": "GEDANKEN:",
 	"INVENTORY_HEADER": "INVENTAR:",
-	"NEW_THOUGHT": "Mir kommt ein Gedanke!"
+	"NEW_THOUGHT": "Mir kommt ein Gedanke!",
+	"Weather": "Wetter",
+	"You are getting cold": "Dir wird kalt",
+	"You are freezing": "Du erfrierst",
+	"The dust makes it hard to breathe": "Der Staub nimmt dir den Atem",
+	"You are choking": "Du erstickst"
 }
