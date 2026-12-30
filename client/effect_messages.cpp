@@ -581,6 +581,7 @@ static int __MsgFunc_SkyWeather( const char *pszName, int iSize, void *pbuf )
 		weather.rainbow = READ_BYTE() / 255.0f;
 		weather.sandstorm = READ_BYTE() / 255.0f;
 		weather.yaw = READ_SHORT();
+		weather.visibility = READ_SHORT();
 	}
 	weather.fadeTime = READ_SHORT() / 10.0f;
 

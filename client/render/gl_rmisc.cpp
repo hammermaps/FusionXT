@@ -1162,6 +1162,27 @@ static bool ApplyLiquidFog( const byte *liquid )
 	return true;
 }
 
+// the storm of env_skyweather wraps the map and the sky in brown dust
+static void ApplySandstormFog( float skyScale )
+{
+	float visibility;
+	const float weight = R_SandstormFog( visibility );
+	if( weight <= 0.0f )
+		return;
+
+	// sRGB 115 79 48 in linear space
+	const Vector dust( 0.171f, 0.078f, 0.029f );
+	// a twentieth of the light is left at the end of the sight
+	const float density = 4.3f / Q_max( visibility, 64.0f ) * skyScale;
+	const bool mapFog = tr.fogEnabled;
+	tr.fogColor = mapFog ? tr.fogColor + ( dust - tr.fogColor ) * weight : dust;
+	tr.fogDensity = Q_max( tr.fogDensity, density * weight );
+	tr.fogStart *= 1.0f - weight;
+	tr.fogHeight += ( visibility - tr.fogHeight ) * weight;
+	tr.fogSky += ( 1.0f - tr.fogSky ) * weight;
+	tr.fogEnabled = true;
+}
+
 void R_UpdateFogParameters()
 {
 	cl_entity_t *waterEntity = nullptr;
@@ -1203,5 +1224,7 @@ void R_UpdateFogParameters()
 		tr.fogHeight = fog.height;
 		tr.fogSky = fog.sky;
 		tr.fogEnabled = fog.density > 0.0f;
+
+		ApplySandstormFog( skyScale );
 	}
 }

@@ -17,6 +17,8 @@ struct sky_weather_state_t
 void R_InitSkyWeather( void );
 void R_SkyWeatherNewMap( void );
 void R_SetSkyWeather( const sky_weather_t &params );
+// how much the sandstorm is around the eye (0 - 1) and how far one sees in it
+float R_SandstormFog( float &visibility );
 // once per frame, before the sky is drawn
 void R_SkyWeatherFrame( void );
 const sky_weather_state_t &R_SkyWeatherState( void );

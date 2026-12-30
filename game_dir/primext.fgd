@@ -2926,6 +2926,7 @@
 	rumble(string) : "Volume of the far thunder (0-1)" : "0.5"
 	rainbow(string) : "Rainbow opposite of the sun (0-1)" : "0"
 	sandstorm(string) : "Sandstorm wall, its height (0-1)" : "0"
+	visibility(string) : "Sight in the sandstorm in units (0 = it stays far away)" : "500"
 	fadetime(string) : "Seconds to change" : "20"
 	spawnflags(flags) =
 	[

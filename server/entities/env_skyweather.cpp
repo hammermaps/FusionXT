@@ -34,6 +34,7 @@ private:
 
 	float	m_flFlashes = 0.0f, m_flRumble = 0.5f;
 	float	m_flRainbow = 0.0f, m_flSandstorm = 0.0f;
+	float	m_flVisibility = 500.0f;
 	float	m_flFadeTime = 20.0f;
 	float	m_flActivated = 0.0f;
 };
@@ -45,6 +46,7 @@ BEGIN_DATADESC( CEnvSkyWeather )
 	DEFINE_KEYFIELD( m_flRumble, FIELD_FLOAT, "rumble" ),
 	DEFINE_KEYFIELD( m_flRainbow, FIELD_FLOAT, "rainbow" ),
 	DEFINE_KEYFIELD( m_flSandstorm, FIELD_FLOAT, "sandstorm" ),
+	DEFINE_KEYFIELD( m_flVisibility, FIELD_FLOAT, "visibility" ),
 	DEFINE_KEYFIELD( m_flFadeTime, FIELD_FLOAT, "fadetime" ),
 	DEFINE_FIELD( m_flActivated, FIELD_TIME ),
 END_DATADESC()
@@ -62,6 +64,8 @@ void CEnvSkyWeather::KeyValue( KeyValueData *pkvd )
 		m_flRainbow = bound( 0.0f, value, 1.0f );
 	else if( FStrEq( pkvd->szKeyName, "sandstorm" ))
 		m_flSandstorm = bound( 0.0f, value, 1.0f );
+	else if( FStrEq( pkvd->szKeyName, "visibility" ))
+		m_flVisibility = bound( 0.0f, value, 30000.0f );
 	else if( FStrEq( pkvd->szKeyName, "fadetime" ))
 		m_flFadeTime = Q_max( value, 0.0f );
 	else
@@ -132,6 +136,7 @@ void CEnvSkyWeather::Send( CBaseEntity *pPlayer, float fadeTime )
 			WRITE_BYTE( pNewest->m_flRainbow * 255.0f );
 			WRITE_BYTE( pNewest->m_flSandstorm * 255.0f );
 			WRITE_SHORT( pNewest->pev->angles.y );
+			WRITE_SHORT( pNewest->m_flVisibility );
 		}
 		WRITE_SHORT( bound( 0.0f, fadeTime * 10.0f, 32767.0f ));
 	MESSAGE_END();

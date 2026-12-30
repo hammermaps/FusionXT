@@ -32,8 +32,9 @@ namespace
 	// for the tests
 	void PrintState( void )
 	{
-		gEngfuncs.Con_Printf( "sky weather: %i flashes, rainbow %.2f, sandstorm %.2f\n",
-			g_sky.flashes, g_sky.state.storm[2], g_sky.state.storm[3] );
+		float visibility;
+		gEngfuncs.Con_Printf( "sky weather: %i flashes, rainbow %.2f, sandstorm %.2f, fog %.2f\n",
+			g_sky.flashes, g_sky.state.storm[2], g_sky.state.storm[3], R_SandstormFog( visibility ));
 	}
 
 	void UpdateFlash( float fade )
@@ -123,6 +124,17 @@ void R_SkyWeatherFrame( void )
 	state.storm[3] = params.sandstorm * fade;
 	state.drift[0] = g_sky.drift;
 	UpdateFlash( fade );
+}
+
+float R_SandstormFog( float &visibility )
+{
+	const sky_weather_t &params = g_sky.params;
+	visibility = params.visibility;
+	if( params.sandstorm <= 0.0f || params.visibility <= 0.0f )
+		return 0.0f;
+	// first the wall comes up on the horizon, then it arrives
+	const float part = bound( 0.0f, ( g_sky.fade - 0.3f ) / 0.7f, 1.0f );
+	return part * part * ( 3.0f - 2.0f * part );
 }
 
 const sky_weather_state_t &R_SkyWeatherState( void )

@@ -100,6 +100,7 @@ typedef struct
 	float	rumble;		// volume of the far thunder, 0 - 1
 	float	rainbow, sandstorm;	// 0 - 1
 	float	yaw;		// where the weather is, degrees
+	float	visibility;	// sight in the sandstorm, 0 = it stays far away
 	float	fadeTime;	// seconds
 } sky_weather_t;
 

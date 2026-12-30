@@ -55,7 +55,7 @@
 		"steps": [
 			"-|god|setpos 0 0 300|setang -12 90 0|sleep 3|entity_create env_skyweather targetname w flashes 60 rainbow 1 sandstorm 0.6 fadetime 0|entity_fire w|sleep 3|developer 1|r_sky_weather_info|sleep 1"
 		],
-		"expect": ["sky weather: [1-9][0-9]* flashes, rainbow 1.00, sandstorm 0.60"]
+		"expect": ["sky weather: [1-9][0-9]* flashes, rainbow 1.00, sandstorm 0.60, fog 1.00"]
 	},
 	{
 		"name": "healthkit",
