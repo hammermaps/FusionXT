@@ -438,7 +438,7 @@ int LookupNormal( s_model_t *pmodel, s_srcvertex_t *srcv )
 	pmodel->norm[k].skinref = srcv->skinref;
 
 	if( k == MAXSTUDIOVERTS ) {
-		Msg( "exceed MAXSTUDIOVERTS limit in model \"%s\"\: it may not work properly anywhere but in PrimeXT\n", pmodel->name );
+		Msg( "exceed MAXSTUDIOVERTS limit in model \"%s\": it may not work properly anywhere but in PrimeXT\n", pmodel->name );
 	}
 
 	// the studio command list stores vertex/normal indices as 16-bit signed values,
@@ -468,7 +468,7 @@ int LookupVertex( s_model_t *pmodel, s_srcvertex_t *srcv )
 	pmodel->vert[k].globalWeight = srcv->globalWeight;
 
 	if( k == MAXSTUDIOVERTS ) {
-		Msg( "exceed MAXSTUDIOVERTS limit in model \"%s\"\: it may not work properly anywhere but in PrimeXT\n", pmodel->name );
+		Msg( "exceed MAXSTUDIOVERTS limit in model \"%s\": it may not work properly anywhere but in PrimeXT\n", pmodel->name );
 	}
 
 	// the studio command list stores vertex/normal indices as 16-bit signed values,

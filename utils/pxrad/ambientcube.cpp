@@ -9,7 +9,7 @@
 #define MAX_LEAF_PLANES	512		// QuArK cylinder :-)
 #define AMBIENT_SCALE	128.0		// ambient clamp at 128
 #define GAMMA			( 2.2f )		// Valve Software gamma
-#define INVGAMMA		( 1.0f / 2.2f )	// back to 1.0
+#define AMBIENT_INVGAMMA		( 1.0f / 2.2f )	// back to 1.0
 
 static vec3_t g_BoxDirections[6] = 
 {

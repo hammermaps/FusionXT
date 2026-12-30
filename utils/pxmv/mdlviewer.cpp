@@ -690,7 +690,7 @@ MDLViewer::handleEvent (mxEvent *event)
 	break;
 	case mxEvent::KeyDown:
 	{
-		switch( (char)event->key )
+		switch( (unsigned char)event->key )
 		{
 		case 32:
 		{

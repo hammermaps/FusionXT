@@ -96,7 +96,9 @@ GNU General Public License for more details.
 //           APPLICATION BINARY INTERFACE
 //
 //================================================================
+#ifndef BIT
 #define BIT( n )		( 1U << ( n ))
+#endif
 
 #define ARCH_ARM_VER_MASK   ( BIT( 5 ) - 1 )
 #define ARCH_ARM_VER_SHIFT  0

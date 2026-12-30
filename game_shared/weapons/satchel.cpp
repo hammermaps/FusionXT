@@ -113,7 +113,7 @@ void CSatchelWeaponContext::Holster( void )
 {
 	m_pLayer->SetPlayerNextAttackTime(m_pLayer->GetWeaponTimeBase(UsePredicting()) + 0.5f);
 	
-	SendWeaponAnim( m_chargeReady ? SATCHEL_RADIO_HOLSTER : SATCHEL_DROP );
+	SendWeaponAnim( m_chargeReady ? (int)SATCHEL_RADIO_HOLSTER : (int)SATCHEL_DROP );
 
 #ifndef CLIENT_DLL
 	CSatchel *pWeapon = static_cast<CSatchel*>(m_pLayer->GetWeaponEntity());

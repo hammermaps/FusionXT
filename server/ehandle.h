@@ -35,8 +35,6 @@ public:
 	edict_t *Set( edict_t *pent );
 	CBaseEntity *GetPointer();
 
-	operator int ( void );
-
 	operator CBaseEntity *( void );
 
 	CBaseEntity *operator = (CBaseEntity *pEntity);

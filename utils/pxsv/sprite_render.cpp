@@ -105,11 +105,11 @@ mspriteframe_t *SpriteModel :: GetSpriteFrame( int frame )
 		frame = psprite->numframes - 1;
 	}
 
-	if( psprite->frames[frame].type == FRAME_SINGLE )
+	if( psprite->frames[frame].type == SPR_SINGLE )
 	{
 		pspriteframe = psprite->frames[frame].frameptr;
 	}
-	else if( psprite->frames[frame].type == FRAME_GROUP ) 
+	else if( psprite->frames[frame].type == SPR_GROUP ) 
 	{
 		pspritegroup = (mspritegroup_t *)psprite->frames[frame].frameptr;
 		pintervals = pspritegroup->intervals;
@@ -127,7 +127,7 @@ mspriteframe_t *SpriteModel :: GetSpriteFrame( int frame )
 		}
 		pspriteframe = pspritegroup->frames[i];
 	}
-	else if( psprite->frames[frame].type == FRAME_ANGLED )
+	else if( psprite->frames[frame].type == SPR_ANGLED )
 	{
 		int	angleframe = (int)(Q_rint(( m_yaw - g_viewerSettings.rot[1] + 45.0f ) / 360 * 8) - 4) & 7;
 
@@ -168,11 +168,11 @@ float SpriteModel :: GetSpriteFrameInterpolant( int frame, mspriteframe_t **oldf
 		frame = psprite->numframes - 1;
 	}
 
-	if( psprite->frames[frame].type == FRAME_SINGLE )
+	if( psprite->frames[frame].type == SPR_SINGLE )
 	{
 		if( m_fDoInterp )
 		{
-			if( m_prevblending[0] >= psprite->numframes || psprite->frames[m_prevblending[0]].type != FRAME_SINGLE )
+			if( m_prevblending[0] >= psprite->numframes || psprite->frames[m_prevblending[0]].type != SPR_SINGLE )
 			{
 				// this can be happens when rendering switched between single and angled frames
 				// or change model on replace delta-entity
@@ -217,7 +217,7 @@ float SpriteModel :: GetSpriteFrameInterpolant( int frame, mspriteframe_t **oldf
 		if( oldframe ) *oldframe = psprite->frames[m_prevblending[0]].frameptr;
 		if( curframe ) *curframe = psprite->frames[frame].frameptr;
 	}
-	else if( psprite->frames[frame].type == FRAME_GROUP ) 
+	else if( psprite->frames[frame].type == SPR_GROUP ) 
 	{
 		pspritegroup = (mspritegroup_t *)psprite->frames[frame].frameptr;
 		pintervals = pspritegroup->intervals;
@@ -249,14 +249,14 @@ float SpriteModel :: GetSpriteFrameInterpolant( int frame, mspriteframe_t **oldf
 		if( oldframe ) *oldframe = pspritegroup->frames[j];
 		if( curframe ) *curframe = pspritegroup->frames[i];
 	}
-	else if( psprite->frames[frame].type == FRAME_ANGLED )
+	else if( psprite->frames[frame].type == SPR_ANGLED )
 	{
 		// e.g. doom-style sprite monsters
 		int	angleframe = (int)(Q_rint(( g_viewerSettings.rot[1] - m_yaw + 45.0f ) / 360 * 8) - 4) & 7;
 
 		if( m_fDoInterp )
 		{
-			if( m_prevblending[0] >= psprite->numframes || psprite->frames[m_prevblending[0]].type != FRAME_ANGLED )
+			if( m_prevblending[0] >= psprite->numframes || psprite->frames[m_prevblending[0]].type != SPR_ANGLED )
 			{
 				// this can be happens when rendering switched between single and angled frames
 				// or change model on replace delta-entity

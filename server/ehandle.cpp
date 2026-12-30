@@ -98,11 +98,6 @@ CBaseEntity *EHANDLE::operator=(CBaseEntity *pEntity)
 	return pEntity;
 }
 
-EHANDLE::operator int(void)
-{
-	return Get() != NULL;
-}
-
 CBaseEntity *EHANDLE::operator->(void)
 {
 	return (CBaseEntity *)GET_PRIVATE(Get());

@@ -13,7 +13,6 @@
 *
 ****/
 
-#pragma once
 #include "env_shake.h"
 
 LINK_ENTITY_TO_CLASS( env_shake, CShake );

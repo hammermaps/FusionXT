@@ -512,7 +512,7 @@ void SpriteModel :: FreeSprite( void )
 
 		for( i = 0; i < m_pspritehdr->numframes; i++ )
 		{
-			if( m_pspritehdr->frames[i].type != FRAME_SINGLE )
+			if( m_pspritehdr->frames[i].type != SPR_SINGLE )
 			{
 				pgroup = (mspritegroup_t *)m_pspritehdr->frames[i].frameptr;
 				Mem_Free(pgroup->intervals);	// throw intervals

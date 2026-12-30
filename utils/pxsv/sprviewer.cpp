@@ -266,7 +266,7 @@ SPRViewer::handleEvent (mxEvent *event)
 	if ( event->event == mxEvent::KeyDown )
 	{
 		redraw();
-		switch( (char)event->key )
+		switch( (unsigned char)event->key )
 		{
 		case 27:
 			if( !getParent( )) // fullscreen mode ?
