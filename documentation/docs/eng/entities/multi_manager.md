@@ -28,4 +28,4 @@ The delay of a target can have a suffix: `1.5#off`, `#on` or `#toggle` (default)
 
 Triggered with the use type "set", all targets fire at once without their delays.
 
-Managers which trigger each other at once (`Instant` or "set") could run forever. Such a chain is stopped after 64 nested or 1024 runs, with an error in the console.
+Entities which trigger each other without a delay, such as `Instant` managers or a `trigger_relay` which targets itself, would run forever. Such a chain is stopped after 128 nested or 4096 activations, with an error in the console.

@@ -1688,8 +1688,7 @@ int UTIL_IsMasterTriggered( string_t sMaster, CBaseEntity *pActivator )
 						{
 							if( szMaster[j] == ')' )
 							{
-								Q_strncpy( szBuf, szMaster + i + 1, (j - i) - 1 );
-								szBuf[(j-i)-1] = 0;
+								Q_strncpy( szBuf, szMaster + i + 1, Q_min( (size_t)( j - i ), sizeof( szBuf )));
 								pActivator = UTIL_FindEntityByTargetname( NULL, szBuf );
 								found = true;
 								break;
@@ -1710,8 +1709,7 @@ int UTIL_IsMasterTriggered( string_t sMaster, CBaseEntity *pActivator )
 					return TRUE;
 				}
 
-				Q_strncpy( szBuf, szMaster, i );
-				szBuf[i] = 0;
+				Q_strncpy( szBuf, szMaster, Q_min( (size_t)i + 1, sizeof( szBuf )));
 				pMaster = UTIL_FindEntityByTargetname( pOldMaster, szBuf );
 			}
 
@@ -1751,6 +1749,43 @@ void UTIL_FireTargets( string_t targetName, CBaseEntity *pActivator, CBaseEntity
 		UTIL_FireTargets( STRING( targetName ), pActivator, pCaller, useType, value );	
 }
 
+// Targets are used at once, so entities which fire each other without a delay would never return.
+// The chain which runs right now is counted.
+namespace
+{
+constexpr int MAX_FIRE_DEPTH = 128;	// nested, the stack
+constexpr int MAX_FIRE_CHAIN = 4096;	// all of one chain: entities firing themselves twice grow without end
+
+int s_fireDepth, s_fireCount;
+bool s_fireReported;
+
+struct CFireChain
+{
+	CFireChain()
+	{
+		s_fireDepth++;
+		s_fireCount++;
+	}
+	~CFireChain()
+	{
+		if( --s_fireDepth == 0 )
+		{
+			s_fireCount = 0;
+			s_fireReported = false;
+		}
+	}
+	bool Endless( const char *target ) const
+	{
+		if( s_fireDepth <= MAX_FIRE_DEPTH && s_fireCount <= MAX_FIRE_CHAIN )
+			return false;
+		if( !s_fireReported )
+			ALERT( at_error, "endless chain of triggers stopped at \"%s\"\n", target );
+		s_fireReported = true;
+		return true;
+	}
+};
+}
+
 void UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	const char *inputTargetName = targetName;
@@ -1760,6 +1795,10 @@ void UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEnt
 	char szBuf[128];
 
 	if( !targetName || !*targetName )
+		return;
+
+	const CFireChain chain;
+	if( chain.Endless( targetName ))
 		return;
 	
 	if( targetName[0] == '+' )

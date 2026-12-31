@@ -67,9 +67,7 @@ bool CCalcVelocityPolar::CalcVelocity( CBaseEntity *locus, Vector *result )
 	if( !FBitSet( pev->spawnflags, 1 ))	// normalize
 		factor *= base.Length();
 
-	// angles of a direction look up with a positive pitch, view angles down
-	Vector angles = UTIL_VecToAngles( base );
-	angles.x = -angles.x;
+	const Vector angles = UTIL_VecToAngles( base );	// the pitch is already the one of UTIL_MakeVectors
 	UTIL_MakeVectors( angles + GetAbsAngles( ));
 	*result = gpGlobals->v_forward * factor + offset;
 	return true;

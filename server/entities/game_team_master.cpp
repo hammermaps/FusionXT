@@ -57,7 +57,7 @@ void CGameTeamMaster::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 		{
 			m_teamIndex = -1;
 		}
-		else
+		else if( pActivator )	// nobody to take the team from
 		{
 			m_teamIndex = g_pGameRules->GetTeamIndex( pActivator->TeamID() );
 		}

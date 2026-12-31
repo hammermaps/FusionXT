@@ -18,6 +18,9 @@
 LINK_ENTITY_TO_CLASS( trigger_inout, CTriggerInOut );
 
 BEGIN_DATADESC( CTriggerInOut )
+	DEFINE_FIELD( m_iszAltTarget, FIELD_STRING ),
+	DEFINE_FIELD( m_iszBothTarget, FIELD_STRING ),
+	DEFINE_FIELD( m_hRegister, FIELD_EHANDLE ),
 	DEFINE_KEYFIELD( m_iszAltTarget, FIELD_STRING, "m_iszAltTarget" ),
 	DEFINE_KEYFIELD( m_iszBothTarget, FIELD_STRING, "m_iszBothTarget" ),
 	DEFINE_FIELD( m_hRegister, FIELD_EHANDLE ),
@@ -82,6 +85,7 @@ void CTriggerInOut :: Touch( CBaseEntity *pOther )
 
 	CInOutRegister *pRegister = dynamic_cast<CInOutRegister*>(m_hRegister.GetPointer());
 	pRegister = pRegister->Add( pOther );
+	m_hRegister = pRegister;	// the new head of the list
 
 	if( pev->nextthink <= 0.0f && !pRegister->IsEmpty( ))
 		SetNextThink( 0.05 );
@@ -91,7 +95,8 @@ void CTriggerInOut :: Think( void )
 {
 	// Prune handles all Intersects tests and fires targets as appropriate
 	CInOutRegister *pRegister = dynamic_cast<CInOutRegister*>(m_hRegister.GetPointer());
-	m_hRegister = pRegister->Prune();
+	pRegister = pRegister->Prune();
+	m_hRegister = pRegister;
 
 	if (pRegister->IsEmpty())
 		DontThink();

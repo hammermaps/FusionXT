@@ -128,32 +128,43 @@ void CMultiSource :: Register( void )
 
 	SetThink( NULL );
 
+	int dropped = 0;
+	auto add = [this, &dropped]( CBaseEntity *entity )
+	{
+		if( m_iTotal < MAX_MASTER_TARGETS )
+			m_rgEntities[m_iTotal++] = entity;
+		else dropped++;
+	};
+
 	// search for all entities which target this multisource (pev->target)
 	CBaseEntity *pTarget = UTIL_FindEntityByTarget( NULL, GetTargetname( ));
 
-	while( pTarget && ( m_iTotal < MAX_MASTER_TARGETS ))
+	while( pTarget)
 	{
-		m_rgEntities[m_iTotal++] = pTarget;
+		add( pTarget );
 		pTarget = UTIL_FindEntityByTarget( pTarget, GetTargetname( ));
 	}
 
 	// search for all monsters which target this multisource (TriggerTarget)
 	pTarget = UTIL_FindEntityByMonsterTarget( NULL, GetTargetname( ));
 
-	while( pTarget && ( m_iTotal < MAX_MASTER_TARGETS ))
+	while( pTarget)
 	{
-		m_rgEntities[m_iTotal++] = pTarget;
+		add( pTarget );
 		pTarget = UTIL_FindEntityByMonsterTarget( pTarget, GetTargetname( ));
 	}
 
 	pTarget = UTIL_FindEntityByClassname( NULL, "multi_manager" );
 
-	while( pTarget && ( m_iTotal < MAX_MASTER_TARGETS ))
+	while( pTarget)
 	{
 		if( pTarget->HasTarget( pev->targetname ))
-			m_rgEntities[m_iTotal++] = pTarget;
+			add( pTarget );
 		pTarget = UTIL_FindEntityByClassname( pTarget, "multi_manager" );
 	}
+
+	if( dropped > 0 )
+		ALERT( at_error, "multisource \"%s\": %i inputs ignored, the limit is %i\n", GetTargetname(), dropped, MAX_MASTER_TARGETS );
 
 	ClearBits( pev->spawnflags, SF_MULTI_INIT );
 }

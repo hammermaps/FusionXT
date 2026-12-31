@@ -1,6 +1,6 @@
 # multisource
 
-The multisource entity activates another entity only after several conditions have been met.
+The multisource entity activates another entity only after several conditions have been met. It takes up to 64 inputs, more are ignored and reported in the console.
 
 ## Properties
 

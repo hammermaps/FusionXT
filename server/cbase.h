@@ -924,7 +924,7 @@ void PlayLockSounds(entvars_t *pev, locksound_t *pls, int flocked, int fbutton);
 // MultiSouce
 //
 
-#define MAX_MASTER_TARGETS	32
+#define MAX_MASTER_TARGETS	64
 #define MAX_MULTI_TARGETS	64 // maximum number of targets for a multi_manager, multi_watcher or multisource
 
 //

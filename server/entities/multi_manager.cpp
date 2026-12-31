@@ -32,34 +32,6 @@ BEGIN_DATADESC( CMultiManager )
 #endif
 END_DATADESC()
 
-// Instant managers and "set" fire their targets at once. Managers which trigger each other that way
-// would never return, so the chain which runs right now is counted.
-namespace
-{
-constexpr int MAX_NESTED_RUNS = 64;	// depth, the stack
-constexpr int MAX_CHAIN_RUNS = 1024;	// all of one chain: managers firing themselves twice grow without end
-
-int s_nestedRuns, s_chainRuns;
-bool s_chainReported;
-
-struct CImmediateRun
-{
-	CImmediateRun()
-	{
-		s_nestedRuns++;
-		s_chainRuns++;
-	}
-	~CImmediateRun()
-	{
-		if( --s_nestedRuns == 0 )
-		{
-			s_chainRuns = 0;
-			s_chainReported = false;
-		}
-	}
-};
-}
-
 void CMultiManager :: KeyValue( KeyValueData *pkvd )
 {
 	// UNDONE: Maybe this should do something like this:
@@ -276,23 +248,11 @@ void CMultiManager :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 	if( IsLockedByMaster( ))
 		return;
 
-	const bool instant = FBitSet( pev->spawnflags, SF_MULTIMAN_INSTANT ) && m_flDelay <= 0.0f;
-
-	// before a copy is made: an endless chain ends here
-	if(( instant || useType == USE_SET ) && ( s_nestedRuns >= MAX_NESTED_RUNS || s_chainRuns >= MAX_CHAIN_RUNS ))
-	{
-		if( !s_chainReported )
-			ALERT( at_error, "multi_manager \"%s\": endless chain of instant triggers stopped\n", GetTargetname( ));
-		s_chainReported = true;
-		return;
-	}
-
 	if( m_iState == STATE_OFF || useType == USE_RESET )
 		m_iReceivedUse = useType;
 
  	if( useType == USE_SET )
  	{ 
-		CImmediateRun run;
 		m_index = 0; // reset fire index
 		while( m_index < m_cTargets )
 		{
@@ -356,11 +316,8 @@ void CMultiManager :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 				SetThink( &CMultiManager::ManagerThink );
 				m_index = 0;
 
-				if( instant )
-				{
-					CImmediateRun run;
+				if( FBitSet( pev->spawnflags, SF_MULTIMAN_INSTANT ) && m_flDelay <= 0.0f )
 					ManagerThink();	// may remove this entity
-				}
 			}
 		}	
 		else if( useType == USE_OFF )
