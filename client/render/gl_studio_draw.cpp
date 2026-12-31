@@ -41,7 +41,8 @@ GNU General Public License for more details.
 =================
 SortSolidMeshes
 
-sort by shaders to reduce state switches
+sort by shaders to reduce state switches, then keep the meshes of a model together:
+between them only what belongs to the material has to be set
 =================
 */
 int CStudioModelRenderer :: SortSolidMeshes( const CSolidEntry *a, const CSolidEntry *b )
@@ -51,7 +52,41 @@ int CStudioModelRenderer :: SortSolidMeshes( const CSolidEntry *a, const CSolidE
 	if( a->m_hProgram < b->m_hProgram )
 		return 1;
 
+	if( a->m_pParentEntity != b->m_pParentEntity )
+		return a->m_pParentEntity < b->m_pParentEntity ? -1 : 1;
+	if( a->m_pRenderModel != b->m_pRenderModel )
+		return a->m_pRenderModel < b->m_pRenderModel ? -1 : 1;
+	// meshes of one texture follow each other
+	if( a->m_pMesh->skinref != b->m_pMesh->skinref )
+		return a->m_pMesh->skinref < b->m_pMesh->skinref ? -1 : 1;
+
 	return 0;
+}
+
+// the uniforms which differ between the materials of one model
+static bool UniformOfMaterial( uniformType_t type )
+{
+	switch( type )
+	{
+	case UT_COLORMAP:
+	case UT_NORMALMAP:
+	case UT_GLOSSMAP:
+	case UT_DETAILMAP:
+	case UT_DETAILSCALE:
+	case UT_GLOWMAP:
+	case UT_HEIGHTMAP:
+	case UT_RELIEFPARAMS:
+	case UT_RENDERCOLOR:
+	case UT_SMOOTHNESS:
+	case UT_GLOSSCUT:
+	case UT_REFRACTSCALE:
+	case UT_REFLECTSCALE:
+	case UT_ABERRATIONSCALE:
+	case UT_SWAYHEIGHT:
+		return true;
+	default:
+		return false;
+	}
 }
 
 /*
@@ -1587,10 +1622,13 @@ void CStudioModelRenderer :: DrawSingleMesh( CSolidEntry *entry, bool force, boo
 	vbomesh_t *pMesh = entry->m_pMesh;
 	mstudiomaterial_t *mat;
 
+	// whether anything but the material has changed since the mesh before
+	bool otherThanMaterial = force || cache_has_changed;
+
 	if( pMesh->lightmapnum != cached_lightmap )
 	{
 		cached_lightmap = pMesh->lightmapnum;
-		cache_has_changed = true;
+		cache_has_changed = otherThanMaterial = true;
 	}
 
 	short *pskinref = (short *)((byte *)m_pStudioHeader + m_pStudioHeader->skinindex);
@@ -1619,7 +1657,7 @@ void CStudioModelRenderer :: DrawSingleMesh( CSolidEntry *entry, bool force, boo
 	{
 		// force to bind new shader
 		GL_BindShader( &glsl_programs[entry->m_hProgram] );	
-		cache_has_changed = true;
+		cache_has_changed = otherThanMaterial = true;
 	}
 
 	bool screenCopyRequired = ScreenCopyRequired(RI->currentshader);
@@ -1707,7 +1745,7 @@ void CStudioModelRenderer :: DrawSingleMesh( CSolidEntry *entry, bool force, boo
 		if (trans->m_bScissorReady)
 		{
 			trans->RequestScreencopy();
-			cache_has_changed = true; // force to refresh uniforms
+			cache_has_changed = otherThanMaterial = true; // force to refresh uniforms
 			r_stats.c_screen_copy++;
 		}
 	}
@@ -1727,6 +1765,10 @@ void CStudioModelRenderer :: DrawSingleMesh( CSolidEntry *entry, bool force, boo
 	for( int i = 0; i < shader->numUniforms; i++ )
 	{
 		uniform_t *u = &shader->uniforms[i];
+
+		// bones, lights and the like are still those of the mesh before
+		if( !otherThanMaterial && !UniformOfMaterial( u->type ))
+			continue;
 
 		if( R_SetLightGroupUniform( u ))
 			continue;
