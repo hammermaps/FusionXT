@@ -103,18 +103,28 @@ static void DrawStatic( int x, int y, int width, int height, float amount, float
 	}
 }
 
+// the engine draws the movie at this place (pixels of the window) and plays its sound
+static void PlayVideo( int x, int y, int width, int height )
+{
+	CIN_SET_PARM( g_video.movie, AVI_RENDER_X, x, AVI_RENDER_Y, y, AVI_RENDER_W, width, AVI_RENDER_H, height, AVI_PARM_LAST );
+
+	// the picture takes the colour of what was drawn last
+	gEngfuncs.pTriAPI->Color4ub( 255, 255, 255, 255 );
+	if( !CIN_THINK( g_video.movie ))
+		CIN_SET_PARM( g_video.movie, AVI_REWIND, AVI_PARM_LAST );	// a short movie repeats
+}
+
 static void DrawVideo( const box_t &box )
 {
 	// the voice stays when the window is not wanted
-	if( cl_commvideo && cl_commvideo->value == 0.0f )
+	if( cl_commvideo->value == 0.0f )
 	{
-		CIN_SET_PARM( g_video.movie, AVI_RENDER_W, 0, AVI_RENDER_H, 0, AVI_PARM_LAST );
-		if( !CIN_THINK( g_video.movie ))
-			CIN_SET_PARM( g_video.movie, AVI_REWIND, AVI_PARM_LAST );
+		PlayVideo( 0, 0, 0, 0 );
 		return;
 	}
 
-	const float fade = Q_min( Clamp01( box.age / APPEAR_TIME ), Clamp01(( box.time + LINGER_TIME - box.age ) / LINGER_TIME ));
+	// from 0 to 1 while the window comes, back to 0 while it goes
+	const float open = Q_min( Clamp01( box.age / APPEAR_TIME ), Clamp01(( box.time + LINGER_TIME - box.age ) / LINGER_TIME ));
 	const hud_color_t accent = box.hasColor ? box.color : MENU_ORANGE;
 	const int lineHeight = HudText_LineHeight();
 	const int pad = Q_max( lineHeight / 3, 4 );
@@ -122,25 +132,18 @@ static void DrawVideo( const box_t &box )
 	const int pictureHeight = picture * g_video.height / g_video.width;
 	const int width = picture + pad * 2;
 	// the picture opens from its middle line and closes back to it
-	const float open = Q_min( Clamp01( box.age / APPEAR_TIME ), Clamp01(( box.time + LINGER_TIME - box.age ) / LINGER_TIME ));
 	const int shown = Q_max( (int)( pictureHeight * open ), 2 );
 	const int height = shown + lineHeight + pad * 3;
 	const int x = ScreenWidth - width - ScreenHeight / 30;
 	const int y = ScreenHeight / 30;
 
-	MenuBox( x, y, width, height, 200.0f * fade, false, accent );
-	Text( x + pad * 2, y + pad, box.name, accent, fade );
-	DrawSignal( x + width - pad * 2 - 7 * 4, y + pad, box, accent, fade );
+	MenuBox( x, y, width, height, 200.0f * open, false, accent );
+	Text( x + pad * 2, y + pad, box.name, accent, open );
+	DrawSignal( x + width - pad * 2 - 7 * 4, y + pad, box, accent, open );
 
-	// the engine draws the movie in pixels of the window, the HUD may be scaled
+	// the HUD may be scaled, the movie isn't
 	const float scale = CVAR_GET_FLOAT( "width" ) > 0.0f ? CVAR_GET_FLOAT( "width" ) / ScreenWidth : 1.0f;
-	CIN_SET_PARM( g_video.movie,
-		AVI_RENDER_X, (int)(( x + pad ) * scale ), AVI_RENDER_Y, (int)(( y + lineHeight + pad * 2 ) * scale ),
-		AVI_RENDER_W, (int)( picture * scale ), AVI_RENDER_H, (int)( shown * scale ), AVI_PARM_LAST );
-	// the picture takes the colour of what was drawn last
-	gEngfuncs.pTriAPI->Color4ub( 255, 255, 255, 255 );
-	if( !CIN_THINK( g_video.movie ))
-		CIN_SET_PARM( g_video.movie, AVI_REWIND, AVI_PARM_LAST );	// a short movie repeats
+	PlayVideo( (int)(( x + pad ) * scale ), (int)(( y + lineHeight + pad * 2 ) * scale ), (int)( picture * scale ), (int)( shown * scale ));
 
 	if( open < 1.0f )
 		DrawStatic( x + pad, y + lineHeight + pad * 2, picture, shown, 1.0f - open, box.age );

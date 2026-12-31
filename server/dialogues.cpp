@@ -21,6 +21,13 @@ static std::string_view Text( const std::vector<uint8_t> &data )
 	return std::string_view( reinterpret_cast<const char *>( data.data( )), data.size( ));
 }
 
+// of the texts and movies
+static std::string Language( void )
+{
+	const char *language = CVAR_GET_STRING( "ui_language" );
+	return *language ? language : "english";
+}
+
 // "<name>.json" and the texts of "<name>_<ui_language>.json", the first may be of the language of the speech
 static void ReadDialogues( const std::string &name, config::ErrorList &errors )
 {
@@ -28,8 +35,7 @@ static void ReadDialogues( const std::string &name, config::ErrorList &errors )
 	if( ReadFile( name + ".json", data ))
 		g_dialogues.Read( Text( data ), name + ".json", errors );
 
-	const char *language = CVAR_GET_STRING( "ui_language" );
-	const std::string texts = name + "_" + ( *language ? language : "english" ) + ".json";
+	const std::string texts = name + "_" + Language() + ".json";
 	if( ReadFile( texts, data ))
 		g_dialogues.ReadTexts( Text( data ), texts, errors );
 }
@@ -40,8 +46,7 @@ void Dialogues_Load( void )
 	g_dialogues.Clear();
 	ReadDialogues( "dialogues", errors );
 	ReadDialogues( std::string( "maps/" ) + STRING( gpGlobals->mapname ) + "_dialogues", errors );
-	const char *language = CVAR_GET_STRING( "ui_language" );
-	g_dialogues.LocalizeVideos( *language ? language : "english", []( const std::string &video ) {
+	g_dialogues.LocalizeVideos( Language(), []( const std::string &video ) {
 		return fs::FileExists(( "media/" + video ).c_str( ));
 	});
 	for( const std::string &message : errors.Messages( ))

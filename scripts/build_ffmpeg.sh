@@ -14,13 +14,17 @@ SHA256=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 BUILD="${FFMPEG_BUILD_DIR:-$ROOT/build/ffmpeg}"
 JOBS="${JOBS:-$(nproc)}"
 
-PREFIX="$BUILD/install"
-OBJ="$BUILD/obj"
+windows=
+case "${1:-}" in
+--windows) windows=1 ;;
+"") ;;
+*) echo "usage: $0 [--windows]" >&2; exit 1 ;;
+esac
+
+PREFIX="$BUILD/install${windows:+-win64}"
+OBJ="$BUILD/obj${windows:+-win64}"
 cross=()
-if [ "${1:-}" = "--windows" ]; then
-	PREFIX="$BUILD/install-win64"
-	OBJ="$BUILD/obj-win64"
-fi
+threads=--enable-pthreads
 
 mkdir -p "$BUILD/download" "$BUILD/src" "$OBJ"
 archive="$BUILD/download/ffmpeg-$VERSION.tar.xz"
@@ -37,7 +41,8 @@ if ! command -v nasm >/dev/null 2>&1; then
 	export PATH="$BUILD/deps/usr/bin:$PATH"
 fi
 
-if [ "${1:-}" = "--windows" ]; then
+if [ -n "$windows" ]; then
+	threads=--enable-w32threads
 	triplet=x86_64-w64-mingw32
 	compiler="/usr/bin/$triplet-gcc-posix"
 	sysroot=()
@@ -64,7 +69,7 @@ fi
 
 cd "$OBJ"
 [ -f config.h ] || "$BUILD/src/ffmpeg-$VERSION/configure" --prefix="$PREFIX" "${cross[@]}" \
-	--enable-shared --disable-static --disable-autodetect $([ "${1:-}" = "--windows" ] && echo --enable-w32threads || echo --enable-pthreads) --disable-programs --disable-doc \
+	--enable-shared --disable-static --disable-autodetect "$threads" --disable-programs --disable-doc \
 	--disable-network --disable-encoders --disable-muxers --disable-avdevice --disable-avfilter
 make -j"$JOBS"
 make install
