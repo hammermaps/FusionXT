@@ -43,6 +43,21 @@ edict_t *CHalfLifeCoop::GetPlayerSpawnSpot( CBasePlayer *pPlayer )
 	return checkpoint ? checkpoint : CHalfLifeMultiplay::GetPlayerSpawnSpot( pPlayer );
 }
 
+BOOL CHalfLifeCoop::FPlayerCanRespawn( CBasePlayer *pPlayer )
+{
+	return !Coop_Survival();
+}
+
+int CHalfLifeCoop::DeadPlayerWeapons( CBasePlayer *pPlayer )
+{
+	return Coop_KeepsOnDeath() ? GR_PLR_DROP_GUN_NO : CHalfLifeMultiplay::DeadPlayerWeapons( pPlayer );
+}
+
+int CHalfLifeCoop::DeadPlayerAmmo( CBasePlayer *pPlayer )
+{
+	return Coop_KeepsOnDeath() ? GR_PLR_DROP_AMMO_NO : CHalfLifeMultiplay::DeadPlayerAmmo( pPlayer );
+}
+
 int CHalfLifeCoop::PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget )
 {
 	return pTarget && pTarget->IsPlayer() ? GR_TEAMMATE : GR_NOTTEAMMATE;
@@ -50,6 +65,7 @@ int CHalfLifeCoop::PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarge
 
 void CHalfLifeCoop::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pInflictor )
 {
+	Coop_PlayerDied( pVictim );
 	CHalfLifeMultiplay::PlayerKilled( pVictim, pKiller, pInflictor );
 	UTIL_FireTargets( UTIL_VarArgs( "decay_player%i_dead", pVictim->entindex( )), pVictim, pVictim, USE_TOGGLE, 1.0f );
 }

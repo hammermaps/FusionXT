@@ -11,6 +11,7 @@
 #include "gamerules.h"
 #include "trigger_changelevel.h"
 #include "coop.h"
+#include "client.h"
 #include <map>
 #include <string>
 #include <vector>
@@ -19,6 +20,8 @@
 extern int gEvilImpulse101;
 
 static cvar_t mp_coop_carry = { "mp_coop_carry", "1", FCVAR_SERVER };
+static cvar_t mp_coop_keep_on_death = { "mp_coop_keep_on_death", "0", FCVAR_SERVER };
+static cvar_t mp_coop_survival = { "mp_coop_survival", "-1", FCVAR_SERVER };
 static cvar_t mp_coop_exit_radius = { "mp_coop_exit_radius", "256", FCVAR_SERVER };
 static cvar_t mp_coop_exit_timeout = { "mp_coop_exit_timeout", "0", FCVAR_SERVER };
 
@@ -37,6 +40,10 @@ static exit_t g_exit;
 static bool g_waiting;
 
 static EHANDLE g_checkpoint;
+
+#define SURVIVAL_RESTART_DELAY	5.0f
+static float g_reviveTime;	// 0: nobody is waiting to be brought back
+static bool g_restarting;
 
 struct weapon_state_t
 {
@@ -58,6 +65,8 @@ struct equipment_t
 
 // what was saved on the last level, and what counts on this one
 static std::map<std::string, equipment_t> g_saved, g_carried;
+// what the dead had, with mp_coop_keep_on_death
+static std::map<std::string, equipment_t> g_dead;
 static std::string g_savedMap;
 
 struct objective_t
@@ -72,6 +81,8 @@ static std::vector<std::pair<std::string, std::string>> g_journal;	// section, r
 void Coop_RegisterCvars()
 {
 	CVAR_REGISTER( &mp_coop_carry );
+	CVAR_REGISTER( &mp_coop_keep_on_death );
+	CVAR_REGISTER( &mp_coop_survival );
 	CVAR_REGISTER( &mp_coop_exit_radius );
 	CVAR_REGISTER( &mp_coop_exit_timeout );
 }
@@ -164,8 +175,76 @@ bool Coop_HoldExit( CChangeLevel *trigger, CBaseEntity *activator, bool touched 
 	return true;
 }
 
+static CBasePlayer *TeamMember( int index );
+
+bool Coop_Survival()
+{
+	if( !g_pGameRules->IsCoOp( ))
+		return false;
+	if( mp_coop_survival.value >= 0.0f )
+		return mp_coop_survival.value != 0.0f;
+	const CWorld *world = static_cast<CWorld *>( g_pWorld );
+	return world && world->m_bCoopSurvival;
+}
+
+bool Coop_KeepsOnDeath()
+{
+	return mp_coop_keep_on_death.value != 0.0f;
+}
+
+static void ReviveTeam()
+{
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBasePlayer *player = TeamMember( i );
+		if( !player || player->IsAlive() || FBitSet( player->pev->flags, FL_SPECTATOR ))
+			continue;
+		ALERT( at_aiconsole, "coop: %s is brought back\n", STRING( player->pev->netname ));
+		respawn( player, !FBitSet( player->m_afPhysicsFlags, PFLAG_OBSERVER ));
+	}
+}
+
+static void SurvivalThink()
+{
+	if( !Coop_Survival() || g_restarting )
+		return;
+
+	int alive = 0, total = 0;
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBasePlayer *player = TeamMember( i );
+		if( !player || !player->m_fGameHUDInitialized || FBitSet( player->pev->flags, FL_SPECTATOR ))
+			continue;
+		total++;
+		if( player->IsAlive( ))
+			alive++;
+	}
+
+	if( total && !alive && g_reviveTime == 0.0f )
+	{
+		g_reviveTime = gpGlobals->time + SURVIVAL_RESTART_DELAY;
+		UTIL_ShowMessageAll( "The team has fallen" );
+		ALERT( at_aiconsole, "coop: the team has fallen\n" );
+	}
+
+	if( g_reviveTime == 0.0f || gpGlobals->time < g_reviveTime )
+		return;
+	g_reviveTime = 0.0f;
+
+	// a checkpoint which was just reached, or one to go back to
+	if( alive || g_checkpoint != NULL )
+		ReviveTeam();
+	else
+	{
+		g_restarting = true;
+		SERVER_COMMAND( UTIL_VarArgs( "changelevel %s\n", STRING( gpGlobals->mapname )));
+	}
+}
+
 void Coop_Think()
 {
+	SurvivalThink();
+
 	if( !g_waiting )
 		return;
 
@@ -345,12 +424,17 @@ void Coop_SaveEquipment( const char *nextMap, int keep )
 		if( player )
 			g_saved[PlayerKey( player )] = ReadEquipment( player );
 	}
+	if( Coop_KeepsOnDeath( ))
+		g_saved.insert( g_dead.begin(), g_dead.end( ));
 }
 
 void Coop_MapStarted()
 {
 	g_waiting = false;
 	g_checkpoint = (CBaseEntity *)NULL;
+	g_reviveTime = 0.0f;
+	g_restarting = false;
+	g_dead.clear();
 	g_exit.trigger = (CBaseEntity *)NULL;
 
 	// only the map the exit led to gets it, not one started by hand later
@@ -366,14 +450,35 @@ void Coop_MapStarted()
 	g_savedMap.clear();
 }
 
+void Coop_PlayerDied( CBasePlayer *player )
+{
+	if( Coop_Survival( ))
+		UTIL_ShowMessage( "You are back at the next checkpoint", player );
+	if( !Coop_KeepsOnDeath( ))
+		return;
+
+	equipment_t e = ReadEquipment( player );
+	e.health = e.maxHealth;
+	g_dead[PlayerKey( player )] = e;
+}
+
 bool Coop_RestoreEquipment( CBasePlayer *player )
 {
-	const auto found = g_carried.find( PlayerKey( player ));
-	if( found == g_carried.end( ))
-		return false;
+	const std::string key = PlayerKey( player );
+	const auto died = g_dead.find( key );
+	const auto carried = g_carried.find( key );
 
-	// stays for the next respawn on this level
-	GiveEquipment( player, found->second );
+	if( died != g_dead.end( ))
+	{
+		GiveEquipment( player, died->second );
+		g_dead.erase( died );
+	}
+	else if( carried != g_carried.end( ))
+	{
+		// stays for the next respawn on this level
+		GiveEquipment( player, carried->second );
+	}
+	else return false;
 
 	std::string list;
 	for( int slot = 0; slot < MAX_ITEM_TYPES; slot++ )
@@ -512,6 +617,9 @@ int Coop_TargetPlayers( CBaseEntity *activator, CBasePlayer **players )
 void Coop_SetCheckpoint( CBaseEntity *checkpoint )
 {
 	g_checkpoint = checkpoint;
+	// not at once: this may be a touch in the middle of the physics
+	if( Coop_Survival( ))
+		g_reviveTime = gpGlobals->time + 0.1f;
 }
 
 // room for a standing player, on this side of the walls

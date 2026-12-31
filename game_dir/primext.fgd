@@ -7,6 +7,11 @@
 @SolidClass = worldspawn : "World entity"
 [
 	sky_ground(string) : "Height of the ground below the sky box (empty = none)" : ""
+	coop_survival(choices) : "Coop: survival" : 0 =
+	[
+		0 : "Off, the dead come back at once"
+		1 : "On, they wait for the next checkpoint"
+	]
 	coop_follow_handover(choices) : "Coop: followers pass to another player" : 1 =
 	[
 		0 : "No, they stay with their player"

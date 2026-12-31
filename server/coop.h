@@ -44,3 +44,10 @@ int Coop_TargetPlayers( CBaseEntity *activator, CBasePlayer **players );
 void Coop_SetCheckpoint( CBaseEntity *checkpoint );
 // puts the player there. NULL: there is no checkpoint
 edict_t *Coop_SpawnAtCheckpoint( CBasePlayer *player );
+
+// survival: who dies waits for the next checkpoint. "mp_coop_survival", else the worldspawn key "coop_survival"
+bool Coop_Survival();
+// mp_coop_keep_on_death: who dies comes back with the same equipment
+bool Coop_KeepsOnDeath();
+// from the rules, while the dead player still has everything
+void Coop_PlayerDied( CBasePlayer *player );

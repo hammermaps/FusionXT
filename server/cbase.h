@@ -1207,6 +1207,7 @@ public:
 
 	// see ai_hybrid.h: "ai_extensions" and the single keys, stored as value + 1
 	int m_iAIAll;
+	bool m_bCoopSurvival;		// key "coop_survival"
 	bool m_bNoFollowHandover;	// key "coop_follow_handover" 0
 	int m_iAIKeys[14];	// AI_EXT_COUNT
 };

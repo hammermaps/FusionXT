@@ -96,3 +96,14 @@ A player activates it by walking into it or by using it; the logic of the map ca
 | spawnflags | 1: only by the use key · 2: whole team has to be there · 4: invisible |
 
 Place it like a player start: 36 units above the floor, with room around it.
+
+## Death and survival
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `mp_coop_keep_on_death` | 0 | 1: a player comes back with the weapons, ammunition and items they had, at full health; nothing is dropped |
+| `mp_coop_survival` | -1 | 1: survival, 0: off, -1: as the map says with the worldspawn key `coop_survival` |
+
+In **survival** who dies stays dead until the team reaches the next checkpoint; a `trigger_respawn` of the map brings
+them back as well. If all are dead, the team goes on at the last checkpoint after five seconds, or the map starts again
+if there is none. A player who reconnects or joins spawns alive.
