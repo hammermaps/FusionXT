@@ -15,6 +15,7 @@
 
 #include "trigger_playerfreeze.h"
 #include "player.h"
+#include "coop.h"
 
 LINK_ENTITY_TO_CLASS( trigger_playerfreeze, CTriggerPlayerFreeze );
 
@@ -35,19 +36,21 @@ void CTriggerPlayerFreeze::KeyValue( KeyValueData *pkvd )
 
 void CTriggerPlayerFreeze::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	if( !pActivator || !pActivator->IsPlayer( ))
-		pActivator = UTIL_PlayerByIndex( 1 );
-	if( !pActivator )
+	CBasePlayer *players[COOP_MAX_PLAYERS];
+	const int count = Coop_TargetPlayers( pActivator, players );
+	if( !count )
 		return;
 
 	// the key replaces the trigger type
 	if( m_iFreezeType != FREEZE_BY_TRIGGER )
 		useType = ( m_iFreezeType < 0 ) ? USE_OFF : ( m_iFreezeType > 0 ) ? USE_ON : USE_TOGGLE;
 
-	const bool frozen = FBitSet( pActivator->pev->flags, FL_FROZEN ) != 0;
+	// all follow the first one, also if some are frozen already
+	const bool frozen = FBitSet( players[0]->pev->flags, FL_FROZEN ) != 0;
 	if( !ShouldToggle( useType, frozen ))
 		return;
 
-	static_cast<CBasePlayer *>( pActivator )->EnableControl( frozen );
-	SUB_UseTargets( pActivator, USE_TOGGLE, 0 );
+	for( int i = 0; i < count; i++ )
+		players[i]->EnableControl( frozen );
+	SUB_UseTargets( players[0], USE_TOGGLE, 0 );
 }

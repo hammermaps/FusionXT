@@ -16,6 +16,8 @@
 #include "trigger_camera.h"
 #include "player.h"
 #include "trains.h"
+#include "gamerules.h"
+#include "coop.h"
 
 LINK_ENTITY_TO_CLASS( trigger_camera, CTriggerCamera );
 
@@ -135,10 +137,18 @@ void CTriggerCamera::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		return;
 	}
 
-	if( !pActivator || !pActivator->IsPlayer() )
+	// without a player as activator, all of a cooperative game watch
+	CBasePlayer *viewers[COOP_MAX_PLAYERS];
+	const int count = Coop_TargetPlayers( pActivator, viewers );
+	m_bAllPlayers = g_pGameRules->IsCoOp() && !( pActivator && pActivator->IsPlayer( ));
+	pActivator = NULL;
+	for( int i = 0; i < count && !pActivator; i++ )
 	{
-		pActivator = UTIL_PlayerByIndex( 1 );
+		if( viewers[i]->IsAlive( ))
+			pActivator = viewers[i];
 	}
+	if( !pActivator && count )
+		pActivator = viewers[0];
 
 	if( !pActivator || ( FBitSet( pev->spawnflags, SF_CAMERA_ALIVE_ONLY ) && !pActivator->IsAlive( )))
 	{
@@ -147,11 +157,13 @@ void CTriggerCamera::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 	}
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
-	CBaseEntity *pPrevious = pPlayer->m_hCamera;
-
-	// another camera has to give the player back first
-	if( pPrevious && pPrevious != this )
-		pPrevious->Use( pPlayer, this, USE_OFF, 0 );
+	// another camera has to give the players back first
+	for( int i = 0; i < count; i++ )
+	{
+		CBaseEntity *pPrevious = viewers[i]->m_hCamera;
+		if( pPrevious && pPrevious != this )
+			pPrevious->Use( viewers[i], this, USE_OFF, 0 );
+	}
 
 	m_hPlayer = pActivator;
 
@@ -171,16 +183,6 @@ void CTriggerCamera::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 	// nothing to look at, the camera keeps its angles
 	if( m_hTarget == NULL && !FStringNull( pev->target ))
 		ALERT( at_error, "%s couldn't find target %s\n", GetClassname(), GetTarget( ));
-
-	if( FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_TAKECONTROL ))
-	{
-		((CBasePlayer *)pActivator)->EnableControl( FALSE );
-	}
-
-	if( FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_HIDEHUD ))
-	{
-		((CBasePlayer *)pActivator)->m_iHideHUD |= HIDEHUD_ALL;
-	}
 
 	const bool continues = m_bStartedOnce && m_iContinuation == CAMERA_CONTINUE;
 
@@ -237,26 +239,16 @@ void CTriggerCamera::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 			SetLocalAngles( UTIL_VecToAngles( m_hTarget->GetAbsOrigin() - GetLocalOrigin( )));
 	}
 
-	if (m_iszViewEntity)
+	CBaseEntity *pView = this;
+	if( m_iszViewEntity )
 	{
 		CBaseEntity *pEntity = UTIL_FindEntityByTargetname( NULL, STRING( m_iszViewEntity ));
-
 		if( pEntity )
-		{
-			SET_VIEW( pActivator->edict(), pEntity->edict() );
-		}
-		else
-		{
-			ALERT( at_error, "%s couldn't find view entity %s\n", GetClassname(), STRING( m_iszViewEntity ));
-			SET_VIEW( pActivator->edict(), edict() );
-			SET_MODEL( edict(), pActivator->GetModel( ));
-		}
+			pView = pEntity;
+		else ALERT( at_error, "%s couldn't find view entity %s\n", GetClassname(), STRING( m_iszViewEntity ));
 	}
-	else
-	{
-		SET_VIEW( pActivator->edict(), edict() );
+	if( pView == this )
 		SET_MODEL( edict(), pActivator->GetModel( ));
-	}
 
 	// follow the player down
 	SetThink( &CTriggerCamera::FollowTarget );
@@ -270,9 +262,8 @@ void CTriggerCamera::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		pev->movedir = delta.Normalize();
 	}
 
-	pPlayer->m_hCamera = this;
-	pPlayer->m_bCameraProtects = FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_INVULNERABLE ) != 0;
-	pPlayer->m_bCameraEndsByUse = m_iStopByInput != 0;
+	for( int i = 0; i < count; i++ )
+		Attach( viewers[i], pView );
 	UTIL_FireTargets( m_iszTargetOnStart, pPlayer, this, USE_TOGGLE, 0 );
 
 	// the target may have ended it
@@ -280,8 +271,34 @@ void CTriggerCamera::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		Move();
 }
 
+void CTriggerCamera::Attach( CBasePlayer *pPlayer, CBaseEntity *pView )
+{
+	SET_VIEW( pPlayer->edict(), pView->edict() );
+	if( FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_TAKECONTROL ))
+		pPlayer->EnableControl( FALSE );
+	if( FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_HIDEHUD ))
+		pPlayer->m_iHideHUD |= HIDEHUD_ALL;
+	pPlayer->m_hCamera = this;
+	pPlayer->m_bCameraProtects = FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_INVULNERABLE ) != 0;
+	pPlayer->m_bCameraEndsByUse = m_iStopByInput != 0;
+}
+
 void CTriggerCamera::FollowTarget( void )
 {
+	// one of the viewers has died or left, the others watch on
+	if( m_bAllPlayers && ( m_hPlayer == NULL || !m_hPlayer->IsAlive( )))
+	{
+		for( int i = 1; i <= gpGlobals->maxClients; i++ )
+		{
+			CBasePlayer *player = (CBasePlayer *)UTIL_PlayerByIndex( i );
+			if( player && player->IsAlive() && (CBaseEntity *)player->m_hCamera == this )
+			{
+				m_hPlayer = player;
+				break;
+			}
+		}
+	}
+
 	if( m_hPlayer == NULL )
 		return;
 
@@ -351,20 +368,22 @@ void CTriggerCamera::FollowTarget( void )
 
 void CTriggerCamera :: ReleasePlayer( void )
 {
-	CBasePlayer *pPlayer = (CBasePlayer *)(CBaseEntity *)m_hPlayer;
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBasePlayer *pPlayer = (CBasePlayer *)UTIL_PlayerByIndex( i );
+		if( !pPlayer || ( (CBaseEntity *)pPlayer->m_hCamera != this && (CBaseEntity *)m_hPlayer != pPlayer ))
+			continue;
 
-	if( !pPlayer )
-		return;
+		SET_VIEW( pPlayer->edict(), pPlayer->edict() );
+		pPlayer->m_hCamera = NULL;
+		pPlayer->m_bCameraProtects = pPlayer->m_bCameraEndsByUse = false;
 
-	SET_VIEW( pPlayer->edict(), pPlayer->edict() );
-	pPlayer->m_hCamera = NULL;
-	pPlayer->m_bCameraProtects = pPlayer->m_bCameraEndsByUse = false;
-
-	// a player may be frozen for another reason
-	if( FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_TAKECONTROL ))
-		pPlayer->EnableControl( TRUE );
-	if( FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_HIDEHUD ))
-		pPlayer->m_iHideHUD &= ~HIDEHUD_ALL;
+		// a player may be frozen for another reason
+		if( FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_TAKECONTROL ))
+			pPlayer->EnableControl( TRUE );
+		if( FBitSet( pev->spawnflags, SF_CAMERA_PLAYER_HIDEHUD ))
+			pPlayer->m_iHideHUD &= ~HIDEHUD_ALL;
+	}
 }
 
 void CTriggerCamera :: Stop( void )

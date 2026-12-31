@@ -60,3 +60,11 @@ deploy weapon_357
   shown, only near them. A dialogue which waits for the end of a fight waits while anybody is fighting.
 - What `env_message`, `game_sound` and `trigger_audio` play without a player as activator, for example after a chain
   of triggers, reaches all players.
+
+## Cutscenes and other effects of the map
+
+`trigger_camera`, `trigger_playerfreeze`, `hud_sprite`, `player_weaponstrip` and `player_template` act on the player who
+triggers them. If no player is the activator, for example because a dialogue or a script triggers them, they act on
+**all players**. A camera which all watch goes on if one of them dies; a player who joins during it does not see it.
+
+A `trigger_team_gather` is complete when **one** of the players stands in its zone together with the team.

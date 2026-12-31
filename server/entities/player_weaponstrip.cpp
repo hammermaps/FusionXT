@@ -54,6 +54,7 @@ player_weaponstrip.cpp - player_weaponstrip, split from player.cpp
 #include "entity_templates.h"
 #include "ai_utility.h"
 #include "follow_trail.h"
+#include "coop.h"
 
 
 #define SF_REMOVE_SUIT	BIT( 0 )
@@ -67,6 +68,8 @@ class CStripWeapons : public CPointEntity
 public:
 	void	KeyValue( KeyValueData *pkvd );
 	void	Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+
+	void StripPlayer( CBasePlayer *pPlayer );
 
 	DECLARE_DATADESC();
 
@@ -180,20 +183,18 @@ void CStripWeapons :: Strip( CBasePlayer *pPlayer, const char *classname, int se
 
 void CStripWeapons :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	CBasePlayer *pPlayer = NULL;
+	CBasePlayer *players[COOP_MAX_PLAYERS];
+	int count = 0;
 
-	if ( pActivator && pActivator->IsPlayer() )
-	{
-		pPlayer = (CBasePlayer *)pActivator;
-	}
-	else if ( !g_pGameRules->IsDeathmatch() )
-	{
-		pPlayer = (CBasePlayer *)UTIL_PlayerByIndex( 1 );
-	}
+	if (( pActivator && pActivator->IsPlayer( )) || !g_pGameRules->IsDeathmatch( ))
+		count = Coop_TargetPlayers( pActivator, players );
 
-	if ( !pPlayer )
-		return;
+	for( int i = 0; i < count; i++ )
+		StripPlayer( players[i] );
+}
 
+void CStripWeapons :: StripPlayer( CBasePlayer *pPlayer )
+{
 	if( !m_iEntries )
 	{
 		pPlayer->RemoveAllItems( FBitSet( pev->spawnflags, SF_REMOVE_SUIT ), FBitSet( pev->spawnflags, SF_REMOVE_CYCLER ));

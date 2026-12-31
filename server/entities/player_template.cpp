@@ -11,6 +11,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "cbase.h"
 #include "player.h"
 #include "player_templates.h"
+#include "coop.h"
 
 class CPlayerTemplateSwitch : public CPointEntity
 {
@@ -18,13 +19,15 @@ class CPlayerTemplateSwitch : public CPointEntity
 public:
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 	{
-		CBaseEntity *target = pActivator && pActivator->IsPlayer() ? pActivator : UTIL_PlayerByIndex( 1 );
-		if( !target )
+		CBasePlayer *players[COOP_MAX_PLAYERS];
+		const int count = Coop_TargetPlayers( pActivator, players );
+		if( !count )
 			return;
 		const char *name = FStringNull( pev->netname ) ? "default" : STRING( pev->netname );
 		if( !PlayerTemplates_Exists( name ))
 			ALERT( at_error, "player_template: no \"%s\" in templates/player.json\n", name );
-		static_cast<CBasePlayer *>( target )->ApplyPlayerTemplate( pev->netname );
+		for( int i = 0; i < count; i++ )
+			players[i]->ApplyPlayerTemplate( pev->netname );
 	}
 
 	STATE GetState( void ) { return GetState( nullptr ); }

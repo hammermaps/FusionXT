@@ -12,6 +12,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "player.h"
 #include "triggers.h"
 #include "team_order.h"
+#include "gamerules.h"
+#include "coop.h"
 
 #define SF_GATHER_TELEPORT		BIT( 0 )	// no walking, they are there at once
 #define SF_GATHER_ON_TOUCH		BIT( 1 )	// the player entering the zone calls
@@ -49,6 +51,8 @@ private:
 	void Release( void );
 	void ChoosePlaces( void );
 	bool IsInside( const Vector &point, float margin ) const;
+	bool PlayerAt( const Vector &place ) const;
+	bool PlayerInside( void ) const;
 	bool IsThere( CTalkMonster *member, int i );
 	CTalkMonster *Member( int i );
 
@@ -129,6 +133,29 @@ void CTriggerTeamGather::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE
 	// pressed again while they are on their way: nothing changes
 }
 
+bool CTriggerTeamGather::PlayerAt( const Vector &place ) const
+{
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBaseEntity *player = UTIL_PlayerByIndex( i );
+		if( player && ( player->GetAbsOrigin() - place ).Length2D() < 48.0f )
+			return true;
+	}
+	return false;
+}
+
+// one of the players has to be there
+bool CTriggerTeamGather::PlayerInside( void ) const
+{
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBaseEntity *player = UTIL_PlayerByIndex( i );
+		if( player && player->IsAlive() && IsInside( player->GetAbsOrigin(), -16.0f ))
+			return true;
+	}
+	return false;
+}
+
 bool CTriggerTeamGather::IsInside( const Vector &point, float margin ) const
 {
 	return point.x > pev->absmin.x + margin && point.x < pev->absmax.x - margin
@@ -158,7 +185,6 @@ void CTriggerTeamGather::ChoosePlaces( void )
 	}
 
 	const Vector middle = ( pev->absmin + pev->absmax ) * 0.5f;
-	CBaseEntity *player = UTIL_PlayerByIndex( 1 );
 	for( int ring = 0; ring <= 8 && found < m_iCount; ring++ )
 	{
 		for( int x = -ring; x <= ring && found < m_iCount; x++ )
@@ -169,7 +195,7 @@ void CTriggerTeamGather::ChoosePlaces( void )
 					continue;
 
 				Vector place( middle.x + x * 48.0f, middle.y + y * 48.0f, pev->absmin.z + 1.0f );
-				if( !IsInside( place, 17.0f ) || ( player && ( player->GetAbsOrigin() - place ).Length2D() < 48.0f ))
+				if( !IsInside( place, 17.0f ) || PlayerAt( place ))
 					continue;
 
 				TraceResult tr;
@@ -220,8 +246,14 @@ void CTriggerTeamGather::Call( CBaseEntity *activator )
 				member->Summon( m_vecPlaces[i], activator, true );
 		}
 	}
-	else if( pev->message && m_iCount && activator && activator->IsPlayer( ))
-		UTIL_ShowMessage( STRING( pev->message ), activator );
+	else if( pev->message && m_iCount )
+	{
+		CBasePlayer *players[COOP_MAX_PLAYERS];
+		const int count = Coop_TargetPlayers( activator, players );
+		// without a player as activator only a cooperative game says it
+		for( int i = 0; i < count && ( g_pGameRules->IsCoOp() || ( activator && activator->IsPlayer( ))); i++ )
+			UTIL_ShowMessage( STRING( pev->message ), players[i] );
+	}
 
 	SetThink( &CTriggerTeamGather::GatherThink );
 	SetNextThink( 0.1f );
@@ -282,8 +314,7 @@ void CTriggerTeamGather::GatherThink( void )
 		return;	// fires with the next step
 	}
 
-	CBaseEntity *player = UTIL_PlayerByIndex( 1 );
-	if( missing || ( !FBitSet( pev->spawnflags, SF_GATHER_NO_PLAYER ) && ( !player || !IsInside( player->GetAbsOrigin(), -16.0f ))))
+	if( missing || ( !FBitSet( pev->spawnflags, SF_GATHER_NO_PLAYER ) && !PlayerInside( )))
 		return;
 
 	// those on the ground cannot walk: they are carried along
@@ -318,8 +349,8 @@ void CTriggerTeamGather::GatherThink( void )
 void CTriggerTeamGather::Release( void )
 {
 	CBaseEntity *caller = m_hCaller;
-	if( !caller )
-		caller = UTIL_PlayerByIndex( 1 );
+	for( int i = 1; i <= gpGlobals->maxClients && !caller; i++ )
+		caller = UTIL_PlayerByIndex( i );
 
 	for( int i = 0; i < m_iCount && m_iState != GATHER_IDLE; i++ )
 	{

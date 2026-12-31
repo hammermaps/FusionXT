@@ -30,6 +30,13 @@ def room(next_map, **exit_keys):
                 entity("game_objective", origin="0 0 64", targetname="obj", netname="exit", message="Reach the exit together"),
                 entity("game_objective", origin="0 16 64", targetname="obj_done", netname="exit", action="1"),
                 entity("game_journal", origin="0 32 64", targetname="jour", netname="Exit", message="The exit is at the far end."),
+                # for the case "coop_story": nobody but the logic triggers them
+                entity("trigger_camera", origin="0 0 150", targetname="cam", angles="30 0 0", wait="3", spawnflags="4"),
+                entity("trigger_playerfreeze", origin="0 16 150", targetname="freeze"),
+                entity("player_weaponstrip", origin="0 32 150", targetname="strip"),
+                # a dialogue fires its targets as itself, so no player is the activator
+                entity("game_dialogue", origin="0 48 150", targetname="logic", netname="coop_logic", spawnflags="1"),
+                entity("multi_manager", origin="0 64 150", targetname="all", cam="0", freeze="0", strip="0.5"),
                 entity("game_dialogue", origin="0 48 64", targetname="talk", netname="coop_radio", spawnflags="1"),
                 entity("trigger_changelevel", [box((384, -64, 0), (432, 64, 96), TRIGGER)], map=next_map, landmark="lm", **exit_keys)]
     head = entity("worldspawn", world, wad="develops.wad;zhlt.wad", mapversion="220")
@@ -46,7 +53,8 @@ def main():
     # spoken by "talk", heard by every player where they are
     (out / "coop_test_dialogues.json").write_text(
         '{"speakers": {"base": {"name": "Base", "radio": true}},\n'
-        ' "dialogues": {"coop_radio": {"lines": [{"speaker": "base", "text": "Both of you, move to the exit."}]}}}\n')
+        ' "dialogues": {"coop_radio": {"lines": [{"speaker": "base", "text": "Both of you, move to the exit."}]},\n'
+        '  "coop_logic": {"lines": [{"speaker": "base", "text": "Watch this.", "target": "all"}]}}}\n')
 
 
 if __name__ == "__main__":

@@ -435,6 +435,24 @@ DEFINE_CUSTOM_SCHEDULES( CTalkMonster )
 IMPLEMENT_CUSTOM_SCHEDULES( CTalkMonster, CBaseMonster );
 
 
+// the one to look at, of several players
+static CBaseEntity *NearestPlayer( const Vector &origin )
+{
+	CBaseEntity *nearest = NULL;
+	float best = 0.0f;
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBaseEntity *player = UTIL_PlayerByIndex( i );
+		const float distance = player ? ( player->GetAbsOrigin() - origin ).Length() : 0.0f;
+		if( player && ( !nearest || distance < best ))
+		{
+			nearest = player;
+			best = distance;
+		}
+	}
+	return nearest;
+}
+
 void CTalkMonster :: SetActivity ( Activity newActivity )
 {
 	if (newActivity == ACT_IDLE && IsTalking() )
@@ -586,7 +604,7 @@ void CTalkMonster :: RunTask( Task_t *pTask )
 		if ( m_MonsterState == MONSTERSTATE_IDLE && !IsMoving() && !IsTalking())
 		{
 			// Get edict for one player
-			pPlayer = UTIL_PlayerByIndex( 1 );
+			pPlayer = NearestPlayer( GetAbsOrigin( ));
 
 			if ( pPlayer )
 			{
@@ -632,7 +650,7 @@ void CTalkMonster :: RunTask( Task_t *pTask )
 	case TASK_FACE_PLAYER:
 		{
 			// Get edict for one player
-			CBaseEntity *pPlayer = UTIL_PlayerByIndex( 1 );
+			CBaseEntity *pPlayer = NearestPlayer( GetAbsOrigin( ));
 
 			if ( pPlayer )
 			{
@@ -1641,7 +1659,7 @@ Schedule_t* CTalkMonster :: GetScheduleOfType ( int Type )
 			
 			if ( !IsTalking() && HasConditions ( bits_COND_SEE_CLIENT ) && RANDOM_LONG( 0, 6 ) == 0 )
 			{
-				CBaseEntity *pPlayer = UTIL_PlayerByIndex( 1 );
+				CBaseEntity *pPlayer = NearestPlayer( GetAbsOrigin( ));
 
 				if ( pPlayer )
 				{

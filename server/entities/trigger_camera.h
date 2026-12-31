@@ -54,6 +54,7 @@ public:
 	virtual int ObjectCaps( void ) { return BaseClass :: ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
 	void UpdateOnRemove( void );
 	void ReleasePlayer( void );
+	void Attach( class CBasePlayer *pPlayer, CBaseEntity *pView );
 
 	DECLARE_DATADESC();
 
@@ -77,6 +78,7 @@ public:
 	string_t m_iszTargetOnStop;	// activated by the player
 	string_t m_iszTargetOff;		// activated by the camera
 	bool m_bStartedOnce;
+	bool m_bAllPlayers;	// all of a cooperative game watch, not saved: such a game is not
 	Vector m_vecStart;
 	Vector m_vecStartAngles;
 };

@@ -11,6 +11,8 @@ class CBaseEntity;
 class CBasePlayer;
 class CChangeLevel;
 
+#define COOP_MAX_PLAYERS	32
+
 void Coop_RegisterCvars();
 
 // True if the level change has to wait for the other players. It is then made by Coop_Think.
@@ -33,3 +35,7 @@ void Coop_GiveNotes( CBasePlayer *player );
 
 // a sound which the player hears as if it was their own, for radio and announcements
 void Coop_PlayLocalSound( CBasePlayer *player, const char *sample, float volume );
+
+// The players something of a map is done to: the one who has triggered it. Without such a one all of a
+// cooperative game, else player one. players must have room for COOP_MAX_PLAYERS. Returns their number.
+int Coop_TargetPlayers( CBaseEntity *activator, CBasePlayer **players );

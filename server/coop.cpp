@@ -485,3 +485,23 @@ void Coop_PlayLocalSound( CBasePlayer *player, const char *sample, float volume 
 		WRITE_STRING( sample );
 	MESSAGE_END();
 }
+
+int Coop_TargetPlayers( CBaseEntity *activator, CBasePlayer **players )
+{
+	if( activator && activator->IsPlayer( ))
+	{
+		players[0] = (CBasePlayer *)activator;
+		return 1;
+	}
+
+	int count = 0;
+	for( int i = 1; i <= ( g_pGameRules->IsCoOp() ? gpGlobals->maxClients : 1 ); i++ )
+	{
+		CBasePlayer *player = (CBasePlayer *)UTIL_PlayerByIndex( i );
+		if( player )
+			players[count++] = player;
+	}
+	if( g_pGameRules->IsCoOp( ))
+		ALERT( at_aiconsole, "coop: no player as activator, %d players are meant\n", count );
+	return count;
+}

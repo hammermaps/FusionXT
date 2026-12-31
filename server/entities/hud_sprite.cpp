@@ -54,6 +54,7 @@ hud_sprite.cpp - hud_sprite, split from player.cpp
 #include "entity_templates.h"
 #include "ai_utility.h"
 #include "follow_trail.h"
+#include "coop.h"
 
 
 #define SF_HUDSPR_ACTIVE	BIT( 0 )
@@ -99,10 +100,8 @@ void CHudSprite :: StartMessage( CBasePlayer *pPlayer )
 
 void CHudSprite :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	if( !pActivator || !pActivator->IsPlayer( ))
-	{
-		pActivator = UTIL_PlayerByIndex( 1 );
-	}
+	CBasePlayer *players[COOP_MAX_PLAYERS];
+	const int count = Coop_TargetPlayers( pActivator, players );
 
 	if( ShouldToggle( useType ))
 	{
@@ -111,11 +110,14 @@ void CHudSprite :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 		else SetBits( pev->spawnflags, SF_HUDSPR_ACTIVE );
 	}
 
-	MESSAGE_BEGIN( MSG_ONE, gmsgStatusIcon, NULL, pActivator->pev );
-		WRITE_BYTE( GetState() );
-		WRITE_STRING( STRING( pev->model ));
-		WRITE_BYTE( pev->rendercolor.x );
-		WRITE_BYTE( pev->rendercolor.y );
-		WRITE_BYTE( pev->rendercolor.z );
-	MESSAGE_END();
+	for( int i = 0; i < count; i++ )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgStatusIcon, NULL, players[i]->pev );
+			WRITE_BYTE( GetState() );
+			WRITE_STRING( STRING( pev->model ));
+			WRITE_BYTE( pev->rendercolor.x );
+			WRITE_BYTE( pev->rendercolor.y );
+			WRITE_BYTE( pev->rendercolor.z );
+		MESSAGE_END();
+	}
 }
