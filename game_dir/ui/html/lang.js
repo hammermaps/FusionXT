@@ -153,6 +153,9 @@ const english = {
 	"umkehren": "inverted",
 	"Totzone": "dead zone",
 
+	"Licht und Schatten": "Light and shadows",
+	"Oberflächen und Bild": "Surfaces and picture",
+
 	// game
 	"Spiel": "Game",
 	"Verbindung": "Connection",
@@ -230,6 +233,27 @@ const english = {
 };
 
 let language = "german";
+
+// The list of keys comes in the language of the game, which may differ from the one of the menu.
+const germanActions = {
+	"MOVEMENT": "Bewegung", "COMMUNICATION": "Verständigung", "COMBAT": "Kampf", "MISCELLANEOUS": "Sonstiges",
+	"+forward": "Vorwärts", "+back": "Rückwärts", "+left": "Nach links drehen", "+right": "Nach rechts drehen",
+	"+moveleft": "Schritt nach links", "+moveright": "Schritt nach rechts", "+jump": "Springen", "+duck": "Ducken",
+	"+moveup": "Auftauchen", "+movedown": "Abtauchen", "+lookup": "Nach oben sehen", "+lookdown": "Nach unten sehen",
+	"force_centerview": "Geradeaus sehen", "+strafe": "Seitwärts statt drehen", "+mlook": "Mit der Maus umsehen",
+	"+klook": "Mit Tasten umsehen", "+use": "Benutzen", "+voicerecord": "Sprechen (Sprachchat)",
+	"messagemode": "Nachricht an alle", "messagemode2": "Nachricht an die Mannschaft", "+attack": "Schießen",
+	"+attack2": "Zweite Funktion", "+reload": "Nachladen", "+speed": "Gehen", "impulse 100": "Taschenlampe",
+	"impulse 201": "Logo sprühen", "slot1": "Waffengruppe 1", "slot2": "Waffengruppe 2", "slot3": "Waffengruppe 3",
+	"slot4": "Waffengruppe 4", "slot5": "Waffengruppe 5", "invprev": "Vorige Waffe", "invnext": "Nächste Waffe",
+	"lastinv": "Zuletzt benutzte Waffe", "+showscores": "Punktestand", "screenshot": "Bildschirmfoto",
+	"save quick": "Schnell speichern", "load quick": "Schnell laden", "pause": "Pause", "quit": "Spiel beenden",
+};
+
+// by the command of a key or by the text of a heading; what a mod adds stays as it is
+function actionName(action, label) {
+	return language === "german" ? germanActions[action] ?? germanActions[label.toUpperCase()] ?? label : label;
+}
 
 function t(text, ...values) {
 	const out = language === "german" ? text : english[text] ?? text;

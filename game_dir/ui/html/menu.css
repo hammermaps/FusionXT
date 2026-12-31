@@ -54,6 +54,7 @@ h2:first-child{margin-top:0}
 .item small{display:block;opacity:.7;font-size:1.8vh}
 .line{display:flex;gap:1vw;align-items:stretch}
 .line .item{flex:1}
+.line>button:not(.item){margin:.5vh 0}
 .empty{opacity:.6;padding:2vh}
 
 #dialog{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:10}

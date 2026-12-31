@@ -201,18 +201,21 @@ const settings = {
 				return button;
 			})),
 			slider("Renderauflösung", { cvar: "r_render_scale", min: 0.5, max: 1, step: 0.05, scale: 100, unit: " %" }),
+			head("Licht und Schatten"),
 			choice("Schatten", "r_shadows", [[0, "Aus"], [1, "Hart"], [4, "Weich"]]),
 			choice("Schattenauflösung", "gl_shadowmap_size", [[512, "Niedrig"], [1024, "Mittel"], [2048, "Hoch"]]),
 			choice("Dynamische Lichter", "r_light_budget", [[4, "4"], [8, "8"], [16, "16"], [0, "Unbegrenzt"]]),
-			choice("Sichtweite Gras", "r_grass_fade_dist", [[1024, "Nah"], [2048, "Mittel"], [4096, "Weit"]],
-				v => set("r_grass_fade_start", v / 2)),
+			toggle("Sonnenstrahlen", "gl_sunshafts"),
+			head("Oberflächen und Bild"),
 			toggle("Physikalisch basierte Materialien", "r_lighting_brdf"),
 			toggle("Relief-Mapping", "gl_parallax", 2),
 			toggle("Überstrahlen (Bloom)", "r_bloom"),
 			toggle("Tiefenunschärfe", "r_dof"),
-			toggle("Sonnenstrahlen", "gl_sunshafts"),
 			toggle("Spiegelnde Pfützen", "gl_realtime_puddles"),
+			head("Gras"),
 			toggle("Gras", "r_grass"),
+			choice("Sichtweite Gras", "r_grass_fade_dist", [[1024, "Nah"], [2048, "Mittel"], [4096, "Weit"]],
+				v => set("r_grass_fade_start", v / 2)),
 			toggle("Schatten des Grases", "r_grass_shadows"),
 			head("Explosionen"),
 			toggle("Neue Explosionseffekte", "r_blast_effects"),
@@ -250,7 +253,7 @@ const settings = {
 				[["Ja", () => send("keydefaults")], ["Nein", null]])))];
 		for (const key of game.keys) {
 			if (key.head !== undefined) {
-				nodes.push(head(key.head));
+				nodes.push(head(actionName(key.head, key.head)));
 				continue;
 			}
 			const bind = el("button", { textContent: [key.key, key.other].filter(Boolean).join(" / ") || "—" });
@@ -258,7 +261,7 @@ const settings = {
 			bind.onclick = () => { bind.textContent = t("Taste drücken … (Esc bricht ab)"); send("grab " + key.action); };
 			const clear = action("✕", () => send("unbind " + key.action));
 			clear.title = t("Belegung löschen");
-			const node = row(key.label, bind);
+			const node = row(actionName(key.action, key.label), bind);
 			node.lastChild.append(clear);
 			node.dataset.action = key.action;
 			nodes.push(node);
@@ -499,6 +502,15 @@ $("#preview").onkeydown = event => {
 
 // ------------------------------------------------------------------ saved games
 
+// the engine writes "03:30 Dec31 2026"
+function saveDate(text) {
+	const parts = /^(\d\d:\d\d) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ?(\d+) (\d{4})$/.exec(text);
+	if (!parts || language !== "german")
+		return text;
+	const month = "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(parts[2]) / 3 + 1;
+	return `${parts[3].padStart(2, "0")}.${String(month).padStart(2, "0")}.${parts[4]} ${parts[1]}`;
+}
+
 function saveItem(save, saving) {
 	const picture = el("img", {});
 	if (save.picture)
@@ -506,7 +518,7 @@ function saveItem(save, saving) {
 	const title = (save.type === "quick" ? t("Schnellspeicher") + ": " : save.type === "autosave" ? t("Automatisch") + ": " : "") + save.title;
 	const open = el("button", { className: "item" }, picture,
 		el("span", { className: "grow" }, el("span", { textContent: title }), el("small", { textContent: save.name })),
-		el("span", {}, el("span", { textContent: save.date }), el("small", { textContent: save.played })));
+		el("span", {}, el("span", { textContent: saveDate(save.date) }), el("small", { textContent: save.played })));
 	open.onclick = () => {
 		if (saving)
 			dialog("Diesen Spielstand überschreiben?", [["Ja", () => send("save " + save.name)], ["Nein", null]]);
