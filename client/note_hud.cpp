@@ -116,7 +116,7 @@ static void Load( void )
 {
 	g_papers.clear();
 	g_notes.clear();
-	for( const char *name : { "clean", "lined", "old", "bloody", "burnt" } )
+	for( const char *name : { "clean", "lined", "old", "bloody", "burnt", "creased", "crumpled" } )
 		g_papers[name].image = std::string( "gfx/notes/" ) + name + ".png";
 
 	ReadFile( "scripts/notes.json" );

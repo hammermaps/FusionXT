@@ -155,7 +155,8 @@ The pages stand in `scripts/notes.json` and, for one map, in `maps/<map>_notes.j
 }
 ```
 
-The papers `clean` (the default), `lined`, `old`, `bloody` and `burnt` come with the game
+The papers `clean` (the default), `lined`, `old`, `bloody`, `burnt`, `creased` (folded, with wrinkles) and
+`crumpled` (balled up and flattened again) come with the game
 (`scripts/asset_tools/make_note_papers.py` draws them). A mod adds or replaces one under `papers`: a picture of 4:5, PNG
 with transparency, and the colour of the ink. `picture` puts a drawing or photo above the text. `title` and `text`
 starting with `#` are taken from `messages.<language>.json`.
