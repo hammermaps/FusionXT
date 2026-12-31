@@ -6,28 +6,26 @@
 
 /* You can override the default Infima variables here. */
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
-
 :root {
-  --ifm-color-primary: #0d54bf;
-  --ifm-color-primary-dark: #0c4cac;
-  --ifm-color-primary-darker: #0b47a2;
-  --ifm-color-primary-darkest: #093b86;
-  --ifm-color-primary-light: #0e5cd2;
-  --ifm-color-primary-lighter: #0f61dc;
-  --ifm-color-primary-lightest: #1a6fef;
+  --ifm-color-primary: #b85a00;
+  --ifm-color-primary-dark: #a65100;
+  --ifm-color-primary-darker: #9c4c00;
+  --ifm-color-primary-darkest: #813f00;
+  --ifm-color-primary-light: #ca6300;
+  --ifm-color-primary-lighter: #d36700;
+  --ifm-color-primary-lightest: #ee7400;
   --ifm-code-font-size: 95%;
-  --ifm-font-family-base: 'Roboto', system-ui, -apple-system;
+  --ifm-font-family-base: system-ui, -apple-system;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #3d85f1;
-  --ifm-color-primary-dark: #3a83f1;
-  --ifm-color-primary-darker: #3781f1;
-  --ifm-color-primary-darkest: #3580f0;
-  --ifm-color-primary-light: #5997f3;
-  --ifm-color-primary-lighter: #67a0f4;
-  --ifm-color-primary-lightest: #92baf7;
+  --ifm-color-primary: #ff8a24;
+  --ifm-color-primary-dark: #ff7b07;
+  --ifm-color-primary-darker: #f97200;
+  --ifm-color-primary-darkest: #cd5e00;
+  --ifm-color-primary-light: #ff9941;
+  --ifm-color-primary-lighter: #ffa04f;
+  --ifm-color-primary-lightest: #ffb678;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }

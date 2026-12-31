@@ -6,7 +6,7 @@ import { themes as prismThemes } from 'prism-react-renderer';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'FusionXT Documentation',
-  tagline: 'New stage of Half-Life 1 modding',
+  tagline: 'Half-Life games and SDKs in one game base',
   url: 'https://hammermaps.github.io',
   baseUrl: '/PrimeXT-GM/',
   onBrokenLinks: 'throw',
@@ -47,10 +47,6 @@ const config = {
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
-        gtag: {
-          trackingID: 'G-NLS6RNCBDY',
-          anonymizeIP: false,
-        },
         sitemap: {
           changefreq: 'daily',
           priority: 0.5,
@@ -90,46 +86,23 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Community',
+            title: 'FusionXT',
             items: [
-              {
-                label: 'Discord',
-                href: 'https://discord.gg/BxQUMUescJ',
-              },
-              {
-                label: 'ModDB',
-                href: 'https://www.moddb.com/mods/primext',
-              },
-              {
-                label: 'VKontakte',
-                href: 'https://vk.com/xash3d.modding',
-              },
+              { label: 'Documentation', to: '/docs/eng/intro' },
+              { label: 'Source code', href: 'https://github.com/hammermaps/PrimeXT-GM' },
+              { label: 'Engine branch', href: 'https://github.com/hammermaps/xash3d-fwgs-gm' },
             ],
           },
           {
-            title: 'Forums',
+            title: 'Built on',
             items: [
-              {
-                label: 'HLFX Topic',
-                href: 'https://hlfx.ru/forum/showthread.php?s=&threadid=5371',
-              },
-              {
-                label: 'CSM.Dev Topic',
-                href: 'https://csm.dev/threads/primext.39978/',
-              },
-            ],
-          },
-          {
-            title: 'Related projects',
-            items: [
-              {
-                label: 'Xash3D FWGS',
-                href: 'https://github.com/FWGS/xash3d-fwgs',
-              },
+              { label: 'PrimeXT', href: 'https://github.com/SNMetamorph/PrimeXT' },
+              { label: 'Xash3D FWGS', href: 'https://github.com/FWGS/xash3d-fwgs' },
+              { label: 'Half-Life Featureful', href: 'https://github.com/FreeSlave/halflife-featureful' },
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} PrimeXT, Inc. Built with Docusaurus.`,
+        copyright: `FusionXT is based on PrimeXT. Half-Life is a trademark of Valve; this project is not affiliated with Valve. Built with Docusaurus.`,
       },
       colorMode: {
         respectPrefersColorScheme: true,
@@ -139,7 +112,7 @@ const config = {
         darkTheme: prismThemes.oneDark,
       },
       metadata: [
-        { name: 'keywords', content: 'hlsdk, gamedev, programming, open source, half-life, xash3d, fwgs, goldsrc, sdk, opengl, physx, xashxt, modding, snmetamorph' }
+        { name: 'keywords', content: 'hlsdk, gamedev, programming, open source, half-life, xash3d, fwgs, goldsrc, sdk, opengl, physx, xashxt, modding, primext, fusionxt' }
       ]
     }),
 };

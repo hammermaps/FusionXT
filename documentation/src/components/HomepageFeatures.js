@@ -1,62 +1,36 @@
 import React from 'react';
-import clsx from 'clsx';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './HomepageFeatures.module.css';
 
 const FeatureList = [
   {
-    title: 'Open Source',
-    path: '/img/osi_standard_logo.png',
-    description: (
-      <>
-        FusionXT is an open source project, everyone can take part in its development.
-        It is free and available for all.
-      </>
-    ),
+    title: 'One game base',
+    description: 'Maps, monsters, weapons and map entities of several Half-Life games and SDKs work together. '
+      + 'Mappers do not have to pick one and give up the others.',
   },
   {
-    title: 'Most Functional Toolkit',
-    path: '/img/terminal_logo.png',
-    description: (
-      <>
-        Several Half-Life games and SDKs in one game library,
-        with improved graphics, higher limits, physics and tools.
-      </>
-    ),
+    title: 'A modern picture and physics',
+    description: 'HDR light, materials, shadows, vegetation, weather and effects, PhysX physics and a map format '
+      + 'for large worlds.',
   },
   {
-    title: 'Crossplatform',
-    path: '/img/crossplatform_logo.png',
-    description: (
-      <>
-        You can develop your mod not only for one specific platform.
-        Available for 64-bit Windows and Linux.
-      </>
-    ),
+    title: 'Tools and data',
+    description: 'Compilers, editors for landscapes, vegetation and models, and game data in JSON files which can be '
+      + 'changed without code.',
   },
 ];
-
-function Feature({path, title, description}) {
-  return (
-    <div className={clsx('col col--4')}>
-      <div className="text--center">
-        <img className={styles.featurePicture} src={useBaseUrl(path)} alt={title} />
-      </div>
-      <div className="text--center padding-horiz--md">
-        <h3>{title}</h3>
-        <p>{description}</p>
-      </div>
-    </div>
-  );
-}
 
 export default function HomepageFeatures() {
   return (
     <section className={styles.features}>
       <div className="container">
         <div className="row">
-          {FeatureList.map((props, idx) => (
-            <Feature key={idx} {...props} />
+          {FeatureList.map(({title, description}) => (
+            <div key={title} className="col col--4">
+              <div className={styles.card}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+            </div>
           ))}
         </div>
       </div>

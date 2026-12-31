@@ -1,11 +1,14 @@
 .features {
   display: flex;
-  align-items: center;
   padding: 2rem 0;
   width: 100%;
 }
 
-.featurePicture {
-  height: 200px;
-  width: 200px;
+.card {
+  height: 100%;
+  padding: 1.25rem;
+  border-top: 3px solid #ff8a24;
+  border-radius: 8px;
+  background: var(--ifm-background-surface-color);
+  box-shadow: var(--ifm-global-shadow-lw);
 }

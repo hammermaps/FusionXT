@@ -1,39 +1,60 @@
 import React from 'react';
-import clsx from 'clsx';
-import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import Layout from '@theme/Layout';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './index.module.css';
 import HomepageFeatures from '../components/HomepageFeatures';
 
-function HomepageHeader() {
-  const {siteConfig} = useDocusaurusContext();
+const GALLERY = [
+  ['rain_wet', 'Weather', 'docs/eng/weather'],
+  ['vegetation', 'Vegetation', 'docs/eng/vegetation'],
+  ['materials_pbr', 'Materials and HDR', 'docs/eng/rendering'],
+  ['dynamic_lights', 'Dynamic light', 'docs/eng/rendering'],
+  ['explosion', 'Explosions', 'docs/eng/explosions_and_effects'],
+  ['energy_wave', 'Energy wave', 'docs/eng/explosions_and_effects'],
+  ['team_orders', 'A team which takes orders', 'docs/eng/soldier_ai'],
+  ['video', 'Movies and radio', 'docs/eng/dialogues'],
+  ['vehicle', 'PhysX vehicle', 'docs/eng/physics'],
+  ['coop_exit', 'Cooperative games', 'docs/eng/cooperative_game'],
+  ['tool_landscape_render', 'Landscape generator', 'docs/eng/tools/pxlandscape'],
+  ['tool_pxfoliage', 'Vegetation editor', 'docs/eng/tools/pxfoliage'],
+];
+
+function Shot({name, title, to}) {
   return (
-    <header className={clsx('hero hero--primary', styles.heroBanner)}>
-      <div className="container">
-        <h1 className="hero__title">{siteConfig.title}</h1>
-        <p className="hero__subtitle">{siteConfig.tagline}</p>
-        <div className={styles.buttons}>
-          <Link
-            className={"button button--secondary button--lg " + styles.buttonIntro}
-            to="/docs/eng/intro">
-            Read Intro
-          </Link>
-        </div>
-      </div>
-    </header>
+    <Link className={styles.shot} to={useBaseUrl(to)}>
+      <img src={useBaseUrl(`/img/screens/${name}.jpg`)} alt={title} loading="lazy" />
+      <span>{title}</span>
+    </Link>
   );
 }
 
 export default function Home() {
-  const {siteConfig} = useDocusaurusContext();
   return (
     <Layout
-      title={`Main Page`}
-      description="Modern SDK for the Xash3D FWGS engine, with cross-platform support and improved graphics/physics, while retaining all the features and approaches to work inherent in GoldSrc and Xash3D">
-      <HomepageHeader />
+      title="Game base and toolkit for Xash3D FWGS"
+      description="FusionXT brings several Half-Life games and SDKs together in one game library for the Xash3D FWGS engine, with an improved renderer, physics and tools.">
+      <header className={styles.hero}>
+        <img className={styles.banner} src={useBaseUrl('/img/fusionxt_banner.png')} alt="FusionXT" />
+        <p>
+          A game base and toolkit for the Xash3D FWGS engine: several Half-Life games and SDKs in one game library,
+          with an improved renderer, physics, and the compilers and editors to make new content.
+        </p>
+        <div className={styles.buttons}>
+          <Link className="button button--primary button--lg" to="/docs/eng/intro">Get started</Link>
+          <Link className="button button--secondary button--lg" to="/docs/eng/features">All features</Link>
+          <Link className="button button--secondary button--lg" href="https://github.com/hammermaps/PrimeXT-GM">GitHub</Link>
+        </div>
+        <p className={styles.note}>Version 1.0 Beta · 64-bit Linux and Windows</p>
+      </header>
       <main>
         <HomepageFeatures />
+        <section className="container margin-bottom--xl">
+          <h2 className="text--center">Seen in the running game and its tools</h2>
+          <div className={styles.gallery}>
+            {GALLERY.map(([name, title, to]) => <Shot key={name} name={name} title={title} to={to} />)}
+          </div>
+        </section>
       </main>
     </Layout>
   );

@@ -3,17 +3,30 @@
  * and scoped locally.
  */
 
-.heroBanner {
-  padding: 4rem 0;
+.hero {
+  padding: 0 1rem 2rem;
   text-align: center;
-  position: relative;
-  overflow: hidden;
+  background: #08080e;
+  color: #ebebeb;
 }
 
-@media screen and (max-width: 966px) {
-  .heroBanner {
-    padding: 2rem;
-  }
+.banner {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 1rem;
+}
+
+.hero p {
+  max-width: 46rem;
+  margin: 0 auto 1.5rem;
+  font-size: 1.15rem;
+}
+
+.hero .note {
+  margin: 1.5rem auto 0;
+  font-size: 0.9rem;
+  color: #ffd696;
 }
 
 .buttons {
@@ -23,7 +36,36 @@
   flex-wrap: wrap;
 }
 
-.buttonIntro {
-  flex-shrink: 0;
-  flex-basis: 300px;
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.shot {
+  display: block;
+  border: 1px solid #ff8a2455;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #08080e;
+  color: #ffd696;
+}
+
+.shot:hover {
+  border-color: #ff8a24;
+  color: #ffd696;
+  text-decoration: none;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.shot span {
+  display: block;
+  padding: 0.5rem 0.75rem;
 }
