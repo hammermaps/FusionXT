@@ -40,7 +40,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | Quality levels, budgets, GPU times | [Renderer performance](./renderer_performance.md) | |
 | Grass, trees, bushes, flowers, water plants | [Vegetation](./vegetation.md) | `foliage_test` |
 | Fog and coloured liquids | [Fog](./fog.md), [Liquids](./liquids.md) | |
-| Rain, snow, wet ground, clouds, lightning, dust | [Weather](./weather.md) | `weather_test`, `weather_bsp` |
+| Rain, snow, wet ground, footprints, clouds, lightning, sandstorm, night sky, dust | [Weather](./weather.md) | `weather_test`, `weather_bsp` |
 | Explosions, energy wave, smoke and fire, lights of effects | [Explosions and effects](./explosions_and_effects.md) | `weather_test` |
 
 ## Game
@@ -49,7 +49,9 @@ Taken in the running game, on the test maps of the repository. More pictures are
 |---|---|---|
 | Soldier AI, a team with orders, radio, objectives | [Soldier AI](./soldier_ai.md), [Dialogues](./dialogues.md), [Objectives](./objectives.md) | `story_test` |
 | Movies on screens and in the radio window | [Dialogues and radio](./dialogues.md) | `video_test` |
-| Cooperative level changes with the equipment | [Cooperative game](./cooperative_game.md) | `coop_test` |
+| Cooperative game: meeting at the exit, checkpoints, survival with watching, shared story | [Cooperative game](./cooperative_game.md) | `coop_test` |
+| Languages of texts and speech, subtitles | [Localization](./localization.md), [Subtitles](./subtitles.md) | |
+| Menu pages in HTML (first version) | [HTML menu](./html_menu.md) | |
 | PhysX: vehicles, crates, gibs, ropes, rolling weeds | [Physics](./physics.md) | `func_physbox`, `push_test`, `rope_test` |
 | Monsters of Opposing Force and more | [More monsters](./more_monsters.md), [Opposing Force monsters](./opposing_force_monsters.md) | |
 | Weapons, weapon templates | [Weapon templates](./weapon_templates.md), [Opposing Force weapons](./opposing_force_weapons.md), [Azure Sheep weapons](./azure_sheep_weapons.md) | |
@@ -77,7 +79,8 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | [pxdata](./tools/pxdata.md) | editing and checking the JSON game data |
 | [pxbrush](./tools/pxbrush.md) | a brush object from a picture, with a language model |
 | [pxstudiomdl](./tools/pxstudiomdl.md) | models |
-| [Debugging utilities](./debugging_utils.md) | looking at entities in the running game |
+| [pxvoice](./tools/voice_dialogue.md) | speech and conversations of NPCs from voice samples |
+| [Debugging utilities](./debugging_utils.md), [Console reference](./console_reference.md) | looking into the running game |
 
 The repository also builds HLAM (model, sprite, texture and package editor), HammerTime (map editor) and the XashMS
 master server.
@@ -87,5 +90,4 @@ master server.
 * **Live background.** `scripts/chapterbackgrounds.txt` names maps which run behind the main menu (`.bsp` or `.pxwm`).
   `background` flies around the Cold Start site while the weather changes. Without the file, `gfx/shell/splash.bmp`
   is shown.
-* **Version lines.** The key `components` in `gameinfo.txt` adds a line above the version, here the games and kits
-  which the project is made of.
+* **Languages.** Texts and speech are chosen apart from each other, see [Localization](./localization.md).

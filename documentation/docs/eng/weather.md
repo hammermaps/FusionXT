@@ -16,6 +16,10 @@ description: "Rain, snow, wet and snowy ground, clouds, lightning and dust."
 | Drops on the camera, splashes and rings on water | automatic | |
 | Clouds and sheet lightning | [env_clouds](./entities/env_clouds.md) | |
 | Lightning which strikes | weather map buttons | hurts, shocks and shakes; a very large stroke raises a dome which throws out who is inside |
+| Heat lightning, rainbow, wall of a sandstorm | [env_skyweather](./entities/env_skyweather.md) | the sandstorm wraps the map in brown fog |
+| Sky at night, polar lights | [env_nightsky](./entities/env_nightsky.md), [env_aurora](./entities/env_aurora.md) | |
+| Footprints of players and monsters | with `env_rain` and `env_snow` | in snow and on wet ground, see [env_rain](./entities/env_rain.md) |
+| Harm of cold and sandstorm | [env_rain](./entities/env_rain.md), [env_skyweather](./entities/env_skyweather.md) | only under the open sky, with a warning |
 | Sand and dust in the air | [env_airdust](./entities/env_airdust.md) | |
 | Dry bushes rolled by the wind | [env_tumbleweed](./entities/env_tumbleweed.md) | PhysX bodies |
 

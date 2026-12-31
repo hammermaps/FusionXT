@@ -33,6 +33,16 @@ Do not use these commands and variables as part of gameplay — most of them wil
 | gl_renderer | The default value is **1**. Switching it to zero enables the game engine's renderer so you can compare the resulting image. This is probably not what you need. |
 | showtriggers | Shows triggers on the map. Only works after restarting the level. |
 | s_show | Displays information about sounds currently playing. |
+| r_showlightmaps | Shows the lightmap pages. |
+| r_show_viewleaf | Shows the leaf of the view. |
+| r_show_cubemaps | Shows the cubemap probes of the map. |
+| r_show_lightprobes | Shows the light probes. |
+| r_pssm_show_split | Colours the shadow cascades of the sun. |
+| r_scissor_light_debug | Shows the screen areas of the dynamic lights. |
+| gl_show_basis | Draws tangents, binormals and normals. |
+| gl_decals_debug | Information about decals. |
+| gl_debug_verbose | How much the OpenGL debug context reports. |
+| cl_debug_rain | Information about the old rain drawing (`r_weather_particles 0`). |
 | entity_show | Shows the entities around the player: **1** icons, **2** icons and names, **3** icons, names and boxes. See [Entity tools](#entity-tools). |
 | entity_show_range | Range of **entity_show** in units, 1024 by default. |
 | entity_show_filter | Limits **entity_show** to a class or name, for example `light*`. An empty string shows everything. |
@@ -53,6 +63,30 @@ Do not use these commands and variables as part of gameplay — most of them wil
 | showtriggers_toggle | An alternative to the **showtriggers** cvar. Unlike it, this shows triggers without requiring a map restart. However, most modern compilers (ZHLT, VHLT) have an optimization that removes all triggers covered by the **AAATRIGGER** texture, leaving only the physics hull and no visible geometry. To avoid this, compile the map with the **`-nonullifytrigger`** command-line parameter for CSG, or use a differently named texture for triggers. |
 | r_reloadshaders | Fully reloads and recompiles shaders in real time. |
 | r_postfx_showmenu | Opens a menu for configuring the current post-processing effects preset (see the [env_postfx_controller](./entities/env_postfx_controller) entity) |
+
+## Testing a place on a map
+
+These need no `sv_cheats`.
+
+| Name | Description |
+| :- | :- |
+| setpos x y z | Puts the player there and stops them. |
+| setang pitch yaw [roll] | Turns the view. |
+| setvel x y z | Sets the velocity of the player. |
+| noclip | Free flight. |
+| cl_showpos 1 | Shows position, angles, velocity and field of view. |
+| ai_stats [reset] | Time the server spends on monsters per step. |
+
+## Sending commands from outside
+
+The engine answers the XRCON protocol, for tests and tools. Start the game with `+xrcon_enable 1 +xrcon_address
+127.0.0.1:27000`; both can only be set on the command line or in the local console. There is no password and one client at
+a time, so keep the address local. `python3 scripts/xrcon_cmd.py "map crossfire"` sends a command and prints the answer.
+
+## Profiling
+
+A build with `ENABLE_TRACY_PROFILER=1 scripts/build_primext.sh` sends zones of renderer and server to the Tracy
+profiler, which `scripts/build_tracy.sh` builds into `sdk/tracy/`. Nothing is collected before the profiler connects.
 
 ## Entity tools
 
