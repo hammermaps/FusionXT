@@ -112,6 +112,17 @@ elif [ -e "$DEPS/usr/lib/x86_64-linux-gnu/libSDL3.so.0" ]; then
 	cp -a "$DEPS/usr/lib/x86_64-linux-gnu/libSDL3.so.0"* "$MOD/"
 fi
 
+# FFmpeg for movie playback, from build_ffmpeg.sh
+FFMPEG_PREFIX="${FFMPEG_PREFIX:-$ROOT/build/ffmpeg/install}"
+for lib in avutil swresample swscale avcodec avformat; do
+	if [ -e "$FFMPEG_PREFIX/lib/lib$lib.so" ]; then
+		cp -a "$FFMPEG_PREFIX/lib/lib$lib.so."* "$MOD/"
+	fi
+done
+if [ -f "$FFMPEG_PREFIX/COPYING.LGPLv2.1" ]; then
+	cp "$FFMPEG_PREFIX/COPYING.LGPLv2.1" "$MOD/FFmpeg-LICENSE.txt"
+fi
+
 # Vulkan renderer shaders and map data. Shaders are loaded by ref_vk through
 # the game filesystem, so stage them into the active gamedir.
 if [ -d "$XASH/ref/vk/shaders" ]; then

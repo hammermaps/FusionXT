@@ -37,6 +37,11 @@ if [ "$USE_SDL3" = "1" ]; then
 		export LD_LIBRARY_PATH="$SDL3_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 	fi
 fi
+# movie playback with the FFmpeg of build_ffmpeg.sh, loaded at run time
+FFMPEG_PREFIX="${FFMPEG_PREFIX:-$ROOT/build/ffmpeg/install}"
+if [ -f "$FFMPEG_PREFIX/lib/libavcodec.so" ]; then
+	waf_args+=(--enable-ffmpeg --enable-ffmpeg-dlopen --ffmpeg-dir "$FFMPEG_PREFIX")
+fi
 if [ "$BUILD_DEDICATED" = "1" ]; then
 	waf_args+=(-d)
 fi
