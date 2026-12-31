@@ -13,6 +13,11 @@ const FeatureList = [
       + 'for large worlds.',
   },
   {
+    title: 'Story and cooperative play',
+    description: 'Objectives, radio calls, a team which follows orders, and cooperative play with checkpoints, '
+      + 'survival and level changes which keep the equipment.',
+  },
+  {
     title: 'Tools and data',
     description: 'Compilers, editors for landscapes, vegetation and models, and game data in JSON files which can be '
       + 'changed without code.',
@@ -25,7 +30,7 @@ export default function HomepageFeatures() {
       <div className="container">
         <div className="row">
           {FeatureList.map(({title, description}) => (
-            <div key={title} className="col col--4">
+            <div key={title} className="col col--3">
               <div className={styles.card}>
                 <h3>{title}</h3>
                 <p>{description}</p>
