@@ -104,6 +104,7 @@ class Fuzz:
 			self.crashes.append(('save/load without crash, but not loaded: ' + ' '.join(names),
 				'\n'.join(l for l in text.splitlines() if 'rror' in l)[-1200:]))
 			print('FAILED save/load (%d classes)' % len(names), flush=True)
+			return False
 		else:
 			print('loaded %d classes, %s entities back' % (len(names), count.group(1)), flush=True)
 		return True
