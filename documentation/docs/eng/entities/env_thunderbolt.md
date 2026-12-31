@@ -32,3 +32,7 @@ As a brush entity it strikes inside the brush, from its top, also indoors.
 ## Spawnflags
 - **`Start off`** (1) - A named entity with a `rate` waits for its trigger.
 - **`No burnt spot`** (2)
+
+![A bolt striking into the map](../../../static/img/screens/sky_lightning_bolt.jpg)
+
+More pictures: [Effects of the sky](../sky_effects.md).

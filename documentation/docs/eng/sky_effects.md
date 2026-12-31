@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-description: "Clouds, stars, moon, shooting stars, polar lights, lightning, rainbow and sandstorm, with pictures."
+description: "Clouds, stars, moon, shooting stars, polar lights, lightning bolts, rainbow and sandstorm, with pictures."
 ---
 
 # Effects of the sky
@@ -65,11 +65,20 @@ colour the lower edge and the top.
 
 *`strength 1` with the default colours, together with stars.*
 
+## Lightning which strikes
+
+[env_thunderbolt](./entities/env_thunderbolt.md) lets forked bolts strike into the map, once for each trigger or
+`rate` times a minute. A stroke lights up its surroundings, leaves a burnt spot and a fire and shocks who stands next
+to it. `energy` sets its strength.
+
+![A bolt striking into the map](../../static/img/screens/sky_lightning_bolt.jpg)
+
+*`energy 1.6`.*
+
 ## Heat lightning
 
 [env_skyweather](./entities/env_skyweather.md) with `flashes` lights up the clouds far away; `rumble` sets the volume of
-the thunder which follows. It shows best on a dark or dull sky. Lightning which strikes into the map is something else,
-see [Weather](./weather.md).
+the thunder which follows. It shows best on a dark or dull sky. There is no bolt to see, only the clouds light up.
 
 ![A flash in the clouds](../../static/img/screens/sky_heat_lightning.jpg)
 
