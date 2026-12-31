@@ -31,6 +31,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | LZ4 packed maps and archives | [pxlz4](./tools/pxlz4.md) | |
 | New compiler options and map keys | [Compiler options](./compiler_options.md) | |
 | Higher limits of engine and compilers | [Engine limits](./engine_limits.md) | |
+| Own engine: fixed simulation steps, new sound and movie formats, 64 bit only | [Changes of the engine](./engine_changes.md) | |
 
 ## Picture
 
