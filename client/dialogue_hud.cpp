@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "hud_panel.h"
 #include "parsemsg.h"
 #include "dialogue_hud.h"
+#include "triangleapi.h"
 #include "hud_notes.h"
 #include <vector>
 
@@ -19,6 +20,7 @@ struct box_t
 	std::string name, text;
 	hud_color_t color;
 	bool radio, hasColor;
+	std::string video;	// movie in media/ of who speaks
 	float time, age;
 };
 
@@ -26,6 +28,86 @@ enum { BOX_VOICE, BOX_RADIO, BOX_NOTICE };
 
 // a notice must not cut off a dialogue, so each has its own box
 static box_t g_talk, g_notice;
+
+// the window of who speaks with a picture, top right
+static struct
+{
+	movie_state_s *movie;
+	std::string name;
+	int width, height;
+} g_video;
+
+static void CloseVideo( void )
+{
+	if( g_video.movie )
+		FREE_CINEMATIC( g_video.movie );
+	g_video.movie = nullptr;
+	g_video.name.clear();
+}
+
+// the engine stays with the movie from line to line of the same speaker
+static bool OpenVideo( const std::string &name )
+{
+	if( name == g_video.name )
+		return g_video.movie != nullptr;
+	CloseVideo();
+	g_video.name = name;
+	g_video.movie = OPEN_CINEMATIC( name.c_str(), true );
+	float length;
+	if( g_video.movie && ( !CIN_GET_VIDEO_INFO( g_video.movie, &g_video.width, &g_video.height, &length ) || g_video.width <= 0 ))
+	{
+		FREE_CINEMATIC( g_video.movie );
+		g_video.movie = nullptr;
+	}
+	if( !g_video.movie )
+		return false;	// no FFmpeg or no file
+	// the sound comes from the player like a voice; the engine drops the number of the world
+	const cl_entity_t *player = gEngfuncs.GetLocalPlayer();
+	CIN_SET_PARM( g_video.movie, AVI_RENDER_TEXNUM, 0, AVI_ENTNUM, player ? player->index : 1,
+		AVI_VOLUME, 255, AVI_ATTN, 0.0, AVI_PARM_LAST );
+	return true;
+}
+
+// signal bars which move while the voice comes through, returns their width
+static int DrawSignal( int x, int y, const box_t &box, const hud_color_t &color, float fade )
+{
+	const int lineHeight = HudText_LineHeight();
+	for( int i = 0; i < 7; i++ )
+	{
+		const float wave = box.age < box.time ? fabs( sin( box.age * ( 7.0f + i ) + i * 1.7f )) : 0.15f;
+		const int bar = 2 + (int)(( lineHeight - 2 ) * wave );
+		Fill( x + i * 4, y + ( lineHeight - bar ) / 2, 2, bar, color, 230 * fade );
+	}
+	return 7 * 4;
+}
+
+static void DrawVideo( const box_t &box )
+{
+	const float fade = Q_min( Clamp01( box.age / APPEAR_TIME ), Clamp01(( box.time + LINGER_TIME - box.age ) / LINGER_TIME ));
+	const hud_color_t accent = box.hasColor ? box.color : MENU_ORANGE;
+	const int lineHeight = HudText_LineHeight();
+	const int pad = Q_max( lineHeight / 3, 4 );
+	const int picture = ScreenHeight * 3 / 10;
+	const int pictureHeight = picture * g_video.height / g_video.width;
+	const int width = picture + pad * 2;
+	const int height = pictureHeight + lineHeight + pad * 3;
+	const int x = ScreenWidth - width - ScreenHeight / 30;
+	const int y = ScreenHeight / 30;
+
+	MenuBox( x, y, width, height, 200.0f * fade, false, accent );
+	Text( x + pad * 2, y + pad, box.name, accent, fade );
+	DrawSignal( x + width - pad * 2 - 7 * 4, y + pad, box, accent, fade );
+
+	// the engine draws the movie in pixels of the window, the HUD may be scaled
+	const float scale = CVAR_GET_FLOAT( "width" ) > 0.0f ? CVAR_GET_FLOAT( "width" ) / ScreenWidth : 1.0f;
+	CIN_SET_PARM( g_video.movie,
+		AVI_RENDER_X, (int)(( x + pad ) * scale ), AVI_RENDER_Y, (int)(( y + lineHeight + pad * 2 ) * scale ),
+		AVI_RENDER_W, (int)( picture * scale ), AVI_RENDER_H, (int)( pictureHeight * scale ), AVI_PARM_LAST );
+	// the picture takes the colour of what was drawn last
+	gEngfuncs.pTriAPI->Color4ub( 255, 255, 255, 255 );
+	if( !CIN_THINK( g_video.movie ))
+		CIN_SET_PARM( g_video.movie, AVI_REWIND, AVI_PARM_LAST );	// a short movie repeats
+}
 
 static int __MsgFunc_Dialogue( const char *pszName, int iSize, void *pbuf )
 {
@@ -39,6 +121,7 @@ static int __MsgFunc_Dialogue( const char *pszName, int iSize, void *pbuf )
 	box.name = READ_STRING();
 	box.text = READ_STRING();
 	box.time = READ_SHORT() * 0.1f;
+	box.video = READ_STRING();
 	END_READ();
 
 	box.name = HudNotes_Text( box.name );
@@ -94,14 +177,7 @@ static int Draw( const box_t &box, int bottom )
 	Text( x + pad * 2, y + pad, box.name, accent, fade );
 	if( box.radio )
 	{
-		// signal bars which move while the voice comes through
-		const int nameEnd = x + pad * 3 + HudText_Width( box.name );
-		for( int i = 0; i < 7; i++ )
-		{
-			const float wave = box.age < box.time ? fabs( sin( box.age * ( 7.0f + i ) + i * 1.7f )) : 0.15f;
-			const int bar = 2 + (int)(( lineHeight - 2 ) * wave );
-			Fill( nameEnd + i * 4, y + pad + ( lineHeight - bar ) / 2, 2, bar, accent, 230 * fade );
-		}
+		DrawSignal( x + pad * 3 + HudText_Width( box.name ), y + pad, box, accent, fade );
 		const std::string label = HudNotes_Text( "RADIO" );
 		Text( x + width - HudText_Width( label ) - pad * 4, y + pad, label, accent, fade * 0.7f );
 	}
@@ -124,6 +200,11 @@ void DialogueHud_Draw( float timeDelta )
 	const bool notice = Advance( g_notice, timeDelta );
 	int bottom = ScreenHeight * 4 / 5;
 
+	// also with subtitles off
+	if( talk && !g_talk.video.empty() && OpenVideo( g_talk.video ))
+		DrawVideo( g_talk );
+	else CloseVideo();
+
 	if( talk && CVAR_GET_FLOAT( "cl_subtitles" ) != 0.0f )
 		bottom = Draw( g_talk, bottom ) - HudText_LineHeight() / 2;
 	// a notice is no subtitle, it always shows
@@ -138,6 +219,7 @@ void DialogueHud_Init( void )
 
 void DialogueHud_Reset( void )
 {
+	CloseVideo();
 	g_talk.text.clear();
 	g_notice.text.clear();
 }

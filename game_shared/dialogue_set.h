@@ -17,6 +17,7 @@ struct dialogue_speaker_t
 	int		color[3] = { 0, 0, 0 };
 	bool		hasColor = false;
 	bool		radio = false;
+	std::string	video;		// movie in media/, shown while the speaker talks
 };
 
 struct dialogue_line_t
@@ -48,6 +49,7 @@ public:
 	const dialogue_t *Find( std::string_view id ) const;
 	const dialogue_speaker_t *FindSpeaker( std::string_view id ) const;
 	std::vector<std::string> Sounds() const;
+	std::vector<std::string> Videos() const;
 
 	const std::string &RadioSound() const { return m_radioSound; }
 	static float LineTime( const dialogue_line_t &line );

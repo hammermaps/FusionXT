@@ -18,7 +18,8 @@ static const char *DIALOGUE_SCHEMA = R"({
 					"name": { "type": "string", "maxLength": 60 },
 					"entity": { "type": "string" },
 					"color": { "type": ["array", "string", "integer"], "items": { "type": "integer", "minimum": 0, "maximum": 255 }, "minItems": 3, "maxItems": 3 },
-					"radio": { "type": "boolean" }
+					"radio": { "type": "boolean" },
+					"video": { "type": "string", "maxLength": 100 }
 				},
 				"additionalProperties": false
 			}
@@ -88,6 +89,7 @@ bool CDialogueSet::Read( std::string_view text, std::string_view fileName, confi
 			speaker.name = member.name.GetString();
 			Get( member.value, "name", speaker.name );
 			Get( member.value, "entity", speaker.entity );
+			Get( member.value, "video", speaker.video );
 			if( member.value.HasMember( "radio" ))
 				speaker.radio = member.value["radio"].GetBool();
 			if( member.value.HasMember( "color" ))
@@ -179,6 +181,17 @@ std::vector<std::string> CDialogueSet::Sounds() const
 		}
 	}
 	return sounds;
+}
+
+std::vector<std::string> CDialogueSet::Videos() const
+{
+	std::vector<std::string> videos;
+	for( const auto &speaker : m_speakers )
+	{
+		if( !speaker.second.video.empty( ))
+			videos.push_back( speaker.second.video );
+	}
+	return videos;
 }
 
 float CDialogueSet::LineTime( const dialogue_line_t &line )

@@ -24,5 +24,6 @@ void UTIL_HudNotice( CBasePlayer *pPlayer, notice_t kind, const char *title, con
 		WRITE_STRING( title );
 		WRITE_STRING( text );
 		WRITE_SHORT( 45 );	// tenths of a second
+		WRITE_STRING( "" );	// no movie
 	MESSAGE_END();
 }

@@ -72,6 +72,7 @@ static void SendDialogue( const dialogue_speaker_t *speaker, const char *name, c
 		WRITE_STRING( name );
 		WRITE_STRING( text );
 		WRITE_SHORT( (int)( time * 10.0f ));
+		WRITE_STRING( speaker ? speaker->video.c_str() : "" );
 	MESSAGE_END();
 }
 

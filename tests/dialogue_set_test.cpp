@@ -23,7 +23,7 @@ int main( int argc, char **argv )
 	config::ErrorList errors;
 	assert( set.Read( R"({
 		"radio_sound": "a.wav",
-		"speakers": { "base": { "name": "Base", "radio": true, "color": [1,2,3] }, "doc": { "entity": "medic" } },
+		"speakers": { "base": { "name": "Base", "radio": true, "color": [1,2,3], "video": "a.mp4" }, "doc": { "entity": "medic" } },
 		"dialogues": { "intro": { "fight": "stop", "lines": [
 			{ "speaker": "base", "text": "0123456789012345", "sound": "b.wav" },
 			{ "speaker": "doc", "text": "x", "duration": 7, "pause": 1 } ] } }
@@ -32,6 +32,7 @@ int main( int argc, char **argv )
 	const dialogue_t *intro = set.Find( "INTRO" );
 	assert( intro && intro->fight == dialogue_fight_t::Stop && intro->lines.size() == 2 );
 	assert( set.FindSpeaker( "base" )->radio && set.FindSpeaker( "base" )->color[2] == 3 );
+	assert( set.Videos().size() == 1 && set.Videos()[0] == "a.mp4" );
 	assert( set.FindSpeaker( "doc" )->name == "doc" && set.FindSpeaker( "doc" )->entity == "medic" );
 	assert( CDialogueSet::LineTime( intro->lines[0] ) == 3.0f && CDialogueSet::LineTime( intro->lines[1] ) == 7.0f );
 	assert( set.Sounds().size() == 2 );

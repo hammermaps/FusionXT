@@ -45,6 +45,8 @@ void Dialogues_Load( void )
 
 	for( const std::string &sound : g_dialogues.Sounds( ))
 		PRECACHE_SOUND( STRING( ALLOC_STRING( sound.c_str( ))));
+	for( const std::string &video : g_dialogues.Videos( ))
+		UTIL_PrecacheMovie( ALLOC_STRING( video.c_str( )), TRUE );
 }
 
 const CDialogueSet &Dialogues( void )

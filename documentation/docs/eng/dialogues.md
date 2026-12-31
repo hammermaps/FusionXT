@@ -39,6 +39,24 @@ Speakers:
 | `entity` | `targetname` of who speaks: the sound comes from there, the line is left out if that one is dead or down |
 | `radio` | heard everywhere, shown with a signal |
 | `color` | of the panel, without it the colour of the HUD |
+| `video` | movie in `media/`, shown in a window at the top right while this one speaks |
+
+## Movies
+
+A speaker with `"video": "comm_officer.mp4"` gets a window at the top right
+with name, signal bars and the picture; its sound plays like a radio call. A
+movie which is shorter than the line starts again, the next line of the same
+speaker goes on with it. The window stays when subtitles are off.
+
+The same files run on surfaces with `func_screenmovie` (`movie`, relative to
+`media/`; the texture of the brush begins with `movie`). Flag 4 repeats it
+without end. Movies with and without sound work.
+
+mp4, webm and avi are read by FFmpeg, which `scripts/build_ffmpeg.sh` builds
+before `scripts/build_xash3d.sh`; without it the game runs, movies stay dark.
+H.264 with AAC in mp4 is a good choice. `scripts/asset_tools/make_demo_videos.py`
+creates the two demo movies, the map
+`devkit/example_maps/video_test` shows both.
 
 Lines:
 
