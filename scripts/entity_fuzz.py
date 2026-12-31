@@ -31,6 +31,13 @@ PASSES = {
 SAVE_CHUNK = 40
 
 
+def create_command(name, keys=()):
+	# brush entities get a brush of the test map: one without ends the game when something hits it,
+	# which a map cannot produce
+	brush = ['model', '*1'] if name.startswith(('func_', 'trigger_')) else []
+	return ' '.join(['entity_create', name, 'targetname', 'fz', *brush, *keys])
+
+
 def classes(everything):
 	names = set()
 	for path in glob.glob(os.path.join(game_test.ROOT, 'server', '**', '*.cpp'), recursive=True):
@@ -66,10 +73,14 @@ class Fuzz:
 			self.game.send(*commands)
 			self.game.wait(wait)
 			self.game.alive()
+			# the process stays, but the map is gone
+			if 'Host_Error' in self.game.text():
+				raise game_test.TestError('Host_Error')
 			return True
 		except (game_test.TestError, game_test.subprocess.TimeoutExpired):
 			text = self.game.text()
-			crash = text[text.find('Crash: signal'):][:1200] if 'Crash: signal' in text else text[-600:]
+			found = [text.find(mark) for mark in ('Crash: signal', 'Host_Error') if mark in text]
+			crash = text[min(found):][:1200] if found else text[-600:]
 			self.crashes.append((what, crash))
 			print('CRASH  %s' % what, flush=True)
 			self.stop()
@@ -77,11 +88,25 @@ class Fuzz:
 
 	def run(self, names, keys, label):
 		for name in names:
-			create = ' '.join(['entity_create', name, 'targetname', 'fz', *keys])
+			create = create_command(name, keys)
 			uses = ['entity_fire fz %s' % how for how in ('on', 'off', 'toggle', 'set 1', 'reset')]
 			self.step('%s (%s)' % (name, label), [create, *uses, 'entity_inspect fz'], 0.3)
 			if self.game:
 				self.step('%s (%s, removed)' % (name, label), ['entity_remove fz'], 0.05)
+
+	def loaded(self, names):
+		"""A save or load which fails leaves the game running, so the log has to tell."""
+		self.game.send('entity_list fz', read=1.0)
+		text = self.game.text()
+		after = text[text.rfind('Loading game from'):] if 'Loading game from' in text else ''
+		count = re.search(r'entity_list: (\d+) of', after)
+		if 'Host_Error' in text or not count:
+			self.crashes.append(('save/load without crash, but not loaded: ' + ' '.join(names),
+				'\n'.join(l for l in text.splitlines() if 'rror' in l)[-1200:]))
+			print('FAILED save/load (%d classes)' % len(names), flush=True)
+		else:
+			print('loaded %d classes, %s entities back' % (len(names), count.group(1)), flush=True)
+		return True
 
 	def save(self, names):
 		"""Saves and loads many at once; a chunk which crashes is split."""
@@ -89,13 +114,13 @@ class Fuzz:
 			return
 		self.stop()	# every chunk on a fresh map
 		self.start()
-		create = ['entity_create %s targetname fz' % name for name in names]
+		create = [create_command(name) for name in names]
 		# one call each: a long command line could be cut
 		for command in create:
 			if not self.step('created together before saving: ' + command, [command], 0.02):
 				return
 		if self.step('save/load of ' + ' '.join(names) if len(names) == 1 else 'split',
-				['entity_fire fz on', 'save fz_save', 'load fz_save'], 6):
+				['entity_fire fz on', 'save fz_save', 'load fz_save'], 6) and self.loaded(names):
 			return
 		if len(names) > 1:
 			self.crashes.pop()

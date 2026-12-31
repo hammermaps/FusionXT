@@ -168,8 +168,9 @@ class Game:
 
 	def close(self):
 		if self.process.poll() is None:
-			self.send('exit')
 			try:
+				# a game which hangs does not answer anymore
+				self.send('exit')
 				self.process.wait(40)
 			except subprocess.TimeoutExpired:
 				# only our own process group
