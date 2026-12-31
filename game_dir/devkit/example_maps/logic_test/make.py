@@ -126,7 +126,10 @@ def main():
                 # places for the player to walk into
                 entity("trigger_once", [box((96, -224, 0), (160, -160, 96), TRIGGER)], target="p_touch_once"),
                 entity("trigger_multiple", [box((96, -32, 0), (160, 32, 96), TRIGGER)], target="p_touch_multi", wait="1"),
-                entity("trigger_inout", [box((96, 160, 0), (160, 224, 96), TRIGGER)], target="p_enter", m_iszAltTarget="p_leave")]
+                entity("trigger_inout", [box((96, 160, 0), (160, 224, 96), TRIGGER)], target="p_enter", m_iszAltTarget="p_leave"),
+                # a jump pad whose target lies below it
+                entity("trigger_push", [box((96, 64, 0), (160, 128, 96), TRIGGER)], target="push_low"),
+                entity("info_target", origin="128 96 -64", targetname="push_low")]
     probes = []
     for classname, keys in logic():
         keys.setdefault("origin", "0 0 64")
