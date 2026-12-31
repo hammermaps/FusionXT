@@ -21,10 +21,12 @@ static struct
 {
 	bool		open;
 	int		entity, digits, result;
-	std::string	title, code;
+	std::string	title, code, hint;	// hint: the code which was found
 	float		resultUntil, cursorX, cursorY;	// resultUntil 0: typing
 	Vector		angles, origin;
 } g_pad;
+
+static cvar_t *cl_keypad_hint;
 
 static void Close( void )
 {
@@ -82,8 +84,10 @@ static int __MsgFunc_Keypad( const char *pszName, int iSize, void *pbuf )
 	const int entity = READ_SHORT();
 	const int digits = READ_BYTE();
 	const std::string title = READ_STRING();
+	const std::string hint = READ_STRING();
 	END_READ();
-	gEngfuncs.Con_DPrintf( "keypad: %s\n", what == KEYPAD_OPEN ? "open" : what == KEYPAD_RIGHT ? "right" : "wrong" );
+	gEngfuncs.Con_DPrintf( "keypad: %s%s\n", what == KEYPAD_OPEN ? "open" : what == KEYPAD_RIGHT ? "right" : "wrong",
+		what == KEYPAD_OPEN && !hint.empty() ? ", code found" : "" );
 
 	if( what == KEYPAD_OPEN )
 	{
@@ -92,6 +96,7 @@ static int __MsgFunc_Keypad( const char *pszName, int iSize, void *pbuf )
 		g_pad.digits = digits;
 		g_pad.title = title.empty() ? "" : HudNotes_Text( title );
 		g_pad.code.clear();
+		g_pad.hint = hint;
 		g_pad.resultUntil = 0.0f;
 		g_pad.cursorX = g_pad.cursorY = 0.0f;
 		gEngfuncs.GetViewAngles( g_pad.angles );
@@ -196,6 +201,15 @@ void KeypadHud_Draw( float timeDelta )
 		Text( left + ( l.cellWidth - HudText_Width( label )) / 2, top + ( l.cellHeight - l.line ) / 2, label, i == under ? MENU_ORANGE : MENU_WHITE, 1.0f );
 	}
 
+	if( !g_pad.hint.empty() && cl_keypad_hint->value != 0.0f )
+	{
+		const std::string hint = HudNotes_Text( "Found" ) + ": " + g_pad.hint;
+		const int width = HudText_Width( hint ) + l.pad * 4;
+		const int top = l.y + l.height + l.pad;
+		MenuBox( l.x + ( l.width - width ) / 2, top, width, l.line + l.pad, 200, false );
+		Text( l.x + ( l.width - HudText_Width( hint )) / 2, top + l.pad / 2, hint, MENU_LIGHT, 1.0f );
+	}
+
 	// an arrow of bars
 	for( int i = 0; i < l.line; i++ )
 		Fill( cursorX, cursorY + i, Q_max( 2, i < l.line * 2 / 3 ? i * 2 / 3 : l.line - i ), 1, MENU_WHITE, 255 );
@@ -258,6 +272,7 @@ bool KeypadHud_Key( int down, int key, const char *binding )
 void KeypadHud_Init( void )
 {
 	HOOK_MESSAGE( Keypad );
+	cl_keypad_hint = CVAR_REGISTER( "cl_keypad_hint", "1", FCVAR_ARCHIVE );
 	gEngfuncs.pfnAddCommand( "keypad_press", PressCommand );
 }
 

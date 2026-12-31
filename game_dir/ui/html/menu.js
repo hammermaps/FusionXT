@@ -92,6 +92,18 @@ function toggle(label, cvar, on = 1, read = () => number(cvar) !== 0, write = st
 	return row(label, button);
 }
 
+// the help at a func_keypad; the server never tells the code on "hard"
+function keypadHint() {
+	const node = toggle("Gefundenen Code am Tastenfeld anzeigen", "cl_keypad_hint");
+	if (number("skill") === 3) {
+		const button = node.querySelector("button.toggle");
+		button.disabled = true;
+		button.classList.remove("on");
+		button.textContent = t("Auf Schwer aus");
+	}
+	return node;
+}
+
 // a list to choose from; CEF draws no popups without a window, so it is part of the page
 function drop(entries, current, choose) {
 	const chosen = entries.find(entry => entry[0] == current);
@@ -311,6 +323,8 @@ const settings = {
 		];
 	}],
 	game: ["Spiel", () => [
+		head("Hilfen"),
+		keypadHint(),
 		head("Verbindung"),
 		toggle("Dateien von Servern laden", "cl_allowdownload"),
 		slider("Befehle je Sekunde", { cvar: "cl_cmdrate", min: 20, max: 100, step: 1 }),
@@ -377,7 +391,7 @@ const wanted = {
 	sound: "volume MP3Volume suitvolume cl_subtitles r_blast_ringing room_off dsp_coeff_table snd_mute_losefocus vibration_enable vibration_length",
 	mouse: "sensitivity m_pitch m_rawinput look_filter crosshair sv_aim lookspring lookstrafe joy_enable osk_enable joy_side joy_forward joy_pitch joy_yaw "
 		+ "joy_gyro_enable joy_gyro_pitch joy_gyro_yaw joy_gyro_roll joy_gyro_pitch_deadzone joy_gyro_yaw_deadzone joy_gyro_roll_deadzone",
-	game: "cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language ui_language ui_voice_language",
+	game: "cl_keypad_hint skill cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language ui_language ui_voice_language",
 	player: "name model topcolor bottomcolor cl_himodels voice_modenable voice_transmit_scale voice_scale cl_logofile cl_logocolor",
 	host: "hostname maxplayers sv_password",
 	join: "password",

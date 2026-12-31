@@ -9,6 +9,7 @@ Shows a page of scripts/notes.json or maps/&lt;map&gt;_notes.json when triggered
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
 | `note` | string | Name of the note |  |
+| `keypad` | string | The note tells the code of this func_keypad |  |
 
 ## Common keys
 

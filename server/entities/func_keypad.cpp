@@ -9,6 +9,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "player.h"
 #include "user_messages.h"
 #include "func_keypad.h"
+#include "gamerules.h"
+#include "skill.h"
 #include <string.h>
 
 #define SF_KEYPAD_STAYS_OPEN	1	// after the right code "use" fires the target without asking again
@@ -36,6 +38,7 @@ public:
 	STATE GetState( void ) { return m_bSolved ? STATE_ON : STATE_OFF; }
 	bool IsUsefulFor( CBasePlayer *pPlayer ) override { return !( m_bSolved && FBitSet( pev->spawnflags, SF_KEYPAD_ONCE )); }
 	void Enter( CBasePlayer *pPlayer, const char *code );
+	void Reveal( void ) { m_bKnown = true; }	// somebody has found the code
 
 	DECLARE_DATADESC();
 
@@ -49,6 +52,7 @@ private:
 	string_t	m_iszFailTarget;
 	float	m_flNextTry;
 	bool	m_bSolved;
+	bool	m_bKnown;	// for the whole team
 };
 
 LINK_ENTITY_TO_CLASS( func_keypad, CFuncKeypad );
@@ -59,6 +63,7 @@ BEGIN_DATADESC( CFuncKeypad )
 	DEFINE_KEYFIELD( m_iszFailTarget, FIELD_STRING, "fail_target" ),
 	DEFINE_FIELD( m_flNextTry, FIELD_TIME ),
 	DEFINE_FIELD( m_bSolved, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_bKnown, FIELD_BOOLEAN ),
 END_DATADESC()
 
 void CFuncKeypad::KeyValue( KeyValueData *pkvd )
@@ -124,6 +129,8 @@ void CFuncKeypad::Tell( CBasePlayer *pPlayer, int what )
 		WRITE_SHORT( entindex( ));
 		WRITE_BYTE( Digits( ));
 		WRITE_STRING( FStringNull( m_iszTitle ) ? "" : STRING( m_iszTitle ));
+		// the code which was found, the client shows it if wanted; never on "hard"
+		WRITE_STRING( m_bKnown && gSkillData.iSkillLevel != SKILL_HARD ? STRING( m_iszCode ) : "" );
 	MESSAGE_END();
 }
 
@@ -168,6 +175,7 @@ void CFuncKeypad::Enter( CBasePlayer *pPlayer, const char *code )
 	}
 
 	m_bSolved = true;
+	m_bKnown = true;
 	EmitSoundScript( "Keypad.Accept" );
 	Tell( pPlayer, KEYPAD_RIGHT );
 	SUB_UseTargets( pPlayer, USE_TOGGLE, 0 );
@@ -183,4 +191,13 @@ void Keypad_Enter( CBasePlayer *pPlayer, int entity, const char *code )
 	CBaseEntity *keypad = CBaseEntity::Instance( edict );
 	if( keypad )
 		static_cast<CFuncKeypad *>( keypad )->Enter( pPlayer, code );
+}
+
+void Keypad_Reveal( const char *targetname )
+{
+	for( CBaseEntity *entity = NULL; ( entity = UTIL_FindEntityByTargetname( entity, targetname )) != NULL; )
+	{
+		if( FClassnameIs( entity->pev, "func_keypad" ))
+			static_cast<CFuncKeypad *>( entity )->Reveal();
+	}
 }

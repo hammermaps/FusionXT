@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "cbase.h"
 #include "player.h"
 #include "user_messages.h"
+#include "func_keypad.h"
 
 // a page of scripts/notes.json: game_note shows it when triggered, func_note is a paper to read with "use"
 class CGameNote : public CBaseDelay
@@ -24,12 +25,14 @@ protected:
 	void Show( CBasePlayer *pPlayer );
 
 	string_t	m_iszNote;
+	string_t	m_iszKeypad;	// the note tells the code of this keypad
 };
 
 LINK_ENTITY_TO_CLASS( game_note, CGameNote );
 
 BEGIN_DATADESC( CGameNote )
 	DEFINE_KEYFIELD( m_iszNote, FIELD_STRING, "note" ),
+	DEFINE_KEYFIELD( m_iszKeypad, FIELD_STRING, "keypad" ),
 END_DATADESC()
 
 void CGameNote::KeyValue( KeyValueData *pkvd )
@@ -39,6 +42,11 @@ void CGameNote::KeyValue( KeyValueData *pkvd )
 		m_iszNote = ALLOC_STRING( pkvd->szValue );
 		pkvd->fHandled = TRUE;
 	}
+	else if( FStrEq( pkvd->szKeyName, "keypad" ))
+	{
+		m_iszKeypad = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
 	else BaseClass::KeyValue( pkvd );
 }
 
@@ -46,6 +54,8 @@ void CGameNote::Show( CBasePlayer *pPlayer )
 {
 	if( FStringNull( m_iszNote ))
 		return;
+	if( !FStringNull( m_iszKeypad ))
+		Keypad_Reveal( STRING( m_iszKeypad ));
 	MESSAGE_BEGIN( MSG_ONE, gmsgNote, NULL, pPlayer->pev );
 		WRITE_STRING( STRING( m_iszNote ));
 	MESSAGE_END();

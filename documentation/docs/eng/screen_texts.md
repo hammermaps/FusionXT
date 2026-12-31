@@ -134,6 +134,12 @@ more afterwards. Triggering the entity with "off" or "reset" asks for the code a
 `keypad_press <0-9|c|x>` presses a button, for bindings and tests. The sounds are the sound scripts `Keypad.Open`,
 `Keypad.Accept` and `Keypad.Deny`. Example map: `devkit/example_maps/keypad_test` (code 4711).
 
+### Help with a found code
+
+A code counts as found for the whole team when somebody has read a note with the key `keypad` set to the name of the
+keypad, or has entered it. The keypad then shows it underneath. The player turns this off in the settings under
+*Game* (`cl_keypad_hint 0`). On the difficulty *hard* the server never sends the code, so the switch is locked there.
+
 ## Note pages
 
 A page of paper with words on it, for codes, orders or things on the side. `func_note` is a brush which the player reads

@@ -3670,11 +3670,13 @@
 @PointClass base(Targetname) = game_note : "Shows a page of scripts/notes.json or maps/<map>_notes.json when triggered"
 [
 	note(string) : "Name of the note" : ""
+	keypad(string) : "The note tells the code of this func_keypad" : ""
 ]
 
 @SolidClass base(Targetname, Target, Parent, Reflection, RenderFields, ZHLT) = func_note : "A paper which the player reads with use"
 [
 	note(string) : "Name of the note" : ""
+	keypad(string) : "The note tells the code of this func_keypad" : ""
 ]
 
 @SolidClass base(Targetname, Target, Master, Parent, Reflection, RenderFields, ZHLT) = func_keypad : "Keypad: the player types a code, the right one fires the target"

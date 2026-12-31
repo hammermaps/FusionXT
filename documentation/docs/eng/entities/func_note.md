@@ -9,6 +9,7 @@ A paper which the player reads with use (a brush entity).
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
 | `note` | string | Name of the note |  |
+| `keypad` | string | The note tells the code of this func_keypad |  |
 
 ## Common keys
 
