@@ -292,9 +292,9 @@ void Lightning_Start( const lightning_params_t &params )
 	// the ground trembles around the spot, the stronger the stroke the wider
 	Blast_Quake( params.ground, Q_min( 0.6f * size * size, 1.6f ), 1100.0f * size + 200.0f, 0.3f + 0.6f * size * size * 0.6f );
 
-	const float near = 900.0f * size;
-	if( slot->distance < near )
-		Blast_Wave( params.ground, size * ( 1.0f + ( near - slot->distance ) / near ));
+	const float reach = 900.0f * size;
+	if( slot->distance < reach )
+		Blast_Wave( params.ground, size * ( 1.0f + ( reach - slot->distance ) / reach ));
 }
 
 void Lightning_Think( void )

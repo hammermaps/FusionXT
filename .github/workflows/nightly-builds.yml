@@ -112,7 +112,8 @@ jobs:
 
       - name: Build
         working-directory: ${{ github.workspace }}/build
-        run: cmake --build . --parallel $(nproc)
+        # -k 0: report the errors of all files in one run
+        run: cmake --build . --parallel $(nproc) -- -k 0
 
       - name: Prepare artifacts
         shell: bash

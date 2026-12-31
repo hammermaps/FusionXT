@@ -222,10 +222,10 @@ static void AI_UpdateMemory( CBaseMonster *monster )
 		return;
 	}
 
-	const bool near = !monster->HasConditions( bits_COND_ENEMY_OCCLUDED )
+	const bool isClose = !monster->HasConditions( bits_COND_ENEMY_OCCLUDED )
 		&& ( enemy->GetAbsOrigin() - monster->GetAbsOrigin( )).Length() <= 256.0f;
 
-	if( monster->HasConditions( bits_COND_SEE_ENEMY ) || near )
+	if( monster->HasConditions( bits_COND_SEE_ENEMY ) || isClose )
 	{
 		state.lastContact = gpGlobals->time;
 		state.velocityX = enemy->GetAbsVelocity().x;

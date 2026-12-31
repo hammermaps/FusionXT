@@ -1057,8 +1057,8 @@ bool CAllyMedic::ReviveDuty( void )
 	CBaseEntity *other = NULL;
 	while(( other = UTIL_FindEntityInSphere( other, GetAbsOrigin(), 4096.0f )) != NULL )
 	{
-		CBaseMonster *near = other->MyMonsterPointer();
-		CTalkMonster *talk = near ? near->MyTalkMonsterPointer() : NULL;
+		CBaseMonster *neighbour = other->MyMonsterPointer();
+		CTalkMonster *talk = neighbour ? neighbour->MyTalkMonsterPointer() : NULL;
 		const float distance = ( other->GetAbsOrigin() - GetAbsOrigin( )).Length();
 		if( talk && talk->IsDown() && distance < best )
 		{

@@ -154,10 +154,10 @@ static void Feel( const Vector &origin, float size, float time, bool explosion )
 	else if( distance < RUMBLE_RANGE )
 	{
 		// far away: later, deeper and weaker
-		const float far = distance / RUMBLE_RANGE;
+		const float farness = distance / RUMBLE_RANGE;
 		g_feel.rumbleTime = time + distance / SOUND_SPEED;
-		g_feel.rumbleVolume = 0.8f * ( 1.0f - far ) * ( cover < 1.0f ? 0.7f : 1.0f );
-		g_feel.rumblePitch = int( 110.0f - 40.0f * far );
+		g_feel.rumbleVolume = 0.8f * ( 1.0f - farness ) * ( cover < 1.0f ? 0.7f : 1.0f );
+		g_feel.rumblePitch = int( 110.0f - 40.0f * farness );
 	}
 }
 
@@ -168,12 +168,12 @@ void Blast_Wave( const Vector &origin, float size )
 
 void Blast_Quake( const Vector &origin, float strength, float range, float length )
 {
-	const float near = 1.0f - ( origin - tr.cached_vieworigin ).Length() / Q_max( range, 1.0f );
-	if( near <= 0.0f )
+	const float closeness = 1.0f - ( origin - tr.cached_vieworigin ).Length() / Q_max( range, 1.0f );
+	if( closeness <= 0.0f )
 		return;
 
 	const float time = GET_CLIENT_TIME();
-	const float shake = bound( 0.0f, r_blast_feel->value, 1.0f ) * strength * near * near;
+	const float shake = bound( 0.0f, r_blast_feel->value, 1.0f ) * strength * closeness * closeness;
 	if( shake > Remaining( g_feel.shake, g_feel.shakeStart, g_feel.shakeLength, time ))
 	{
 		g_feel.shake = shake;

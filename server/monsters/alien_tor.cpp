@@ -474,13 +474,13 @@ BOOL CAlienTor::CheckMeleeAttack1( float flDot, float flDist )
 	if( m_flNextSlam > gpGlobals->time )
 		return FALSE;
 
-	int near = 0;
+	int closeBy = 0;
 	CBaseEntity *pEntity = NULL;
 	while(( pEntity = UTIL_FindEntityInSphere( pEntity, GetAbsOrigin(), TOR_SLAM_CHECK )) != NULL )
 	{
 		if( !pEntity->MyMonsterPointer() || !pEntity->IsAlive() || pEntity == this || IRelationship( pEntity ) < R_DL )
 			continue;
-		if( pEntity->IsPlayer() || ++near >= 2 )
+		if( pEntity->IsPlayer() || ++closeBy >= 2 )
 			return TRUE;
 	}
 	return FALSE;

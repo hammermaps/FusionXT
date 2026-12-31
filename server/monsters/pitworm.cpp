@@ -557,21 +557,21 @@ const char *CPitWorm::ChooseAttack( float distance, float side )
 		return NULL;
 	}
 
-	const bool far = distance > CLAW_REACH;
+	const bool outOfReach = distance > CLAW_REACH;
 	switch( m_iLevel )
 	{
 	case LEVEL_TOP:
-		return far ? "eyeblast" : RANDOM_LONG( 0, 1 ) ? "platclaw1" : "platclaw2";
+		return outOfReach ? "eyeblast" : RANDOM_LONG( 0, 1 ) ? "platclaw1" : "platclaw2";
 	case LEVEL_MIDDLE:
 		if( side >= 30.0f )
 			return "doorclaw1";
-		return far || side >= -50.0f ? "eyeblast" : "attack";
+		return outOfReach || side >= -50.0f ? "eyeblast" : "attack";
 	case LEVEL_LOW:
 		if( side >= 50.0f )
 			return "doorclaw3";
 		if( side <= -30.0f )
 			return "doorclaw2";
-		return far ? "eyeblast" : "attacklow";
+		return outOfReach ? "eyeblast" : "attacklow";
 	default:
 		return "eyeblast";	// the enemy stands below, there is no room for the claws
 	}

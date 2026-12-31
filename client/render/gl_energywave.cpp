@@ -235,13 +235,13 @@ void EnergyWave_AddLights( void )
 		const float flicker = 1.0f + 0.25f * sinf( time * 37.0f ) * sinf( time * 13.0f );
 		const float flash = 1.0f + 3.0f * bound( 0.0f, 1.0f - age * 2.0f, 1.0f );
 
-		const bool small = wave.radius < 500.0f;
+		const bool isSmall = wave.radius < 500.0f;
 
 		// over the centre, high enough to reach over walls and into the distance, it throws shadows
 		const float lift = bound( 96.0f, Q_max( wave.column * 0.25f, wave.core ), 700.0f );
 		EffectLights_AddLight( key, wave.origin + Vector( 0.0f, 0.0f, lift ), bound( 150.0f, front * 1.3f + Q_min( wave.radius, 500.0f ), 5000.0f ),
-			wave.color * ( 4.0f * strength * flicker * flash ), !small );
-		if( small )
+			wave.color * ( 4.0f * strength * flicker * flash ), !isSmall );
+		if( isSmall )
 			continue;
 
 		// they run with the front and light the ground it passes

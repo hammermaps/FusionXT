@@ -390,7 +390,7 @@ void FoliageTrunks_Frame( void )
 			WorldPhysic->CreateStaticPillar( trunk.origin, trunk.radius, trunk.height );
 	}
 
-	std::vector<std::pair<float, int>> near;
+	std::vector<std::pair<float, int>> nearby;
 	for( int i = 1; i < gpGlobals->maxEntities; i++ )
 	{
 		edict_t *edict = INDEXENT( i );
@@ -414,18 +414,18 @@ void FoliageTrunks_Frame( void )
 					if( trunk.wanted == g_pass || distance > TRUNK_REACH )
 						continue;
 					trunk.wanted = g_pass;
-					near.push_back( { distance, num } );
+					nearby.push_back( { distance, num } );
 				}
 			}
 		}
 	}
 
-	if( near.size() > MAX_TRUNKS )
+	if( nearby.size() > MAX_TRUNKS )
 	{
-		std::nth_element( near.begin(), near.begin() + MAX_TRUNKS, near.end( ));
-		for( size_t i = MAX_TRUNKS; i < near.size(); i++ )
-			g_trunks[near[i].second].wanted = 0;
-		near.resize( MAX_TRUNKS );
+		std::nth_element( nearby.begin(), nearby.begin() + MAX_TRUNKS, nearby.end( ));
+		for( size_t i = MAX_TRUNKS; i < nearby.size(); i++ )
+			g_trunks[nearby[i].second].wanted = 0;
+		nearby.resize( MAX_TRUNKS );
 	}
 
 	std::vector<int> old;
@@ -441,6 +441,6 @@ void FoliageTrunks_Frame( void )
 			trunk.entity = nullptr;
 		}
 	}
-	for( const auto &found : near )
+	for( const auto &found : nearby )
 		MakeSolid( found.second );
 }

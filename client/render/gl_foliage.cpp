@@ -304,19 +304,19 @@ static void R_FillFoliageImage( std::vector<byte> &pixels, int width, int height
 				const int i = y * width + x;
 				if( before[i] )
 					continue;
-				int near[3] = {}, num = 0;
+				int around[3] = {}, num = 0;
 				for( int n : { i - 1, i + 1, i - width, i + width } )
 				{
 					if( !before[n] )
 						continue;
 					for( int c = 0; c < 3; c++ )
-						near[c] += pixels[n*4+c];
+						around[c] += pixels[n*4+c];
 					num++;
 				}
 				if( !num )
 					continue;
 				for( int c = 0; c < 3; c++ )
-					pixels[i*4+c] = near[c] / num;
+					pixels[i*4+c] = around[c] / num;
 				filled[i] = 1;
 			}
 		}
