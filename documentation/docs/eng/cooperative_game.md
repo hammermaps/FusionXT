@@ -77,3 +77,22 @@ over by using it.
 
 A map turns this off with the key `coop_follow_handover` of the worldspawn set to `0`: companions then stay with
 their player, and stop following when that one dies.
+
+## Checkpoints
+
+A `coop_checkpoint` is a place the team reaches. It glows red until then and green after. From then on players who die,
+and players who join, spawn there, next to each other if several do. The checkpoint reached last counts, and going back
+to an earlier one does not change that. A new map starts without one.
+
+A player activates it by walking into it or by using it; the logic of the map can also activate it by its name.
+
+| Key | Meaning |
+| --- | --- |
+| `angles` | where the player looks after spawning |
+| `message` | shown to all when it is reached, default "Checkpoint reached" |
+| `target` | fired when it is reached |
+| `radius` | how near all players have to be, with the flag *Whole team* |
+| `model`, `scale` | another sprite or model |
+| spawnflags | 1: only by the use key · 2: whole team has to be there · 4: invisible |
+
+Place it like a player start: 36 units above the floor, with room around it.

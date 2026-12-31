@@ -36,6 +36,13 @@ void CHalfLifeCoop::PlayerSpawn( CBasePlayer *pPlayer )
 		CHalfLifeMultiplay::PlayerSpawn( pPlayer );
 }
 
+edict_t *CHalfLifeCoop::GetPlayerSpawnSpot( CBasePlayer *pPlayer )
+{
+	// not the start of the map, which would also remove whoever stands there
+	edict_t *checkpoint = Coop_SpawnAtCheckpoint( pPlayer );
+	return checkpoint ? checkpoint : CHalfLifeMultiplay::GetPlayerSpawnSpot( pPlayer );
+}
+
 int CHalfLifeCoop::PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget )
 {
 	return pTarget && pTarget->IsPlayer() ? GR_TEAMMATE : GR_NOTTEAMMATE;

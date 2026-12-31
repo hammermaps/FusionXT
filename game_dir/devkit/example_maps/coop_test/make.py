@@ -26,6 +26,9 @@ def room(next_map, world_keys=None, **exit_keys):
                 entity("light", origin=vector((-200, 0, 160)), _light="255 244 230 250"),
                 entity("light", origin=vector((200, 0, 160)), _light="255 244 230 250"),
                 entity("info_landmark", origin="0 0 64", targetname="lm"),
+                # for the case "coop_checkpoint"
+                entity("coop_checkpoint", origin=vector((0, -120, 37)), targetname="cp", angles="0 90 0"),
+                entity("coop_checkpoint", origin=vector((200, 120, 37)), targetname="cp_all", spawnflags="2", radius="96"),
                 # for the case "coop_notes"
                 entity("game_objective", origin="0 0 64", targetname="obj", netname="exit", message="Reach the exit together"),
                 entity("game_objective", origin="0 16 64", targetname="obj_done", netname="exit", action="1"),

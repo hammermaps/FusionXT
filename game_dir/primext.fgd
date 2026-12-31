@@ -6051,6 +6051,19 @@
 ]
 
 @PointClass base(PlayerClass, Parent, Sequence) = info_player_coop : "Player cooperative start" []
+@PointClass base(Targetname, Target, Angles) size(-32 -32 -36, 32 32 36) color(60 255 90) = coop_checkpoint : "Coop checkpoint: once reached, the players spawn here"
+[
+	message(string) : "Message (empty = Checkpoint reached)" : ""
+	radius(integer) : "How near all players have to be, with the flag 'Whole team'" : 256
+	model(studio) : "Sprite or model (empty = glow)" : ""
+	scale(string) : "Size of the sprite" : "0.5"
+	spawnflags(flags) =
+	[
+		1 : "Only by the use key" : 0
+		2 : "Whole team has to be there" : 0
+		4 : "Invisible" : 0
+	]
+]
 @PointClass base(PlayerClass, Parent, Sequence) studio("models/player.mdl") = info_player_deathmatch : "Player deathmatch start" 
 [
 	target(target_destination) : "Target"

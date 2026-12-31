@@ -39,3 +39,8 @@ void Coop_PlayLocalSound( CBasePlayer *player, const char *sample, float volume 
 // The players something of a map is done to: the one who has triggered it. Without such a one all of a
 // cooperative game, else player one. players must have room for COOP_MAX_PLAYERS. Returns their number.
 int Coop_TargetPlayers( CBaseEntity *activator, CBasePlayer **players );
+
+// a coop_checkpoint which the team has reached: players spawn there from now on
+void Coop_SetCheckpoint( CBaseEntity *checkpoint );
+// puts the player there. NULL: there is no checkpoint
+edict_t *Coop_SpawnAtCheckpoint( CBasePlayer *player );

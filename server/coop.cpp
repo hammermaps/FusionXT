@@ -36,6 +36,8 @@ struct exit_t
 static exit_t g_exit;
 static bool g_waiting;
 
+static EHANDLE g_checkpoint;
+
 struct weapon_state_t
 {
 	std::string	name;
@@ -348,6 +350,7 @@ void Coop_SaveEquipment( const char *nextMap, int keep )
 void Coop_MapStarted()
 {
 	g_waiting = false;
+	g_checkpoint = (CBaseEntity *)NULL;
 	g_exit.trigger = (CBaseEntity *)NULL;
 
 	// only the map the exit led to gets it, not one started by hand later
@@ -504,4 +507,62 @@ int Coop_TargetPlayers( CBaseEntity *activator, CBasePlayer **players )
 	if( g_pGameRules->IsCoOp( ))
 		ALERT( at_aiconsole, "coop: no player as activator, %d players are meant\n", count );
 	return count;
+}
+
+void Coop_SetCheckpoint( CBaseEntity *checkpoint )
+{
+	g_checkpoint = checkpoint;
+}
+
+// room for a standing player, on this side of the walls
+static bool FreePlace( CBaseEntity *checkpoint, CBasePlayer *player, const Vector &place )
+{
+	TraceResult tr;
+	UTIL_TraceLine( checkpoint->GetAbsOrigin(), place, ignore_monsters, checkpoint->edict(), &tr );
+	if( tr.flFraction < 1.0f )
+		return false;
+	UTIL_TraceHull( place, place, dont_ignore_monsters, human_hull, player->edict(), &tr );
+	if( tr.fStartSolid || tr.fAllSolid )
+		return false;
+
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBasePlayer *other = ActivePlayer( i );
+		if( other && other != player && ( other->GetAbsOrigin() - place ).Length2D() < 34.0f )
+			return false;
+	}
+	return true;
+}
+
+edict_t *Coop_SpawnAtCheckpoint( CBasePlayer *player )
+{
+	CBaseEntity *checkpoint = g_checkpoint;
+	if( !checkpoint )
+		return NULL;
+
+	Vector place = checkpoint->GetAbsOrigin() + Vector( 0, 0, 1 );
+	bool found = FreePlace( checkpoint, player, place );
+	for( int ring = 1; ring <= 3 && !found; ring++ )
+	{
+		for( int step = 0; step < 8 && !found; step++ )
+		{
+			const float angle = step * M_PI / 4.0f;
+			const Vector spot = checkpoint->GetAbsOrigin() + Vector( cos( angle ), sin( angle ), 0.0f ) * ( ring * 40.0f ) + Vector( 0, 0, 1 );
+			if( FreePlace( checkpoint, player, spot ))
+			{
+				place = spot;
+				found = true;
+			}
+		}
+	}
+
+	player->SetAbsOrigin( place );
+	player->pev->v_angle = g_vecZero;
+	player->SetAbsVelocity( g_vecZero );
+	player->SetAbsAngles( Vector( 0, checkpoint->GetAbsAngles().y, 0 ));
+	player->pev->punchangle = g_vecZero;
+	player->pev->fixangle = TRUE;
+	ALERT( at_aiconsole, "coop: %s spawns at the checkpoint \"%s\" (%.0f %.0f %.0f)\n", STRING( player->pev->netname ),
+		checkpoint->GetTargetname(), place.x, place.y, place.z );
+	return checkpoint->edict();
 }
