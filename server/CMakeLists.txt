@@ -64,6 +64,7 @@ list(APPEND SVDLL_SOURCES
 	"monster_info.cpp"
 	"monster_jump.cpp"
 	"warpball.cpp"
+	"sky_presets.cpp"
 	"player_abilities.cpp"
 	"player_inventory.cpp"
 	"player_notes.cpp"

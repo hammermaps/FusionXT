@@ -26,6 +26,7 @@
 #include "entity_templates.h"
 #include "visuals.h"
 #include "warpball.h"
+#include "sky_presets.h"
 #include "weapon_template_entities.h"
 #include "player_inventory.h"
 #include "skill_values.h"
@@ -545,6 +546,7 @@ void GameDLLInit( void )
 	SoundScripts_Init();
 	Visuals_Init();
 	Warpballs_Init();
+	SkyPresets_Init();
 	WeaponTemplates_Init();
 	Inventory_Init();
 	EntityTemplates_Init();

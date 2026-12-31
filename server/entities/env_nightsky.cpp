@@ -92,7 +92,10 @@ void CEnvNightSky::Spawn( void )
 	pev->effects |= EF_NODRAW;
 
 	if( FStringNull( pev->targetname ))
+	{
 		SetBits( pev->spawnflags, SF_NIGHT_ACTIVE );
+		m_flActivated = gpGlobals->time;	// the one made last decides
+	}
 }
 
 void CEnvNightSky::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )

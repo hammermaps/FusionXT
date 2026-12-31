@@ -404,6 +404,11 @@ static void Cmd_EntCreate_f( void )
 	ent->Activate();
 	// effects which only the client shows, sent to players when they join
 	ent->StartMessage( static_cast<CBasePlayer *>( player ));
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		if( CBaseEntity *pClient = UTIL_PlayerByIndex( i ))
+			ent->SendInitialState( pClient );
+	}
 	PrintEntityLine( ent );
 }
 

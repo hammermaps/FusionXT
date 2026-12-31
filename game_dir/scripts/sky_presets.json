@@ -1,0 +1,17 @@
+// Looks of the sky for the console command "sky <name> [fade seconds]"; "sky map" brings back the sky of the map.
+// "sky": picture in gfx/env (optional). "clouds", "night", "aurora", "weather": keys of env_clouds, env_nightsky,
+// env_aurora and env_skyweather; what is left out is off.
+{
+	"clear": {},
+	"cloudy": { "clouds": { "coverage": 0.55, "darkness": 0.45 } },
+	"overcast": { "clouds": { "coverage": 0.95, "darkness": 0.95, "overcast": 0.7 } },
+	"storm": {
+		"clouds": { "coverage": 0.9, "darkness": 0.9, "overcast": 0.6, "windspeed": 3, "lightning": 8 },
+		"weather": { "flashes": 20, "rumble": 0.7 }
+	},
+	"rainbow": { "clouds": { "coverage": 0.3 }, "weather": { "rainbow": 1 } },
+	"sandstorm": { "weather": { "sandstorm": 0.8, "visibility": 1600 } },
+	"night": { "sky": "fx_night", "night": { "stars": 1, "milkyway": 1, "moon": 1, "moonphase": 0.4, "moonsize": 5 } },
+	"meteors": { "sky": "fx_night", "night": { "stars": 0.8, "milkyway": 0.5, "meteors": 60, "fireballs": 0.3, "moon": 0 } },
+	"aurora": { "sky": "fx_night", "night": { "stars": 0.8, "meteors": 1, "moon": 0 }, "aurora": { "strength": 1 } }
+}

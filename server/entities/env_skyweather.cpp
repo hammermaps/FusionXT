@@ -99,7 +99,10 @@ void CEnvSkyWeather::Spawn( void )
 	pev->effects |= EF_NODRAW;
 
 	if( FStringNull( pev->targetname ))
+	{
 		SetBits( pev->spawnflags, SF_SKYWEATHER_ACTIVE );
+		m_flActivated = gpGlobals->time;	// the one made last decides
+	}
 }
 
 void CEnvSkyWeather::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )

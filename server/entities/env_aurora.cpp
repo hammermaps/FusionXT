@@ -75,7 +75,10 @@ void CEnvAurora::Spawn( void )
 	pev->effects |= EF_NODRAW;
 
 	if( FStringNull( pev->targetname ))
+	{
 		SetBits( pev->spawnflags, SF_AURORA_ACTIVE );
+		m_flActivated = gpGlobals->time;	// the one made last decides
+	}
 }
 
 void CEnvAurora::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
