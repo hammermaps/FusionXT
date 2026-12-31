@@ -8,6 +8,10 @@ A list of objectives which stays on the screen, with the direction and distance
 to each one if wanted. It works without the suit. Nothing is shown until a
 `game_objective` is used.
 
+![A finished and a new objective, with the announcement and a radio message](../../static/img/screens/dialogue_objectives.jpg)
+
+*A finished and a new objective, with the announcement and a radio message.*
+
 ## game_objective
 
 | Key | Meaning |

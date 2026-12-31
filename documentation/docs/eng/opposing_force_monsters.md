@@ -39,6 +39,10 @@ PrimeXT has the code of these monsters, but not their models and sounds. They co
 - [env_blowercannon](entities/env_blowercannon.md) can fire `gonomeguts`, `pitdronespike`, `charged_bolt` and `env_genewormcloud`.
 - Sounds and effects have names, see [Sound Scripts](sound_scripts.md) and [Visuals](visuals.md).
 
+![Shock trooper, pit drone, alien grunt and an allied soldier. The models are data of the games and are not part of the repository](../../static/img/screens/monsters.jpg)
+
+*Shock trooper, pit drone, alien grunt and an allied soldier. The models are data of the games and are not part of the repository.*
+
 ## Pit worm
 
 - The map places it in its pit. `info_target` entities named `pw_tleveldead`, `pw_tlevel1`, `pw_tlevel2` and `pw_tlevel3` give the heights it moves between: it goes to the level on which its enemy stands.

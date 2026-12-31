@@ -19,6 +19,14 @@ description: "Rain, snow, wet and snowy ground, clouds, lightning and dust."
 | Sand and dust in the air | [env_airdust](./entities/env_airdust.md) | |
 | Dry bushes rolled by the wind | [env_tumbleweed](./entities/env_tumbleweed.md) | PhysX bodies |
 
+![A storm: rain, puddles and reflections on the wet ground (`weather_test`)](../../static/img/screens/rain_wet.jpg)
+
+*A storm: rain, puddles and reflections on the wet ground (`weather_test`).*
+
+![Falling and lying snow on the same map](../../static/img/screens/snow.jpg)
+
+*Falling and lying snow on the same map.*
+
 ## Settings
 
 `r_weather_wet` and `r_weather_snow` set wetness and snow from 0 to 1 for testing (-1 takes the map).

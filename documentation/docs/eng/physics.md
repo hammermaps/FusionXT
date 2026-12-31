@@ -21,6 +21,14 @@ description: "What PhysX moves in PrimeXT-GM and how to switch it on."
 
 `sv_fps` sets fixed simulation steps (60 in single player), so that ropes and bodies behave alike at every frame rate.
 
+![The drivable vehicle (`vehicles_demo`)](../../static/img/screens/vehicle.jpg)
+
+*The drivable vehicle (`vehicles_demo`).*
+
+![A rope to climb and swing on (`rope_test`)](../../static/img/screens/rope.jpg)
+
+*A rope to climb and swing on (`rope_test`).*
+
 ## Trying it
 
 `func_physbox`, `env_physbox`, `push_test`, `rope_test`.

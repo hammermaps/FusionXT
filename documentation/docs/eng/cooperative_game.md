@@ -19,6 +19,10 @@ A [`trigger_changelevel`](entities/trigger_changelevel.md) waits until all playe
 | `mp_coop_exit_radius` | 256 | How close the players have to be. 0: the first player leaves the level for all. |
 | `mp_coop_exit_timeout` | 0 | Seconds after the first arrival at which the level changes anyway. 0: never. |
 
+![One of two players is at the exit, the other one is on the way](../../static/img/screens/coop_exit.jpg)
+
+*One of two players is at the exit, the other one is on the way.*
+
 ## Equipment on the next level
 
 | Cvar | Default | Meaning |

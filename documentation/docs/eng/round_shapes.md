@@ -11,6 +11,10 @@ Columns, pipes and arches don't have to be put together from many brushes. There
 
 Both work in PXWM and BSP30 maps. The example map `round_test.map` in the devkit shows all shapes.
 
+![Arches, pipes and columns made from boxes (`round_test`)](../../static/img/screens/round_shapes.jpg)
+
+*Arches, pipes and columns made from boxes (`round_test`).*
+
 ## Boxes that become round
 
 1. Draw a box with the size of the finished shape.

@@ -9,8 +9,8 @@ const FeatureList = [
     path: '/img/osi_standard_logo.png',
     description: (
       <>
-        PrimeXT is open source project, this means everyone from community can take part in development. 
-        Also it's free and available for all.
+        FusionXT is an open source project, everyone can take part in its development.
+        It is free and available for all.
       </>
     ),
   },
@@ -19,8 +19,8 @@ const FeatureList = [
     path: '/img/terminal_logo.png',
     description: (
       <>
-        It provides a lot of features that other mods haven't. 
-        Like advanced graphics features, extended limits, new entities, rigid body physics. 
+        Several Half-Life games and SDKs in one game library,
+        with improved graphics, higher limits, physics and tools.
       </>
     ),
   },

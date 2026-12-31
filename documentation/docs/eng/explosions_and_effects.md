@@ -19,10 +19,18 @@ view, blur the sight and leave a ringing in the ears. Each part can be switched 
 | `r_blast_variant`, `r_blast_scale` | which variant, how large |
 | `sv_blast_debris` | pieces of the ground as bodies |
 
+![Fire, smoke and the light of an explosion](../../static/img/screens/explosion.jpg)
+
+*Fire, smoke and the light of an explosion.*
+
 ## Energy wave
 
 [env_energywave](./entities/env_energywave.md) sends a wall of energy outwards, with colour variants, directed forms,
 lightning, dust, a turning pillar and fog inside.
+
+![Inside the wall of an energy wave: fog and lightning](../../static/img/screens/energy_wave.jpg)
+
+*Inside the wall of an energy wave: fog and lightning.*
 
 ## Smoke, fire and light
 

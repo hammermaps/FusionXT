@@ -1,51 +1,32 @@
 ---
 sidebar_position: 1
-description: Modernized toolkit for the Xash3D FWGS engine, supports cross-platform and have improved graphics & physics, and a lot of new features, while retaining all the features and approaches to work inherent in GoldSrc and Xash3D.
+description: FusionXT is a game base and toolkit for the Xash3D FWGS engine which brings several Half-Life games and SDKs together in one game library.
 ---
 
 # Introduction
-PrimeXT is the modernized toolkit for the Xash3D FWGS engine, supports cross-platform and have improved graphics & physics, and a lot of new features, while retaining all the features and approaches to work inherent in GoldSrc and Xash3D.
-Based on XashXT, and therefore inherits all the functionality from XashXT and Spirit Of Half-Life. Suitable for creating both singleplayer and multiplayer mods. 
 
-## Features
-- Compatibility with most of content originally made for GoldSrc
-- Eliminated many of limits that were presented in GoldSrc and vanilla Xash3D
-- Significant studiomodel rendering optimizations
-- Inverse kinematics and jiggle bones for studiomodels
-- Studiomodels vertex weighting support (up to 4 bones per vertex)
-- Extended maximum map size limit (65535x65535x65535 units)
-- Support for decals on studiomodels
-- Extended studiomodel limits (no more need to split into a bunch of smd-files)
-- Dynamic lighting with shadows
-- Rigid body physics (using PhysX engine)
-- ImGui integration, could be used for in-game or development UI
-- Normal mapping support
-- Parallax mapping support
-- Cubemap reflections
-- HDR rendering, automatic exposure correction (eye adaptation effect)
-- 3D skybox
-- Drifting clouds and lightning on the sky that follow the weather ([env_clouds](./entities/env_clouds.md))
-- Landscape generator ([pxterrain](./tools/pxterrain.md)) and walkable models made from map brushes ([pxmap2mdl](./tools/pxmap2mdl.md))
-- Bloom, color correction post-processing effects
-- Depth-of-field post-processing effect
-- Sun beams shader (sunshafts/godrays) post-processing effect
-- Feature to make the map as background in the main menu
-- Mirrors, monitors
-- Portals, with the ability to move entities through them
-- Set of utilities for mod development (asset compilers, model/sprite viewers)
+FusionXT is a game base and toolkit for the [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs) engine. One build plays the maps of several Half-Life games and SDKs, offers their monsters, weapons and map entities, and comes with the compilers and editors to make new content.
 
-## Development goals
-- Support for physically based rendering (PBR), but preserving possibility to switch back to classic lighting model
-- Implementing GPU-based lighting precomputing utility
-- Real-time screen space reflections
-- Forward+ rendering implementation
-- Major rendering optimizations (depth pre-pass, flexible culling system, getting rid of legacy OpenGL code, etc.)
-- Total rework of material system
-- Implementing in-game material editor
-- Implementing particle engine
-- Implementing ragdoll physics
-- Implementing vehicles
-- Adding support for OpenAL Soft / Steam Audio
+It grew out of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), which is based on XashXT and Spirit of Half-Life. It runs on 64-bit Linux and Windows. The repository keeps the name `PrimeXT-GM` and the game folder is `primext`.
+
+![Rain and wet ground](../../static/img/screens/rain_wet.jpg)
+
+## Where to start
+
+- [Features](./features.md): everything FusionXT adds, with pictures and a map to try it on.
+- [Installation](./installation.md) and [modding introduction](./modding_introduction.md).
+- [Example maps](./example_maps.md) and [compiler options](./compiler_options.md).
+
+## In short
+
+- Improved renderer: HDR, materials, dynamic light and shadows, vegetation, weather, fog, effects.
+- PhysX physics: vehicle, ropes, crates, gibs.
+- PXWM, a map format for large worlds.
+- Monsters, weapons and map logic of several SDKs, soldiers with their own AI, cooperative games.
+- Data of the game in JSON files: templates, sounds, subtitles, dialogues, objectives.
+- Tools for landscapes, models, vegetation and textures.
+
+FusionXT is a development version: saved games, own file formats and the network protocol may change. Data of the games (models, sounds, maps) is not part of it, you need your own copies.
 
 ## Developers and contributors
 - **SNMetamorph** - Lead developer

@@ -11,6 +11,10 @@ Trees, bushes, flowers and tall grass are placed in two ways:
 
 The short grass of `gfx/grass/grassinfo.json` is a separate system and can be combined with both.
 
+![Trees, bushes, grass and flowers, scattered from a profile (`foliage_test`)](../../static/img/screens/vegetation.jpg)
+
+*Trees, bushes, grass and flowers, scattered from a profile (`foliage_test`).*
+
 ## Profiles
 
 A profile is a mix of plants. `scripts/foliage.json` contains these profiles. It doesn't assign them to textures, so existing maps don't change.

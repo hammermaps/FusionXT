@@ -89,6 +89,10 @@ Lines:
 `fight` says what happens while someone near the player has an enemy: `pause`
 (usual) waits, `talk` goes on, `stop` ends the dialogue.
 
+![A movie on a wall and one in the radio window (`video_test`)](../../static/img/screens/video.jpg)
+
+*A movie on a wall and one in the radio window (`video_test`).*
+
 ## game_dialogue
 
 `netname` is the name of the dialogue, `target` is fired after the last line.

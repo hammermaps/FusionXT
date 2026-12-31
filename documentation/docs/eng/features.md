@@ -11,6 +11,17 @@ What the fork adds, by area. Each line links to the page which explains it. The 
 `devkit/example_maps/` (sources). Some are in `maps/` already compiled and start with `map <name>`; compile the others
 first, see [Compiler options](./compiler_options.md).
 
+## In pictures
+
+Taken in the running game, on the test maps of the repository. More pictures are on the pages of the topics.
+
+| | |
+|---|---|
+| ![Weather](../../static/img/screens/rain_wet.jpg)<br/>Weather | ![Vegetation](../../static/img/screens/vegetation.jpg)<br/>Vegetation |
+| ![Materials](../../static/img/screens/materials_pbr.jpg)<br/>Materials | ![Dynamic light](../../static/img/screens/dynamic_lights.jpg)<br/>Dynamic light |
+| ![Explosions](../../static/img/screens/explosion.jpg)<br/>Explosions | ![Energy wave](../../static/img/screens/energy_wave.jpg)<br/>Energy wave |
+| ![Orders for the team](../../static/img/screens/team_orders.jpg)<br/>Orders for the team | ![Movies and radio](../../static/img/screens/video.jpg)<br/>Movies and radio |
+
 ## Maps and compilers
 
 | Feature | Explained in | Try it on |
@@ -36,6 +47,9 @@ first, see [Compiler options](./compiler_options.md).
 
 | Feature | Explained in | Try it on |
 |---|---|---|
+| Soldier AI, a team with orders, radio, objectives | [Soldier AI](./soldier_ai.md), [Dialogues](./dialogues.md), [Objectives](./objectives.md) | `story_test` |
+| Movies on screens and in the radio window | [Dialogues and radio](./dialogues.md) | `video_test` |
+| Cooperative level changes with the equipment | [Cooperative game](./cooperative_game.md) | `coop_test` |
 | PhysX: vehicles, crates, gibs, ropes, rolling weeds | [Physics](./physics.md) | `func_physbox`, `push_test`, `rope_test` |
 | Monsters of Opposing Force and more | [More monsters](./more_monsters.md), [Opposing Force monsters](./opposing_force_monsters.md) | |
 | Weapons, weapon templates | [Weapon templates](./weapon_templates.md), [Opposing Force weapons](./opposing_force_weapons.md), [Azure Sheep weapons](./azure_sheep_weapons.md) | |

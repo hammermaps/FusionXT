@@ -131,6 +131,14 @@ A grenade tears a fallen one apart as well. The medic himself never goes down. T
 way to the fallen one he walks the trail of the player (`ai_follow_trail`), and
 badly hurt under fire he waits while there is time.
 
+![The state of the team at the top of the screen and the objectives on the left (`story_test`)](../../static/img/screens/team_hud.jpg)
+
+*The state of the team at the top of the screen and the objectives on the left (`story_test`).*
+
+![The wheel with the orders for the team](../../static/img/screens/team_orders.jpg)
+
+*The wheel with the orders for the team.*
+
 ## Followers
 
 With `ai_follow_trail` 1 one which

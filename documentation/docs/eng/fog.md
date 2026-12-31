@@ -27,3 +27,7 @@ To change only these values in a compiled map, run `pxcsg` with `-onlyents` and 
 Under water, the color and density of the water entity (`rendercolor`, `renderamt`) are used instead.
 
 Fog that is turned on and off while the map runs is made with [env_fog](entities/env_fog.md).
+
+![Distance fog on a large outdoor map](../../static/img/screens/fog.jpg)
+
+*Distance fog on a large outdoor map.*

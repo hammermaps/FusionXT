@@ -27,6 +27,33 @@ the network protocol may change. It uses its own engine branch
 ([xash3d-fwgs-gm](https://github.com/hammermaps/xash3d-fwgs-gm)). Data of the games (models, sounds, maps) is **not**
 part of the repository, you need your own copies.
 
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="documentation/static/img/screens/rain_wet.jpg" alt="Weather: rain, puddles, lightning"><br><sub>Weather: rain, puddles, lightning</sub></td>
+<td width="50%"><img src="documentation/static/img/screens/vegetation.jpg" alt="Vegetation"><br><sub>Vegetation</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="documentation/static/img/screens/materials_pbr.jpg" alt="Materials and HDR"><br><sub>Materials and HDR</sub></td>
+<td width="50%"><img src="documentation/static/img/screens/dynamic_lights.jpg" alt="Dynamic light"><br><sub>Dynamic light</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="documentation/static/img/screens/explosion.jpg" alt="Explosions"><br><sub>Explosions</sub></td>
+<td width="50%"><img src="documentation/static/img/screens/energy_wave.jpg" alt="Energy wave"><br><sub>Energy wave</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="documentation/static/img/screens/team_orders.jpg" alt="A team which takes orders"><br><sub>A team which takes orders</sub></td>
+<td width="50%"><img src="documentation/static/img/screens/video.jpg" alt="Movies on screens and on the radio"><br><sub>Movies on screens and on the radio</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="documentation/static/img/screens/vehicle.jpg" alt="PhysX vehicle"><br><sub>PhysX vehicle</sub></td>
+<td width="50%"><img src="documentation/static/img/screens/night_vision.jpg" alt="Night vision"><br><sub>Night vision</sub></td>
+</tr>
+</table>
+
+Taken in the running game on the test maps of this repository. Models and textures of the games shown in some of them are not part of it.
+
 ## What FusionXT adds to PrimeXT
 
 The full list with a page per topic: [Features](documentation/docs/eng/features.md).
@@ -53,6 +80,9 @@ The full list with a page per topic: [Features](documentation/docs/eng/features.
 - Features of halflife-featureful and Spirit: [map entities](documentation/docs/eng/more_map_entities.md),
   [map values](documentation/docs/eng/map_values.md), [game switches](documentation/docs/eng/game_features.md)
 - [Player templates and inventory](documentation/docs/eng/player_and_inventory.md), hints, journal
+- [Soldier AI](documentation/docs/eng/soldier_ai.md) with squads and a team which takes orders,
+  [dialogues and radio](documentation/docs/eng/dialogues.md) with movies, [objectives](documentation/docs/eng/objectives.md)
+- [Cooperative games](documentation/docs/eng/cooperative_game.md): the players meet at the exit and keep their equipment
 
 **Modding without code**
 - JSON files with schemas for [entity templates](documentation/docs/eng/entity_templates.md),

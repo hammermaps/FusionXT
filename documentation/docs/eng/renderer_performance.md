@@ -47,6 +47,10 @@ The console command `r_quality <low|medium|high|ultra>` does the same as the sli
 
 The command only sets these values, the level isn't stored itself. Single settings can be changed afterwards and are saved as usual.
 
+![The menu of the graphics quality](../../static/img/screens/quality_menu.jpg)
+
+*The menu of the graphics quality.*
+
 ## Render resolution
 
 `r_render_scale` (0.1 to 1, default 1) draws the scene smaller than the window. The last post effect enlarges the picture; the HUD and menus keep the full resolution. The scene is never lower than 256 lines. The setting needs `gl_hdr 1` and has no effect without it.
