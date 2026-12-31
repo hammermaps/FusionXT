@@ -44,6 +44,19 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      # git creates the links "common" and "engine" before the submodule exists, on Windows then as links
+      # to a file, through which the compiler finds no headers
+      - name: Repair the links to the engine headers
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          dir /a:l
+          for %%d in (common engine) do (
+            rmdir %%d 2>nul || del %%d
+            mklink /D %%d xash3d\%%d
+          )
+          dir /a:l
+
       - name: Create build environment
         run: cmake -E make_directory ${{ github.workspace }}/build
 
