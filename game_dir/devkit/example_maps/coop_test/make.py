@@ -26,6 +26,11 @@ def room(next_map, **exit_keys):
                 entity("light", origin=vector((-200, 0, 160)), _light="255 244 230 250"),
                 entity("light", origin=vector((200, 0, 160)), _light="255 244 230 250"),
                 entity("info_landmark", origin="0 0 64", targetname="lm"),
+                # for the case "coop_notes"
+                entity("game_objective", origin="0 0 64", targetname="obj", netname="exit", message="Reach the exit together"),
+                entity("game_objective", origin="0 16 64", targetname="obj_done", netname="exit", action="1"),
+                entity("game_journal", origin="0 32 64", targetname="jour", netname="Exit", message="The exit is at the far end."),
+                entity("game_dialogue", origin="0 48 64", targetname="talk", netname="coop_radio", spawnflags="1"),
                 entity("trigger_changelevel", [box((384, -64, 0), (432, 64, 96), TRIGGER)], map=next_map, landmark="lm", **exit_keys)]
     head = entity("worldspawn", world, wad="develops.wad;zhlt.wad", mapversion="220")
     return "\n".join([head] + entities) + "\n"
@@ -38,6 +43,10 @@ def main():
     (out / "coop_test2.map").write_text(room("coop_test", keep_inventory="0"))
     # what a player gets who brings nothing
     (out / "coop_test.cfg").write_text("weapon_357\nweapon_crowbar\nammo!357 30\nstarthealth 80\nstartarmor 40\ndeploy weapon_357\n")
+    # spoken by "talk", heard by every player where they are
+    (out / "coop_test_dialogues.json").write_text(
+        '{"speakers": {"base": {"name": "Base", "radio": true}},\n'
+        ' "dialogues": {"coop_radio": {"lines": [{"speaker": "base", "text": "Both of you, move to the exit."}]}}}\n')
 
 
 if __name__ == "__main__":

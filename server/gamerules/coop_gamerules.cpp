@@ -26,6 +26,8 @@ void CHalfLifeCoop::Think( void )
 
 void CHalfLifeCoop::PlayerSpawn( CBasePlayer *pPlayer )
 {
+	Coop_GiveNotes( pPlayer );
+
 	if( Coop_RestoreEquipment( pPlayer ))
 		return;
 

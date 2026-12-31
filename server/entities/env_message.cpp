@@ -14,6 +14,7 @@
 ****/
 
 #include "env_message.h"
+#include "gamerules.h"
 
 LINK_ENTITY_TO_CLASS( env_message, CMessage );
 
@@ -81,7 +82,8 @@ void CMessage::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useT
 {
 	CBaseEntity *pPlayer = NULL;
 
-	if ( pev->spawnflags & SF_MESSAGE_ALL )
+	// in a cooperative game, what no player has triggered is news for all of them
+	if (( pev->spawnflags & SF_MESSAGE_ALL ) || ( g_pGameRules->IsCoOp() && !( pActivator && pActivator->IsPlayer( ))))
 		UTIL_ShowMessageAll( STRING(pev->message) );
 	else
 	{

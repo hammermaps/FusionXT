@@ -11,22 +11,33 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "player.h"
 #include "dialogues.h"
 #include "user_messages.h"
+#include "gamerules.h"
+#include "coop.h"
 
 #define SF_DIALOGUE_REPEATABLE	BIT( 0 )
 
 #define DIALOGUE_HEARING	1024.0f
 #define DIALOGUE_FIGHT	1536.0f
 
-// someone near the player has an enemy
-static bool Dialogue_Fighting( void )
+// someone near this player has an enemy
+static bool Dialogue_FightingAround( CBaseEntity *player )
 {
-	CBaseEntity *player = UTIL_PlayerByIndex( 1 );
 	CBaseEntity *other = NULL;
 	while( player && ( other = UTIL_FindEntityInSphere( other, player->GetAbsOrigin(), DIALOGUE_FIGHT )) != NULL )
 	{
 		CBaseMonster *monster = other->MyMonsterPointer();
 		if( monster && !monster->IsPlayer() && monster->IsAlive() && monster->m_MonsterState == MONSTERSTATE_COMBAT
 			&& monster->m_hEnemy != NULL && monster->m_hEnemy->IsAlive( ))
+			return true;
+	}
+	return false;
+}
+
+static bool Dialogue_Fighting( void )
+{
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		if( Dialogue_FightingAround( UTIL_PlayerByIndex( i )))
 			return true;
 	}
 	return false;
@@ -63,9 +74,10 @@ BEGIN_DATADESC( CGameDialogue )
 	DEFINE_FUNCTION( TalkThink ),
 END_DATADESC()
 
-static void SendDialogue( const dialogue_speaker_t *speaker, const char *name, const char *text, float time )
+static void SendDialogue( const dialogue_speaker_t *speaker, const char *name, const char *text, float time,
+	CBaseEntity *only = NULL )
 {
-	MESSAGE_BEGIN( MSG_ALL, gmsgDialogue );
+	MESSAGE_BEGIN( only ? MSG_ONE : MSG_ALL, gmsgDialogue, NULL, only ? only->edict() : NULL );
 		WRITE_BYTE( speaker && speaker->radio );	// 2 is a notice, see hud_notice.cpp
 		for( int i = 0; i < 3; i++ )
 			WRITE_BYTE( speaker && speaker->hasColor ? speaker->color[i] : 0 );
@@ -137,20 +149,34 @@ bool CGameDialogue::Speak( const dialogue_line_t &line )
 
 	const float time = CDialogueSet::LineTime( line );
 	const bool radio = speaker && speaker->radio;
-	CBaseEntity *player = UTIL_PlayerByIndex( 1 );
-
-	if( radio && player && !Dialogues().RadioSound().empty( ))
-		EMIT_SOUND( player->edict(), CHAN_ITEM, Dialogues().RadioSound().c_str(), 0.6f, ATTN_NORM );
-	if( !line.sound.empty( ))
+	// each player of a cooperative game hears the radio at their own place
+	const bool coop = g_pGameRules->IsCoOp();
+	for( int i = 1; i <= ( coop ? gpGlobals->maxClients : 1 ); i++ )
 	{
-		CBaseEntity *source = radio || !voice ? player : voice;
-		if( source )
-			EMIT_SOUND( source->edict(), radio || !voice ? CHAN_STATIC : CHAN_VOICE, line.sound.c_str(), VOL_NORM, ATTN_NORM );
-	}
+		CBasePlayer *player = (CBasePlayer *)UTIL_PlayerByIndex( i );
+		const char *ring = Dialogues().RadioSound().c_str();
 
-	// too far away to be heard
-	if( radio || !voice || !player || ( voice->GetAbsOrigin() - player->GetAbsOrigin( )).Length() <= DIALOGUE_HEARING )
-		SendDialogue( speaker, speaker ? speaker->name.c_str() : line.speaker.c_str(), line.text.c_str(), time );
+		if( radio && player && *ring )
+		{
+			if( coop )
+				Coop_PlayLocalSound( player, ring, 0.6f );
+			else EMIT_SOUND( player->edict(), CHAN_ITEM, ring, 0.6f, ATTN_NORM );
+		}
+		if( !line.sound.empty() && player && ( radio || !voice ))
+		{
+			if( coop )
+				Coop_PlayLocalSound( player, line.sound.c_str(), VOL_NORM );
+			else EMIT_SOUND( player->edict(), CHAN_STATIC, line.sound.c_str(), VOL_NORM, ATTN_NORM );
+		}
+
+		// too far away to be heard
+		if(( coop && !player ) || ( !radio && voice && player && ( voice->GetAbsOrigin() - player->GetAbsOrigin( )).Length() > DIALOGUE_HEARING ))
+			continue;
+		SendDialogue( speaker, speaker ? speaker->name.c_str() : line.speaker.c_str(), line.text.c_str(), time, coop ? player : NULL );
+	}
+	// the voice of someone in the room is heard by whoever is near
+	if( !line.sound.empty() && !radio && voice )
+		EMIT_SOUND( voice->edict(), CHAN_VOICE, line.sound.c_str(), VOL_NORM, ATTN_NORM );
 
 	CTalkMonster::g_talkWaitTime = gpGlobals->time + time + line.pause;	// no chatter in between
 	if( !line.target.empty( ))

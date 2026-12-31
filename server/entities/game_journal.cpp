@@ -17,6 +17,8 @@
 #include "key_reader.h"
 #include "locus.h"
 #include "user_messages.h"
+#include "gamerules.h"
+#include "coop.h"
 
 #define SF_JOURNAL_REPEATABLE		BIT( 0 )
 #define SF_JOURNAL_DONT_NOTIFY	BIT( 1 )
@@ -29,6 +31,8 @@ public:
 	{
 		if( FStringNull( pev->netname ))
 			ALERT( at_warning, "%s \"%s\" has no section\n", GetClassname(), GetTargetname( ));
+		else if( g_pGameRules->IsCoOp( ))
+			Coop_AddJournalRecord( pev->netname, pev->message, !FBitSet( pev->spawnflags, SF_JOURNAL_DONT_NOTIFY ));
 		else if( CBasePlayer *pPlayer = UTIL_TargetPlayer( pActivator, false ))
 			pPlayer->AddJournalRecord( pev->netname, pev->message, !FBitSet( pev->spawnflags, SF_JOURNAL_DONT_NOTIFY ));
 		if( !FBitSet( pev->spawnflags, SF_JOURNAL_REPEATABLE ))

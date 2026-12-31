@@ -77,8 +77,8 @@ void CGameSound::KeyValue( KeyValueData *pkvd )
 // false if there is nobody who could hear it
 bool CGameSound::Send( CBaseEntity *pActivator, bool stop )
 {
-	const bool all = FBitSet( pev->spawnflags, SF_GAMESOUND_ALLPLAYERS );
 	CBaseEntity *single = pActivator && pActivator->IsPlayer() ? pActivator : NULL;
+	const bool all = FBitSet( pev->spawnflags, SF_GAMESOUND_ALLPLAYERS ) || ( !single && g_pGameRules->IsCoOp( ));
 
 	if( !all && !single && !g_pGameRules->IsMultiplayer( ))
 		single = UTIL_PlayerByIndex( 1 );

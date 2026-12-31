@@ -50,3 +50,13 @@ starthealth 80
 startarmor 40
 deploy weapon_357
 ```
+
+## Story messages belong to the team
+
+- **Objectives** (`game_objective`) and **journal entries** (`game_journal`) go to all players, whoever triggered them.
+  A player who joins later gets the open objectives and the journal, and both are kept on the level which an exit
+  leads to.
+- **Radio lines** of a `game_dialogue` are heard by every player. A character in the room is heard, and their line is
+  shown, only near them. A dialogue which waits for the end of a fight waits while anybody is fighting.
+- What `env_message`, `game_sound` and `trigger_audio` play without a player as activator, for example after a chain
+  of triggers, reaches all players.

@@ -24,3 +24,12 @@ void Coop_SaveEquipment( const char *nextMap, int keep );
 void Coop_MapStarted();
 // for a player who appears on the map. False: nothing was carried over for them
 bool Coop_RestoreEquipment( CBasePlayer *player );
+
+// Objectives and journal belong to the whole team: everyone gets them, whoever triggered them, and they stay
+// for players who join later and for the next level.
+void Coop_SetObjective( string_t id, string_t text, int state, string_t marker, bool notify );
+void Coop_AddJournalRecord( string_t section, string_t record, bool notify );
+void Coop_GiveNotes( CBasePlayer *player );
+
+// a sound which the player hears as if it was their own, for radio and announcements
+void Coop_PlayLocalSound( CBasePlayer *player, const char *sample, float volume );

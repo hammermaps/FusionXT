@@ -6,6 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "player_entity.h"
 #include "key_reader.h"
 #include "user_messages.h"
+#include "gamerules.h"
+#include "coop.h"
 
 #define SF_OBJECTIVE_REPEATABLE		BIT( 0 )
 #define SF_OBJECTIVE_DONT_NOTIFY	BIT( 1 )
@@ -34,6 +36,8 @@ public:
 	{
 		if( FStringNull( pev->netname ))
 			ALERT( at_warning, "%s \"%s\" has no objective name\n", GetClassname(), GetTargetname( ));
+		else if( g_pGameRules->IsCoOp( ))
+			Coop_SetObjective( pev->netname, pev->message, pev->impulse, pev->noise3, !FBitSet( pev->spawnflags, SF_OBJECTIVE_DONT_NOTIFY ));
 		else if( CBasePlayer *pPlayer = UTIL_TargetPlayer( pActivator, false ))
 			pPlayer->SetObjective( pev->netname, pev->message, pev->impulse, pev->noise3, !FBitSet( pev->spawnflags, SF_OBJECTIVE_DONT_NOTIFY ));
 		if( !FBitSet( pev->spawnflags, SF_OBJECTIVE_REPEATABLE ))

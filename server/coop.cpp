@@ -14,6 +14,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "objective_state.h"
 
 extern int gEvilImpulse101;
 
@@ -56,6 +57,15 @@ struct equipment_t
 // what was saved on the last level, and what counts on this one
 static std::map<std::string, equipment_t> g_saved, g_carried;
 static std::string g_savedMap;
+
+struct objective_t
+{
+	std::string	id, text, marker;
+};
+
+// the objectives which are open and the journal of the team
+static std::vector<objective_t> g_objectives;
+static std::vector<std::pair<std::string, std::string>> g_journal;	// section, record
 
 void Coop_RegisterCvars()
 {
@@ -344,6 +354,11 @@ void Coop_MapStarted()
 	g_carried.clear();
 	if( !stricmp( g_savedMap.c_str(), STRING( gpGlobals->mapname )))
 		g_carried.swap( g_saved );
+	else
+	{
+		g_objectives.clear();
+		g_journal.clear();
+	}
 	g_saved.clear();
 	g_savedMap.clear();
 }
@@ -372,4 +387,101 @@ bool Coop_RestoreEquipment( CBasePlayer *player )
 	ALERT( at_console, "coop: %s keeps health %.0f, armor %.0f,%s\n", STRING( player->pev->netname ), player->pev->health,
 		player->pev->armorvalue, list.c_str( ));
 	return true;
+}
+
+// also the dead and the spectators read along
+static CBasePlayer *TeamMember( int index )
+{
+	CBasePlayer *player = (CBasePlayer *)UTIL_PlayerByIndex( index );
+	return player && !FStringNull( player->pev->netname ) ? player : NULL;
+}
+
+static string_t NoteString( const std::string &value )
+{
+	return value.empty() ? iStringNull : ALLOC_STRING( value.c_str( ));
+}
+
+static std::string NoteText( string_t value )
+{
+	return FStringNull( value ) ? "" : STRING( value );
+}
+
+void Coop_SetObjective( string_t id, string_t text, int state, string_t marker, bool notify )
+{
+	auto found = g_objectives.begin();
+	while( found != g_objectives.end() && stricmp( found->id.c_str(), STRING( id )))
+		++found;
+
+	if( state != OBJECTIVE_OPEN )
+	{
+		if( found != g_objectives.end( ))
+			g_objectives.erase( found );
+	}
+	else if( found == g_objectives.end( ))
+	{
+		if( g_objectives.size() < MAX_OBJECTIVES )
+			g_objectives.push_back({ STRING( id ), NoteText( text ), NoteText( marker ) });
+	}
+	else
+	{
+		if( !FStringNull( text ))
+			found->text = STRING( text );
+		if( !FStringNull( marker ))
+			found->marker = STRING( marker );
+	}
+
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		if( CBasePlayer *player = TeamMember( i ))
+			player->SetObjective( id, text, state, marker, notify );
+	}
+}
+
+void Coop_AddJournalRecord( string_t section, string_t record, bool notify )
+{
+	auto found = g_journal.begin();
+	while( found != g_journal.end() && stricmp( found->first.c_str(), STRING( section )))
+		++found;
+
+	if( FStringNull( record ))
+	{
+		if( found != g_journal.end( ))
+			g_journal.erase( found );
+	}
+	else if( found != g_journal.end( ))
+		found->second = STRING( record );
+	else if( g_journal.size() < MAX_JOURNAL_SECTIONS )
+		g_journal.push_back({ STRING( section ), STRING( record ) });
+
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		if( CBasePlayer *player = TeamMember( i ))
+			player->AddJournalRecord( section, record, notify );
+	}
+}
+
+void Coop_GiveNotes( CBasePlayer *player )
+{
+	if( g_objectives.empty() && g_journal.empty( ))
+		return;
+
+	for( const objective_t &o : g_objectives )
+		player->SetObjective( NoteString( o.id ), NoteString( o.text ), OBJECTIVE_OPEN, NoteString( o.marker ), false );
+	for( const auto &record : g_journal )
+		player->AddJournalRecord( NoteString( record.first ), NoteString( record.second ), false );
+
+	ALERT( at_console, "coop: %s gets %d objectives and %d journal records of the team\n", STRING( player->pev->netname ),
+		(int)g_objectives.size(), (int)g_journal.size( ));
+}
+
+void Coop_PlayLocalSound( CBasePlayer *player, const char *sample, float volume )
+{
+	if( !player->IsNetClient() || !player->m_fGameHUDInitialized )
+		return;
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgGameSound, NULL, player->pev );
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( (int)( bound( 0.0f, volume, 1.0f ) * 255.0f ));
+		WRITE_STRING( sample );
+	MESSAGE_END();
 }
