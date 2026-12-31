@@ -184,9 +184,9 @@ bool EffectLights_AddEntity( const cl_entity_t *entity )
 	return replaced;
 }
 
-void EffectLights_AddLight( int key, const Vector &origin, float radius, const Vector &color, bool shadows )
+void EffectLights_AddLight( int key, const Vector &origin, float radius, const Vector &color, bool shadows, float importance )
 {
-	AddLight( key, origin, radius, color, shadows, 100.0f );
+	AddLight( key, origin, radius, color, shadows, importance );
 }
 
 static void AddBeam( int key, const light_source_t &source, const Vector &start, const Vector &end, const color24 &color, float amount )

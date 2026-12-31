@@ -58,6 +58,9 @@ Decoding and the conversion of the pictures run in threads of their own; only
 the upload to the graphics card stays on the main thread. 640x480 is plenty for
 a screen.
 
+A screen lights what is in front of it in the average colour of its picture.
+`r_movie_light` sets how strong (1.5), 0 switches it off.
+
 mp4, webm and avi are read by FFmpeg, which `scripts/build_ffmpeg.sh` builds
 before `scripts/build_xash3d.sh`; without it the game runs, movies stay dark.
 H.264 with AAC in mp4 is a good choice. `scripts/asset_tools/make_demo_videos.py`

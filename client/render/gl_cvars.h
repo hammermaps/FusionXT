@@ -40,6 +40,7 @@ extern cvar_t *r_shadows;
 extern cvar_t *r_light_batch;
 extern cvar_t *r_light_budget;
 extern cvar_t *r_effect_lights;
+extern cvar_t *r_movie_light;
 extern cvar_t *r_blast_effects;
 extern cvar_t *r_blast_feel;
 extern cvar_t *r_blast_ringing;

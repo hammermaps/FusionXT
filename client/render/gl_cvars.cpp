@@ -40,6 +40,7 @@ cvar_t *r_shadows;
 cvar_t *r_light_batch;
 cvar_t *r_light_budget;
 cvar_t *r_effect_lights;
+cvar_t *r_movie_light;
 cvar_t *r_blast_effects;
 cvar_t *r_blast_feel;
 cvar_t *r_blast_ringing;
@@ -262,6 +263,7 @@ void R_InitializeConVars()
 	r_light_batch = CVAR_REGISTER("gl_light_batch", "1", 0);
 	r_light_budget = CVAR_REGISTER("r_light_budget", "16", FCVAR_ARCHIVE);
 	r_effect_lights = CVAR_REGISTER("r_effect_lights", "24", FCVAR_ARCHIVE);
+	r_movie_light = CVAR_REGISTER("r_movie_light", "1.5", FCVAR_ARCHIVE);
 	r_blast_effects = CVAR_REGISTER("r_blast_effects", "1", FCVAR_ARCHIVE);
 	r_blast_feel = CVAR_REGISTER("r_blast_feel", "1", FCVAR_ARCHIVE);
 	r_blast_ringing = CVAR_REGISTER("r_blast_ringing", "1", FCVAR_ARCHIVE);

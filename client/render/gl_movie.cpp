@@ -19,6 +19,8 @@ GNU General Public License for more details.
 #include "mathlib.h"
 #include "event_api.h"
 #include <stringlib.h>
+#include "gl_effect_lights.h"
+#include "gl_cvars.h"
 
 int R_PrecacheCinematic( const char *cinname )
 {
@@ -240,6 +242,33 @@ bool R_UpdateCinematicDynLight( int videoFileIndex, CDynLight *dlight )
 	return true;
 }
 
+// a screen lights the room in the colour of its picture
+static void R_AddScreenLight( const cl_entity_t *e, movie_state_s *movie )
+{
+	const float strength = r_movie_light->value;
+	if( strength <= 0.0f || !e->model )
+		return;
+
+	byte color[3] = { 0, 0, 0 };
+	CIN_SET_PARM( movie, AVI_GET_COLOR, color, AVI_PARM_LAST );
+
+	// the thinnest side of the box is where the screen looks, in front of it is the side out of walls
+	const Vector size = e->model->maxs - e->model->mins;
+	const int axis = ( size.x <= size.y && size.x <= size.z ) ? 0 : ( size.y <= size.z ? 1 : 2 );
+	const Vector center = e->origin + ( e->model->mins + e->model->maxs ) * 0.5f;
+	Vector step = g_vecZero;
+	step[axis] = size[axis] * 0.5f + 24.0f;
+
+	const bool front = POINT_CONTENTS( center + step ) != CONTENTS_SOLID;
+	const bool back = POINT_CONTENTS( center - step ) != CONTENTS_SOLID;
+	const bool viewerInFront = GetVieworg()[axis] >= center[axis];
+	const Vector origin = ( front && ( viewerInFront || !back )) ? center + step : center - step;
+
+	const float radius = Q_max( Q_max( size.x, size.y ), size.z ) * 1.5f;
+	EffectLights_AddLight( 0x08000000 | e->index, origin, radius,
+		Vector( color[0], color[1], color[2] ) * ( strength / 255.0f ), false, 1.0f );
+}
+
 void R_UpdateCinSound( cl_entity_t *e )
 {
 	if( !e->curstate.body )
@@ -256,6 +285,8 @@ void R_UpdateCinSound( cl_entity_t *e )
 
 	if( cin->finished )
 		return;
+
+	R_AddScreenLight( e, cin->state );
 
 	// a silent screen out of sight needs no pictures, the engine lets it wait meanwhile
 	if( !FBitSet( e->curstate.iuser1, CF_MOVIE_SOUND ) && fabs( tr.time - cin->seen ) > 0.1f )
