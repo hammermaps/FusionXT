@@ -115,6 +115,13 @@ CWeaponCycler::CWeaponCycler()
 
 void CWeaponCycler::Spawn()
 {
+	if( FStringNull( pev->model ))
+	{
+		ALERT( at_warning, "cycler_weapon \"%s\" has no model, removed\n", GetTargetname( ));
+		UTIL_Remove( this );
+		return;
+	}
+
 	// g-cont. this alias need for right slot switching because all selectable items must be preceed with "weapon_" or "item_"
 	pev->classname = MAKE_STRING( "weapon_question" );
 	pev->solid = SOLID_SLIDEBOX;
@@ -123,7 +130,7 @@ void CWeaponCycler::Spawn()
 	char basemodel[80], v_path[80], p_path[80], w_path[80];
 	CCyclerWeaponContext *pContext = m_pWeaponContext->As<CCyclerWeaponContext>();
 
-	strncpy( basemodel, (char *)STRING(pev->model), sizeof( basemodel ) - 1 ); 
+	Str_Copy( basemodel, STRING( pev->model ));
 
 	for( int i = 0; i < (int)strlen( basemodel ); i++ )
 	{

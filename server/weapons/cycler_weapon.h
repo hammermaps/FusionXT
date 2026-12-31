@@ -58,6 +58,11 @@ public:
 	} m_bActiveAnims;
 };
 
+template<>
+struct CBaseWeaponContext::AssignedWeaponID<CCyclerWeaponContext> {
+	static constexpr int32_t value = WEAPON_CYCLER;
+};
+
 class CWeaponCycler : public CBasePlayerWeapon
 {
 	DECLARE_CLASS( CWeaponCycler, CBasePlayerWeapon );
