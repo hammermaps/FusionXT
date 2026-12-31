@@ -75,7 +75,7 @@ bool CObjectHintSet::Read( std::string_view text, std::string_view fileName, con
 	std::map<std::string, hint_visual_t, config::NoCase> visuals;
 	if( document.HasMember( "visuals" ))
 	{
-		for( const auto &member : document["visuals"].GetObject( ))
+		for( const auto &member : document["visuals"].GetObj( ))
 		{
 			hint_visual_t &visual = visuals[member.name.GetString( )];
 			if( member.value.HasMember( "sprite" ))
@@ -89,7 +89,7 @@ bool CObjectHintSet::Read( std::string_view text, std::string_view fileName, con
 
 	if( document.HasMember( "templates" ))
 	{
-		for( const auto &member : document["templates"].GetObject( ))
+		for( const auto &member : document["templates"].GetObj( ))
 		{
 			const auto readVisuals = [&]( const char *key, hint_visuals_t &result )
 			{
@@ -129,7 +129,7 @@ bool CObjectHintSet::Read( std::string_view text, std::string_view fileName, con
 	{
 		if( !document.HasMember( key ))
 			return;
-		for( const auto &member : document[key].GetObject( ))
+		for( const auto &member : document[key].GetObj( ))
 		{
 			if( Find( member.value.GetString( )))
 				names[member.name.GetString( )] = member.value.GetString();

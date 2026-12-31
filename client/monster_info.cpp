@@ -17,11 +17,6 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include <map>
 #include <string>
 
-// windows.h turns the method of rapidjson into GetObjectA
-#ifdef GetObject
-#undef GetObject
-#endif
-
 static const char *const DISPLAYNAMES_SCHEMA = R"({ "type": "object", "additionalProperties": { "type": "string" } })";
 
 static cvar_t *hud_showmonsterinfo;
@@ -92,7 +87,7 @@ void MonsterInfo_VidInit( void )
 
 	if( config::ParseJson( document, text, DISPLAYNAMES_SCHEMA, "displaynames.json", errors ))
 	{
-		for( const auto &member : document.GetObject( ))
+		for( const auto &member : document.GetObj( ))
 			g_names[member.name.GetString()] = member.value.GetString();
 	}
 

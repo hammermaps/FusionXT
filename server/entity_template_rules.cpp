@@ -251,7 +251,7 @@ namespace
 	std::string ReadFilter( const rapidjson::Value &value, std::optional<damage_filter_t> &result )
 	{
 		damage_filter_t filter;
-		for( const auto &member : value.GetObject( ))
+		for( const auto &member : value.GetObj( ))
 		{
 			const rapidjson::Value &item = member.value;
 			if( FStrEq( member.name.GetString(), "negate" ) && item.IsBool( ))
@@ -892,7 +892,7 @@ void ReadTemplateChild( const rapidjson::Value &value, template_child_t &child )
 		child.chance = value["chance"].GetFloat();
 	if( !value.HasMember( "parameters" ))
 		return;
-	for( const auto &member : value["parameters"].GetObject( ))
+	for( const auto &member : value["parameters"].GetObj( ))
 	{
 		const rapidjson::Value &item = member.value;
 		child.keys.emplace_back( member.name.GetString(), item.IsString() ? item.GetString() :

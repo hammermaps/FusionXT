@@ -83,7 +83,7 @@ bool CDialogueSet::Read( std::string_view text, std::string_view fileName, confi
 	Get( document, "radio_sound", m_radioSound );
 	if( document.HasMember( "speakers" ))
 	{
-		for( const auto &member : document["speakers"].GetObject( ))
+		for( const auto &member : document["speakers"].GetObj( ))
 		{
 			dialogue_speaker_t speaker;
 			speaker.name = member.name.GetString();
@@ -103,7 +103,7 @@ bool CDialogueSet::Read( std::string_view text, std::string_view fileName, confi
 	}
 	if( document.HasMember( "dialogues" ))
 	{
-		for( const auto &member : document["dialogues"].GetObject( ))
+		for( const auto &member : document["dialogues"].GetObj( ))
 		{
 			dialogue_t dialogue;
 			std::string fight;

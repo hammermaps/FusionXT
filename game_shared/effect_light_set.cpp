@@ -76,7 +76,7 @@ bool CEffectLightSet::Read( std::string_view text, std::string_view fileName, st
 	{
 		if( !document.HasMember( key ))
 			return;
-		for( const auto &member : document[key].GetObject( ))
+		for( const auto &member : document[key].GetObj( ))
 		{
 			effect_light_t light;
 			light.radius = member.value["radius"].GetFloat();

@@ -26,11 +26,6 @@
 #include "gl_pxwm.h"
 #include "json_file.h"
 
-// windows.h turns the method of rapidjson into GetObjectA
-#ifdef GetObject
-#undef GetObject
-#endif
-
 #define MAX_CLIPVERTS		64	// don't change this
 #define MAX_GROUPENTRIES		512
 #define MAX_BRUSH_DECALS		4096
@@ -2717,7 +2712,7 @@ void DecalsInit( void )
 
 	int counter = 0;
 
-	for( const auto &group : document["decals"].GetObject( ))
+	for( const auto &group : document["decals"].GetObj( ))
 	{
 		DecalGroupEntry	tempentries[MAX_GROUPENTRIES];
 		int		numtemp = 0;

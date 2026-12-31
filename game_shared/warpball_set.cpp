@@ -237,16 +237,16 @@ bool CWarpballSet::Read( std::string_view text, std::string_view fileName, confi
 		return &m_templates.emplace( name, std::move( result )).first->second;
 	};
 
-	for( const auto &member : templates.GetObject( ))
+	for( const auto &member : templates.GetObj( ))
 		Load( member.name.GetString( ));
 
 	if( !document.HasMember( "entity_mappings" ))
 		return true;
-	for( const auto &member : document["entity_mappings"].GetObject( ))
+	for( const auto &member : document["entity_mappings"].GetObj( ))
 	{
 		const std::string name = member.name.GetString();
 		Mapping &mapping = m_mappings[name];
-		for( const auto &pair : member.value.GetObject( ))
+		for( const auto &pair : member.value.GetObj( ))
 		{
 			const std::string target = pair.value.GetString();
 			if( m_templates.count( target ))

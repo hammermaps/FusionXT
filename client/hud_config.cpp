@@ -207,7 +207,7 @@ bool CMessageTexts::Read( std::string_view text, std::string_view fileName, conf
 	if( !config::ParseJson( document, text, MESSAGES_SCHEMA, fileName, errors ))
 		return false;
 
-	for( const auto &member : document.GetObject( ))
+	for( const auto &member : document.GetObj( ))
 	{
 		std::string message;
 		if( member.value.IsString( ))
@@ -236,7 +236,7 @@ bool journal_config_t::Read( std::string_view text, std::string_view fileName, c
 
 	if( document.HasMember( "sections" ))
 	{
-		for( const auto &member : document["sections"].GetObject( ))
+		for( const auto &member : document["sections"].GetObj( ))
 		{
 			journal_section_t section;
 			section.name = member.name.GetString();
@@ -370,7 +370,7 @@ bool CInventoryLooks::Read( std::string_view text, std::string_view fileName, co
 	{
 		if( !document.HasMember( list ))
 			continue;
-		for( const auto &member : document[list].GetObject( ))
+		for( const auto &member : document[list].GetObj( ))
 		{
 			inventory_look_t &look = m_looks[member.name.GetString( )];
 			if( look.sprite.empty() || ( member.value.HasMember( "sprite" ) && member.value["sprite"].IsNull( )))

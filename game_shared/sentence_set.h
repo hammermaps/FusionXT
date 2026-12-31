@@ -40,7 +40,7 @@ inline bool ReadSentences( std::string_view text, std::string_view fileName, sen
 		return false;
 
 	std::string group;
-	for( const auto &sentence : document["sentences"].GetObject( ))
+	for( const auto &sentence : document["sentences"].GetObj( ))
 	{
 		const std::string name = sentence.name.GetString();
 		out.names.push_back( name );

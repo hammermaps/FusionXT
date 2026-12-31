@@ -307,7 +307,7 @@ static std::vector<EHANDLE> g_launched;
 
 		void ReadAll()
 		{
-			for( const auto &member : m_document.GetObject( ))
+			for( const auto &member : m_document.GetObj( ))
 				Read( member.name.GetString( ));
 			if( !m_unsupported.empty( ))
 			{
@@ -398,7 +398,7 @@ static std::vector<EHANDLE> g_launched;
 
 		void ReadValues( const std::string &name, const rapidjson::Value &value, entity_template_t &result )
 		{
-			for( const auto &member : value.GetObject( ))
+			for( const auto &member : value.GetObj( ))
 			{
 				const std::string key = member.name.GetString();
 				if( std::find( std::begin( SUPPORTED ), std::end( SUPPORTED ), key ) == std::end( SUPPORTED ))
@@ -421,7 +421,7 @@ static std::vector<EHANDLE> g_launched;
 					{ "fail", CHASE_FAILED_FAIL }, { "retreat", CHASE_FAILED_RETREAT },
 					{ "wander", CHASE_FAILED_WANDER }, { "retreat_or_wander", CHASE_FAILED_RETREAT_OR_WANDER },
 				};
-				for( const auto &member : value["npc_behavior"].GetObject( ))
+				for( const auto &member : value["npc_behavior"].GetObj( ))
 				{
 					static const named_value_t FOLLOW[] =
 					{
@@ -479,7 +479,7 @@ static std::vector<EHANDLE> g_launched;
 			}
 			if( value.HasMember( "trace_hull_attacks" ))
 			{
-				for( const auto &member : value["trace_hull_attacks"].GetObject( ))
+				for( const auto &member : value["trace_hull_attacks"].GetObj( ))
 				{
 					const int event = Q_atoi( member.name.GetString( ));
 					template_melee_t melee;
@@ -599,12 +599,12 @@ static std::vector<EHANDLE> g_launched;
 
 			if( value.HasMember( "visuals" ))
 			{
-				for( const auto &member : value["visuals"].GetObject( ))
+				for( const auto &member : value["visuals"].GetObj( ))
 					result.visuals[member.name.GetString( )] = ReadVisual( name, member.name.GetString(), member.value );
 			}
 			if( value.HasMember( "soundscripts" ))
 			{
-				for( const auto &member : value["soundscripts"].GetObject( ))
+				for( const auto &member : value["soundscripts"].GetObj( ))
 				{
 					const std::string script = member.name.GetString();
 					if( member.value.IsString( ))
@@ -619,7 +619,7 @@ static std::vector<EHANDLE> g_launched;
 			}
 			if( value.HasMember( "sound_replacement" ))
 			{
-				for( const auto &member : value["sound_replacement"].GetObject( ))
+				for( const auto &member : value["sound_replacement"].GetObj( ))
 					result.sounds[member.name.GetString( )] = member.value.GetString();
 			}
 			ReadNames( value, "precached_sounds", result.precachedSounds );
@@ -712,7 +712,7 @@ static std::vector<EHANDLE> g_launched;
 			}
 			if( value.HasMember( "skill" ))
 			{
-				for( const auto &member : value["skill"].GetObject( ))
+				for( const auto &member : value["skill"].GetObj( ))
 				{
 					const char *key = member.name.GetString();
 					template_skill_t skill;
@@ -775,7 +775,7 @@ static std::vector<EHANDLE> g_launched;
 				Report( name, "\"leap_attack\": " + message );
 			if( attack.damage ) result.leapDamage = attack.damage;
 			if( attack.punch ) result.leapPunch = attack.punch;
-			for( const auto &member : value.GetObject( ))
+			for( const auto &member : value.GetObj( ))
 			{
 				const char *key = member.name.GetString();
 				if( FStrEq( key, "max_jump_speed" ) && member.value.IsNumber( ))
@@ -802,7 +802,7 @@ static std::vector<EHANDLE> g_launched;
 		void ReadJumping( const std::string &name, const rapidjson::Value &value, entity_template_t &result )
 		{
 			monster_jump_t jump = result.jump.value_or( monster_jump_t( ));
-			for( const auto &member : value.GetObject( ))
+			for( const auto &member : value.GetObj( ))
 			{
 				const char *key = member.name.GetString();
 				const auto &entry = member.value;
@@ -853,7 +853,7 @@ static std::vector<EHANDLE> g_launched;
 					Report( name, "\"projectile\": " + message );
 			};
 
-			for( const auto &member : value.GetObject( ))
+			for( const auto &member : value.GetObj( ))
 			{
 				const char *key = member.name.GetString();
 				if( FStrEq( key, "direct_damage_info" ))
@@ -933,7 +933,7 @@ static std::vector<EHANDLE> g_launched;
 				return;
 			}
 
-			for( const auto &member : value.GetObject( ))
+			for( const auto &member : value.GetObj( ))
 			{
 				const char *key = member.name.GetString();
 				if( FStrEq( key, "armor_requires_suit" ) && member.value.IsBool( ))
@@ -964,7 +964,7 @@ static std::vector<EHANDLE> g_launched;
 					( FStrEq( key, "allow_overheal" ) ? result.supplyOverheal : result.supplyOvercharge ) = member.value.GetBool();
 				else if( FStrEq( key, "ammo" ) && member.value.IsObject( ))
 				{
-					for( const auto &ammo : member.value.GetObject( ))
+					for( const auto &ammo : member.value.GetObj( ))
 					{
 						if( ammo.value.IsInt() && ammo.value.GetInt() >= 0 )
 							result.supplyAmmo[ammo.name.GetString()] = ammo.value.GetInt();

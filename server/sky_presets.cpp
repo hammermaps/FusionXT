@@ -73,7 +73,7 @@ static void MakePart( const sky_part_t &part, const rapidjson::Value &preset, fl
 	const auto section = preset.FindMember( part.section );
 	if( section != preset.MemberEnd() && section->value.IsObject( ))
 	{
-		for( const auto &key : section->value.GetObject( ))
+		for( const auto &key : section->value.GetObj( ))
 		{
 			if( key.value.IsString( ))
 				SetKey( pEntity, key.name.GetString(), key.value.GetString( ));
@@ -130,7 +130,7 @@ static void Cmd_Sky_f( void )
 	if( preset == document.MemberEnd() || !preset->value.IsObject( ))
 	{
 		std::string list = "map";
-		for( const auto &entry : document.GetObject( ))
+		for( const auto &entry : document.GetObj( ))
 			list += std::string( ", " ) + entry.name.GetString();
 		ALERT( at_console, "sky <name> [fade seconds]\nnames: %s\n", list.c_str( ));
 		return;

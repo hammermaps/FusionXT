@@ -58,14 +58,14 @@ void CCaptionFile::Read( std::string_view text, std::string_view fileName, confi
 
 	if( document.HasMember( "profiles" ))
 	{
-		for( const auto &profile : document["profiles"].GetObject( ))
+		for( const auto &profile : document["profiles"].GetObj( ))
 			m_profiles[profile.name.GetString()] = { profile.value[0].GetInt(), profile.value[1].GetInt(), profile.value[2].GetInt() };
 	}
 
 	if( !document.HasMember( "captions" ))
 		return;
 
-	for( const auto &entry : document["captions"].GetObject( ))
+	for( const auto &entry : document["captions"].GetObj( ))
 	{
 		const std::string name = entry.name.GetString();
 		const auto &value = entry.value;

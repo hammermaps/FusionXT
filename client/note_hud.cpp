@@ -82,7 +82,7 @@ static void ReadFile( const std::string &file )
 	{
 		if( document.HasMember( "papers" ))
 		{
-			for( const auto &member : document["papers"].GetObject( ))
+			for( const auto &member : document["papers"].GetObj( ))
 			{
 				paper_t &paper = g_papers[member.name.GetString( )];
 				paper.image = member.value["image"].GetString();
@@ -95,7 +95,7 @@ static void ReadFile( const std::string &file )
 		}
 		if( document.HasMember( "notes" ))
 		{
-			for( const auto &member : document["notes"].GetObject( ))
+			for( const auto &member : document["notes"].GetObj( ))
 			{
 				note_t &note = g_notes[member.name.GetString( )];
 				note.paper = Member( member.value, "paper", note.paper );

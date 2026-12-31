@@ -60,7 +60,7 @@ void PlayerTemplates_Load( void )
 	const std::string_view text( reinterpret_cast<const char *>( data.data( )), data.size( ));
 	if( config::ParseJson( document, text, SCHEMA, FILE_NAME, errors ))
 	{
-		for( const auto &member : document.GetObject( ))
+		for( const auto &member : document.GetObj( ))
 		{
 			const rapidjson::Value &value = member.value;
 			player_template_t result;
@@ -105,7 +105,7 @@ void PlayerTemplates_Load( void )
 				result.hudWithoutSuit = value["hud_draw_nosuit"].GetBool();
 			if( value.HasMember( "weapons" ))
 			{
-				for( const auto &weapon : value["weapons"].GetObject( ))
+				for( const auto &weapon : value["weapons"].GetObj( ))
 				{
 					player_template_t::view_models_t models;
 					if( weapon.value.HasMember( "viewmodel" ))

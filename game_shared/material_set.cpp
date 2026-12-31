@@ -282,7 +282,7 @@ bool CMaterialSet::ReadTextureList( std::string_view text, std::string_view file
 	if( !config::ParseJson( document, text, schema, fileName, errors ))
 		return false;
 
-	for( const auto &group : document["textures"].GetObject( ))
+	for( const auto &group : document["textures"].GetObj( ))
 	{
 		const std::string key = group.name.GetString();
 		int index = Find( key );
@@ -475,7 +475,7 @@ bool CMaterialSet::ReadJson( std::string_view text, std::string_view fileName, c
 	const auto materials = document.FindMember( "materials" );
 	if( materials != document.MemberEnd( ))
 	{
-		for( const auto &entry : materials->value.GetObject( ))
+		for( const auto &entry : materials->value.GetObj( ))
 		{
 			const std::string type = entry.name.GetString();
 			if( type.size() != 1 )
@@ -503,7 +503,7 @@ bool CMaterialSet::ReadJson( std::string_view text, std::string_view fileName, c
 			const auto hit = entry.value.FindMember( "hit" );
 			if( hit == entry.value.MemberEnd( ))
 				continue;
-			for( const auto &property : hit->value.GetObject( ))
+			for( const auto &property : hit->value.GetObj( ))
 			{
 				const std::string_view key = property.name.GetString();
 				const rapidjson::Value &value = property.value;

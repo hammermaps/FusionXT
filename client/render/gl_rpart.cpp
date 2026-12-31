@@ -26,11 +26,6 @@ GNU General Public License for more details.
 #include "gl_sprite.h"
 #include "json_file.h"
 
-// windows.h turns the method of rapidjson into GetObjectA
-#ifdef GetObject
-#undef GetObject
-#endif
-
 CQuakePartSystem	g_pParticles;
 
 bool CQuakePart :: Evaluate( float gravity )
@@ -373,7 +368,7 @@ void CQuakePartSystem :: ParsePartInfos( const char *filename )
 	m_iNumPartInfo = 0;
 	memset( &m_pPartInfo, 0, sizeof( m_pPartInfo ));
 
-	for( const auto &effect : document["effects"].GetObject( ))
+	for( const auto &effect : document["effects"].GetObj( ))
 	{
 		if( m_iNumPartInfo >= MAX_PARTINFOS )
 		{
@@ -561,7 +556,7 @@ void CQuakePartSystem :: ParsePartInfo( CQuakePartInfo *info, const rapidjson::V
 		{ "normalSpeed", &CQuakePartInfo::normalSpeed },
 	};
 
-	for( const auto &property : effect.GetObject( ))
+	for( const auto &property : effect.GetObj( ))
 	{
 		const char *key = property.name.GetString();
 		const rapidjson::Value &value = property.value;

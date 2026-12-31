@@ -61,7 +61,7 @@ bool CInventorySet::Read( std::string_view text, std::string_view fileName, conf
 	templates.SetObject();
 	if( document.HasMember( "items" ))
 	{
-		for( auto &member : document["items"].GetObject( ))
+		for( auto &member : document["items"].GetObj( ))
 		{
 			const std::string name = member.name.GetString();
 			inventory_item_t item;
@@ -87,7 +87,7 @@ bool CInventorySet::Read( std::string_view text, std::string_view fileName, conf
 	}
 	if( document.HasMember( "special_items" ))
 	{
-		for( const auto &member : document["special_items"].GetObject( ))
+		for( const auto &member : document["special_items"].GetObj( ))
 		{
 			if( member.value.HasMember( "max_count" ))
 				m_specialLimits[member.name.GetString( )] = member.value["max_count"].GetInt();

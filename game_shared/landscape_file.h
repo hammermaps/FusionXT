@@ -44,7 +44,7 @@ inline bool ReadLandscapes( std::string_view text, std::string_view fileName, st
 	if( !config::ParseJson( document, text, schema, fileName, errors ))
 		return false;
 
-	for( const auto &member : document["landscapes"].GetObject( ))
+	for( const auto &member : document["landscapes"].GetObj( ))
 	{
 		const rapidjson::Value &source = member.value;
 		landscape_desc_t entry;

@@ -11,11 +11,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <string>
 #include <vector>
 
-// windows.h turns the method of rapidjson into GetObjectA
-#ifdef GetObject
-#undef GetObject
-#endif
-
 // Reads scripts/foliage.json and maps/<map>_foliage.json, the second one adds to the
 // first one and wins. The renderer places the plants, the server only needs the models.
 //
@@ -151,7 +146,7 @@ public:
 
 		if( document.HasMember( "profiles" ))
 		{
-			for( const auto &profile : document["profiles"].GetObject( ))
+			for( const auto &profile : document["profiles"].GetObj( ))
 			{
 				std::vector<plant_t> &plants = m_profiles[Lower( profile.name.GetString( ))];
 				plants.clear();
@@ -186,13 +181,13 @@ public:
 
 		if( document.HasMember( "trunks" ))
 		{
-			for( const auto &source : document["trunks"].GetObject( ))
+			for( const auto &source : document["trunks"].GetObj( ))
 				trunks[Lower( source.name.GetString( ))] = source.value.GetFloat();
 		}
 
 		if( document.HasMember( "textures" ))
 		{
-			for( const auto &source : document["textures"].GetObject( ))
+			for( const auto &source : document["textures"].GetObj( ))
 			{
 				texture_t entry;
 				entry.name = source.name.GetString();

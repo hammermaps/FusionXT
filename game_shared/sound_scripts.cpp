@@ -76,7 +76,7 @@ bool CSoundScripts::Read( std::string_view text, std::string_view fileName, conf
 	if( !config::ParseJson( document, text, SCHEMA, fileName, errors ))
 		return false;
 
-	for( const auto &member : document.GetObject( ))
+	for( const auto &member : document.GetObj( ))
 	{
 		const std::string name( member.name.GetString(), member.name.GetStringLength( ));
 		const rapidjson::Value &value = member.value;

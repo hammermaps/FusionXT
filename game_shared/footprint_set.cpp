@@ -30,7 +30,7 @@ bool FootprintSet::Load( std::string_view text, std::string_view fileName, confi
 		return false;
 
 	m_feet.clear();
-	for( const auto &member : document.GetObject( ))
+	for( const auto &member : document.GetObj( ))
 	{
 		Foot foot;
 		const auto &value = member.value;

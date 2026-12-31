@@ -29,13 +29,13 @@ bool ReadHudSprites( std::string_view text, std::string_view fileName, std::vect
 	if( !config::ParseJson( document, text, HUD_SPRITE_SCHEMA, fileName, errors ))
 		return false;
 
-	for( const auto &resolution : document.GetObject( ))
+	for( const auto &resolution : document.GetObj( ))
 	{
 		int res = 0;
 		if( !config::ParseInteger( resolution.name.GetString(), res ))
 			continue;
 
-		for( const auto &sprite : resolution.value.GetObject( ))
+		for( const auto &sprite : resolution.value.GetObj( ))
 		{
 			const auto &values = sprite.value;
 			list.push_back( { sprite.name.GetString(), values[0].GetString(), res,

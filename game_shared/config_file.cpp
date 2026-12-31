@@ -68,7 +68,7 @@ namespace
 		if( value.IsObject( ))
 		{
 			std::unordered_set<std::string> keys;
-			for( const auto &member : value.GetObject( ))
+			for( const auto &member : value.GetObj( ))
 			{
 				std::string key( member.name.GetString(), member.name.GetStringLength( ));
 				std::string keyPath = path + "/" + key;

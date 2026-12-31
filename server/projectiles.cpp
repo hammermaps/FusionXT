@@ -43,7 +43,7 @@ namespace
 	};
 
 	// Spawns the class with position, angles and owner. Its own speed stays if there is none given.
-	template <const char *const &CLASSNAME>
+	template <const char *CLASSNAME>
 	CBaseEntity *LaunchClass( const projectile_launch_t &launch, float speed )
 	{
 		CBaseEntity *projectile = CBaseEntity::Create( (char *)CLASSNAME, launch.origin, launch.angles, launch.owner->edict( ));
@@ -52,11 +52,11 @@ namespace
 		return projectile;
 	}
 
-	const char *const CLASS_ENERGY_BALL = "controller_energy_ball";
-	const char *const CLASS_HVR_ROCKET = "hvr_rocket";
-	const char *const CLASS_HORNET = "hornet";
-	const char *const CLASS_NAIL = "nail";
-	const char *const CLASS_FLYBALL = "flyball";
+	constexpr char CLASS_ENERGY_BALL[] = "controller_energy_ball";
+	constexpr char CLASS_HVR_ROCKET[] = "hvr_rocket";
+	constexpr char CLASS_HORNET[] = "hornet";
+	constexpr char CLASS_NAIL[] = "nail";
+	constexpr char CLASS_FLYBALL[] = "flyball";
 
 	CBaseEntity *LaunchRocket( const projectile_launch_t &launch, float speed )
 	{
