@@ -255,6 +255,11 @@ void CMotionManager::Start( CBaseEntity *pActivator )
 
 	while(( entity = UTIL_FindEntityByTargetname( entity, name, pActivator )) != NULL )
 	{
+		// the threads have the name of the manager: with its own name as the target it would find
+		// every new one again
+		if( entity == this || FClassnameIs( entity->pev, "motion_thread" ))
+			continue;
+
 		CMotionThread *thread = GetClassPtr((CMotionThread *)NULL );
 		thread->pev->classname = MAKE_STRING( "motion_thread" );
 		thread->pev->targetname = pev->targetname;
