@@ -21,6 +21,7 @@
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
+#include "story_hud.h"
 
 DECLARE_MESSAGE( m_Battery, Battery )
 
@@ -74,8 +75,8 @@ int CHudBattery::Draw( float flTime )
 	if( gHUD.m_iHideHUDDisplay & HIDEHUD_HEALTH )
 		return 1;
 
-	if( !gHUD.HasHud( ))
-		return 1;
+	if( !gHUD.HasHud( ) || StoryHud_Active( ))
+		return 1;	// the story HUD shows the armor with the health
 
 	int r, g, b, x, y, a;
 	wrect_t rc;

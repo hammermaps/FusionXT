@@ -29,6 +29,7 @@ decision to the map.
 | `ai_team_revive` n | each medic gets a fallen teammate back up n times, 3 with `ai_extensions` |
 | `ai_team_hud` | the team with its health at the top of the screen |
 | `ai_team_orders` | the player gives the team orders |
+| `ai_story_hud` | health, armor, ammo and the player list in the look of the story panels, see below |
 | `ai_wounds` | wounds of the player and of the soldiers show |
 | `ai_team_medic` 0/1 | the medic never runs out and heals everybody fully |
 
@@ -297,6 +298,14 @@ the screen with name and health, a fallen
 one with the time that is left, the medic with a dot for each revive.
 The name is the role, or the key `teamname` of the monster; names and `DOWN` can
 be translated in `messages.<language>.json`. `cl_teamhud 0` hides it.
+
+### Story HUD
+
+With `ai_story_hud` (or `ai_extensions`) health and armor stand in one box at the
+bottom left, the ammo of the weapon in one at the bottom right, and the player
+list (`+showscores` in multiplayer) uses the same boxes. Health of 25 or less and
+an empty weapon are red. It applies to every player. Without the switch the HUD
+is the usual one. The words can be translated in `messages.<language>.json`.
 
 ### Orders
 

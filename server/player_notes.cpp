@@ -232,6 +232,7 @@ void CBasePlayer::ResendNotes( void )
 	m_flNextTeamUpdate = 0.0f;
 	m_iOrdersSent = -1;
 	m_iWoundsSent = -1;
+	m_iStoryHudSent = -1;
 	m_sTeamSent = "?";	// send again, also an empty team
 	for( EHANDLE &box : m_hMessageBoxes )
 	{

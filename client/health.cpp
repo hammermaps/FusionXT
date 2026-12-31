@@ -21,6 +21,7 @@
 #include "hud.h"
 #include "utils.h"
 #include "parsemsg.h"
+#include "story_hud.h"
 
 DECLARE_MESSAGE( m_Health, Health )
 DECLARE_MESSAGE( m_Health, Damage )
@@ -202,7 +203,9 @@ int CHudHealth::Draw( float flTime )
 	ScaleColors( r, g, b, a );
 
 	// Only draw health if we have the suit.
-	if (gHUD.HasHud())
+	if (gHUD.HasHud() && StoryHud_Active())
+		StoryHud_DrawVitals( m_iHealth, gHUD.m_Battery.Armor() );
+	else if (gHUD.HasHud())
 	{
 		HealthWidth = gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).right - gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).left;
 		int CrossWidth = gHUD.GetSpriteRect( m_HUD_cross ).right - gHUD.GetSpriteRect( m_HUD_cross ).left;

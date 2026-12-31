@@ -49,7 +49,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 
 | Feature | Explained in | Try it on |
 |---|---|---|
-| Soldier AI, a team with orders, radio, objectives | [Soldier AI](./soldier_ai.md), [Dialogues](./dialogues.md), [Objectives](./objectives.md) | `story_test` |
+| Soldier AI, a team with orders, radio, objectives, story HUD with player list | [Soldier AI](./soldier_ai.md), [Dialogues](./dialogues.md), [Objectives](./objectives.md) | `story_test` |
 | Movies on screens and in the radio window | [Dialogues and radio](./dialogues.md) | `video_test` |
 | Cooperative game: meeting at the exit, checkpoints, survival with watching, shared story | [Cooperative game](./cooperative_game.md) | `coop_test` |
 | Languages of texts and speech, subtitles | [Localization](./localization.md), [Subtitles](./subtitles.md) | |

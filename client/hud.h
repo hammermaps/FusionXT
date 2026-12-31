@@ -364,6 +364,7 @@ private:
 class CHudBattery: public CHudBase
 {
 public:
+	int Armor( void ) const { return m_iBat; }
 	int Init( void );
 	int VidInit( void );
 	int Draw(float flTime);

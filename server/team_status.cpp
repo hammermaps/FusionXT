@@ -55,9 +55,22 @@ static const char *Team_RoleName( CTalkMonster *member )
 // tells the HUD of the first player about the team, when something changes
 void CBasePlayer::UpdateTeamStatus( void )
 {
-	if( gpGlobals->time < m_flNextTeamUpdate || entindex() != 1 )
+	if( gpGlobals->time < m_flNextTeamUpdate )
 		return;
 	m_flNextTeamUpdate = gpGlobals->time + 0.25f;
+
+	// every player, the rest is for the first one
+	const int storyHud = AI_Setting( AI_EXT_STORY_HUD ) != 0;
+	if( storyHud != m_iStoryHudSent )
+	{
+		m_iStoryHudSent = storyHud;
+		MESSAGE_BEGIN( MSG_ONE, gmsgStoryHud, NULL, pev );
+			WRITE_BYTE( storyHud );
+		MESSAGE_END();
+	}
+
+	if( entindex() != 1 )
+		return;
 
 	const int wounds = AI_Setting( AI_EXT_WOUNDS ) != 0;
 	if( wounds != m_iWoundsSent )

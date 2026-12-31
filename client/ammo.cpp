@@ -23,6 +23,7 @@
 #include "weapon_templates.h"
 #include "utils.h"
 #include "parsemsg.h"
+#include "story_hud.h"
 #include "ammohistory.h"
 #include "weapon_predicting_context.h"
 #include "fx_flags.h"
@@ -858,6 +859,16 @@ int CHudAmmo::Draw( float flTime )
 	const int endlessClip = source ? source->maxClip : 0;
 	if( pw->iAmmoType < 0 && pw->iAmmo2Type < 0 && endlessClip <= 0 )
 		return 0;
+
+	if( StoryHud_Active( ))
+	{
+		const bool hasAmmo = pw->iAmmoType > 0 || endlessClip > 0;
+		const int reserve = !hasAmmo ? -1 : endlessClip > 0 ? endlessClip : gWR.CountAmmo( pw->iAmmoType );
+		const int second = pw->iAmmo2Type > 0 ? gWR.CountAmmo( pw->iAmmo2Type ) : -1;
+		if( hasAmmo || second > 0 )
+			StoryHud_DrawAmmo( pw->szName, hasAmmo ? pw->iClip : -1, Q_max( reserve, 0 ), second > 0 ? second : -1 );
+		return 1;
+	}
 
 	int iFlags = DHN_DRAWZERO; // draw 0 values
 

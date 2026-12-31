@@ -23,6 +23,7 @@
 #include "parsemsg.h"
 #include "hud_notes.h"
 #include "coop_hud.h"
+#include "story_hud.h"
 
 hud_player_info_t		g_PlayerInfoList[MAX_PLAYERS+1];	// player info from the engine
 extra_player_info_t		g_PlayerExtraInfo[MAX_PLAYERS+1];	// additional player info sent directly to the client dll
@@ -101,6 +102,12 @@ int CHudScoreboard :: Draw( float fTime )
 		return 1;
 
 	GetAllPlayersInfo();
+
+	if( StoryHud_Active( ))
+	{
+		StoryHud_DrawScores( gHUD.m_Teamplay != 0 );
+		return 1;
+	}
 
 	// just sort the list on the fly
 	// list is sorted first by frags, then by deaths
