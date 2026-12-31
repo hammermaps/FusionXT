@@ -96,6 +96,22 @@ def logic():
             triggerstate="1")
     yield E("trigger_relay", "visit", target="p_visited", spawnflags="64")
 
+    # --- what was broken ---
+    yield E("trigger_relay", "behind_locus", target="p_behind_locus", master="gate_off(place)")
+    yield E("multisource", "lock40", target="p_lock40")
+    for i in range(40):
+        yield E("trigger_relay", "in40_last" if i == 39 else "in40", target="lock40", triggerstate="2")
+    yield E("multisource", "lock70", target="p_lock70")
+    for i in range(70):
+        yield E("trigger_relay", "in70", target="lock70", triggerstate="2")
+    yield E("trigger_relay", "self", target="self")
+    yield E("trigger_relay", "ping", target="pong")
+    yield E("trigger_relay", "pong", target="ping")
+    # "set" from a multisource which switches off has no activator
+    yield E("multisource", "team_source", offtarget="<team", target="p_team_on")
+    yield E("trigger_relay", "team_input", target="team_source", triggerstate="2")
+    yield E("game_team_master", "team")
+
 
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "logic_test.map")
@@ -106,7 +122,8 @@ def main():
                 entity("light", origin=vector((0, 0, 208)), _light="255 244 230 250"),
                 # places for the player to walk into
                 entity("trigger_once", [box((96, -224, 0), (160, -160, 96), TRIGGER)], target="p_touch_once"),
-                entity("trigger_multiple", [box((96, -32, 0), (160, 32, 96), TRIGGER)], target="p_touch_multi", wait="1")]
+                entity("trigger_multiple", [box((96, -32, 0), (160, 32, 96), TRIGGER)], target="p_touch_multi", wait="1"),
+                entity("trigger_inout", [box((96, 160, 0), (160, 224, 96), TRIGGER)], target="p_enter", m_iszAltTarget="p_leave")]
     probes = []
     for classname, keys in logic():
         keys.setdefault("origin", "0 0 64")
@@ -116,7 +133,7 @@ def main():
                 probes.append(value)
     for i in range(1, 3):
         probes.append("p_w%d" % i)
-    probes += ["p_touch_once", "p_touch_multi", "p_r_alt", "p_victim", "p_mt_a", "p_mt_b", "p_ms_a", "p_ms_b", "p_sw_a", "p_sw_b"]
+    probes += ["p_touch_once", "p_touch_multi", "p_enter", "p_leave", "p_r_alt", "p_victim", "p_mt_a", "p_mt_b", "p_ms_a", "p_ms_b", "p_sw_a", "p_sw_b"]
     entities += [entity("info_target", origin=vector((-200 + i % 16 * 24, -200 + i // 16 * 24, 200)), targetname=probe)
                  for i, probe in enumerate(dict.fromkeys(probes))]
     head = entity("worldspawn", world, wad="develops.wad;zhlt.wad", mapversion="220")
