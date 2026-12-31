@@ -22,7 +22,7 @@ Includes [Appearflags](#appearflags).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
-| `skill` | choices | Appears on difficulty: 0 = All, 1 = Not on easy, 2 = Not on medium, 4 = Not on hard, 6 = Only on easy, 5 = Only on medium, 3 = Only on hard | 0 |
+| `skill` | choices | Skill setting: 0 = All skills, 1 = Not in easy, 2 = Not in medium, 4 = Not in hard, 6 = Only in easy, 5 = Only in medium, 3 = Only in hard | 0 |
 
 ### Spawnflags
 
@@ -339,7 +339,6 @@ Includes [Recharger](#recharger), [Angles](#angles), [Reflection](#reflection).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
-| `skill` | choices | Appears on difficulty: 0 = All, 1 = Not on easy, 2 = Not on medium, 4 = Not on hard, 6 = Only on easy, 5 = Only on medium, 3 = Only on hard | 0 |
 | `invulnerable` | choices | Takes no damage: 0 = No, 1 = Yes | 0 |
 | `freeroam` | choices | Wandering between nodes: 0 = As the map says, 1 = Never, 2 = Always | 0 |
 | `health` | integer | Initial Health (0 = normal) |  |
@@ -380,7 +379,7 @@ Includes [Recharger](#recharger), [Angles](#angles), [Reflection](#reflection).
 | 524288 | Ignore player push |
 | 1048576 | Act out of PVS |
 
-Includes [Target](#target), [Targetname](#targetname), [Reflection](#reflection), [RenderFields](#renderfields), [Angles](#angles).
+Includes [Target](#target), [Targetname](#targetname), [Reflection](#reflection), [RenderFields](#renderfields), [Angles](#angles), [Appearflags](#appearflags).
 
 ## MonsterNoBody
 
@@ -388,7 +387,6 @@ Includes [Target](#target), [Targetname](#targetname), [Reflection](#reflection)
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
-| `skill` | choices | Appears on difficulty: 0 = All, 1 = Not on easy, 2 = Not on medium, 4 = Not on hard, 6 = Only on easy, 5 = Only on medium, 3 = Only on hard | 0 |
 | `health` | integer | Initial Health (0 = normal) |  |
 | `ent_template` | string | Template (templates/entities.json) |  |
 | `model` | studio | Custom Model |  |
@@ -425,7 +423,7 @@ Includes [Target](#target), [Targetname](#targetname), [Reflection](#reflection)
 | 524288 | Ignore player push |
 | 1048576 | Act out of PVS |
 
-Includes [Target](#target), [Targetname](#targetname), [Reflection](#reflection), [RenderFields](#renderfields), [Angles](#angles).
+Includes [Target](#target), [Targetname](#targetname), [Reflection](#reflection), [RenderFields](#renderfields), [Angles](#angles), [Appearflags](#appearflags).
 
 ## MoverBlocking
 

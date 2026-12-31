@@ -12,4 +12,4 @@ Barnacle Monster (a point entity).
 
 ## Common keys
 
-It also has the keys of [RenderFields](common_keys.md#renderfields), [RenderFxChoices](common_keys.md#renderfxchoices), [Reflection](common_keys.md#reflection), [Sequence](common_keys.md#sequence).
+It also has the keys of [RenderFields](common_keys.md#renderfields), [RenderFxChoices](common_keys.md#renderfxchoices), [Reflection](common_keys.md#reflection), [Sequence](common_keys.md#sequence), [Appearflags](common_keys.md#appearflags).

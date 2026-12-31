@@ -172,15 +172,15 @@
 
 @BaseClass = Appearflags
 [
-	skill(choices) : "Appears on difficulty" : 0 =
+	skill(choices) : "Skill setting" : 0 =
 	[
-		0 : "All"
-		1 : "Not on easy"
-		2 : "Not on medium"
-		4 : "Not on hard"
-		6 : "Only on easy"
-		5 : "Only on medium"
-		3 : "Only on hard"
+		0 : "All skills"
+		1 : "Not in easy"
+		2 : "Not in medium"
+		4 : "Not in hard"
+		6 : "Only in easy"
+		5 : "Only in medium"
+		3 : "Only in hard"
 	]
 	spawnflags(Flags) =
 	[
@@ -261,18 +261,8 @@
 @BaseClass base(Appearflags, Angles) size(-16 -16 -36, 16 16 36) color(0 255 0) = PlayerClass []
 
 //Special version for scientists
-@BaseClass base(Target, Targetname, Reflection, RenderFields, Angles) color(0 200 200) = MonsterNoBody
+@BaseClass base(Target, Targetname, Reflection, RenderFields, Angles, Appearflags) color(0 200 200) = MonsterNoBody
 [
-	skill(choices) : "Appears on difficulty" : 0 =
-	[
-		0 : "All"
-		1 : "Not on easy"
-		2 : "Not on medium"
-		4 : "Not on hard"
-		6 : "Only on easy"
-		5 : "Only on medium"
-		3 : "Only on hard"
-	]
 	health(integer) : "Initial Health (0 = normal)"
 	ent_template(string) : "Template (templates/entities.json)"
 	model(studio) : "Custom Model"
@@ -413,18 +403,8 @@
 	scale(string) : "Scale"
 ]
 
-@BaseClass base(Target, Targetname, Reflection, RenderFields, Angles) color(0 200 200) = Monster
+@BaseClass base(Target, Targetname, Reflection, RenderFields, Angles, Appearflags) color(0 200 200) = Monster
 [
-	skill(choices) : "Appears on difficulty" : 0 =
-	[
-		0 : "All"
-		1 : "Not on easy"
-		2 : "Not on medium"
-		4 : "Not on hard"
-		6 : "Only on easy"
-		5 : "Only on medium"
-		3 : "Only on hard"
-	]
 	invulnerable(choices) : "Takes no damage" : 0 =
 	[
 		0 : "No"
@@ -6789,7 +6769,7 @@
 	]
 ]
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 36) studio("models/baby_headcrab.mdl") = monster_babycrab : "Baby Headcrab" []
-@PointClass base(RenderFields, Reflection, Sequence) size(-16 -16 -36, 16 16 0) studio("models/barnacle.mdl") = monster_barnacle : "Barnacle Monster"
+@PointClass base(RenderFields, Reflection, Sequence, Appearflags) size(-16 -16 -36, 16 16 0) studio("models/barnacle.mdl") = monster_barnacle : "Barnacle Monster"
 [
 	harmless(choices) : "Never kills its prey" : 0 =
 	[
@@ -8490,7 +8470,7 @@
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 36) studio("models/w_squeak.mdl") = monster_snark : "Armed Snark" []
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 36) studio("models/w_penguin.mdl") = monster_penguin : "Penguin with a Bomb" []
 @PointClass base(Monster, Sequence) size(-16 -16 0, 16 16 36) studio("models/w_toad.mdl") = monster_toad : "Toad with a bite (Azure Sheep)" []
-@PointClass color(0 200 200) base(Targetname, Global, Parent) iconsprite("sprites/fgd/monster_target.spr") size(-16 -16 -16, 16 16 16) = monster_target : "Target for monsters to attack"
+@PointClass color(0 200 200) base(Targetname, Global, Parent, Appearflags) iconsprite("sprites/fgd/monster_target.spr") size(-16 -16 -16, 16 16 16) = monster_target : "Target for monsters to attack"
 [
 	frags(choices) : "Behave as" : 0 =
 	[
@@ -8670,8 +8650,8 @@
 @PointClass base(Targetname) = trigger_die : "Kill a monster (Azure Sheep)" [ monstername(target_destination) : "Monster to kill" ]
 @PointClass base(Targetname) = trigger_katehealth : "Heal a companion (Azure Sheep)" [ katename(target_destination) : "Companion" ]
 @PointClass base(Targetname, Target) size(-16 -16 0, 16 16 16) studio("models/w_suit.mdl") = item_armor : "Vest, 15 armor without the suit (Azure Sheep)" []
-@PointClass base(Targetname) size(-8 -8 0, 8 8 8) studio("models/hgibs.mdl") = monster_bodypart : "Piece of a body (Azure Sheep)" [ body(integer) : "0 any, 1 human, 2 soldier" : 0 ]
-@PointClass base(Targetname) size(-8 -8 0, 8 8 8) studio("models/can.mdl") = monster_garbage : "Litter (Azure Sheep)"
+@PointClass base(Targetname, Appearflags) size(-8 -8 0, 8 8 8) studio("models/hgibs.mdl") = monster_bodypart : "Piece of a body (Azure Sheep)" [ body(integer) : "0 any, 1 human, 2 soldier" : 0 ]
+@PointClass base(Targetname, Appearflags) size(-8 -8 0, 8 8 8) studio("models/can.mdl") = monster_garbage : "Litter (Azure Sheep)"
 [
 	body(integer) : "0 any, 1 paper, 2 food or can, 3 magazine, 4 can, 5-11 one part, 12-17 soda can" : 0
 ]
@@ -8729,18 +8709,8 @@
 		2 : "Goggles"
 	]
 ]
-@PointClass base(Targetname, Parent, Reflection, Angles) size(-16 -16 -16, 16 16 16) iconsprite("sprites/fgd/monstermaker.spr") = monstermaker : "Monster Maker"
+@PointClass base(Targetname, Parent, Reflection, Angles, Appearflags) size(-16 -16 -16, 16 16 16) iconsprite("sprites/fgd/monstermaker.spr") = monstermaker : "Monster Maker"
 [
-	skill(choices) : "Appears on difficulty" : 0 =
-	[
-		0 : "All"
-		1 : "Not on easy"
-		2 : "Not on medium"
-		4 : "Not on hard"
-		6 : "Only on easy"
-		5 : "Only on medium"
-		3 : "Only on hard"
-	]
 	ent_template(string) : "Template of the monsters (templates/entities.json)"
 	target(string) : "Target On Release" 
 	target_activator(choices) : "Activator of the target" : 0 =

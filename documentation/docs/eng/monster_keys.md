@@ -34,7 +34,7 @@ All monsters have these keys in addition to the usual ones. [monstermaker](entit
 
 ## Difficulty
 
-`skill` leaves an entity out on some difficulties, with the values of Spirit of Half-Life. It works for every entity
+`skill` leaves an entity out on some difficulties, as in Spirit of Half-Life. It works for every entity
 of a map, not only for monsters.
 
 | `skill` | Appears on |
