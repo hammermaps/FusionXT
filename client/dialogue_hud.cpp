@@ -37,6 +37,8 @@ static struct
 	int width, height;
 } g_video;
 
+static cvar_t *cl_commvideo;	// 0: only the voice of the movie, no window
+
 static void CloseVideo( void )
 {
 	if( g_video.movie )
@@ -81,8 +83,37 @@ static int DrawSignal( int x, int y, const box_t &box, const hud_color_t &color,
 	return 7 * 4;
 }
 
+// interference of a radio link which is just coming up or going
+static void DrawStatic( int x, int y, int width, int height, float amount, float time )
+{
+	const int cell = Q_max( ScreenHeight / 240, 2 );
+	uint32_t noise = (uint32_t)( time * 30.0f ) * 2654435761u + 1u;
+
+	for( int row = 0; row < height; row += cell )
+	{
+		for( int column = 0; column < width; column += cell * 3 )
+		{
+			noise = noise * 1664525u + 1013904223u;
+			const byte grey = noise >> 24;
+			if(( noise >> 16 & 255 ) > amount * 255.0f )
+				continue;
+			Fill( x + column, y + row, Q_min( cell * 3, width - column ), Q_min( cell, height - row ),
+				{{ grey, grey, grey }}, 255.0f );
+		}
+	}
+}
+
 static void DrawVideo( const box_t &box )
 {
+	// the voice stays when the window is not wanted
+	if( cl_commvideo && cl_commvideo->value == 0.0f )
+	{
+		CIN_SET_PARM( g_video.movie, AVI_RENDER_W, 0, AVI_RENDER_H, 0, AVI_PARM_LAST );
+		if( !CIN_THINK( g_video.movie ))
+			CIN_SET_PARM( g_video.movie, AVI_REWIND, AVI_PARM_LAST );
+		return;
+	}
+
 	const float fade = Q_min( Clamp01( box.age / APPEAR_TIME ), Clamp01(( box.time + LINGER_TIME - box.age ) / LINGER_TIME ));
 	const hud_color_t accent = box.hasColor ? box.color : MENU_ORANGE;
 	const int lineHeight = HudText_LineHeight();
@@ -90,7 +121,10 @@ static void DrawVideo( const box_t &box )
 	const int picture = ScreenHeight * 3 / 10;
 	const int pictureHeight = picture * g_video.height / g_video.width;
 	const int width = picture + pad * 2;
-	const int height = pictureHeight + lineHeight + pad * 3;
+	// the picture opens from its middle line and closes back to it
+	const float open = Q_min( Clamp01( box.age / APPEAR_TIME ), Clamp01(( box.time + LINGER_TIME - box.age ) / LINGER_TIME ));
+	const int shown = Q_max( (int)( pictureHeight * open ), 2 );
+	const int height = shown + lineHeight + pad * 3;
 	const int x = ScreenWidth - width - ScreenHeight / 30;
 	const int y = ScreenHeight / 30;
 
@@ -102,11 +136,14 @@ static void DrawVideo( const box_t &box )
 	const float scale = CVAR_GET_FLOAT( "width" ) > 0.0f ? CVAR_GET_FLOAT( "width" ) / ScreenWidth : 1.0f;
 	CIN_SET_PARM( g_video.movie,
 		AVI_RENDER_X, (int)(( x + pad ) * scale ), AVI_RENDER_Y, (int)(( y + lineHeight + pad * 2 ) * scale ),
-		AVI_RENDER_W, (int)( picture * scale ), AVI_RENDER_H, (int)( pictureHeight * scale ), AVI_PARM_LAST );
+		AVI_RENDER_W, (int)( picture * scale ), AVI_RENDER_H, (int)( shown * scale ), AVI_PARM_LAST );
 	// the picture takes the colour of what was drawn last
 	gEngfuncs.pTriAPI->Color4ub( 255, 255, 255, 255 );
 	if( !CIN_THINK( g_video.movie ))
 		CIN_SET_PARM( g_video.movie, AVI_REWIND, AVI_PARM_LAST );	// a short movie repeats
+
+	if( open < 1.0f )
+		DrawStatic( x + pad, y + lineHeight + pad * 2, picture, shown, 1.0f - open, box.age );
 }
 
 static int __MsgFunc_Dialogue( const char *pszName, int iSize, void *pbuf )
@@ -215,6 +252,7 @@ void DialogueHud_Draw( float timeDelta )
 void DialogueHud_Init( void )
 {
 	HOOK_MESSAGE( Dialogue );
+	cl_commvideo = CVAR_REGISTER( "cl_commvideo", "1", FCVAR_ARCHIVE );
 }
 
 void DialogueHud_Reset( void )

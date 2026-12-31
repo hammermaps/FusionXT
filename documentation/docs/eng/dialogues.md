@@ -46,7 +46,9 @@ Speakers:
 A speaker with `"video": "comm_officer.mp4"` gets a window at the top right
 with name, signal bars and the picture; its sound plays like a radio call. A
 movie which is shorter than the line starts again, the next line of the same
-speaker goes on with it. The window stays when subtitles are off.
+speaker goes on with it. The window stays when subtitles are off. It opens and
+closes with a moment of interference; `cl_commvideo 0` shows no window, the
+voice stays.
 
 The same files run on surfaces with `func_screenmovie` (`movie`, relative to
 `media/`; the texture of the brush begins with `movie`). Flag 4 repeats it
