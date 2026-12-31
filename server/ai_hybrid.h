@@ -60,6 +60,7 @@ enum AIExtension
 	AI_EXT_LIGHT,		// ai_light: enemies see a player in the dark only from nearby
 	AI_EXT_MOVES,		// ai_moves: soldiers walk sideways and backwards with the enemy in view
 	AI_EXT_STORY_HUD,	// ai_story_hud: health, armor, ammo and player list in the look of the story panels
+	AI_EXT_STAMINA,		// ai_stamina: running and jumping tire the player
 	AI_EXT_COUNT
 };
 int AI_Setting( AIExtension extension );

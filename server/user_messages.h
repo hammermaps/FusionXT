@@ -92,6 +92,7 @@ extern int gmsgCoopExit;
 extern int gmsgCoopWatch;
 extern int gmsgStoryHud;
 extern int gmsgKeypad;
+extern int gmsgStamina;
 extern int gmsgTeamOrders;
 extern int gmsgBlow;
 extern int gmsgWounds;

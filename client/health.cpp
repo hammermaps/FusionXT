@@ -203,7 +203,7 @@ int CHudHealth::Draw( float flTime )
 	ScaleColors( r, g, b, a );
 
 	// Only draw health if we have the suit.
-	if (gHUD.HasHud() && StoryHud_Active())
+	if (StoryHud_Vitals( m_iHealth ))
 		StoryHud_DrawVitals( m_iHealth, gHUD.m_Battery.Armor() );
 	else if (gHUD.HasHud())
 	{

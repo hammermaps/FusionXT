@@ -1210,7 +1210,7 @@ public:
 	bool m_bCoopSurvival;		// key "coop_survival"
 	float m_flCoopSurvivalTime;	// key "coop_survival_time"
 	bool m_bNoFollowHandover;	// key "coop_follow_handover" 0
-	int m_iAIKeys[15];	// AI_EXT_COUNT
+	int m_iAIKeys[16];	// AI_EXT_COUNT
 };
 
 extern CBaseEntity *g_pWorld;

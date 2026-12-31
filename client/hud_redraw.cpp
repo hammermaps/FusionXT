@@ -13,6 +13,7 @@
 *
 ****/
 
+#include "story_hud.h"
 #include "keypad_hud.h"
 #include "coop_hud.h"
 #include "hud.h"
@@ -112,6 +113,7 @@ int CHud :: Redraw( float flTime, int intermission )
 			TeamHud_Draw( m_flTimeDelta );
 			CoopHud_Draw( m_flTimeDelta );
 			TeamOrders_Draw( m_flTimeDelta );
+			StoryHud_DrawStamina();
 			KeypadHud_Draw( m_flTimeDelta );
 		}
 		Captions_Draw( m_flTimeDelta );	// also without the suit or with a hidden HUD

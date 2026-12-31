@@ -20,6 +20,8 @@
 	"Health": "Gesundheit",
 	"Armor": "Panzerung",
 	"Secondary": "Zweitmunition",
+	"Stamina": "Ausdauer",
+	"Exhausted": "Erschöpft",
 	"Code": "Code",
 	"OPEN": "OFFEN",
 	"WRONG": "FALSCH",

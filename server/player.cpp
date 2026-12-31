@@ -146,6 +146,10 @@ BEGIN_DATADESC( CBasePlayer )
 	DEFINE_FIELD( m_iAdrenalineSaves, FIELD_INTEGER ),
 	DEFINE_FIELD( m_iSuppressed, FIELD_INTEGER ),
 	DEFINE_FIELD( m_iSuppressedByWeapon, FIELD_INTEGER ),
+	DEFINE_FIELD( m_flStamina, FIELD_FLOAT ),
+	DEFINE_FIELD( m_flStaminaRest, FIELD_TIME ),
+	DEFINE_FIELD( m_flUsualSpeed, FIELD_FLOAT ),
+	DEFINE_FIELD( m_bTired, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flSpeedOverride, FIELD_FLOAT ),
 	DEFINE_FIELD( m_iszPlayerTemplate, FIELD_STRING ),
 	DEFINE_FIELD( m_bSpeedAbsolute, FIELD_BOOLEAN ),
@@ -1647,6 +1651,7 @@ void CBasePlayer::PreThink(void)
 		if( playerTemplate && playerTemplate->maxSpeed > 0.0f )
 			pev->maxspeed = playerTemplate->maxSpeed;
 	}
+	UpdateStamina();
 	UpdateFlicker();
 
 	// So the correct flags get sent to client asap.
@@ -2645,6 +2650,9 @@ void CBasePlayer::Spawn( void )
 	m_flAdrenalineEnd		= m_flAntidoteEnd = m_flRadcanEnd = 0;
 	m_bFlashlightOn		= false;
 	m_flSpeedOverride		= 0;
+	m_flStamina		= 100.0f;
+	m_flStaminaRest		= 0;
+	m_bTired			= false;
 	m_flMaxArmor		= m_flArmorStrength = 0;
 	pev->maxspeed		= 0;
 	SetSuppressed( 0 );

@@ -45,6 +45,7 @@ int gmsgCoopExit = 0;
 int gmsgCoopWatch = 0;
 int gmsgStoryHud = 0;
 int gmsgKeypad = 0;
+int gmsgStamina = 0;
 int gmsgTeamOrders = 0;
 int gmsgWounds = 0;
 int gmsgBlow = 0;
@@ -184,6 +185,7 @@ void LinkUserMessages()
 	gmsgCoopWatch = REG_USER_MSG("CoopWatch", -1);	// survival: the watched player
 	gmsgStoryHud = REG_USER_MSG("StoryHud", 1);
 	gmsgKeypad = REG_USER_MSG("Keypad", -1);
+	gmsgStamina = REG_USER_MSG("Stamina", 1);
 	gmsgTeamOrders = REG_USER_MSG("TeamOrders", 1);
 	gmsgWounds = REG_USER_MSG("Wounds", 1);
 	gmsgBlow = REG_USER_MSG("Blow", 1);

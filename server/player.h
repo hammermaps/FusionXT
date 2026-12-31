@@ -459,6 +459,14 @@ public:
 	int		m_iOrdersSent;	// not saved
 	int		m_iWoundsSent;	// not saved
 	int		m_iStoryHudSent;	// not saved
+	// ai_stamina, player_stamina.cpp
+	void		UpdateStamina( void );
+	float		m_flStamina;	// 0 to 100
+	float		m_flStaminaRest;	// it comes back from this time on
+	float		m_flUsualSpeed;	// of before being exhausted
+	bool		m_bTired;
+	int		m_iStaminaSent;	// not saved
+	float		m_flNextStaminaSend;	// not saved
 	EHANDLE		m_hMessageBoxes[MAX_MESSAGE_BOXES];
 	Vector		m_vecMessageBoxOrigins[MAX_MESSAGE_BOXES];
 	float		m_flMessageBoxDistances[MAX_MESSAGE_BOXES];
