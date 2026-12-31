@@ -115,6 +115,25 @@ entry in the file for this. Picking something up shows a short line "Received: â
 }
 ```
 
+## Keypads
+
+The brush entity `func_keypad` is a keypad at a wall or a door. Using it shows a panel with the digits; the player types the
+code with the number keys or the number pad, or moves the cursor with the mouse and clicks. The right code fires `target`
+(a door with a `targetname`, for example), a wrong one `fail_target`. Backspace removes a digit, the use key, Escape or the
+right mouse button close the panel, and so does walking away. The code is checked on the server only, one try per second.
+
+| Key | Meaning |
+| --- | --- |
+| `code` | 1 to 8 digits. |
+| `title` | Words over the display, can be translated in `messages.<language>.json`. |
+| `target`, `fail_target` | Fired after the right and after a wrong code. |
+| `master` | The keypad works only while the master is on. |
+
+Flag 1 "Stays open": after the right code, using it fires `target` without asking again. Flag 2 "Once": it does nothing any
+more afterwards. Triggering the entity with "off" or "reset" asks for the code again. The console command
+`keypad_press <0-9|c|x>` presses a button, for bindings and tests. The sounds are the sound scripts `Keypad.Open`,
+`Keypad.Accept` and `Keypad.Deny`. Example map: `devkit/example_maps/keypad_test` (code 4711).
+
 ## Markers at usable objects
 
 `templates/objecthint.json` puts sprites at entities: at the one that the use key would reach, and at all near ones that are worth finding. Without the file nothing is marked. The file is read on the server when a map is loaded.

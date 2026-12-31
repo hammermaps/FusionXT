@@ -175,6 +175,7 @@ These sounds have no files of their own, as in the original game. `sound/soundsc
 | item_healthkit, item_sodacan, item_airtank | `HealthKit.Pickup`, `ItemSoda.Bounce`, `AirTank.Supply`, `AirTank.Deny` | |
 | item_antidote, item_radiation, item_adrenaline | `Antidote.Pickup`, `Antirad.Pickup`, `Adrenaline.Pickup`; use: `Player.AntiradUse`, `Player.AdrenalineUse` | |
 | item_pickup, item_flashlight, item_nvgs | `Inventory.Pickup`, `Flashlight.Pickup` | `Item.Pickup` |
+| func_keypad | `Keypad.Open`, `Keypad.Accept`, `Keypad.Deny` | own |
 | func_healthcharger, item_healthcharger | `WallHealth.` `Deny`, `Start`, `ChargingLoop`, `Recharge`; the item also `Deploy` | |
 | func_recharge, item_recharge | `SuitRecharge.` `Deny`, `Start`, `ChargingLoop`, `Recharge`; the item also `Deploy` | `Recharge` is silent without the file |
 | item_eyescanner | `EyeScanner.` `Beep`, `Granted`, `Denied`, `GrantedSentence`, `DeniedSentence` | the sentences are silent without the file |

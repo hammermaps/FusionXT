@@ -23,6 +23,7 @@
 
 */
 
+#include "func_keypad.h"
 #include "coop.h"
 #include "extdll.h"
 #include "util.h"
@@ -559,6 +560,10 @@ void ClientCommand( edict_t *pEntity )
 		edict_t *pentSpawnSpot = g_pGameRules->GetPlayerSpawnSpot( pPlayer );
 		CBaseEntity *pSpawnSpot = CBaseEntity::Instance( pentSpawnSpot );
 		pPlayer->StartObserver( pSpawnSpot->GetAbsOrigin(), pSpawnSpot->GetAbsAngles());
+	}
+	else if ( FStrEq( pcmd, "keypad" ) && CMD_ARGC() > 2 )
+	{
+		Keypad_Enter( GetClassPtr((CBasePlayer *)pev), atoi( CMD_ARGV( 1 )), CMD_ARGV( 2 ));
 	}
 	else if ( g_pGameRules->ClientCommand( GetClassPtr((CBasePlayer *)pev), pcmd ) )
 	{

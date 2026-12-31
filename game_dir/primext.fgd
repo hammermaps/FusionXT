@@ -3666,6 +3666,18 @@
 
 @SolidClass base(BrushRecharger, Parent, Reflection, RenderFields, ZHLT) = func_healthcharger: "Wall health recharger" []
 
+@SolidClass base(Targetname, Target, Master, Parent, Reflection, RenderFields, ZHLT) = func_keypad : "Keypad: the player types a code, the right one fires the target"
+[
+	code(string) : "Code, 1 to 8 digits" : "1234"
+	title(string) : "Title over the display" : ""
+	fail_target(target_destination) : "Fired after a wrong code"
+	spawnflags(flags) =
+	[
+		1: "Stays open: use fires the target without the code" : 0
+		2: "Once: does nothing after the right code" : 0
+	]
+]
+
 @SolidClass base(Targetname, Parent, Reflection, RenderFields, ZHLT) = func_illusionary : "Fake Wall/Light" 
 [
 

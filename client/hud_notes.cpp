@@ -19,6 +19,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "objective_hud.h"
 #include "coop_hud.h"
 #include "story_hud.h"
+#include "keypad_hud.h"
 #include "dialogue_hud.h"
 #include "team_hud.h"
 #include "team_orders_hud.h"
@@ -452,6 +453,7 @@ void HudNotes_Init( void )
 	TeamHud_Init();
 	CoopHud_Init();
 	StoryHud_Init();
+	KeypadHud_Init();
 	TeamOrders_Init();
 	WoundHud_Init();
 	gEngfuncs.pfnAddCommand( "messagebox_close", CloseMessageBox );
@@ -472,6 +474,7 @@ void HudNotes_Reset( void )
 	TeamHud_Reset();
 	CoopHud_Reset();
 	StoryHud_Reset();
+	KeypadHud_Reset();
 	TeamOrders_Reset();
 	WoundHud_Reset();
 }

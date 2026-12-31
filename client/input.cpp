@@ -15,6 +15,7 @@
 
 // cl.input.c  -- builds an intended movement command to send to the server
 
+#include "keypad_hud.h"
 #include "hud.h"
 #include "team_orders_hud.h"
 #include "render_api/renderer_public.h"
@@ -617,6 +618,7 @@ void CL_CreateMove( float frametime, usercmd_t *cmd, int active )
 		// allow mice and other controllers to add their inputs
 		if( !CL_IsDead( )) IN_Move( frametime, cmd );
 		TeamOrders_Input();	// the wheel takes the mouse movement
+		KeypadHud_Input();
 	}
 
 	cmd->impulse = in_impulse;
