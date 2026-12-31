@@ -129,7 +129,9 @@ def main():
                 entity("trigger_inout", [box((96, 160, 0), (160, 224, 96), TRIGGER)], target="p_enter", m_iszAltTarget="p_leave"),
                 # a jump pad whose target lies below it
                 entity("trigger_push", [box((96, 64, 0), (160, 128, 96), TRIGGER)], target="push_low"),
-                entity("info_target", origin="128 96 -64", targetname="push_low")]
+                entity("info_target", origin="128 96 4", targetname="push_low"),
+                # a pane of glass for trigger_onsight
+                entity("func_breakable", [box((-128, -48, 0), (-124, 48, 96), WALL)], rendermode="2", renderamt="100", material="0", health="1000")]
     probes = []
     for classname, keys in logic():
         keys.setdefault("origin", "0 0 64")
@@ -137,7 +139,7 @@ def main():
         for value in keys.values():
             if value.startswith("p_") and value not in probes:
                 probes.append(value)
-    for i in range(1, 3):
+    for i in range(1, 5):
         probes.append("p_w%d" % i)
     probes += ["p_touch_once", "p_touch_multi", "p_enter", "p_leave", "p_r_alt", "p_victim", "p_mt_a", "p_mt_b", "p_ms_a", "p_ms_b", "p_sw_a", "p_sw_b"]
     entities += [entity("info_target", origin=vector((-200 + i % 16 * 24, -200 + i // 16 * 24, 200)), targetname=probe)
