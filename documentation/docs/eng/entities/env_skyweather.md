@@ -19,7 +19,10 @@ which are on the newest decides.
 Heat lightning is a sight for a dull or dark sky; in front of a bright noon sky it hardly shows. The rainbow needs the
 dynamic sun of the map.
 
-The fog is a matter of the view only, monsters see as far as before.
+Monsters lose sight as far as the player does: once the fog is there they do not notice anyone beyond `visibility`
+(half as far again for the enemy they are after). This holds if one of the two stands under the open sky; allies still
+see the player. When the storm is turned off they see clearly at once. While the storm is around, gusts of wind
+(`ambience/des_wind1-3.wav` of Half-Life) are heard, quieter inside of buildings.
 
 `r_sky_weather 0` turns the sky effects off (also with the quality level "low"), the fog of the sandstorm stays, `r_sky_weather_info` prints what is shown.
 

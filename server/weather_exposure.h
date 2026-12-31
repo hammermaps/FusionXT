@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
 class CBasePlayer;
+class CBaseEntity;
 
 // what a weather does to a player who stays in it, keys "damage" and "exposure"
 struct weather_harm_t
@@ -17,4 +18,6 @@ struct weather_harm_t
 // false if nothing at the place of the player is harmful
 bool Weather_ColdAt( CBasePlayer *pPlayer, weather_harm_t &harm, bool &needsSky );
 bool SkyWeather_SandstormHarm( weather_harm_t &harm );
+// the dust of a sandstorm is too thick for the looker to make out the target
+bool SkyWeather_HidesFrom( CBaseEntity *looker, CBaseEntity *target, bool alert );
 void Weather_UpdateExposure( CBasePlayer *pPlayer );

@@ -23,6 +23,7 @@ namespace
 		double last_time = 0.0, start_time = 0.0;
 		double next_flash = 0.0, flash_start = 0.0, rumble_time = 0.0;
 		float fade = 0.0f, drift = 0.0f;
+		double gust_time = 0.0;
 		int flashes = 0;
 		bool started = false;
 	} g_sky;
@@ -76,6 +77,33 @@ namespace
 	}
 }
 
+namespace
+{
+	// the gusts of Half-Life are short and do not loop, one follows into the other
+	void UpdateWind( void )
+	{
+		float visibility;
+		const float storm = R_SandstormFog( visibility );
+		const cl_entity_t *player = gEngfuncs.GetLocalPlayer();
+		if( storm <= 0.0f || !player || tr.time < g_sky.gust_time )
+			return;
+		g_sky.gust_time = tr.time + RANDOM_FLOAT( 0.8f, 1.6f );
+
+		// muffled inside of a building
+		Vector start = tr.cached_vieworigin;
+		Vector end = start + Vector( 0.0f, 0.0f, 16384.0f );
+		pmtrace_t trace;
+		gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
+		gEngfuncs.pEventAPI->EV_PlayerTrace( start, end, PM_STUDIO_IGNORE, -1, &trace );
+		const bool outside = POINT_CONTENTS( trace.endpos ) == CONTENTS_SKY;
+
+		char sample[32];
+		Q_snprintf( sample, sizeof( sample ), "ambience/des_wind%i.wav", RANDOM_LONG( 1, 3 ));
+		gEngfuncs.pEventAPI->EV_PlaySound( player->index, start, CHAN_STATIC, sample,
+			storm * ( outside ? 0.8f : 0.2f ), ATTN_NONE, 0, RANDOM_LONG( 75, 110 ));
+	}
+}
+
 void R_InitSkyWeather( void )
 {
 	r_sky_weather = CVAR_REGISTER( "r_sky_weather", "1", FCVAR_ARCHIVE );
@@ -124,6 +152,7 @@ void R_SkyWeatherFrame( void )
 	state.storm[3] = params.sandstorm * fade;
 	state.drift[0] = g_sky.drift;
 	UpdateFlash( fade );
+	UpdateWind();
 }
 
 float R_SandstormFog( float &visibility )

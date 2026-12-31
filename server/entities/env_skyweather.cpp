@@ -28,6 +28,7 @@ public:
 	STATE GetState( void ) { return IsActive() ? STATE_ON : STATE_OFF; }
 
 	bool GetSandstormHarm( weather_harm_t &harm ) const;
+	float SightRange( void ) const;
 	static CEnvSkyWeather *Newest( void );
 
 	DECLARE_DATADESC();
@@ -175,4 +176,46 @@ bool SkyWeather_SandstormHarm( weather_harm_t &harm )
 {
 	const CEnvSkyWeather *pWeather = CEnvSkyWeather::Newest();
 	return pWeather && pWeather->GetSandstormHarm( harm );
+}
+
+// as far as the fog of the client lets the player see, see R_SandstormFog
+float CEnvSkyWeather::SightRange( void ) const
+{
+	constexpr float CLEAR_SIGHT = 2048.0f;
+	if( m_flSandstorm <= 0.0f || m_flVisibility <= 0.0f )
+		return 0.0f;
+
+	// first the wall comes up on the horizon, then it arrives
+	const float fade = m_flFadeTime > 0.0f ? ( gpGlobals->time - m_flActivated ) / m_flFadeTime : 1.0f;
+	const float part = bound( 0.0f, ( fade - 0.3f ) / 0.7f, 1.0f );
+	const float weight = part * part * ( 3.0f - 2.0f * part );
+	if( weight <= 0.0f || m_flVisibility >= CLEAR_SIGHT )
+		return 0.0f;
+	return CLEAR_SIGHT + ( Q_max( m_flVisibility, 64.0f ) - CLEAR_SIGHT ) * weight;
+}
+
+static bool UnderOpenSky( CBaseEntity *pEntity )
+{
+	TraceResult tr;
+	const Vector start = pEntity->EyePosition();
+	UTIL_TraceLine( start, start + Vector( 0, 0, 16384 ), ignore_monsters, pEntity->edict(), &tr );
+	return UTIL_PointContents( tr.vecEndPos ) == CONTENTS_SKY;
+}
+
+bool SkyWeather_HidesFrom( CBaseEntity *looker, CBaseEntity *target, bool alert )
+{
+	// every monster asks for each of its neighbours, search the storm once a frame
+	static float checked = -1.0f, range = 0.0f;
+	if( checked != gpGlobals->time )
+	{
+		checked = gpGlobals->time;
+		const CEnvSkyWeather *pWeather = CEnvSkyWeather::Newest();
+		range = pWeather ? pWeather->SightRange() : 0.0f;
+	}
+
+	// who is already on to the target does not lose it that easily
+	if( range <= 0.0f || ( target->GetAbsOrigin() - looker->GetAbsOrigin( )).Length() <= range * ( alert ? 1.5f : 1.0f ))
+		return false;
+	// inside of a building there is no dust
+	return UnderOpenSky( looker ) || UnderOpenSky( target );
 }
