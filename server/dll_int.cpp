@@ -235,6 +235,13 @@ int DispatchSpawn( edict_t *pent )
 				ALERT( at_aiconsole, "%s \"%s\" is not part of this difficulty\n", pEntity->GetClassname(), pEntity->GetTargetname( ));
 				return -1;
 			}
+			if( ENTINDEX( pent ) > gpGlobals->maxClients && g_pGameRules
+				&& (( FBitSet( pEntity->pev->spawnflags, SF_NOT_IN_COOP ) && g_pGameRules->IsCoOp( ))
+				|| ( FBitSet( pEntity->pev->spawnflags, SF_NOT_IN_TEAMPLAY ) && g_pGameRules->IsTeamplay( ))))
+			{
+				ALERT( at_aiconsole, "%s \"%s\" is not part of this game mode\n", pEntity->GetClassname(), pEntity->GetTargetname( ));
+				return -1;
+			}
 			values.Finish( pEntity );
 			if ( CBaseMonster *pMonster = pEntity->MyMonsterPointer( ))
 				pMonster->ApplySpawnKeys();	// stronger than the template

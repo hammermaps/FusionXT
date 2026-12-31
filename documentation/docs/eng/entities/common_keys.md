@@ -29,6 +29,8 @@ Includes [Appearflags](#appearflags).
 | Flag | Meaning |
 | --- | --- |
 | 2048 | Not in Deathmatch |
+| 4194304 | Not in Team Deathmatch |
+| 8388608 | Not in Coop |
 
 ## BaseTank
 

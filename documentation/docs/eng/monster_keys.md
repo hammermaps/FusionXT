@@ -50,6 +50,13 @@ of a map, not only for monsters.
 On a [monstermaker](entities/monstermaker.md) the key decides whether the maker itself exists. It isn't passed on to
 its monsters. The difficulty counts when the map starts.
 
+Two spawnflags leave an entity out of a game mode, for every entity of a map:
+
+| Spawnflag | Left out of |
+| --- | --- |
+| `8388608` (*Not in Coop*) | a [cooperative game](cooperative_game.md) |
+| `4194304` (*Not in Team Deathmatch*) | a team deathmatch |
+
 ## Wandering
 
 With `freeroam` a monster without a task walks from node to node of the map (`info_node`):
