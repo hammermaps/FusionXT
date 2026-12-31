@@ -3,6 +3,8 @@
 # shared, LGPL, decoders and demuxers only, no network. build_xash3d.sh and stage_mod.sh use
 # them when they exist. Without nasm on the system its Debian package is only unpacked below
 # build/ffmpeg/deps, nothing is installed.
+# With --windows the DLLs for 64 bit Windows are cross compiled with MinGW (unpacked there too
+# if the system has none) into build/ffmpeg/install-win64.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -12,7 +14,15 @@ SHA256=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 BUILD="${FFMPEG_BUILD_DIR:-$ROOT/build/ffmpeg}"
 JOBS="${JOBS:-$(nproc)}"
 
-mkdir -p "$BUILD/download" "$BUILD/src" "$BUILD/obj"
+PREFIX="$BUILD/install"
+OBJ="$BUILD/obj"
+cross=()
+if [ "${1:-}" = "--windows" ]; then
+	PREFIX="$BUILD/install-win64"
+	OBJ="$BUILD/obj-win64"
+fi
+
+mkdir -p "$BUILD/download" "$BUILD/src" "$OBJ"
 archive="$BUILD/download/ffmpeg-$VERSION.tar.xz"
 [ -f "$archive" ] || curl -fL --retry 3 -o "$archive" "https://ffmpeg.org/releases/ffmpeg-$VERSION.tar.xz"
 echo "$SHA256  $archive" | sha256sum -c -
@@ -27,11 +37,36 @@ if ! command -v nasm >/dev/null 2>&1; then
 	export PATH="$BUILD/deps/usr/bin:$PATH"
 fi
 
-cd "$BUILD/obj"
-[ -f config.h ] || "$BUILD/src/ffmpeg-$VERSION/configure" --prefix="$BUILD/install" \
-	--enable-shared --disable-static --disable-autodetect --enable-pthreads --disable-programs --disable-doc \
+if [ "${1:-}" = "--windows" ]; then
+	triplet=x86_64-w64-mingw32
+	compiler="/usr/bin/$triplet-gcc-posix"
+	sysroot=()
+	if [ ! -x "$compiler" ]; then
+		compiler="$BUILD/deps/usr/bin/$triplet-gcc-posix"
+		if [ ! -x "$compiler" ]; then
+			mkdir -p "$BUILD/packages"
+			(cd "$BUILD/packages" && apt-get download binutils-mingw-w64-x86-64 gcc-mingw-w64-base \
+				gcc-mingw-w64-x86-64-posix gcc-mingw-w64-x86-64-posix-runtime mingw-w64-common mingw-w64-x86-64-dev)
+			for package in "$BUILD"/packages/*mingw*.deb; do
+				dpkg-deb -x "$package" "$BUILD/deps"
+			done
+		fi
+		sysroot=(--sysroot="$BUILD/deps")
+		# windres preprocesses with the compiler name without the thread model
+		printf '#!/bin/sh\nexec "%s" --sysroot="%s" "$@"\n' "$compiler" "$BUILD/deps" > "$BUILD/deps/usr/bin/$triplet-gcc"
+		chmod +x "$BUILD/deps/usr/bin/$triplet-gcc"
+		export PATH="$BUILD/deps/usr/bin:$PATH"
+	fi
+	cross=(--enable-cross-compile --arch=x86_64 --target-os=mingw32 --cross-prefix=$triplet-
+		--cc="$compiler ${sysroot[*]}" --extra-ldflags=-static-libgcc
+		--extra-libs="-Wl,-Bstatic -lwinpthread -Wl,-Bdynamic")
+fi
+
+cd "$OBJ"
+[ -f config.h ] || "$BUILD/src/ffmpeg-$VERSION/configure" --prefix="$PREFIX" "${cross[@]}" \
+	--enable-shared --disable-static --disable-autodetect $([ "${1:-}" = "--windows" ] && echo --enable-w32threads || echo --enable-pthreads) --disable-programs --disable-doc \
 	--disable-network --disable-encoders --disable-muxers --disable-avdevice --disable-avfilter
 make -j"$JOBS"
 make install
-cp "$BUILD/src/ffmpeg-$VERSION/COPYING.LGPLv2.1" "$BUILD/install/"
-echo "FFmpeg $VERSION in $BUILD/install"
+cp "$BUILD/src/ffmpeg-$VERSION/COPYING.LGPLv2.1" "$PREFIX/"
+echo "FFmpeg $VERSION in $PREFIX"
