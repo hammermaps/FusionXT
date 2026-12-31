@@ -80,6 +80,9 @@ static void TestInventory()
 	assert( looks.Find( "map" )->sprite == "map" && looks.Find( "book" )->sprite == "book" );
 	assert( looks.Find( "item_antidote" )->place == inventory_place_t::Hide && looks.Find( "item_antidote" )->showCountWhenOne );
 	assert( !looks.Read( R"({ "items": { "key": { "position": "middle" } } })", "i.json", errors ));
+	errors.Clear();
+	assert( looks.Read( R"({ "items": { "card": { "sprite": null, "title": "Card", "description": "Door", "show_in_inventory": false } } })", "i.json", errors ));
+	assert( looks.Find( "card" )->title == "Card" && looks.Find( "card" )->description == "Door" && !looks.Find( "card" )->showInInventory );
 	looks.Clear();
 	assert( !looks.Find( "key" ) && looks.SpriteAlpha() == 175 );
 }
@@ -88,7 +91,7 @@ static void TestOrders( void )
 {
 	team_orders_config_t config;
 	config::ErrorList errors;
-	assert( config.orders.size() == 4 );
+	assert( config.orders.size() == 7 );
 	assert( config.Read( "{ \"orders\": [ { \"order\": \"cover\", \"label\": \"Deckung\" } ], \"sound\": \"a.wav\" }", "o", errors ));
 	assert( config.orders.size() == 1 && config.orders[0].order == 3 && config.sound == "a.wav" );
 	assert( !config.Read( "{ \"orders\": [ { \"order\": \"dance\", \"label\": \"x\" } ] }", "o", errors ));

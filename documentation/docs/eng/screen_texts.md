@@ -95,8 +95,25 @@ The look of the journal and of the message boxes is set by these optional parts 
 | `show_in_history` | Show the item like other pickups (on). |
 | `show_in_journal` | Show the item in the journal (on). |
 | `show_count_when_one` | Show the count also for a single item (off). |
+| `title`, `description` | Name and text in the inventory of the story HUD. Without a title, the name of the item is used (`keycard_red` → "Keycard red"). |
+| `show_in_inventory` | Show the item in that inventory (on). Switch it off for items which only serve the logic of the map. |
 
 `special_items` changes the same keys for `item_antidote`, `item_radiation` and `item_adrenaline`, which are shown without an entry too.
+
+### Inventory of the story HUD
+
+With the [story HUD](soldier_ai.md#story-hud) the player holds `i` (or a key bound to `+inventory`) and sees everything
+carried: keycards, tools, documents, with name, count, description and the icon if the item has a sprite. An item needs no
+entry in the file for this. Picking something up shows a short line "Received: …". Titles, descriptions and the words
+`INVENTORY`, `Received` and `Nothing carried` can be translated in `messages.<language>.json`.
+
+```json
+{
+    "items": {
+        "keycard_red": { "sprite": null, "title": "Red keycard", "description": "Opens the laboratory." }
+    }
+}
+```
 
 ## Markers at usable objects
 

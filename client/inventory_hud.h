@@ -15,6 +15,8 @@ void InventoryHud_Init( void );
 void InventoryHud_VidInit( void );
 void InventoryHud_Reset( void );
 void InventoryHud_Draw( void );
+// story HUD: the panel with everything the player carries, while "+inventory" or its key is held
+bool InventoryHud_Key( int down, int key, const char *binding );
 // for the journal: the icons in a row, returns the height
 int InventoryHud_JournalHeight( void );
 void InventoryHud_DrawJournal( int x, int y );

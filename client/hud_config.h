@@ -110,6 +110,10 @@ struct inventory_look_t
 	bool		showInHistory = true;
 	bool		showInJournal = true;
 	bool		showCountWhenOne = false;
+	// the inventory of the story HUD
+	std::string	title;		// empty: made from the name of the item
+	std::string	description;
+	bool		showInInventory = true;
 };
 
 // sprites/hud_inventory.json

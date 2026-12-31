@@ -16,6 +16,9 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "hud_config.h"
 #include "hud_text.h"
 #include "fx_flags.h"
+#include "hud_panel.h"
+#include "hud_notes.h"
+#include "story_hud.h"
 #include <algorithm>
 #include <vector>
 
@@ -39,6 +42,61 @@ static constexpr int GAP = 5;
 static CInventoryLooks g_looks;
 static std::vector<carried_item_t> g_items;
 
+// everything the player carries, also items without an icon
+struct owned_item_t
+{
+	std::string	name;
+	int			count;
+};
+
+static std::vector<owned_item_t> g_owned;
+static bool g_open;
+static std::string g_received;
+static float g_receivedUntil;
+
+static constexpr float RECEIVED_TIME = 3.5f;
+
+// "keycard_red" -> "Keycard red", unless the file names it
+static std::string Title( const std::string &name )
+{
+	const inventory_look_t *look = g_looks.Find( name );
+	if( look && !look->title.empty( ))
+		return HudNotes_Text( look->title );
+
+	std::string title = name.rfind( "item_", 0 ) == 0 ? name.substr( 5 ) : name;
+	std::replace( title.begin(), title.end(), '_', ' ' );
+	if( !title.empty( ))
+		title[0] = (char)toupper( (unsigned char)title[0] );
+	return HudNotes_Text( title );
+}
+
+static bool Listed( const std::string &name )
+{
+	const inventory_look_t *look = g_looks.Find( name );
+	return !look || look->showInInventory;
+}
+
+static void Own( const std::string &name, int count, bool pickedUp )
+{
+	const auto it = std::find_if( g_owned.begin(), g_owned.end(), [&]( const owned_item_t &item ) { return item.name == name; });
+	if( count <= 0 )
+	{
+		if( it != g_owned.end( ))
+			g_owned.erase( it );
+		return;
+	}
+	if( it != g_owned.end( ))
+		it->count = count;
+	else
+		g_owned.push_back({ name, count });
+
+	if( pickedUp && Listed( name ) && StoryHud_Active( ))
+	{
+		g_received = HudNotes_Text( "Received" ) + ": " + Title( name );
+		g_receivedUntil = gHUD.m_flTime + RECEIVED_TIME;
+	}
+}
+
 static int __MsgFunc_Inventory( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -46,6 +104,8 @@ static int __MsgFunc_Inventory( const char *pszName, int iSize, void *pbuf )
 	const int count = READ_SHORT();
 	const std::string name = READ_STRING();
 	END_READ();
+
+	Own( name, count, FBitSet( flags, INVENTORY_SHOW_IN_HISTORY ));
 
 	const auto it = std::find_if( g_items.begin(), g_items.end(), [&]( const carried_item_t &item ) { return item.name == name; });
 	if( count <= 0 )
@@ -92,6 +152,115 @@ static void DrawItem( const carried_item_t &item, int x, int y )
 	SPR_DrawAdditive( 0, x, y, &item.rect );
 }
 
+static void DrawReceived( void )
+{
+	const float left = g_receivedUntil - gHUD.m_flTime;
+	if( g_received.empty() || left <= 0.0f || left > RECEIVED_TIME )
+		return;
+
+	const float fade = Clamp01( Q_min( left * 2.0f, ( RECEIVED_TIME - left ) * 4.0f ));
+	const int line = HudText_LineHeight();
+	const int width = HudText_Width( g_received ) + line * 2;
+	const int x = ( ScreenWidth - width ) / 2;
+	const int y = ScreenHeight - line * 7;
+	MenuBox( x, y, width, line * 2, 175 * fade, false );
+	Text( x + line, y + line / 2, g_received, MENU_LIGHT, fade );
+}
+
+static void DrawPanel( void )
+{
+	const int line = HudText_LineHeight();
+	const int pad = line / 2;
+	const int width = Q_min( line * 22, ScreenWidth - pad * 4 );
+	const int inner = width - pad * 2;
+	const int icon = line * 3;
+
+	struct row_t
+	{
+		std::string title, count;
+		std::vector<std::string> text;
+		const carried_item_t *picture;
+		int height;
+	};
+	std::vector<row_t> rows;
+	bool pictures = false;
+	for( const owned_item_t &owned : g_owned )
+	{
+		if( !Listed( owned.name ))
+			continue;
+		row_t row;
+		row.title = Title( owned.name );
+		if( owned.count > 1 )
+			row.count = "x" + std::to_string( owned.count );
+		const auto it = std::find_if( g_items.begin(), g_items.end(), [&]( const carried_item_t &item ) { return item.name == owned.name; });
+		row.picture = it != g_items.end() ? &*it : nullptr;
+		pictures = pictures || row.picture;
+		rows.push_back( row );
+	}
+
+	const int textX = pad + ( pictures ? icon + pad : 0 );
+	int height = pad * 3 + line * 2;
+	for( row_t &row : rows )
+	{
+		const auto owned = std::find_if( g_owned.begin(), g_owned.end(), [&]( const owned_item_t &item ) { return Title( item.name ) == row.title; });
+		const inventory_look_t *look = owned != g_owned.end() ? g_looks.Find( owned->name ) : nullptr;
+		if( look && !look->description.empty( ))
+			row.text = HudText_Split( HudNotes_Text( look->description ), inner - textX );
+		row.height = line * ( 1 + (int)row.text.size( )) + pad;
+		if( row.picture )
+			row.height = Q_max( row.height, row.picture->Height() + pad );
+		height += row.height;
+	}
+	if( rows.empty( ))
+		height += line + pad;
+
+	const int x = ( ScreenWidth - width ) / 2;
+	const int y = Q_max(( ScreenHeight - height ) / 3, pad );
+	const int bottom = ScreenHeight - pad;
+	MenuBox( x, y, width, Q_min( height, bottom - y ), 200, false );
+	Text( x + pad, y + pad, HudNotes_Text( "INVENTORY" ), MENU_ORANGE, 1.0f );
+	Rule( x + pad, y + pad + line + pad / 2, inner, 1, MENU_ORANGE, 255 );
+
+	int rowY = y + pad * 2 + line + pad / 2;
+	if( rows.empty( ))
+		Text( x + pad, rowY, HudNotes_Text( "Nothing carried" ), MENU_WHITE, 0.7f );
+	for( const row_t &row : rows )
+	{
+		if( rowY + row.height > bottom )
+			break;
+		if( row.picture )
+		{
+			const hud_color_t color = row.picture->look->color ? *row.picture->look->color : MENU_ORANGE;
+			SPR_Set( row.picture->sprite, color.rgb[0], color.rgb[1], color.rgb[2] );
+			SPR_DrawAdditive( 0, x + pad + Q_max( icon - row.picture->Width(), 0 ) / 2, rowY, &row.picture->rect );
+		}
+		Text( x + textX, rowY, row.title, MENU_WHITE, 1.0f );
+		Text( x + width - pad - HudText_Width( row.count ), rowY, row.count, MENU_LIGHT, 1.0f );
+		for( size_t i = 0; i < row.text.size(); i++ )
+			Text( x + textX, rowY + line * (int)( i + 1 ), row.text[i], MENU_LIGHT, 0.7f );
+		rowY += row.height;
+	}
+}
+
+static void InventoryOpen( void )
+{
+	g_open = true;
+}
+
+static void InventoryClose( void )
+{
+	g_open = false;
+}
+
+bool InventoryHud_Key( int down, int key, const char *binding )
+{
+	// "i" opens it while nothing else is bound there
+	if( key != 'i' || ( binding && *binding ) || !StoryHud_Active( ))
+		return false;
+	g_open = down != 0;
+	return true;
+}
+
 void InventoryHud_Draw( void )
 {
 	int bottomWidth = -GAP;
@@ -124,6 +293,12 @@ void InventoryHud_Draw( void )
 			break;
 		}
 	}
+
+	if( !StoryHud_Active( ))
+		return;
+	DrawReceived();
+	if( g_open )
+		DrawPanel();
 }
 
 int InventoryHud_JournalHeight( void )
@@ -151,6 +326,8 @@ void InventoryHud_DrawJournal( int x, int y )
 void InventoryHud_Init( void )
 {
 	HOOK_MESSAGE( Inventory );
+	gEngfuncs.pfnAddCommand( "+inventory", InventoryOpen );
+	gEngfuncs.pfnAddCommand( "-inventory", InventoryClose );
 }
 
 void InventoryHud_VidInit( void )
@@ -160,6 +337,7 @@ void InventoryHud_VidInit( void )
 	std::string text;
 
 	g_items.clear();
+	g_owned.clear();
 	g_looks.Clear();
 	if( HudText_ReadFile( FILE_NAME, text ))
 		g_looks.Read( text, FILE_NAME, errors );
@@ -170,4 +348,7 @@ void InventoryHud_VidInit( void )
 void InventoryHud_Reset( void )
 {
 	g_items.clear();
+	g_owned.clear();
+	g_received.clear();
+	g_open = false;
 }

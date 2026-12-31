@@ -19,6 +19,7 @@
 //
 
 #include "hud.h"
+#include "inventory_hud.h"
 #include "utils.h"
 #include "render_api/renderer_public.h"
 #include <mathlib.h>
@@ -353,6 +354,9 @@ extern "C" void DLLEXPORT HUD_Frame( double time )
 extern "C" int DLLEXPORT HUD_Key_Event( int down, int keynum, const char *pszCurrentBinding )
 {
 	if (!g_ImGuiManager.IsCursorRequired() && TeamOrders_Key(down, keynum))
+		return 0;
+
+	if (!g_ImGuiManager.IsCursorRequired() && InventoryHud_Key(down, keynum, pszCurrentBinding))
 		return 0;
 	if (down && !g_ImGuiManager.IsCursorRequired() && HudNotes_KeyDown(keynum, pszCurrentBinding))
 		return 0;

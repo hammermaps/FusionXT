@@ -139,7 +139,10 @@ static const char *INVENTORY_SCHEMA = "{" COLOR_DEFINITIONS R"(
 				"position": { "type": "string", "enum": ["topleft", "status", "topright", "bottom", "hide"] },
 				"show_in_history": { "type": "boolean" },
 				"show_in_journal": { "type": "boolean" },
-				"show_count_when_one": { "type": "boolean" }
+				"show_count_when_one": { "type": "boolean" },
+				"title": { "type": "string" },
+				"description": { "type": "string" },
+				"show_in_inventory": { "type": "boolean" }
 			},
 			"additionalProperties": false
 		}
@@ -378,6 +381,9 @@ bool CInventoryLooks::Read( std::string_view text, std::string_view fileName, co
 			Get( member.value, "show_in_history", look.showInHistory );
 			Get( member.value, "show_in_journal", look.showInJournal );
 			Get( member.value, "show_count_when_one", look.showCountWhenOne );
+			Get( member.value, "title", look.title );
+			Get( member.value, "description", look.description );
+			Get( member.value, "show_in_inventory", look.showInInventory );
 			std::string place;
 			Get( member.value, "position", place );
 			if( !place.empty( ))
