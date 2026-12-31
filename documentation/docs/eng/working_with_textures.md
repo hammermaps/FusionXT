@@ -3,7 +3,7 @@ sidebar_position: 4
 ---
 
 # Working with Textures
-PrimeXT supports at least two texture formats, each with its own characteristics.
+FusionXT supports at least two texture formats, each with its own characteristics.
 - **`.tga`** - A format that supports transparency. It does not support compression, so it can be useful during development when avoiding texture compression artifacts is critical.
 Because it is uncompressed, however, textures take up a lot of disk space.
 - **`.dds`** - A format that supports transparency and lossy compression. Incorrect settings can cause compression artifacts in the exported texture (usually visible as squares).
@@ -12,7 +12,7 @@ When using this format, it is recommended to keep the texture source files in an
 
 ## Getting Started
 The mod folder contains a folder named **`textures`**, where all textures for maps and models should be stored. Model textures go in a subfolder named after the model, inside this folder.
-PrimeXT replaces textures from **`.wad`** files with textures from this folder. The same applies to models and their textures.
+FusionXT replaces textures from **`.wad`** files with textures from this folder. The same applies to models and their textures.
 
 For example, suppose the **`ak47_v1.mdl`** model has textures **`a1.bmp`** and **`b2.bmp`**. To use high-resolution textures for this model, copy them to **`textures/ak47_v1/a1.dds`** and **`textures/ak47_v1/b2.dds`**.
 
@@ -23,7 +23,7 @@ The same applies to brush textures, except that they should be copied directly i
 - High-resolution textures are not currently supported for sprites
 - Textures in WAD files should preferably be no larger than 256x256, otherwise brush UV mapping may shift when the texture is replaced
 - The maximum size of external textures is 8192x8192 pixels (the engine image loader cap; the GPU's `GL_MAX_TEXTURE_SIZE` still applies)
-- PrimeXT uses high-resolution decals and implements them differently from GoldSrc
+- FusionXT uses high-resolution decals and implements them differently from GoldSrc
 - Textures must use the sRGB color space. You do not need to apply inverse gamma correction to convert textures to linear space; the renderer handles this automatically in the shader. If you are unsure what this means, you can simply save textures as usual in your image editor; they are almost always converted to sRGB when saved.
 :::
 
@@ -48,19 +48,19 @@ You can use [Paint.NET](https://paintnet.ru/download/), [NVIDIA Texture Tools Ex
 | BC7                   | 8 bpp              | High    | RGBA, a high-quality replacement for BC1-BC5 formats |
 
 ## Normal Mapping
-This technique simulates surface irregularities or adds detail to an object without modifying its geometry. In PrimeXT, it can be used for models, brushes, and decals.
+This technique simulates surface irregularities or adds detail to an object without modifying its geometry. In FusionXT, it can be used for models, brushes, and decals.
 
 To use a normal map, create an additional texture for the base texture and add the **`_norm`** suffix to its name.
 
 **Example:** For a base texture named **`wall1.dds`**, the additional normal map is named **`wall1_norm.dds`**.
 
 :::tip Tip
-PrimeXT expects normal maps in DirectX style, which is also used in 3DS Max, CryEngine, Substance Painter, and UE4.
+FusionXT expects normal maps in DirectX style, which is also used in 3DS Max, CryEngine, Substance Painter, and UE4.
 If needed, you can convert a normal map from OpenGL style to DirectX style by inverting its green channel.
 :::
 
 ## Parallax Mapping
-This technique simulates raised surface detail without changing the geometry. In PrimeXT, it can be used for brushes, models, and decals.
+This technique simulates raised surface detail without changing the geometry. In FusionXT, it can be used for brushes, models, and decals.
 
 To use a height map, create one for the base texture and add the **`_hmap`** suffix to its name. You also need to create a file with any name and the **`.mat`** extension in the **`scripts`** folder, and describe the texture material in it. This is needed to adjust the amount of relief.
 
@@ -80,7 +80,7 @@ Before testing, make sure parallax mapping is enabled: enter **gl_parallax 1** (
 ## Gloss/PBR Texture
 This texture stores various parameters that affect the final appearance of the object using it. The suffix **`_gloss`** or **`_pbr`** can be used for this texture type. These parameters are described in more detail below.
 
-PrimeXT has two fundamentally different, incompatible lighting algorithms: classic (*r_lighting_brdf 0*) and physically based (*r_lighting_brdf 1*). How this texture type is used depends on which lighting algorithm you plan to use.
+FusionXT has two fundamentally different, incompatible lighting algorithms: classic (*r_lighting_brdf 0*) and physically based (*r_lighting_brdf 1*). How this texture type is used depends on which lighting algorithm you plan to use.
 
 **Example:** For a base texture **`wall1.dds`**, the additional gloss texture is named **`wall1_gloss.dds`**.
 
@@ -126,7 +126,7 @@ This texture type does not work without an external base texture; one is require
 Even when you use an external texture with an alpha channel, transparency is disabled by default. You need to take additional steps to enable it:
 
 ### Studio Models
-In the required MDL file, use PrimeXT Model Viewer (or the QC file during model compilation) to set the appropriate flags for the desired texture:
+In the required MDL file, use FusionXT Model Viewer (or the QC file during model compilation) to set the appropriate flags for the desired texture:
 
 - `Transparent`, no external texture: alpha testing is used (each texel is either fully opaque or fully transparent)
 - `Transparent`, external texture with an alpha channel: alpha blending is used (transparency has smooth transitions)

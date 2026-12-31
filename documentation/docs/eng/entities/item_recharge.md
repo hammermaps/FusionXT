@@ -15,7 +15,7 @@ An animated charger for a wall that gives armor while a player holds the use key
 ## Notes
 
 - Place it directly in front of the wall. The arm points along the angle of the entity.
-- The model is not part of PrimeXT. It comes from the PlayStation 2 version of Half-Life and has a second model for the glass (visual `SuitRecharge.Glass`). The spark at the end of the arm is `SuitRecharge.Beam`.
+- The model is not part of FusionXT. It comes from the PlayStation 2 version of Half-Life and has a second model for the glass (visual `SuitRecharge.Glass`). The spark at the end of the arm is `SuitRecharge.Beam`.
 - If a door closes against the narrow box, the box becomes smaller and the door goes on.
 - An own model needs the same sequences. If one is missing, the charger still works and skips the movement.
 - It fills up by itself only in multiplayer.

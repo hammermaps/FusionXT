@@ -1,27 +1,47 @@
-﻿---
+---
 sidebar_position: 3
 ---
 
 # Installation
-This manual describes the installation of the latest build of PrimeXT, in the future, for release builds, the algorithm will be slightly different.
-If you already have the engine installed, you can skip step 1.
-It is recommended to periodically manually update the engine, as development does not stand still and bug fixes and new functionality periodically appear.
+FusionXT runs on 64-bit Linux and Windows. It is built from its sources, together with its own fork of the engine.
 
 :::tip Tip
-Keep in mind that PrimeXT only supports latest Xash3D FWGS builds, vanilla Xash3D or old FWGS builds will not work properly.
+FusionXT comes with its own engine, see [Changes of the engine](./engine_changes.md). Other builds of Xash3D will not work properly.
 
 Original maps in the format BSP30 get the same dynamic lights as maps built with our compilers: `env_dynlight`, the flashlight, explosions and glowing effects. What needs data of our compilers is missing there: cubemaps, smoothed normals, world lights, HDR and the dynamic sun.
 :::
 
-## 1. Engine installation 
-- Select and download [Xash3D FWGS engine build](https://github.com/FWGS/xash3d-fwgs/releases/tag/continuous) for your 
-platform (in case of Windows, use file `xash3d-fwgs-win32-amd64.7z`; only 64-bit is supported), then unpack all the files from the archive into a some directory. 
-In next steps, the "engine directory" will mean this exact directory.
-- Copy folder `valve` from your bought [Half-Life 1](https://store.steampowered.com/app/70/HalfLife/) copy to the engine directory.
-- Run `xash3d.exe`/`xash3d.sh`/`xash3d` depending on your platform.
+## 1. Get the sources
 
-## 2. PrimeXT development build installation
-- Download [PrimeXT development build](https://github.com/SNMetamorph/PrimeXT/releases/tag/continious) for your 
-platform, then unpack all the files from the archive into the engine directory. Please note that engine build and PrimeXT build must be for the same platform and architecture.
-- Download [PrimeXT content](https://drive.google.com/file/d/1l3voCVdNi_SlFrOI31ZwABWLQXXUW-Zc/view?usp=sharing) and copy folder `primext` from archive into engine directory.
-- Installation completed! You can run game using `primext.exe`/`primext_run` file.
+```sh
+git clone --recursive https://github.com/hammermaps/PrimeXT-GM.git
+cd PrimeXT-GM
+```
+
+On Windows the links `common` and `engine` must point to the folders in `xash3d/`. If the compiler finds no headers,
+make them again in the project folder with `mklink /D common xash3d\\common` and `mklink /D engine xash3d\\engine`.
+
+## 2. Build
+
+On Linux, with a compiler, CMake 3.24 or newer and Ninja:
+
+```sh
+scripts/build_all.sh --release
+```
+
+It builds the game, the engine, the master server and the editors and puts the finished game into `mod/`. On Windows
+build the game with the CMake preset `windows-x64-release`.
+
+## 3. Add the data of Half-Life
+
+Copy the folder `valve` of your own [Half-Life](https://store.steampowered.com/app/70/HalfLife/) into `mod/`. Models,
+sounds and maps of the games are not part of FusionXT.
+
+## 4. Play
+
+```sh
+cd mod
+./primext_run -game primext
+```
+
+`map sky_demo` in the console starts one of the [example maps](./example_maps.md).

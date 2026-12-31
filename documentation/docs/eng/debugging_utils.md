@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # Debugging Systems
 
-PrimeXT has various debugging systems designed to make life easier for the level designer. Usually, a mechanism is enabled through a console variable or command, though sometimes debugging is enabled for a specific entity with a special spawnflag (see the descriptions of new or modified standard entities).
+FusionXT has various debugging systems designed to make life easier for the level designer. Usually, a mechanism is enabled through a console variable or command, though sometimes debugging is enabled for a specific entity with a special spawnflag (see the descriptions of new or modified standard entities).
 
 Below are the console variables and commands, along with their purpose.
 

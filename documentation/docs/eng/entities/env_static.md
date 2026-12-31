@@ -23,5 +23,5 @@ An entity for placing studio models on a map. Use it for static models without a
 - **`Disable shadow (for dynamic lights)`** - Disables model shadows from dynamic light sources
 
 :::tip Tip
-PrimeXT has optimized studio models and expanded their limits. When using models from other GoldSrc/Xash3D games, combine models from multiple bodygroups into one by decompiling and recompiling the model to get correct map collision. Otherwise, collision is calculated from the first bodygroup (as of February 2022).
+FusionXT has optimized studio models and expanded their limits. When using models from other GoldSrc/Xash3D games, combine models from multiple bodygroups into one by decompiling and recompiling the model to get correct map collision. Otherwise, collision is calculated from the first bodygroup (as of February 2022).
 :::

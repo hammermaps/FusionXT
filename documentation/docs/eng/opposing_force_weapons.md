@@ -4,7 +4,7 @@ sidebar_position: 13
 
 # Weapons of Opposing Force
 
-PrimeXT has the code of these weapons, but not their models, sounds and HUD sprites. They come from an installed copy of Opposing Force: copy the files into the game folder. A weapon without its view model is left out, for example by `impulse 101`, and the game runs as before.
+FusionXT has the code of these weapons, but not their models, sounds and HUD sprites. They come from an installed copy of Opposing Force: copy the files into the game folder. A weapon without its view model is left out, for example by `impulse 101`, and the game runs as before.
 
 | Weapon | Ammo | Primary attack | Secondary attack | Skill values |
 | --- | --- | --- | --- | --- |

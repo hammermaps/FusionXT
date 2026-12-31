@@ -24,8 +24,8 @@ If you want to make your own project based on HL1, without limiting yourself to 
 ### hlsdk-portable
 It is a regular HLSDK without additional features and gameplay changes relative to the standard HL, but it is ported to many platforms, and also contains a considerable number of various bugfixes that are not in the original HLSDK. Developed by the FWGS team. A good option if you don’t need to go beyond the capabilities of HL1, and you, for example, just want to somehow change the gameplay or something else. Can be used to create a mod for both GoldSrc and Xash3D FWGS. Can be used for both single-player and multiplayer mods.
 
-### PrimeXT
-A modern version of HLSDK for the Xash3D FWGS engine, ported to many modern platforms, has enhanced graphics and physics and a lot of new features for mod-makers, while retaining all the features and approaches to work inherent from GoldSrc and Xash3D. It is based on XashXT, so it inherits all the functionality from XashXT and Spirit Of Half-Life. Suitable for creating both single-player and multiplayer mods. In addition, it contains a huge variety of new features and tools for creating mods, you can read more about this on the [project website](https://hammermaps.github.io/PrimeXT-GM/docs/eng/intro), since detailed description is not within the scope of this article. If you want to go far beyond HL1 technologically and "squeeze all the juice" out of the engine, PrimeXT was created for exactly this.
+### FusionXT
+A modern game base for the Xash3D FWGS engine with enhanced graphics and physics and many features for mod makers, which keeps the ways of working of GoldSrc and Xash3D. It is based on [PrimeXT](https://github.com/SNMetamorph/PrimeXT) and with it on XashXT and Spirit of Half-Life. It suits single player and multiplayer mods; see the [features](./features.md). If you want to go far beyond Half-Life technically, this is what it is made for.
 
 ## Other information sources
 While we are working on our own articles, we highly recommend paying attention to existing sources of knowledge. It is likely that among them you will find the answer to your question.

@@ -1,11 +1,11 @@
 ---
 sidebar_position: 12
-description: Helper scripts and recommended external tools for converting and validating PrimeXT assets such as DDS textures, audio, video, WADs and models.
+description: Helper scripts and recommended external tools for converting and validating FusionXT assets such as DDS textures, audio, video, WADs and models.
 ---
 
 # Asset Tools
 
-This page covers the tools and conversion helpers for preparing content in the formats accepted by PrimeXT. For the format list and container restrictions see [Supported Formats](./supported_formats.md); for hard numeric limits see [Engine Limits](./engine_limits.md).
+This page covers the tools and conversion helpers for preparing content in the formats accepted by FusionXT. For the format list and container restrictions see [Supported Formats](./supported_formats.md); for hard numeric limits see [Engine Limits](./engine_limits.md).
 
 The repository ships small cross-platform helpers in `scripts/asset_tools/` for the most common conversions. They are optional wrappers around well-known open-source tools and never replace the image editor for authoring; use them for batch conversion, mipmap generation and validation.
 
@@ -114,9 +114,9 @@ For features the bundled scripts do not encode, use one of the standard DDS tool
 - [NVIDIA Texture Tools Exporter](https://developer.nvidia.com/nvidia-texture-tools-exporter) (standalone or Photoshop plugin, includes `texconv` CLI): best quality **BC7** and **BC6H** export, BC4/BC5 and mip map generation.
 - [Paint.NET](https://paintnet.ru/download/): convenient editor for BC1/BC3/BC5/BC7 DDS textures.
 - [Photoshop DDS plugin](/binary/dds.8bi): BC1/BC3/BC5 DDS export; use the box filter when generating mip maps.
-- `pxmakewad` from the PrimeXT SDK (`mod/sdk/pxmakewad` after staging): creates or edits WAD3 texture archives.
+- `pxmakewad` from the FusionXT SDK (`mod/sdk/pxmakewad` after staging): creates or edits WAD3 texture archives.
 - `pxstudiomdl` from the SDK: compiles Studio models and embeds TGA, BMP, PNG or DDS textures; see [pxstudiomdl](./tools/pxstudiomdl.md).
-- HLAM (`mod/sdk/hlam` after staging): browses and edits PrimeXT/Xash3D Studio models, WAD3 texture archives and Half-Life Sprite v2 (`.spr`) files, including sprite image-sequence import and export with `sprite.meta` metadata. It also opens, extracts, edits and creates Quake/GoldSrc PAK archives and PrimeXT extended PXPK packages (zlib compression, CRC32, shader/normal-map/texture/binary entries).
+- HLAM (`mod/sdk/hlam` after staging): browses and edits FusionXT/Xash3D Studio models, WAD3 texture archives and Half-Life Sprite v2 (`.spr`) files, including sprite image-sequence import and export with `sprite.meta` metadata. It also opens, extracts, edits and creates Quake/GoldSrc PAK archives and FusionXT extended PXPK packages (zlib compression, CRC32, shader/normal-map/texture/binary entries).
 
 ## Textures: converting to DDS
 
@@ -158,7 +158,7 @@ python3 scripts/asset_tools/convert_textures.py source_textures/ -o textures/ --
 Options:
 
 - `--format auto|dxt1|dxt3|dxt5|bc5` — target compression (default `auto`).
-- `--flip-green` — invert the green channel, for converting OpenGL-style normal maps to the DirectX-style maps PrimeXT expects. It also affects ordinary color textures if applied to them, so only use it on normal maps.
+- `--flip-green` — invert the green channel, for converting OpenGL-style normal maps to the DirectX-style maps FusionXT expects. It also affects ordinary color textures if applied to them, so only use it on normal maps.
 - `--max-size N` — downscale images whose width or height exceeds N (default and maximum 8192, matching the engine image cap).
 - `--no-mips` — do not generate mip maps (not recommended).
 - `--recursive` — recurse into input directories; `--force` — overwrite existing `.dds` files.
@@ -166,7 +166,7 @@ Options:
 
 ### Recommended compression per texture type
 
-PrimeXT's texture suffixes are described in [Working with Textures](./working_with_textures.md) and [Working with Materials](./working_with_materials.md).
+FusionXT's texture suffixes are described in [Working with Textures](./working_with_textures.md) and [Working with Materials](./working_with_materials.md).
 
 | Texture | Suffix | Recommended DDS format | Bundled script |
 |---------|--------|------------------------|----------------|
@@ -181,7 +181,7 @@ PrimeXT's texture suffixes are described in [Working with Textures](./working_wi
 
 Additional guidance:
 
-- Keep the original PNG/TGA source files; DDS compression is lossy. Keep textures in sRGB; PrimeXT converts in the shader, so do not premultiply gamma in an editor.
+- Keep the original PNG/TGA source files; DDS compression is lossy. Keep textures in sRGB; FusionXT converts in the shader, so do not premultiply gamma in an editor.
 - Use power-of-two dimensions (256, 512, 1024, 2048, 4096, 8192). The script warns about non-power-of-two textures; they load but can cause mip/UV problems.
 - Engine texture names are case-insensitive; keep the base name and suffix exactly matching the existing model/WAD texture name.
 - Brush/WAD textures should stay at 256×256 or below, otherwise UV mapping can shift when the WAD texture is replaced by an external texture.

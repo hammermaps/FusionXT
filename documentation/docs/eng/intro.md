@@ -28,7 +28,7 @@ It grew out of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), which is based
 
 FusionXT is a development version: saved games, own file formats and the network protocol may change. Data of the games (models, sounds, maps) is not part of it, you need your own copies.
 
-## Developers and contributors
+## Origin: the developers of PrimeXT
 - **SNMetamorph** - Lead developer
 - **Velaron** - Help with porting to Linux
 - **CASPERX69X** - Testing, documentation, logo
@@ -41,9 +41,7 @@ FusionXT is a development version: saved games, own file formats and the network
 - **ThomasvonWinkler** - Testing
 - **KorteZZ** - Testing
 
-If you wish, you can also take part in the development of PrimeXT - any contribution will be important for us.
-
-More details you can find out about contributing in development on the project [Discord server](https://discord.gg/BxQUMUescJ).
+PrimeXT itself is developed further by its authors, see their [Discord server](https://discord.gg/BxQUMUescJ).
 
 ## License and credits
 

@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Parent System
 
-PrimeXT has a parent attachment system which, like its Half-Life 2 prototype, allows any number of objects to be attached to one another. It is primarily intended for kinematic objects such as doors, buttons, trains, elevators, and others. Its unique features include carrying a hierarchy across levels without losing functionality or breaking the system, as can happen in Half-Life 2, and forcibly attaching an object on the client (without accounting for physics). The latter lets the mapper attach various point entities — sprites, lights, laser beams, and, in specific cases, models — directly to NPC attachments.
+FusionXT has a parent attachment system which, like its Half-Life 2 prototype, allows any number of objects to be attached to one another. It is primarily intended for kinematic objects such as doors, buttons, trains, elevators, and others. Its unique features include carrying a hierarchy across levels without losing functionality or breaking the system, as can happen in Half-Life 2, and forcibly attaching an object on the client (without accounting for physics). The latter lets the mapper attach various point entities — sprites, lights, laser beams, and, in specific cases, models — directly to NPC attachments.
 
 The system also allows objects to be dynamically detached from a group (while preserving the hierarchy, of course) and attached to other arbitrary objects. To attach objects, use the special `parent` field and specify the parent's targetname. A dot followed immediately by a number tells the game to enable the client-side parent system; the number is the attachment index on the parent model.
 

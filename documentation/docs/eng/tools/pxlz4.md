@@ -4,7 +4,7 @@ sidebar_position: 2
 # pxlz4
 Packs finished `.bsp` maps with LZ4 and unpacks them again. A packed map keeps its name and is loaded like any other map: the engine unpacks it while reading, on the server and on the client. The tool is in the `sdk/` directory next to the game directory.
 
-The whole file is packed, not only the parts the game knows. Embedded textures, lighting, the PrimeXT data and anything appended to the file are the same byte for byte after unpacking, so the tool also works for maps from other authors.
+The whole file is packed, not only the parts the game knows. Embedded textures, lighting, the FusionXT data and anything appended to the file are the same byte for byte after unpacking, so the tool also works for maps from other authors.
 
 ## Usage
 
@@ -30,7 +30,7 @@ Packing saves disk space and download size. It does not change the frame rate or
 
 ## Limits
 
-- Only PrimeXT with its own engine build loads packed maps. GoldSrc, other Xash3D builds and map viewers can't read them: unpack a map before you use it there. The compilers refuse to pack maps with `-compat goldsrc`.
+- Only FusionXT with its own engine build loads packed maps. GoldSrc, other Xash3D builds and map viewers can't read them: unpack a map before you use it there. The compilers refuse to pack maps with `-compat goldsrc`.
 - HLAM opens packed maps. HammerTime does not.
 - PXWM maps are always compressed and don't need the tool.
 - Files are limited to 2 GB.

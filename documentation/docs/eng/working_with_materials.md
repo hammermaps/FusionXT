@@ -1,11 +1,11 @@
 ---
 sidebar_position: 5
-description: Guide to the PrimeXT material system for level-designers and 3D-modellers — physical materials, visual properties, texture binding, and texture naming conventions.
+description: Guide to the FusionXT material system for level-designers and 3D-modellers — physical materials, visual properties, texture binding, and texture naming conventions.
 ---
 
 # Working with Materials
 
-PrimeXT uses a simple file-based material system. All settings live in text files under the `scripts/` folder — no coding required.
+FusionXT uses a simple file-based material system. All settings live in text files under the `scripts/` folder — no coding required.
 
 There are two kinds of materials:
 
@@ -195,7 +195,7 @@ The engine first tries the model-specific key (`box/body`), then falls back to t
 
 ## Texture Map Naming Conventions
 
-For each texture, PrimeXT automatically looks for additional map files using suffixes. If you specify `diffuseMap`, `normalMap`, `glossMap`, or `detailmap` in a `.mat` file, those paths are used directly. Otherwise, the engine looks up these suffixes:
+For each texture, FusionXT automatically looks for additional map files using suffixes. If you specify `diffuseMap`, `normalMap`, `glossMap`, or `detailmap` in a `.mat` file, those paths are used directly. Otherwise, the engine looks up these suffixes:
 
 | Suffix | Map type | Example |
 |--------|----------|---------|
@@ -211,7 +211,7 @@ For studiomodels, place external textures at: `textures/modelname/texturename[_s
 
 ## Terrain / Landscape Layers
 
-PrimeXT supports multi-layer terrain blending. A single brush face can have up to **16 texture layers** controlled by a heightmap.
+FusionXT supports multi-layer terrain blending. A single brush face can have up to **16 texture layers** controlled by a heightmap.
 
 ### Setup
 
@@ -254,7 +254,7 @@ Smoothness is the inverse of roughness: `smoothness = 1.0 - roughness`.
 
 ## GoldSrc Texture Type Compatibility
 
-Old GoldSrc maps and mods use a single-character system to identify surface types. These characters are still recognised by PrimeXT:
+Old GoldSrc maps and mods use a single-character system to identify surface types. These characters are still recognised by FusionXT:
 
 | Character | Surface type |
 |-----------|--------------|

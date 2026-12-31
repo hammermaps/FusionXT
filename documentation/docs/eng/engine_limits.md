@@ -14,7 +14,7 @@ For supported asset formats and their container layouts, see [Supported Formats]
 | Limit | Value | Source and notes |
 |-------|-------|------------------|
 | Connected clients | 32 | `MAX_CLIENTS = 1 << 5` (`xash3d/common/xash3d_types.h`); multiplayer `maxclients` is clamped to 4-32 |
-| Runtime entity slots (edicts) | 32768 in PrimeXT | `max_edicts` in `game_dir/gameinfo.txt`; engine default is 1200 (`DEFAULT_MAX_EDICTS`), parser clamps to 64-32768 |
+| Runtime entity slots (edicts) | 32768 in FusionXT | `max_edicts` in `game_dir/gameinfo.txt`; engine default is 1200 (`DEFAULT_MAX_EDICTS`), parser clamps to 64-32768 |
 | Engine protocol edicts | 32768 | `MAX_EDICTS = 1 << 15`, protocol version 53 (`xash3d/engine/common/protocol.h`). Game messages send entity numbers as signed 16-bit values, which is why 32768 is the ceiling |
 | Visible entities per frame | 2048 | `MAX_VISIBLE_PACKET = 1 << 11` (11 bits; Half-Life used 256) |
 | Precached models | 16384 | `MAX_MODELS = 1 << 14`; every brush entity of a map uses one |
@@ -66,13 +66,13 @@ When the engine is built with `--low-memory-mode 1` or `2` (`XASH_LOW_MEMORY`), 
 | Static entities | 3096 | 128 | 32 |
 | Unique decal textures | 512 | 512 | 256 |
 
-GoldSrc compatibility clients use smaller legacy protocol field widths (for example 11-bit entity numbers and 10-bit model indices); the table above is for native Xash3D/PrimeXT clients and servers.
+GoldSrc compatibility clients use smaller legacy protocol field widths (for example 11-bit entity numbers and 10-bit model indices); the table above is for native Xash3D/FusionXT clients and servers.
 
 Protocol 50 is not compatible with older engine builds: client and server must be updated together, and game libraries built against the older `entity_state_t` (16-bit `skin`) have to be rebuilt. Beams saved by an older build lose their attached entities.
 
 ## Map and BSP limits
 
-PrimeXT maps use the Half-Life BSP v30 layout with the XASH extra header v4 and the `PXED` extension container. Geometry is limited by the map compilers to ±32768 units per axis (`WORLD_MINS = -32768`, `WORLD_MAXS = 32768`, span 65536; `BOGUS_RANGE = WORLD_SIZE * 1.74 = 114032.64`) — `pxcsg` rejects geometry and entities outside that box. The engine reader also accepts Quake BSP v29 and the `QBSP2` variant; see [Supported Formats](./supported_formats.md#maps-and-bsp-containers).
+FusionXT maps use the Half-Life BSP v30 layout with the XASH extra header v4 and the `PXED` extension container. Geometry is limited by the map compilers to ±32768 units per axis (`WORLD_MINS = -32768`, `WORLD_MAXS = 32768`, span 65536; `BOGUS_RANGE = WORLD_SIZE * 1.74 = 114032.64`) — `pxcsg` rejects geometry and entities outside that box. The engine reader also accepts Quake BSP v29 and the `QBSP2` variant; see [Supported Formats](./supported_formats.md#maps-and-bsp-containers).
 
 Engine-side BSP constants (`xash3d/common/bspfile.h`, `XASH_ENGINE` view):
 
@@ -104,7 +104,7 @@ The compilers check the BSP30 limits only when they write a `.bsp`. PXWM maps (`
 
 The engine enforces structural limits while loading (for example the clipnode limits, leaf data buffer and lighting/visibility sizes). Several `MAX_MAP_*` constants are also used for `mapstats` reporting, and the XASH extra lumps listed in `bspfile.h` are limited by the 32-bit lump lengths in the file format.
 
-Runtime entity slots are still bounded by the game's `max_edicts` setting (32768 in PrimeXT), regardless of the engine map constants.
+Runtime entity slots are still bounded by the game's `max_edicts` setting (32768 in FusionXT), regardless of the engine map constants.
 
 Beams and entity lights pack the entity number (16 bits) and the attachment (4 bits) into one 32-bit value, see `BEAMENT_INDEX` in `xash3d/engine/customentity.h`. Temp entity messages (`TE_BEAMENTS`, `TE_BEAMENTPOINT`, `TE_BEAMRING`, `TE_BEAMFOLLOW`, `TE_ELIGHT`) write it with `WRITE_LONG`; `TE_KILLBEAM` still takes a short.
 
@@ -123,7 +123,7 @@ The engine Studio model loader expects `IDST` version 10 with `IDSQ` sequence gr
 | Textures / skins (`MAXSTUDIOSKINS`) | 256 |
 | Source-movement bones (`MAXSTUDIOSRCBONES`) | 512 |
 | Bones actually used (`MAXSTUDIOBONES`) | 128 |
-| Submodels per model (`MAXSTUDIOMODELS`) | 32 (engine header; PrimeXT SDK headers define 256; HDR `HVLT` vertex-light records cover 32 submodels per model) |
+| Submodels per model (`MAXSTUDIOMODELS`) | 32 (engine header; FusionXT SDK headers define 256; HDR `HVLT` vertex-light records cover 32 submodels per model) |
 | Body parts per submodel (`MAXSTUDIOBODYPARTS`) | 32 |
 | Sequence groups (`MAXSTUDIOGROUPS`) | 16 |
 | Textures per model (`MAXSTUDIOMESHES`) | 256 |
@@ -144,7 +144,7 @@ Half-Life version 2 headers store a float bounding radius and a float beam lengt
 
 ### Packages (PAK / PXPK)
 
-Standard Quake/GoldSrc PAK directories use 64-byte entries and are loaded up to `MAX_FILES_IN_PACK` (65536 entries). PrimeXT `PXPK` version 1 archives are additionally loaded by the engine (`xash3d/filesystem/pxpak.c`, `SEARCHPATH_PXPAK`): up to 1,048,576 entries, path names up to 4096 bytes, 64-bit offsets/stored/uncompressed sizes, stored or zlib-compressed entries, and per-entry CRC32 verification. The engine serves compressed entries through `file_t` zlib streaming (`Open`/`Read`/`Seek`) and decompresses full files for `FS_LoadFile`; a malformed header, directory CRC, entry CRC, compression method or bounds check rejects the archive. `.pak` and `.pxpak` share archive search-path precedence with `.pk3` and loose files; the actual override order is the `g_archives` order in `xash3d/filesystem/searchpath.c` (`pak` → `pxpak` → `pk3`/`pk3dir` → `wad`). HLAM's package editor supports both formats; PXPK entries carry an asset-type hint for shaders, normal maps, textures, models, sprites, maps, sounds, scripts, text and binary files.
+Standard Quake/GoldSrc PAK directories use 64-byte entries and are loaded up to `MAX_FILES_IN_PACK` (65536 entries). FusionXT `PXPK` version 1 archives are additionally loaded by the engine (`xash3d/filesystem/pxpak.c`, `SEARCHPATH_PXPAK`): up to 1,048,576 entries, path names up to 4096 bytes, 64-bit offsets/stored/uncompressed sizes, stored or zlib-compressed entries, and per-entry CRC32 verification. The engine serves compressed entries through `file_t` zlib streaming (`Open`/`Read`/`Seek`) and decompresses full files for `FS_LoadFile`; a malformed header, directory CRC, entry CRC, compression method or bounds check rejects the archive. `.pak` and `.pxpak` share archive search-path precedence with `.pk3` and loose files; the actual override order is the `g_archives` order in `xash3d/filesystem/searchpath.c` (`pak` → `pxpak` → `pk3`/`pk3dir` → `wad`). HLAM's package editor supports both formats; PXPK entries carry an asset-type hint for shaders, normal maps, textures, models, sprites, maps, sounds, scripts, text and binary files.
 
 ### Quake alias models
 
@@ -152,7 +152,7 @@ Legacy Quake alias models (`IDPO` version 6, `xash3d/engine/alias.h`) are accept
 
 ## Renderer and lighting limits
 
-PrimeXT's GL renderer defines these capacities (`client/render/gl_local.h`, `gl_world_new.cpp`, `gl_decals.cpp`, `gl_rpart.h`, `gl_shader.h`, `gl_studio.h`):
+FusionXT's GL renderer defines these capacities (`client/render/gl_local.h`, `gl_world_new.cpp`, `gl_decals.cpp`, `gl_rpart.h`, `gl_shader.h`, `gl_studio.h`):
 
 | Limit | Value |
 |-------|-------|

@@ -4,7 +4,7 @@ sidebar_position: 30
 
 # Monsters of Opposing Force
 
-PrimeXT has the code of these monsters, but not their models and sounds. They come from an installed copy of Opposing Force: copy the files into the game folder.
+FusionXT has the code of these monsters, but not their models and sounds. They come from an installed copy of Opposing Force: copy the files into the game folder.
 
 | Monster | Behavior | Skill values |
 | --- | --- | --- |

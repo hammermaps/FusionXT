@@ -14,9 +14,9 @@ Asset lookup is case-insensitive, and external files override their embedded or 
 | Format | Support |
 |--------|---------|
 | Quake BSP v29 | Accepted by the engine loader (`Q1BSP_VERSION`) for legacy Quake content |
-| Half-Life BSP v30 | Primary map format written by `pxcsg`/`pxbsp` and loaded by PrimeXT (`HLBSP_VERSION`) |
+| Half-Life BSP v30 | Primary map format written by `pxcsg`/`pxbsp` and loaded by FusionXT (`HLBSP_VERSION`) |
 | BSP2 (`QBSP2` magic) | Accepted by the engine loader for extended maps (`QBSP2_VERSION`) |
-| XASH extra header v4 (`XASH`, 12 lumps) | Required for PrimeXT extended map data (lightmaps/deluxemaps, faceinfo, cubemaps, vertex normals, vertex lighting, world lights, `PXED`, vis light data, surface light data) |
+| XASH extra header v4 (`XASH`, 12 lumps) | Required for FusionXT extended map data (lightmaps/deluxemaps, faceinfo, cubemaps, vertex normals, vertex lighting, world lights, `PXED`, vis light data, surface light data) |
 | BSPX | Optional `BSPX` lump directory accepted after the BSP and XASH extra headers; used for additional named lumps |
 | PXWM (`PXWM` magic, `.pxwm`) | Experimental v1 prototype (cell-based mesh/collision container). Loaded when `maps/<name>.bsp` is missing and `maps/<name>.pxwm` exists; built with `pxcsg -format pxwm` (direct) or `pxcsg` + `pxbsp -format pxwm`, then `pxvis` and `pxrad [-hdr]`. BSP30 remains the default and stable map path |
 
@@ -30,14 +30,14 @@ The standard 15 lumps follow the Quake/Half-Life layout (entities, planes, textu
 | 3 | `LUMP_VERTNORMALS` | Phong-shaded vertex normals |
 | 4 | `LUMP_LEAF_LIGHTING` | Static vertex lighting |
 | 5 | `LUMP_WORLDLIGHTS` | Virtual/real light list for in-game model relighting |
-| 6 | `LUMP_EXTDATA_PRIMEXT` | PrimeXT `PXED` extension container (formerly `LUMP_COLLISION`) |
-| 7 | `LUMP_AINODEGRAPH` | AI node graph (unused in P2/PrimeXT) |
-| 8 | `LUMP_SHADOWMAP` | Direct-light shadow map (unused in P2/PrimeXT) |
+| 6 | `LUMP_EXTDATA_PRIMEXT` | FusionXT `PXED` extension container (formerly `LUMP_COLLISION`) |
+| 7 | `LUMP_AINODEGRAPH` | AI node graph (unused in P2/FusionXT) |
+| 8 | `LUMP_SHADOWMAP` | Direct-light shadow map (unused in P2/FusionXT) |
 | 9 | `LUMP_VERTEX_LIGHT` | Static vertex lighting data |
 | 10 | `LUMP_VISLIGHTDATA` | Light visibility/face light data |
 | 11 | `LUMP_SURFACE_LIGHT` | Model lightmapping |
 
-The listed names are the PrimeXT/tool view of `xash3d/common/bspfile.h`; slot indices and layouts are identical in the engine view, which calls slots 10-11 `LUMP_UNUSED0`/`LUMP_UNUSED1` and retains the historical `LUMP_COLLISION` name for slot 6 (used by `PXED`).
+The listed names are the FusionXT/tool view of `xash3d/common/bspfile.h`; slot indices and layouts are identical in the engine view, which calls slots 10-11 `LUMP_UNUSED0`/`LUMP_UNUSED1` and retains the historical `LUMP_COLLISION` name for slot 6 (used by `PXED`).
 
 Geometry rebuilds discard the extension lump; `pxvis` and `pxcsg -onlyents` preserve it. A full `pxrad` rebake without `-hdr` removes stale HDR chunks, while `-onlylights` preserves them (combining `-onlylights` with `-hdr` is an error).
 
@@ -106,7 +106,7 @@ Authors of new chunks must keep the container versioned, validate all ranges on 
 
 | Format | Support and restrictions |
 |--------|--------------------------|
-| Studio model `.mdl` | `IDST` version 10 with `IDSQ` sequence groups; the primary animated model format. Supports body parts, submodels, sequence groups, bone controllers, attachments, pose parameters, bone weighting (up to 4 bones per vertex), external texture overrides and PrimeXT lighting extensions. See [Engine Limits](./engine_limits.md#models-and-sprites) for the numeric limits. |
+| Studio model `.mdl` | `IDST` version 10 with `IDSQ` sequence groups; the primary animated model format. Supports body parts, submodels, sequence groups, bone controllers, attachments, pose parameters, bone weighting (up to 4 bones per vertex), external texture overrides and FusionXT lighting extensions. See [Engine Limits](./engine_limits.md#models-and-sprites) for the numeric limits. |
 | Quake alias model `.mdl` | `IDPO` version 6 (`xash3d/engine/alias.h`); accepted for legacy Quake content only. |
 | Sprite `.spr` | `IDSP` versions 1 (Quake), 2 (Half-Life) and 32 (Xash3D 32-bit extension). Supports single frames, frame groups and Xash3D angled groups (8 directions), normal/additive/indexed-alpha/alpha-test draw types, oriented sprites and face culling. Version 2 uses the standard Half-Life float bounding radius and beam-length fields (`xash3d/engine/sprite.h`, `mod_sprite.c`); the legacy Xash3D integer face-culling marker (`facetype == 1`) in the beam-length field is still recognized for compatibility. HLAM edits IDSP version 2 sprites. |
 
@@ -117,7 +117,7 @@ Studio model textures are embedded as 8-bit palettized images; external texture 
 | Format | Support and restrictions |
 |--------|--------------------------|
 | Quake/GoldSrc `.pak` | Quake `PACK` archive: 12-byte little-endian header (`PACK`, directory offset, directory length) and 64-byte directory entries (`char name[56]` + 32-bit data offset and length). Filesystem mounts `.pak` archives and supports standard Quake/GoldSrc lookup order; HLAM opens, edits, extracts and creates them (paths up to 55 bytes, 32-bit offsets). |
-| PrimeXT `.pxpak` | Extended `PXPK` version 1 archive used by PrimeXT/Xash3D (`xash3d/filesystem/pxpak.c`). Supports arbitrary relative paths up to 4096 bytes (was 64-bit offsets/sizes), per-entry stored, zlib (RFC 1950) or LZ4 compression, CRC32 of every entry and of the directory, and an asset-type hint for shaders, normal maps, textures, Studio models, sprites, maps, sounds, scripts, text and binary data. The filesystem mounts `.pxpak` files in the archive search path and serves both stored and compressed entries, including streamed `Open`/`Seek`/`Read` and `LoadFile`. |
+| FusionXT `.pxpak` | Extended `PXPK` version 1 archive used by FusionXT/Xash3D (`xash3d/filesystem/pxpak.c`). Supports arbitrary relative paths up to 4096 bytes (was 64-bit offsets/sizes), per-entry stored, zlib (RFC 1950) or LZ4 compression, CRC32 of every entry and of the directory, and an asset-type hint for shaders, normal maps, textures, Studio models, sprites, maps, sounds, scripts, text and binary data. The filesystem mounts `.pxpak` files in the archive search path and serves both stored and compressed entries, including streamed `Open`/`Seek`/`Read` and `LoadFile`. |
 
 `PXPK` header (64 bytes, little-endian): `char ident[4] = "PXPK"`, `uint16 version = 1`, `uint16 header_size = 64`, `uint32 flags = 0`, `uint32 entry_count`, `uint64 directory_offset`, `uint64 directory_size`, `uint32 directory_crc32`, followed by reserved zero fields. Each directory entry starts with a 48-byte header (`flags`, compression method `0=stored`/`1=zlib`/`2=LZ4`, asset-type hint, CRC32 of uncompressed bytes, 64-bit data offset, stored size, uncompressed size, name length, reserved) followed by the path bytes (no NUL terminator). The writer emits the directory after entry data and verifies the directory CRC before accepting anything else. HLAM's PAK editor creates and edits both formats; the writer always writes atomically via a temporary file.
 

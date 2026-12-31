@@ -39,7 +39,7 @@ Regenerate the DDS files from the source PNGs with:
 
 Pass `--invert-normal-green` if bump lighting appears inverted (the pack's
 normal map is AI-generated and its orientation cannot be derived from the
-height map; PrimeXT expects DirectX-style normal maps).
+height map; FusionXT expects DirectX-style normal maps).
 
 ### Channel encoding details
 

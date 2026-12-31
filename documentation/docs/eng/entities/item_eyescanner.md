@@ -10,7 +10,7 @@ A retinal scanner. When it is used or triggered, it opens, scans for three secon
 - **`Custom Granted Sound`** (`noise`), **`Custom Denied Sound`** (`noise1`), **`Custom Beep Sound`** (`noise2`) - Sound files for this scanner only
 - **`Granted Sentence`** (`granted_sentence`), **`Denied Sentence`** (`denied_sentence`) - Sentence such as `!SC_OKA`, said after the result
 - **`Delay before the sentence`** (`sentence_delay`) - `0` uses the skill value `eyescanner_sentence_delay`
-- **`Alternative Model`** (`model`) - Normally `models/eye_scanner.mdl`, which is not part of PrimeXT
+- **`Alternative Model`** (`model`) - Normally `models/eye_scanner.mdl`, which is not part of FusionXT
 - **`Template`** (`ent_template`) - See [entity templates](../entity_templates.md)
 
 ## Spawnflags
