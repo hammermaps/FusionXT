@@ -115,9 +115,14 @@ else()
 endif()
 
 # Shared PrimeXT targets (client/server) link these static libraries; they
-# must be position-independent.
+# must be position-independent. With MSVC they need the static runtime like
+# everything which links them.
+include(CompilerRuntime)
 foreach(_pxwm_target pxwm_meta pxwm_format pxwm_runtime)
 	set_target_properties(${_pxwm_target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+	if(MSVC)
+		set_compiler_runtime(${_pxwm_target} STATIC)
+	endif()
 endforeach()
 
 # multithreaded build flag for MSVC
