@@ -116,15 +116,24 @@ projects a room of the map into the sky, to show distant buildings or landscape.
 
 *A 3D sky.*
 
-## Trying it in the console
+## Trying it
 
-An entity made with `entity_create` needs a name and is switched on with `entity_fire`:
+The map `sky_demo` has a button for each effect; the name of a button shows in front of it, the last one switches all
+off. It lies compiled in `maps/`, so `map sky_demo` in the console starts it. Its source and the script which writes
+it are in [devkit/example_maps/sky_demo](https://github.com/hammermaps/PrimeXT-GM/tree/master/game_dir/devkit/example_maps/sky_demo).
+
+On any map the console command `sky` shows ready looks:
 
 ```
-entity_create env_aurora targetname lights strength 1
-entity_fire lights on
-entity_remove lights
+sky storm        // or cloudy, overcast, rainbow, sandstorm, night, meteors, aurora, clear
+sky night 10     // fades over 10 seconds
+sky map          // the sky of the map again
 ```
+
+The looks are in `scripts/sky_presets.json`, where own ones can be added. `sky` alone lists the names.
+
+Single entities can be made as well: `entity_create env_aurora strength 1`, and `entity_remove env_aurora` takes it
+away again.
 
 `r_sky_clouds`, `r_sky_night`, `r_sky_aurora` and `r_sky_weather` set to 0 turn the groups off. The quality level "low"
 does the same for the night sky, polar lights and the sky weather.

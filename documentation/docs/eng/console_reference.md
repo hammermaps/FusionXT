@@ -108,6 +108,7 @@ Values in brackets are the defaults.
 | `mat_editor` | editor of the [materials](./working_with_materials.md) |
 | `shaderlist` | compiled shaders |
 | `r_gputimes` | time of the graphics processor per pass, with `r_speeds 8` |
+| `sky <name> [seconds]`, `sky map` | ready looks of the [sky](./sky_effects.md) |
 | `r_quality <level>` | [quality levels](./renderer_performance.md) |
 | `ui_imgui_demo` | demo window of Dear ImGui |
 | `dump_entity_names`, `dump_entity_sizes`, `dump_strings` | classes, their memory and the strings of the map |

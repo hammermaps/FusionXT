@@ -4,6 +4,10 @@ sidebar_position: 12
 # Example maps
 The sources of the example maps are in `sdk/example_maps/` next to the game directory (`game_dir/devkit/example_maps/` in the repository). Compile them inside `primext/maps/`, so that the compilers find the textures and WAD files.
 
+## sky_demo
+A yard under an open sky with a button for every [effect of the sky](./sky_effects.md): clouds, night, shooting stars,
+polar lights, lightning, rainbow and sandstorm. Compiled in `maps/`, start it with `map sky_demo`.
+
 ## cold_start
 A large outdoor area made with [pxterrain](./tools/pxterrain.md): a terraced pit with a walkway, floodlights, ramps down to the bottom and a drain which falls into a basin, two broken radar dishes, a watch tower, a camp, and a bunker with stairs down to a maintenance station (corridor, generator room, supplies, store hall). It shows terrain, a painted sky, fog and `sky_sun`. Its textures, sky and `coldstart.wad` come with the game; people and some sprites are those of Half-Life.
 
