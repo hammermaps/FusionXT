@@ -58,6 +58,12 @@ int CHalfLifeCoop::DeadPlayerAmmo( CBasePlayer *pPlayer )
 	return Coop_KeepsOnDeath() ? GR_PLR_DROP_AMMO_NO : CHalfLifeMultiplay::DeadPlayerAmmo( pPlayer );
 }
 
+void CHalfLifeCoop::InitHUD( CBasePlayer *pPlayer )
+{
+	CHalfLifeMultiplay::InitHUD( pPlayer );
+	Coop_PlayerJoined( pPlayer );
+}
+
 int CHalfLifeCoop::PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget )
 {
 	return pTarget && pTarget->IsPlayer() ? GR_TEAMMATE : GR_NOTTEAMMATE;

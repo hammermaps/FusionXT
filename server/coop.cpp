@@ -17,11 +17,15 @@
 #include <vector>
 #include "objective_state.h"
 
+extern void CopyToBodyQue( CBaseEntity *pCorpse );
+
 extern int gEvilImpulse101;
 
 static cvar_t mp_coop_carry = { "mp_coop_carry", "1", FCVAR_SERVER };
 static cvar_t mp_coop_keep_on_death = { "mp_coop_keep_on_death", "0", FCVAR_SERVER };
 static cvar_t mp_coop_survival = { "mp_coop_survival", "-1", FCVAR_SERVER };
+static cvar_t mp_coop_survival_time = { "mp_coop_survival_time", "-1", FCVAR_SERVER };
+static cvar_t mp_coop_survival_checkpoint = { "mp_coop_survival_checkpoint", "1", FCVAR_SERVER };
 static cvar_t mp_coop_exit_radius = { "mp_coop_exit_radius", "256", FCVAR_SERVER };
 static cvar_t mp_coop_exit_timeout = { "mp_coop_exit_timeout", "0", FCVAR_SERVER };
 
@@ -67,6 +71,8 @@ struct equipment_t
 static std::map<std::string, equipment_t> g_saved, g_carried;
 // what the dead had, with mp_coop_keep_on_death
 static std::map<std::string, equipment_t> g_dead;
+// survival: who is dead, and when they come back (0: with the next round)
+static std::map<std::string, float> g_fallen;
 static std::string g_savedMap;
 
 struct objective_t
@@ -83,6 +89,8 @@ void Coop_RegisterCvars()
 	CVAR_REGISTER( &mp_coop_carry );
 	CVAR_REGISTER( &mp_coop_keep_on_death );
 	CVAR_REGISTER( &mp_coop_survival );
+	CVAR_REGISTER( &mp_coop_survival_time );
+	CVAR_REGISTER( &mp_coop_survival_checkpoint );
 	CVAR_REGISTER( &mp_coop_exit_radius );
 	CVAR_REGISTER( &mp_coop_exit_timeout );
 }
@@ -177,6 +185,21 @@ bool Coop_HoldExit( CChangeLevel *trigger, CBaseEntity *activator, bool touched 
 
 static CBasePlayer *TeamMember( int index );
 
+// seconds until a dead player comes back on their own, 0: not before the next round
+static float SurvivalTime()
+{
+	if( mp_coop_survival_time.value >= 0.0f )
+		return mp_coop_survival_time.value;
+	const CWorld *world = static_cast<CWorld *>( g_pWorld );
+	return world ? world->m_flCoopSurvivalTime : 0.0f;
+}
+
+static void Revive( CBasePlayer *player )
+{
+	ALERT( at_aiconsole, "coop: %s is brought back\n", STRING( player->pev->netname ));
+	respawn( player, !FBitSet( player->m_afPhysicsFlags, PFLAG_OBSERVER ));
+}
+
 bool Coop_Survival()
 {
 	if( !g_pGameRules->IsCoOp( ))
@@ -199,8 +222,7 @@ static void ReviveTeam()
 		CBasePlayer *player = TeamMember( i );
 		if( !player || player->IsAlive() || FBitSet( player->pev->flags, FL_SPECTATOR ))
 			continue;
-		ALERT( at_aiconsole, "coop: %s is brought back\n", STRING( player->pev->netname ));
-		respawn( player, !FBitSet( player->m_afPhysicsFlags, PFLAG_OBSERVER ));
+		Revive( player );
 	}
 }
 
@@ -220,6 +242,17 @@ static void SurvivalThink()
 			alive++;
 	}
 
+	// those whose time has come, as long as somebody is still fighting
+	for( int i = 1; i <= gpGlobals->maxClients && alive; i++ )
+	{
+		CBasePlayer *player = TeamMember( i );
+		if( !player || player->IsAlive() || !player->m_fGameHUDInitialized )
+			continue;
+		const auto found = g_fallen.find( PlayerKey( player ));
+		if( found != g_fallen.end() && found->second > 0.0f && gpGlobals->time >= found->second )
+			Revive( player );
+	}
+
 	if( total && !alive && g_reviveTime == 0.0f )
 	{
 		g_reviveTime = gpGlobals->time + SURVIVAL_RESTART_DELAY;
@@ -231,7 +264,7 @@ static void SurvivalThink()
 		return;
 	g_reviveTime = 0.0f;
 
-	// a checkpoint which was just reached, or one to go back to
+	// a new round: a checkpoint which was just reached, or one to go back to
 	if( alive || g_checkpoint != NULL )
 		ReviveTeam();
 	else
@@ -435,6 +468,7 @@ void Coop_MapStarted()
 	g_reviveTime = 0.0f;
 	g_restarting = false;
 	g_dead.clear();
+	g_fallen.clear();
 	g_exit.trigger = (CBaseEntity *)NULL;
 
 	// only the map the exit led to gets it, not one started by hand later
@@ -450,10 +484,17 @@ void Coop_MapStarted()
 	g_savedMap.clear();
 }
 
+#define SPECTATE_DELAY	2.0f
+
 void Coop_PlayerDied( CBasePlayer *player )
 {
 	if( Coop_Survival( ))
-		UTIL_ShowMessage( "You are back at the next checkpoint", player );
+	{
+		player->m_flWatchFrom = gpGlobals->time + SPECTATE_DELAY;
+		player->m_hWatched = (CBaseEntity *)NULL;
+		const float time = SurvivalTime();
+		g_fallen[PlayerKey( player )] = time > 0.0f ? gpGlobals->time + time : 0.0f;
+	}
 	if( !Coop_KeepsOnDeath( ))
 		return;
 
@@ -617,8 +658,9 @@ int Coop_TargetPlayers( CBaseEntity *activator, CBasePlayer **players )
 void Coop_SetCheckpoint( CBaseEntity *checkpoint )
 {
 	g_checkpoint = checkpoint;
+	// a checkpoint also brings the dead back, unless the server wants them to wait for the next round
 	// not at once: this may be a touch in the middle of the physics
-	if( Coop_Survival( ))
+	if( Coop_Survival() && mp_coop_survival_checkpoint.value != 0.0f )
 		g_reviveTime = gpGlobals->time + 0.1f;
 }
 
@@ -673,4 +715,108 @@ edict_t *Coop_SpawnAtCheckpoint( CBasePlayer *player )
 	ALERT( at_aiconsole, "coop: %s spawns at the checkpoint \"%s\" (%.0f %.0f %.0f)\n", STRING( player->pev->netname ),
 		checkpoint->GetTargetname(), place.x, place.y, place.z );
 	return checkpoint->edict();
+}
+
+#define SPECTATE_DISTANCE	112.0f
+
+// the next living player from "index" on, in the direction of "step"
+static CBasePlayer *NextAlive( int index, int step )
+{
+	for( int i = 0; i < gpGlobals->maxClients; i++ )
+	{
+		index = ( index - 1 + step + gpGlobals->maxClients ) % gpGlobals->maxClients + 1;
+		CBasePlayer *player = ActivePlayer( index );
+		if( player )
+			return player;
+	}
+	return NULL;
+}
+
+// what the dead player is told about the one they watch
+static void SendWatched( CBasePlayer *player, CBasePlayer *watched )
+{
+	CBasePlayerItem *item = watched->m_pActiveItem;
+	CBasePlayerWeapon *weapon = item ? (CBasePlayerWeapon *)item->GetWeaponPtr() : NULL;
+	const int ammo = weapon && weapon->PrimaryAmmoIndex() > 0 ? watched->m_rgAmmo[weapon->PrimaryAmmoIndex()] : -1;
+
+	const auto found = g_fallen.find( PlayerKey( player ));
+	const float left = found != g_fallen.end() && found->second > 0.0f ? found->second - gpGlobals->time : 0.0f;
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgCoopWatch, NULL, player->pev );
+		WRITE_BYTE( 1 );
+		WRITE_STRING( STRING( watched->pev->netname ));
+		WRITE_SHORT( (int)ceil( watched->pev->health ));
+		WRITE_SHORT( (int)ceil( watched->pev->armorvalue ));
+		WRITE_STRING( item ? STRING( item->pev->classname ) : "" );
+		WRITE_SHORT( weapon ? weapon->m_pWeaponContext->m_iClip : -1 );
+		WRITE_SHORT( ammo );
+		WRITE_SHORT( left > 0.0f ? (int)ceil( left ) : 0 );
+	MESSAGE_END();
+}
+
+void Coop_Spectate( CBasePlayer *player )
+{
+	if( gpGlobals->time < player->m_flWatchFrom )
+		return;
+
+	CBasePlayer *watched = (CBasePlayer *)(CBaseEntity *)player->m_hWatched;
+	const bool next = FBitSet( player->m_afButtonPressed, IN_ATTACK ) != 0;
+	const bool previous = FBitSet( player->m_afButtonPressed, IN_ATTACK2 ) != 0;
+	const bool gone = !watched || !watched->IsAlive();
+	if( gone || next || previous )
+	{
+		// without a living player the view stays where it is
+		CBasePlayer *other = NextAlive( watched ? watched->entindex() : player->entindex(), previous && !next ? -1 : 1 );
+		if( !other )
+			return;
+		if( other != watched )
+			ALERT( at_aiconsole, "coop: %s watches %s\n", STRING( player->pev->netname ), STRING( other->pev->netname ));
+		if( other != watched || next || previous )
+			player->m_flWatchHint = 0.0f;
+		watched = other;
+		player->m_hWatched = other;
+	}
+
+	if( !FBitSet( player->m_afPhysicsFlags, PFLAG_OBSERVER ))
+	{
+		CopyToBodyQue( player );
+		player->StartObserver( watched->EyePosition(), watched->pev->v_angle );
+	}
+
+	// behind the watched one: the mouse turns around them, nothing else moves the view
+	UTIL_MakeVectors( player->m_vecWatchAngles );
+	const Vector target = watched->EyePosition() + Vector( 0, 0, 16 );
+	TraceResult tr;
+	UTIL_TraceLine( target, target - gpGlobals->v_forward * SPECTATE_DISTANCE, ignore_monsters, watched->edict(), &tr );
+	player->SetAbsVelocity( g_vecZero );
+	UTIL_SetOrigin( player, tr.vecEndPos + gpGlobals->v_forward * 6.0f );
+
+	if( gpGlobals->time >= player->m_flWatchHint )
+	{
+		player->m_flWatchHint = gpGlobals->time + 0.25f;
+		SendWatched( player, watched );
+	}
+}
+
+void Coop_Revived( CBasePlayer *player )
+{
+	g_fallen.erase( PlayerKey( player ));
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgCoopWatch, NULL, player->pev );
+		WRITE_BYTE( 0 );
+	MESSAGE_END();
+}
+
+void Coop_PlayerJoined( CBasePlayer *player )
+{
+	if( !Coop_Survival() || g_fallen.find( PlayerKey( player )) == g_fallen.end( ))
+		return;
+
+	ALERT( at_aiconsole, "coop: %s is back and still dead\n", STRING( player->pev->netname ));
+	player->RemoveAllItems( TRUE );
+	player->pev->health = 0;
+	player->pev->deadflag = DEAD_DEAD;
+	player->m_flWatchFrom = 0.0f;
+	player->m_hWatched = (CBaseEntity *)NULL;
+	player->StartObserver( player->GetAbsOrigin(), player->GetAbsAngles( ));
 }

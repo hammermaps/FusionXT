@@ -42,6 +42,7 @@ int gmsgObjective = 0;
 int gmsgDialogue = 0;
 int gmsgTeamStatus = 0;
 int gmsgCoopExit = 0;
+int gmsgCoopWatch = 0;
 int gmsgTeamOrders = 0;
 int gmsgWounds = 0;
 int gmsgBlow = 0;
@@ -178,6 +179,7 @@ void LinkUserMessages()
 	gmsgDialogue = REG_USER_MSG("Dialogue", -1);
 	gmsgTeamStatus = REG_USER_MSG("TeamStatus", -1);
 	gmsgCoopExit = REG_USER_MSG("CoopExit", 4);	// players at the exit, players, seconds left
+	gmsgCoopWatch = REG_USER_MSG("CoopWatch", -1);	// survival: the watched player
 	gmsgTeamOrders = REG_USER_MSG("TeamOrders", 1);
 	gmsgWounds = REG_USER_MSG("Wounds", 1);
 	gmsgBlow = REG_USER_MSG("Blow", 1);

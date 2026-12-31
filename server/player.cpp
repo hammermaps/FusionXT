@@ -43,6 +43,7 @@
 #include "shake.h"
 #include "decals.h"
 #include "gamerules.h"
+#include "coop.h"
 #include "game.h"
 #include "hltv.h"
 #include "user_messages.h"
@@ -1073,6 +1074,13 @@ void CBasePlayer::PlayerDeathThink(void)
 
 	BOOL fAnyButtonDown = (pev->button & ~IN_SCORE );
 	
+	// survival: watch the team until it brings this player back
+	if( pev->deadflag == DEAD_DEAD && Coop_Survival( ))
+	{
+		Coop_Spectate( this );
+		return;
+	}
+
 	// wait for all buttons released
 	if (pev->deadflag == DEAD_DEAD)
 	{

@@ -693,6 +693,7 @@ BEGIN_DATADESC( CWorld )
 	DEFINE_FIELD( m_iAIAll, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bNoFollowHandover, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bCoopSurvival, FIELD_BOOLEAN ),
+	DEFINE_FIELD( m_flCoopSurvivalTime, FIELD_FLOAT ),
 	DEFINE_ARRAY( m_iAIKeys, FIELD_INTEGER, AI_EXT_COUNT ),
 END_DATADESC()
 
@@ -930,7 +931,12 @@ void CWorld :: KeyValue( KeyValueData *pkvd )
 		}
 	}
 
-	if( FStrEq( pkvd->szKeyName, "coop_survival" ))
+	if( FStrEq( pkvd->szKeyName, "coop_survival_time" ))
+	{
+		m_flCoopSurvivalTime = Q_max( Q_atof( pkvd->szValue ), 0.0f );
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "coop_survival" ))
 	{
 		m_bCoopSurvival = atoi( pkvd->szValue ) != 0;
 		pkvd->fHandled = TRUE;

@@ -27,6 +27,7 @@
 #include "keydefs.h"
 #include <mathlib.h>
 #include "safe_string.h"
+#include "coop_hud.h"
 
 #define BUTTON_DOWN		1
 #define IMPULSE_DOWN	2
@@ -535,7 +536,7 @@ Returns 1 if health is <= 0
 */
 int CL_IsDead( void )
 {
-	return ( gHUD.m_Health.m_iHealth <= 0 ) ? 1 : 0;
+	return ( gHUD.m_Health.m_iHealth <= 0 && !CoopHud_IsWatching( )) ? 1 : 0;
 }
 
 /*

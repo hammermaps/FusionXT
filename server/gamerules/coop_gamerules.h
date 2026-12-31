@@ -20,6 +20,7 @@ public:
 	BOOL FPlayerCanRespawn( CBasePlayer *pPlayer ) override;
 	int DeadPlayerWeapons( CBasePlayer *pPlayer ) override;
 	int DeadPlayerAmmo( CBasePlayer *pPlayer ) override;
+	void InitHUD( CBasePlayer *pPlayer ) override;
 	int PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget ) override;
 	// fires decay_player1_dead or decay_player2_dead, as Half-Life: Decay does
 	void PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pInflictor ) override;

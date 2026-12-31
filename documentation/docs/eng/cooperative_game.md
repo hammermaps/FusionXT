@@ -104,6 +104,21 @@ Place it like a player start: 36 units above the floor, with room around it.
 | `mp_coop_keep_on_death` | 0 | 1: a player comes back with the weapons, ammunition and items they had, at full health; nothing is dropped |
 | `mp_coop_survival` | -1 | 1: survival, 0: off, -1: as the map says with the worldspawn key `coop_survival` |
 
-In **survival** who dies stays dead until the team reaches the next checkpoint; a `trigger_respawn` of the map brings
-them back as well. If all are dead, the team goes on at the last checkpoint after five seconds, or the map starts again
-if there is none. A player who reconnects or joins spawns alive.
+In **survival** who dies stays dead and watches the team:
+
+- **Until the next round** (default). A round ends when all players are dead or the team changes the level. If all are
+  dead, the team goes on at the last checkpoint after five seconds, or the map starts again if there is none.
+- **For a time**, with `mp_coop_survival_time` in seconds (-1: as the worldspawn key `coop_survival_time` says, 0: no
+  time). The player comes back after it, as long as somebody is alive.
+
+Reaching a new checkpoint brings the dead back too; `mp_coop_survival_checkpoint 0` turns that off, for death which
+only a new round ends. A `trigger_respawn` of the map always brings them back. Reconnecting does not: who was dead
+stays dead. A player who joins for the first time spawns alive.
+
+A dead player looks over the shoulder of a living one and turns around them with the mouse; flying around is not
+possible. The attack buttons switch to the next or previous player. A panel shows the name, health, armor, weapon and
+ammunition of the watched one, and when the dead player returns.
+
+![Watching a team mate](../../static/img/screens/coop_watch.jpg)
+
+*A dead player watching a living one.*

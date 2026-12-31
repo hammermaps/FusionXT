@@ -45,9 +45,16 @@ void Coop_SetCheckpoint( CBaseEntity *checkpoint );
 // puts the player there. NULL: there is no checkpoint
 edict_t *Coop_SpawnAtCheckpoint( CBasePlayer *player );
 
-// survival: who dies waits for the next checkpoint. "mp_coop_survival", else the worldspawn key "coop_survival"
+// survival: who dies stays dead until the next round, or for the time of "mp_coop_survival_time". "mp_coop_survival", else the worldspawn key "coop_survival"
 bool Coop_Survival();
 // mp_coop_keep_on_death: who dies comes back with the same equipment
 bool Coop_KeepsOnDeath();
 // from the rules, while the dead player still has everything
 void Coop_PlayerDied( CBasePlayer *player );
+
+// survival, every frame of a dead player: looks over the shoulder of a living one, the attack buttons switch
+void Coop_Spectate( CBasePlayer *player );
+// a dead player has come back, in whatever way
+void Coop_Revived( CBasePlayer *player );
+// once per connection: who was dead and reconnects, stays dead
+void Coop_PlayerJoined( CBasePlayer *player );

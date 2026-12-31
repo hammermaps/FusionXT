@@ -160,6 +160,8 @@ void respawn( CBaseEntity *pClient, BOOL fCopyCorpse)
 		}
 
 		// respawn player
+		if( pClient->IsPlayer( ))
+			Coop_Revived( (CBasePlayer *)pClient );
 		pClient->Spawn( );
 	}
 	else
@@ -1429,7 +1431,9 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 		return 0;
 
 	// Ignore ents without valid / visible models
-	if ( !ent->v.modelindex || !STRING( ent->v.model ) )
+	// a dead player who watches the team has none, but without their own entity the client would not learn
+	// where they are
+	if (( !ent->v.modelindex || !STRING( ent->v.model )) && !( ent == host && player && Coop_Survival( )))
 		return 0;
 
 	// Don't send spectators to other players
@@ -2171,6 +2175,9 @@ void CmdStart( const edict_t *player, const struct usercmd_s *cmd, unsigned int 
 	{
 		UTIL_SetGroupTrace( pl->pev->groupinfo, GROUP_OP_AND );
 	}
+
+	// of the dead the movement code does not take the angles any more
+	pl->m_vecWatchAngles = cmd->viewangles;
 
 	pl->random_seed = random_seed;
 }

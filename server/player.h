@@ -327,6 +327,10 @@ public:
 	Vector		m_vecAutoAim;
 	BOOL		m_fOnTarget;
 	int		m_iDeaths;
+	EHANDLE		m_hWatched;		// survival: the team mate a dead player looks at
+	float		m_flWatchFrom;		// not before the own death has been seen
+	float		m_flWatchHint;
+	Vector		m_vecWatchAngles;	// where the mouse of the watching player points
 	float		m_flRespawnTimer;	// used in PlayerDeathThink() to make sure players can always respawn
 
 	int		m_lastx, m_lasty;  // These are the previous update's crosshair angles, DON"T SAVE/RESTORE

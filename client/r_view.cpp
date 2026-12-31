@@ -12,6 +12,7 @@
 #include "r_studioint.h"
 #include <mathlib.h>
 #include "render_api/renderer_public.h"
+#include "coop_hud.h"
 
 // thirdperson camera
 void CAM_Think( void ) {}
@@ -387,7 +388,7 @@ void V_CalcViewRoll( struct ref_params_s *pparams )
 	side = side * sign;		
 	pparams->viewangles[ROLL] += side;
 
-	if( pparams->health <= 0 && ( pparams->viewheight[2] != 0 ))
+	if( pparams->health <= 0 && ( pparams->viewheight[2] != 0 ) && !CoopHud_IsWatching( ))
 	{
 		// only roll the view if the player is dead and the viewheight[2] is nonzero 
 		// this is so deadcam in multiplayer will work.
@@ -917,6 +918,7 @@ void V_InterpolatePos( struct ref_params_s *pparams )
 //==========================
 void V_CalcFirstPersonRefdef( struct ref_params_s *pparams )
 {
+
 	V_DriftPitch( pparams );
 
 	float bob = V_CalcBob( pparams );
