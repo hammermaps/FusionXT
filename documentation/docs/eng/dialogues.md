@@ -54,8 +54,9 @@ without end. Movies with and without sound work.
 
 Movies stand while a single player game is paused. A screen without sound
 (flag 16 off) also waits while it is out of view, so it costs nothing then.
-Decoding runs in FFmpeg's own threads; large movies still cost time on the
-main thread for every picture, 640x480 is plenty for a screen.
+Decoding and the conversion of the pictures run in threads of their own; only
+the upload to the graphics card stays on the main thread. 640x480 is plenty for
+a screen.
 
 mp4, webm and avi are read by FFmpeg, which `scripts/build_ffmpeg.sh` builds
 before `scripts/build_xash3d.sh`; without it the game runs, movies stay dark.
