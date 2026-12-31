@@ -12,10 +12,10 @@ Only in the usual menu: touch controls and the gyroscope built into a device.
    `cef-builds.spotifycdn.com`) to `external/cef/unpacked`.
 2. `scripts/build_cefmenu.sh`, then stage with `scripts/stage_mod.sh`. The
    program lands in `cefmenu/` next to the engine (about 370 MB).
-3. Start the game and set `ui_html 1`.
+3. Start the game; the HTML menu is on by default (`ui_html 1`).
 
 Without the program or the page the usual menu appears. `ui_html 0` goes back
-to it at any time.
+to it at any time. A `config.cfg` which already holds `ui_html 0` keeps the old menu.
 
 ## Language
 
