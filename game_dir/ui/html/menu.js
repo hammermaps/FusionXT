@@ -533,7 +533,7 @@ function saveItem(save, saving) {
 
 // ------------------------------------------------------------------ pages
 
-const titles = { home: "", load: "Laden", save: "Speichern", settings: "Einstellungen", multiplayer: "Mehrspieler", mods: "Mods" };
+const titles = { home: "", newgame: "Neues Spiel", load: "Laden", save: "Speichern", settings: "Einstellungen", multiplayer: "Mehrspieler", mods: "Mods" };
 
 function modItem(mod) {
 	// the icon the game brings; without one the space stays empty
@@ -560,7 +560,8 @@ function sidebar(tabs) {
 
 function render() {
 	preview();
-	if (page === "home")
+	// their buttons are part of the page
+	if (page === "home" || page === "newgame")
 		return;
 
 	// the focus stays where it was
@@ -619,7 +620,8 @@ function openTab(name) {
 }
 
 function show(name) {
-	if (name === "newgame") {
+	// without any story there is nothing to choose: the start map of the game
+	if (name === "newgame" && !document.querySelector("[data-map]:not([hidden])")) {
 		difficulty("Neues Spiel", skill => send("newgame " + skill), game.have.includes("t0a0"));
 		return;
 	}
@@ -692,6 +694,7 @@ function gameState(state) {
 		game.have = have;
 		for (const tile of document.querySelectorAll("[data-map]"))
 			tile.hidden = !have.includes(tile.dataset.map);
+		$("#training").hidden = !have.includes("t0a0");
 	}
 	if ("cvars" in state) {
 		for (const cvar of state.cvars)
@@ -718,6 +721,7 @@ for (const tile of document.querySelectorAll("[data-map]")) {
 	picture.src = url;
 	tile.onclick = () => difficulty(tile.firstChild.textContent.trim(), skill => send("play " + skill + " " + tile.dataset.map));
 }
+$("#training").onclick = () => send("hazard 2");
 $("#resume").onclick = () => send("resume");
 $("#quit").onclick = () => dialog("Spiel beenden?", [["Beenden", () => send("quit")], ["Bleiben", null]]);
 for (const button of document.querySelectorAll("[data-page]"))
