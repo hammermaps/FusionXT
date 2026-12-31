@@ -110,7 +110,17 @@ void CTriggerPush :: Touch( CBaseEntity *pOther )
 		origin = Center();
 
 		// assume m_pGoalEnt is valid
-		time = sqrt (( m_pGoalEnt->pev->origin.z - origin.z ) / (0.5f * CVAR_GET_FLOAT( "sv_gravity" )));
+		const float height = m_pGoalEnt->pev->origin.z - origin.z;
+		const float gravity = CVAR_GET_FLOAT( "sv_gravity" );
+		if( height < 0.0f || gravity <= 0.0f )
+		{
+			// there is no jump which ends below its start
+			ALERT( at_warning, "trigger_push \"%s\": the target \"%s\" is not above it, or there is no gravity\n", GetTargetname(), GetTarget( ));
+			pev->dmgtime = gpGlobals->time + 1.0f;
+			return;
+		}
+
+		time = sqrt( height / ( 0.5f * gravity ));
 
 		if( !time )
 		{

@@ -19,3 +19,5 @@ A trigger that fires when an NPC “looks” at it.
 
 - **`No LOS check`** - Ignore obstructions between the trigger and the entity looking at it
 - **`See thru glass`** - Ignore glass when checking for obstructions between the trigger and the entity looking at it
+
+Without the flag `See thru glass` glass blocks the view. The entity also works with `Fire on/off` as its only target.

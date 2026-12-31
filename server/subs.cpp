@@ -328,6 +328,28 @@ void CBaseToggle :: MoveDone( void )
 	BaseClass::MoveDone();
 }
 
+// A mover which is where it wants to go is done at once. Its next move may be done at once as well,
+// with waypoints in one place this would never return.
+namespace
+{
+	int s_instantMoves;
+
+	bool ContinueMoveLater( CBaseEntity *mover )
+	{
+		if( s_instantMoves < 16 )
+			return false;
+
+		static float reported;
+		if( gpGlobals->time >= reported || gpGlobals->time < reported - 5.0f )
+		{
+			reported = gpGlobals->time + 5.0f;
+			ALERT( at_warning, "%s \"%s\": its waypoints are in one place and without a delay\n", mover->GetClassname(), mover->GetTargetname( ));
+		}
+		mover->SetMoveDoneTime( 0.1f );
+		return true;
+	}
+}
+
 /*
 =============
 LinearMove
@@ -346,8 +368,12 @@ void CBaseToggle :: LinearMove( const Vector &vecDest, float flSpeed )
 	// Already there?
 	if( vecDest == GetLocalOrigin( ))
 	{
+		if( ContinueMoveLater( this ))
+			return;
 		SetMoveDoneTime( -1 );
+		s_instantMoves++;
 		MoveDone();
+		s_instantMoves--;
 		return;
 	}
 		
@@ -395,8 +421,12 @@ void CBaseToggle :: AngularMove( const Vector &vecDestAngle, float flSpeed )
 	// Already there?
 	if( vecDestAngle == GetLocalAngles( ))
 	{
+		if( ContinueMoveLater( this ))
+			return;
 		SetMoveDoneTime( -1 );
+		s_instantMoves++;
 		MoveDone();
+		s_instantMoves--;
 		return;
 	}
 	
@@ -435,8 +465,12 @@ void CBaseToggle :: ComplexMove( const Vector &vecDest, const Vector &vecDestAng
 	// Already there?
 	if( vecDest == GetLocalOrigin() && vecDestAngle == GetLocalAngles( ))
 	{
+		if( ContinueMoveLater( this ))
+			return;
 		SetMoveDoneTime( -1 );
+		s_instantMoves++;
 		MoveDone();
+		s_instantMoves--;
 		return;
 	}
 	

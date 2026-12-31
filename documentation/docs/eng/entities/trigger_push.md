@@ -27,3 +27,5 @@ Trigger player push (a brush entity).
 ## Common keys
 
 It also has the keys of [Targetname](common_keys.md#targetname), [Angles](common_keys.md#angles), [Parent](common_keys.md#parent).
+
+The target of a jump pad has to lie above the trigger. A target below it cannot be reached by a jump, the player is not pushed and the console says so.

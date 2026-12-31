@@ -19,7 +19,7 @@ LINK_ENTITY_TO_CLASS( trigger_onsight, CTriggerOnSight );
 
 void CTriggerOnSight :: Spawn( void )
 {
-	if (pev->target || pev->noise)
+	if (pev->target || pev->noise || pev->noise1)
 		// if we're going to have to trigger stuff, start thinking
 		SetNextThink( 1 );
 	else
@@ -152,7 +152,8 @@ BOOL CTriggerOnSight :: CanSee(CBaseEntity *pLooker, CBaseEntity *pSeen)
 	if (!FBitSet(pev->spawnflags, SF_ONSIGHT_NOLOS))
 	{
 		TraceResult tr;
-		if (SF_ONSIGHT_NOGLASS)
+		// the flag is "See thru glass"
+		if( FBitSet( pev->spawnflags, SF_ONSIGHT_NOGLASS ))
 			UTIL_TraceLine( pLooker->EyePosition(), pSeen->pev->origin, ignore_monsters, ignore_glass, pLooker->edict(), &tr );
 		else
 			UTIL_TraceLine( pLooker->EyePosition(), pSeen->pev->origin, ignore_monsters, dont_ignore_glass, pLooker->edict(), &tr );
