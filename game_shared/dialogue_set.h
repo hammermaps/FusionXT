@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <map>
 #include <string>
 #include <string_view>
+#include <functional>
 #include <vector>
 #include "config_file.h"
 
@@ -50,6 +51,8 @@ public:
 	const dialogue_speaker_t *FindSpeaker( std::string_view id ) const;
 	std::vector<std::string> Sounds() const;
 	std::vector<std::string> Videos() const;
+	// "a.mp4" becomes "a_<language>.mp4" where that one exists
+	void LocalizeVideos( const std::string &language, const std::function<bool( const std::string &video )> &exists );
 
 	const std::string &RadioSound() const { return m_radioSound; }
 	static float LineTime( const dialogue_line_t &line );

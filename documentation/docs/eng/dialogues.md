@@ -50,6 +50,12 @@ speaker goes on with it. The window stays when subtitles are off. It opens and
 closes with a moment of interference; `cl_commvideo 0` shows no window, the
 voice stays.
 
+A file `comm_officer_german.mp4` beside `comm_officer.mp4` is used when
+`ui_language` is `german`, so the voice can differ by language.
+`scripts/asset_tools/make_demo_videos.py --voice recording.wav --output
+game_dir/media/comm_officer_german.mp4` draws the demo operator speaking a
+recording of yours.
+
 The same files run on surfaces with `func_screenmovie` (`movie`, relative to
 `media/`; the texture of the brush begins with `movie`). Flag 4 repeats it
 without end. Movies with and without sound work.

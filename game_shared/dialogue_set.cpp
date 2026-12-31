@@ -194,6 +194,20 @@ std::vector<std::string> CDialogueSet::Videos() const
 	return videos;
 }
 
+void CDialogueSet::LocalizeVideos( const std::string &language, const std::function<bool( const std::string & )> &exists )
+{
+	for( auto &speaker : m_speakers )
+	{
+		std::string &video = speaker.second.video;
+		const size_t dot = video.rfind( '.' );
+		if( language.empty() || dot == std::string::npos )
+			continue;
+		const std::string own = video.substr( 0, dot ) + "_" + language + video.substr( dot );
+		if( exists( own ))
+			video = own;
+	}
+}
+
 float CDialogueSet::LineTime( const dialogue_line_t &line )
 {
 	if( line.duration > 0.0f )

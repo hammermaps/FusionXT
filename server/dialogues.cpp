@@ -40,6 +40,10 @@ void Dialogues_Load( void )
 	g_dialogues.Clear();
 	ReadDialogues( "dialogues", errors );
 	ReadDialogues( std::string( "maps/" ) + STRING( gpGlobals->mapname ) + "_dialogues", errors );
+	const char *language = CVAR_GET_STRING( "ui_language" );
+	g_dialogues.LocalizeVideos( *language ? language : "english", []( const std::string &video ) {
+		return fs::FileExists(( "media/" + video ).c_str( ));
+	});
 	for( const std::string &message : errors.Messages( ))
 		ALERT( at_error, "%s\n", message.c_str( ));
 

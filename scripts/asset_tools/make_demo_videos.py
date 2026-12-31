@@ -5,9 +5,16 @@
 comm_officer.mp4 (head of an invented radio operator, mouth follows the voice) and
 screen_loop.mp4 (a monitor picture which loops without a seam, for surfaces in maps).
 
+usage: make_demo_videos.py [--voice recording.wav [--output name.mp4]]
+
+With --voice only the radio operator is drawn, speaking a recording of yours; the mouth
+follows its loudness. "comm_officer_<language>.mp4" is taken by the game for that language.
+
 Needs Pillow and the ffmpeg program.
 """
 
+import argparse
+import array
 import math
 import os
 import random
@@ -131,16 +138,37 @@ def officer_frame(number, opening, size=320):
 	return image.resize((size, size), Image.LANCZOS)
 
 
-def officer(seconds=8):
-	samples, mouth = voice(seconds)
+def mouth_of(samples):
+	step = RATE // FPS
+	levels = []
+	for start in range(0, len(samples) - step + 1, step):
+		part = samples[start:start + step]
+		levels.append(math.sqrt(sum(v * v for v in part) / step))
+	# the loud parts of any recording open the mouth fully
+	loud = sorted(levels)[int(len(levels) * 0.95)] or 1.0
+	return [min(1.0, level / loud) if level > loud * 0.08 else 0.0 for level in levels]
+
+
+def recording(path):
+	data = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 's16le', '-ac', '1', '-ar', str(RATE), '-'],
+		stdout=subprocess.PIPE, check=True).stdout
+	samples = [v / 32768.0 for v in array.array('h', data)]
+	if len(samples) < RATE // FPS:
+		raise SystemExit('no sound in ' + path)
+	return samples, mouth_of(samples)
+
+
+def officer(path, source=None, seconds=8):
+	samples, mouth = recording(source) if source else voice(seconds)
+	gain = 32000 if source else 26000
 	with tempfile.TemporaryDirectory() as folder:
 		sound = os.path.join(folder, 'voice.wav')
 		with wave.open(sound, 'wb') as out:
 			out.setnchannels(1)
 			out.setsampwidth(2)
 			out.setframerate(RATE)
-			out.writeframes(struct.pack('<%dh' % len(samples), *[int(v * 26000) for v in samples]))
-		encode(os.path.join(OUT, 'comm_officer.mp4'), (320, 320),
+			out.writeframes(struct.pack('<%dh' % len(samples), *[int(v * gain) for v in samples]))
+		encode(path, (320, 320),
 			(officer_frame(i, mouth[i]) for i in range(len(mouth))), sound)
 
 
@@ -217,6 +245,11 @@ def screen_loop(seconds=8):
 
 
 if __name__ == '__main__':
+	parser = argparse.ArgumentParser(description='creates the demo movies')
+	parser.add_argument('--voice', help='a recording which the radio operator shall speak')
+	parser.add_argument('--output', default=os.path.join(OUT, 'comm_officer.mp4'), help='where the operator goes')
+	args = parser.parse_args()
 	os.makedirs(OUT, exist_ok=True)
-	officer()
-	screen_loop()
+	officer(args.output, args.voice)
+	if not args.voice:
+		screen_loop()

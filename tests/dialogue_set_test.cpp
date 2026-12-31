@@ -33,6 +33,8 @@ int main( int argc, char **argv )
 	assert( intro && intro->fight == dialogue_fight_t::Stop && intro->lines.size() == 2 );
 	assert( set.FindSpeaker( "base" )->radio && set.FindSpeaker( "base" )->color[2] == 3 );
 	assert( set.Videos().size() == 1 && set.Videos()[0] == "a.mp4" );
+	set.LocalizeVideos( "french", []( const std::string &name ) { return name == "a_german.mp4"; });
+	assert( set.Videos()[0] == "a.mp4" );
 	assert( set.FindSpeaker( "doc" )->name == "doc" && set.FindSpeaker( "doc" )->entity == "medic" );
 	assert( CDialogueSet::LineTime( intro->lines[0] ) == 3.0f && CDialogueSet::LineTime( intro->lines[1] ) == 7.0f );
 	assert( set.Sounds().size() == 2 );
