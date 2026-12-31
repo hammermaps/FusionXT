@@ -937,7 +937,8 @@ IMPLEMENT_CUSTOM_SCHEDULES( CHoundeye, CSquadMonster );
 //=========================================================
 Schedule_t* CHoundeye :: GetScheduleOfType ( int Type ) 
 {
-	if ( m_fAsleep )
+	// a dead one must not get up first
+	if ( m_fAsleep && pev->deadflag == DEAD_NO && pev->health > 0 )
 	{
 		// if the hound is sleeping, must wake and stand!
 		if ( HasConditions( bits_COND_HEAR_SOUND ) )
@@ -964,7 +965,10 @@ Schedule_t* CHoundeye :: GetScheduleOfType ( int Type )
 			// get up fast, to fight.
 			return &slHoundWakeUrgent[ 0 ];
 		}
-
+		else if ( HasConditions( bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE ) )
+		{
+			return &slHoundWakeUrgent[ 0 ];
+		}
 		else
 		{
 			// hound is waking up on its own
