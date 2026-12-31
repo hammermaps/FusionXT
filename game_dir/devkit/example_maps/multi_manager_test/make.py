@@ -56,6 +56,8 @@ def managers():
     # a long chain which does end has to run through
     for i in range(30):
         yield "t_chain%d" % i, {"spawnflags": INSTANT}, [("t_chain%d" % (i + 1) if i < 29 else "p_chainend", "0")]
+    yield "t_empty", {}, []
+    yield "t_baddelay", {}, [("p_first", "soon")]
     yield "t_typo", {}, [("p_missing", "0"), ("p_first", "0")]
 
 

@@ -104,6 +104,9 @@ def logic():
     yield E("multisource", "lock70", target="p_lock70")
     for i in range(70):
         yield E("trigger_relay", "in70", target="lock70", triggerstate="2")
+    yield E("multisource", "no_inputs")
+    yield E("multisource", "bad_target", target="missing_on", offtarget="missing_off")
+    yield E("trigger_relay", "bad_input", target="bad_target", triggerstate="2")
     yield E("trigger_relay", "self", target="self")
     yield E("trigger_relay", "ping", target="pong")
     yield E("trigger_relay", "pong", target="ping")
