@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>pxlauncher</AssemblyName>
+		<RootNamespace>PxLauncher</RootNamespace>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Avalonia" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+	</ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="programs.json" LogicalName="programs.json" />
+	</ItemGroup>
+</Project>

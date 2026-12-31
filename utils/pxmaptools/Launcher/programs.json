@@ -1,0 +1,25 @@
+{
+	"game": {
+		"path": "primext_run",
+		"arguments": ["-game", "primext"],
+		"maps": "primext/maps"
+	},
+	"groups": [
+		{
+			"title": "Editor",
+			"programs": [
+				{ "name": "HammerTime", "path": "hammertime/hammertime", "description": "Map editor" }
+			]
+		},
+		{
+			"title": "Tools",
+			"programs": [
+				{ "name": "Landscape", "path": "sdk/pxmaptools/pxlandscape", "description": "Outdoor maps from presets: terrain, sky, plants" },
+				{ "name": "Foliage", "path": "sdk/pxmaptools/pxfoliage", "description": "Vegetation profiles with preview" },
+				{ "name": "Game data", "path": "sdk/pxmaptools/pxdata", "description": "Edit and check the JSON files of the game" },
+				{ "name": "Models", "path": "sdk/hlam/hlam", "description": "Models, sprites, WAD and PAK (HLAM)" },
+				{ "name": "Profiler", "path": "sdk/tracy/tracy-profiler", "description": "Tracy, for a build with the profiler" }
+			]
+		}
+	]
+}

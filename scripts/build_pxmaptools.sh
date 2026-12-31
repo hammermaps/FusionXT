@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build pxterrain, pxmap2mdl, pxfoliage, pxlandscape, pxdata, pxbrush and pxvoice (utils/pxmaptools, .NET 10) into build/pxmaptools.
+# Build pxterrain, pxmap2mdl, pxfoliage, pxlandscape, pxdata, pxlauncher, pxbrush and pxvoice (utils/pxmaptools, .NET 10) into build/pxmaptools.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,7 +22,7 @@ case "$(uname -s)" in
 	*) RID="${PXMAPTOOLS_RID:-linux-x64}" ;;
 esac
 
-for project in Terrain/PxTerrain.csproj Map2Mdl/PxMap2Mdl.csproj Foliage/PxFoliage.csproj Landscape/PxLandscape.csproj DataEditor/PxData.csproj Brush/PxBrush.csproj Voice/PxVoice.csproj; do
+for project in Terrain/PxTerrain.csproj Map2Mdl/PxMap2Mdl.csproj Foliage/PxFoliage.csproj Landscape/PxLandscape.csproj DataEditor/PxData.csproj Launcher/PxLauncher.csproj Brush/PxBrush.csproj Voice/PxVoice.csproj; do
 	dotnet publish "$project" -c "${PXMAPTOOLS_CONFIG:-Release}" -r "$RID" --self-contained false -p:UseSharedCompilation=false -o "$OUTPUT"
 done
 mkdir -p "$OUTPUT/help"

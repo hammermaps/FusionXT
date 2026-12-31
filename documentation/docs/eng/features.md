@@ -78,6 +78,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | [pxterrain](./tools/pxterrain.md) | landscape, sky and textures from a description |
 | [pxmap2mdl](./tools/pxmap2mdl.md) | a walkable model from map brushes |
 | [pxfoliage](./tools/pxfoliage.md) | vegetation profiles with a preview |
+| [pxlauncher](./tools/pxlauncher.md) | one window to start the game, the editor and the tools |
 | [pxdata](./tools/pxdata.md) | editing and checking the JSON game data |
 | [pxbrush](./tools/pxbrush.md) | a brush object from a picture, with a language model |
 | [pxstudiomdl](./tools/pxstudiomdl.md) | models |

@@ -248,11 +248,18 @@ for tool in mdldec studiomdl; do
 	fi
 done
 
-# pxterrain, pxmap2mdl, pxfoliage, pxlandscape, pxdata and pxbrush (.NET 10), see scripts/build_pxmaptools.sh
+# pxterrain, pxmap2mdl, pxfoliage, pxlandscape, pxdata, pxlauncher and pxbrush (.NET 10), see scripts/build_pxmaptools.sh
 PXMAPTOOLS_BUILD="${PXMAPTOOLS_BUILD_DIR:-$ROOT/build/pxmaptools}"
 if [ -d "$PXMAPTOOLS_BUILD" ]; then
 	mkdir -p "$MOD/sdk/pxmaptools"
 	cp -a "$PXMAPTOOLS_BUILD"/. "$MOD/sdk/pxmaptools/"
+	# one starter for game, editor and tools at the root of the game folder
+	if [ -x "$MOD/sdk/pxmaptools/pxlauncher" ]; then
+		printf '#!/bin/sh\nDIR="$(cd "$(dirname "$0")" && pwd)"\nexec "$DIR/sdk/pxmaptools/pxlauncher" --root "$DIR" "$@"\n' > "$MOD/pxlauncher"
+		chmod +x "$MOD/pxlauncher"
+	elif [ -f "$MOD/sdk/pxmaptools/pxlauncher.exe" ]; then
+		printf '@start "" "%%~dp0sdk\\pxmaptools\\pxlauncher.exe" %%*\r\n' > "$MOD/pxlauncher.cmd"
+	fi
 else
 	echo "warning: $PXMAPTOOLS_BUILD missing, the pxmaptools are not staged" >&2
 fi

@@ -9,6 +9,7 @@ C# tools (.NET 10) for making PrimeXT maps and game data. Each folder has its ow
 | `Foliage/` | `pxfoliage` | vegetation profiles with preview | yes |
 | `Landscape/` | `pxlandscape` | outdoor maps with mouse | yes |
 | `DataEditor/` | `pxdata` | the JSON game data | yes |
+| `Launcher/` | `pxlauncher` | one window for the game, the editor and the tools | `--check` |
 | `Brush/` | `pxbrush` | brush objects from a picture with a language model | no |
 | `Voice/` | `pxvoice` | speech and conversations for NPCs from voice samples (own PyTorch runtime, LM Studio) | yes |
 

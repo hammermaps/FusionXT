@@ -45,3 +45,5 @@ cd mod
 ```
 
 `map sky_demo` in the console starts one of the [example maps](./example_maps.md).
+
+`./pxlauncher` in the same folder starts the game, the editor and the tools from one window, see [pxlauncher](./tools/pxlauncher.md).
