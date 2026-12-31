@@ -251,6 +251,7 @@ typedef struct gl_movie_s
 	bool finished;
 	bool sound_set;
 	bool texture_set;
+	int		texturenum;	// for surfaces, index + 1 into cinTextures
 } gl_movie_t;
 
 typedef struct gl_texbuffer_s

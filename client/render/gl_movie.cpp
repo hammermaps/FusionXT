@@ -157,8 +157,13 @@ void R_UpdateCinematic( const msurface_t *surf )
 	const char *cinname = gRenderfuncs.GetFileByIndex( RI->currententity->curstate.sequence );
 	int cinhandle = R_PrecacheCinematic( cinname );
 
-	if( cinhandle >= 0 && es->cintexturenum <= 0 )
-		es->cintexturenum = R_AllocateCinematicTexture( TF_NOMIPMAP );
+	// one texture for all faces which show this movie: the engine fills only one
+	if( cinhandle >= 0 )
+	{
+		if( tr.cinematics[cinhandle].texturenum <= 0 )
+			tr.cinematics[cinhandle].texturenum = R_AllocateCinematicTexture( TF_NOMIPMAP );
+		es->cintexturenum = tr.cinematics[cinhandle].texturenum;
+	}
 
 	// a1ba: isn't this kinda stupid? If movie isn't active anymore, we will never draw movie on it again
 	if( cinhandle == -1 || es->cintexturenum <= 0 || CIN_IS_ACTIVE( tr.cinematics[cinhandle].state ) == false )
@@ -176,7 +181,7 @@ void R_UpdateCinematic( const msurface_t *surf )
 	if( !cin->texture_set )
 	{
 		CIN_SET_PARM( cin->state,
-			AVI_RENDER_TEXNUM, tr.cinTextures[es->cintexturenum-1],
+			AVI_RENDER_TEXNUM, tr.cinTextures[es->cintexturenum-1].ToInt(),
 			AVI_RENDER_W, cin->xres,
 			AVI_RENDER_H, cin->yres,
 			AVI_PARM_LAST );
@@ -206,7 +211,7 @@ bool R_UpdateCinematicDynLight( int videoFileIndex, CDynLight *dlight )
 	{
 		if( !cin->texture_set )
 		{
-			CIN_SET_PARM( cin->state, AVI_RENDER_TEXNUM, tr.cinTextures[dlight->cinTexturenum - 1],
+			CIN_SET_PARM( cin->state, AVI_RENDER_TEXNUM, tr.cinTextures[dlight->cinTexturenum - 1].ToInt(),
 				AVI_RENDER_W, cin->xres,
 				AVI_RENDER_H, cin->yres,
 				AVI_PARM_LAST );
