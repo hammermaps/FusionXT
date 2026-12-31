@@ -27,3 +27,7 @@ The moon does not light the map: its light belongs into `light_environment`.
 ## Cvar
 
 `r_sky_night 0` hides all of it. The graphics level `low` does that too.
+
+![Stars, milky way and moon](../../../static/img/screens/sky_moon.jpg)
+
+More pictures: [Effects of the sky](../sky_effects.md).

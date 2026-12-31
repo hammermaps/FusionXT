@@ -40,6 +40,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | HDR, physically based light, cubemaps, shadows, sky, streaming | [Lighting and rendering](./rendering.md) | `pbr_test`, `env_cubemap` |
 | Quality levels, budgets, GPU times | [Renderer performance](./renderer_performance.md) | |
 | Grass, trees, bushes, flowers, water plants | [Vegetation](./vegetation.md) | `foliage_test` |
+| Clouds, stars, moon, polar lights, rainbow, sandstorm | [Effects of the sky](./sky_effects.md) | `weather_test` |
 | Fog and coloured liquids | [Fog](./fog.md), [Liquids](./liquids.md) | |
 | Rain, snow, wet ground, footprints, clouds, lightning, sandstorm, night sky, dust | [Weather](./weather.md) | `weather_test`, `weather_bsp` |
 | Explosions, energy wave, smoke and fire, lights of effects | [Explosions and effects](./explosions_and_effects.md) | `weather_test` |

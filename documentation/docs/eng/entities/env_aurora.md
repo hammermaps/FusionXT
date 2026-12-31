@@ -19,3 +19,7 @@ Polar lights in the night sky: curtains of light which drift behind the clouds a
 ## Cvar
 
 `r_sky_aurora 0` hides them. The graphics level `low` does that too.
+
+![Polar lights](../../../static/img/screens/sky_aurora.jpg)
+
+More pictures: [Effects of the sky](../sky_effects.md).

@@ -30,3 +30,7 @@ see the player. When the storm is turned off they see clearly at once. While the
 
 With `damage` above 0, a player who stays too long takes damage every two seconds; `exposure` is the time until then (30
 seconds). Halfway there a warning shows. This is the choking in the sandstorm: it needs a sandstorm with a `visibility` above 0 and only reaches under the open sky. Out of it one recovers three times as fast as the harm built up.
+
+![Rainbow](../../../static/img/screens/sky_rainbow.jpg)
+
+More pictures: [Effects of the sky](../sky_effects.md).

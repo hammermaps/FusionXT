@@ -31,6 +31,8 @@ description: "Rain, snow, wet and snowy ground, clouds, lightning and dust."
 
 *Falling and lying snow on the same map.*
 
+Pictures of all effects of the sky: [Effects of the sky](./sky_effects.md).
+
 ## Settings
 
 `r_weather_wet` and `r_weather_snow` set wetness and snow from 0 to 1 for testing (-1 takes the map).

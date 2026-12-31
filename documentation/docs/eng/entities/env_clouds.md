@@ -28,3 +28,7 @@ While an entity is on, it decides and the weather does not. With several the one
 `r_sky_clouds 0` turns all clouds off, `r_sky_clouds_coverage` 0 to 1 overrides the coverage for tests (-1 = as usual).
 
 The idea comes from the sky rooms of Spirit of Half-Life, where a scrolling brush passes by.
+
+![Clouds over a sunset sky](../../../static/img/screens/sky_clouds_broken.jpg)
+
+More pictures: [Effects of the sky](../sky_effects.md).
