@@ -691,6 +691,7 @@ static_assert( sizeof( CWorld::m_iAIKeys ) == AI_EXT_COUNT * sizeof( int ), "one
 
 BEGIN_DATADESC( CWorld )
 	DEFINE_FIELD( m_iAIAll, FIELD_INTEGER ),
+	DEFINE_FIELD( m_bNoFollowHandover, FIELD_BOOLEAN ),
 	DEFINE_ARRAY( m_iAIKeys, FIELD_INTEGER, AI_EXT_COUNT ),
 END_DATADESC()
 
@@ -928,7 +929,12 @@ void CWorld :: KeyValue( KeyValueData *pkvd )
 		}
 	}
 
-	if( FStrEq( pkvd->szKeyName, "ai_extensions" ))
+	if( FStrEq( pkvd->szKeyName, "coop_follow_handover" ))
+	{
+		m_bNoFollowHandover = atoi( pkvd->szValue ) == 0;
+		pkvd->fHandled = TRUE;
+	}
+	else if( FStrEq( pkvd->szKeyName, "ai_extensions" ))
 	{
 		m_iAIAll = atoi( pkvd->szValue ) != 0;
 		pkvd->fHandled = TRUE;

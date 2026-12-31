@@ -175,6 +175,8 @@ public:
 	void			StopFollowing( BOOL clearSchedule ) { StopFollowing( clearSchedule, true ); }
 	void			StopFollowing( BOOL clearSchedule, bool speak );
 	void			StartFollowing( CBaseEntity *pLeader, bool speak = true );
+	void			CheckLeader( void );	// cooperative games: goes on with another player
+	bool			m_bNoLeader;		// the leader is gone and nobody else is there yet
 	void AIFollow( void ) override;	// ai_hybrid: keeps out of the way of its leader
 	// walking the trail of the leader, see talk_trail.cpp
 	bool			StartTrail( CBasePlayer *leader );

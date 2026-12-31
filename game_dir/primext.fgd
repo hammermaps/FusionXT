@@ -7,6 +7,11 @@
 @SolidClass = worldspawn : "World entity"
 [
 	sky_ground(string) : "Height of the ground below the sky box (empty = none)" : ""
+	coop_follow_handover(choices) : "Coop: followers pass to another player" : 1 =
+	[
+		0 : "No, they stay with their player"
+		1 : "Yes, when the player dies or another one asks"
+	]
 	ai_extensions(choices) : "All AI extensions" : 0 = [ 0 : "Off" 1 : "On" ]
 	ai_hybrid(string) : "New soldier AI, 0/1 (empty = as above)" : ""
 	ai_follow_trail(string) : "Followers walk the way of the player, 0/1" : ""

@@ -34,6 +34,7 @@ extern cvar_t ai_hybrid_debug;
 #include "team.h"
 #include "pose_borrow.h"
 #include "player.h"
+#include "gamerules.h"
 
 //=========================================================
 // Talking monster base class
@@ -1712,8 +1713,50 @@ BOOL CTalkMonster :: IsTalking( void )
 //=========================================================
 // If there's a player around, watch him.
 //=========================================================
+// the map can say that followers stay with their player: "coop_follow_handover" 0
+static bool HandsOver( void )
+{
+	const CWorld *world = static_cast<CWorld *>( g_pWorld );
+	return g_pGameRules->IsCoOp() && world && !world->m_bNoFollowHandover;
+}
+
+// alive, still connected and playing
+static bool CanLead( CBaseEntity *player )
+{
+	return player && player->IsAlive() && player->pev->takedamage != DAMAGE_NO && !FBitSet( player->pev->flags, FL_SPECTATOR );
+}
+
+void CTalkMonster :: CheckLeader( void )
+{
+	if( !HandsOver() || m_pCine || !IsAlive( ))
+		return;
+
+	const bool following = m_hTargetEnt != NULL && m_hTargetEnt->IsPlayer();
+	if( following ? CanLead( m_hTargetEnt ) : !m_bNoLeader )
+		return;
+
+	CBaseEntity *nearest = NULL;
+	for( int i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBaseEntity *player = UTIL_PlayerByIndex( i );
+		if( CanLead( player ) && ( !nearest || ( player->GetAbsOrigin() - GetAbsOrigin( )).Length()
+			< ( nearest->GetAbsOrigin() - GetAbsOrigin( )).Length( )))
+			nearest = player;
+	}
+
+	// whatever it was doing goes on, only for someone else
+	m_hTargetEnt = nearest;
+	m_bNoLeader = !nearest;
+	if( m_movementGoal == MOVEGOAL_TARGETENT )
+		RouteClear();
+	if( nearest )
+		ALERT( at_aiconsole, "coop: %s \"%s\" now follows %s\n", GetClassname(), GetTargetname(), STRING( nearest->pev->netname ));
+}
+
 void CTalkMonster :: PrescheduleThink ( void )
 {
+	CheckLeader();
+
 	if ( !HasConditions ( bits_COND_SEE_CLIENT ) )
 	{
 		SetConditions ( bits_COND_CLIENT_UNSEEN );
@@ -1797,6 +1840,8 @@ int CTalkMonster::IRelationship( CBaseEntity *pTarget )
 
 void CTalkMonster::StopFollowing( BOOL clearSchedule, bool speak )
 {
+	m_bNoLeader = false;
+
 	if ( IsFollowing() )
 	{
 		if ( speak && !(m_afMemory & bits_MEMORY_PROVOKED) )
@@ -1825,6 +1870,7 @@ void CTalkMonster::StartFollowing( CBaseEntity *pLeader, bool speak )
 		m_IdealMonsterState = MONSTERSTATE_ALERT;
 
 	m_hTargetEnt = pLeader;
+	m_bNoLeader = false;
 	m_iOrder = 0;	// follows again, by use as well
 	if ( speak )
 		PlaySentence( m_szGrp[TLK_USE], RANDOM_FLOAT(2.8, 3.2), VOL_NORM, ATTN_IDLE );
@@ -1871,7 +1917,8 @@ void CTalkMonster :: FollowerUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 		{
 			DeclineFollowing();
 		}
-		else if ( CanFollow() )
+		// in a cooperative game another player can take it over
+		else if ( CanFollow() || ( HandsOver() && IsFollowing() && m_hTargetEnt != pCaller && IsAlive( )))
 		{
 			LimitFollowers( pCaller, TeamFollowers( ));
 
@@ -1879,6 +1926,8 @@ void CTalkMonster :: FollowerUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 				ALERT( at_console, "I'm not following you, you evil person!\n" );
 			else
 			{
+				if( IsFollowing( ))
+					ALERT( at_aiconsole, "coop: %s \"%s\" is taken over by %s\n", GetClassname(), GetTargetname(), STRING( pCaller->pev->netname ));
 				StartFollowing( pCaller );
 				SetBits(m_bitsSaid, bit_saidHelloPlayer);	// Don't say hi after you've started following
 			}

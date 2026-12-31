@@ -68,3 +68,12 @@ triggers them. If no player is the activator, for example because a dialogue or 
 **all players**. A camera which all watch goes on if one of them dies; a player who joins during it does not see it.
 
 A `trigger_team_gather` is complete when **one** of the players stands in its zone together with the team.
+
+## Companions
+
+A character which follows a player passes to the **nearest living player** when that one dies or leaves the game, and
+goes on as before. If nobody is alive, it follows the first player who is back. Another player can take a companion
+over by using it.
+
+A map turns this off with the key `coop_follow_handover` of the worldspawn set to `0`: companions then stay with
+their player, and stop following when that one dies.

@@ -16,7 +16,7 @@ from make import FLOOR, T, WALL, box, entity, vector  # noqa: E402
 TRIGGER = "DEV_064_GR_032X"
 
 
-def room(next_map, **exit_keys):
+def room(next_map, world_keys=None, **exit_keys):
     world = [box((-448, -192, -T), (448, 192, 0), FLOOR), box((-448, -192, 192), (448, 192, 192 + T), WALL),
              box((-448 - T, -192 - T, -T), (-448, 192 + T, 192 + T), WALL), box((448, -192 - T, -T), (448 + T, 192 + T, 192 + T), WALL),
              box((-448, -192 - T, 0), (448, -192, 192), WALL), box((-448, 192, 0), (448, 192 + T, 192), WALL)]
@@ -39,7 +39,9 @@ def room(next_map, **exit_keys):
                 entity("multi_manager", origin="0 64 150", targetname="all", cam="0", freeze="0", strip="0.5"),
                 entity("game_dialogue", origin="0 48 64", targetname="talk", netname="coop_radio", spawnflags="1"),
                 entity("trigger_changelevel", [box((384, -64, 0), (432, 64, 96), TRIGGER)], map=next_map, landmark="lm", **exit_keys)]
-    head = entity("worldspawn", world, wad="develops.wad;zhlt.wad", mapversion="220")
+    # for the case "coop_follow"
+    entities.append(entity("monster_barney", origin=vector((-200, 100, 1)), targetname="guard", angles="0 180 0"))
+    head = entity("worldspawn", world, wad="develops.wad;zhlt.wad", mapversion="220", **(world_keys or {}))
     return "\n".join([head] + entities) + "\n"
 
 
@@ -47,7 +49,7 @@ def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     (out / "coop_test.map").write_text(room("coop_test2"))
     # back with new equipment
-    (out / "coop_test2.map").write_text(room("coop_test", keep_inventory="0"))
+    (out / "coop_test2.map").write_text(room("coop_test", {"coop_follow_handover": "0"}, keep_inventory="0"))
     # what a player gets who brings nothing
     (out / "coop_test.cfg").write_text("weapon_357\nweapon_crowbar\nammo!357 30\nstarthealth 80\nstartarmor 40\ndeploy weapon_357\n")
     # spoken by "talk", heard by every player where they are
