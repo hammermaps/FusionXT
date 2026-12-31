@@ -21,9 +21,11 @@ The delay of a target can have a suffix: `1.5#off`, `#on` or `#toggle` (default)
 ## Spawnflags
 
 - **`Multithreaded`** - Allows multi_manager to be started again while it is already running
-- **`Loop`** - Loops
+- **`Loop`** - Loops until it is triggered again. `Multithreaded` has no effect then, so that there is one loop to stop.
 - **`Kill after fire`** - Remove after activation
 - **`Start On`** - Initially on
 - **`Instant`** - Targets without delay are fired in the same frame
 
 Triggered with the use type "set", all targets fire at once without their delays.
+
+Managers which trigger each other at once (`Instant` or "set") could run forever. Such a chain is stopped after 64 nested or 1024 runs, with an error in the console.

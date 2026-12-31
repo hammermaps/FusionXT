@@ -74,7 +74,8 @@ private:
 
 	inline BOOL ShouldClone( void ) 
 	{ 
-		if( IsClone() )
+		// a loop is stopped by its next trigger, a copy would start one more loop instead
+		if( IsClone() || FBitSet( pev->spawnflags, SF_MULTIMAN_LOOP ))
 			return FALSE;
 		return (FBitSet( pev->spawnflags, SF_MULTIMAN_THREAD )) ? TRUE : FALSE; 
 	}
