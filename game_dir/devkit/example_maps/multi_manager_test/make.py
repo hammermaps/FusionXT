@@ -44,6 +44,18 @@ def managers():
     yield "t_saved", {}, [("p_saved", "8")]
     # one target more than the limit of 64
     yield "t_many", {}, [("p_fill#%d" % i, "0") for i in range(63)] + [("p_last", "0"), ("p_over", "0")]
+    # a loop doesn't start copies: the next trigger has to stop it
+    yield "t_loopthread", {"delay": "0.5", "spawnflags": LOOP | MULTITHREADED}, [("p_loopthread", "0")]
+    # chains which would never end in one frame
+    yield "t_self", {"spawnflags": INSTANT | MULTITHREADED}, [("p_self", "0"), ("t_self", "0")]
+    yield "t_fork", {"spawnflags": INSTANT | MULTITHREADED}, [("p_fork", "0"), ("t_fork#1", "0"), ("t_fork#2", "0")]
+    yield "t_ping", {"spawnflags": INSTANT | MULTITHREADED}, [("t_pong", "0")]
+    yield "t_pong", {"spawnflags": INSTANT | MULTITHREADED}, [("p_pong", "0"), ("t_ping", "0")]
+    yield "t_setself", {}, [("<t_setself", "0"), ("p_setself", "0")]
+    yield "t_resetself", {"spawnflags": INSTANT}, [("p_resetself", "0"), (">t_resetself", "0")]
+    # a long chain which does end has to run through
+    for i in range(30):
+        yield "t_chain%d" % i, {"spawnflags": INSTANT}, [("t_chain%d" % (i + 1) if i < 29 else "p_chainend", "0")]
     yield "t_typo", {}, [("p_missing", "0"), ("p_first", "0")]
 
 
@@ -62,8 +74,8 @@ def main():
     for name, keys, targets in managers():
         entities.append(entity("multi_manager", origin="0 0 64", targetname=name, **keys, **dict(targets)))
         for key, _ in targets:
-            probe = key.split("#")[0].lstrip("+-")
-            if probe != "p_missing" and probe not in probes:
+            probe = key.split("#")[0].lstrip("+-<>")
+            if probe.startswith("p_") and probe != "p_missing" and probe not in probes:
                 probes.append(probe)
     entities += [entity("info_target", origin=vector((-200 + i % 16 * 24, -200 + i // 16 * 24, 16)), targetname=probe)
                  for i, probe in enumerate(probes)]
