@@ -181,9 +181,6 @@ void CPantherEye::Strike( float roll, float toRight, float forward, float up )
 		EmitSoundScript( "PantherEye.AttackHit" );
 	}
 	else EmitSoundScript( "PantherEye.AttackMiss" );
-
-	if( RANDOM_LONG( 0, 1 ))
-		EmitSoundScript( "PantherEye.Attack" );
 }
 
 void CPantherEye::HandleAnimEvent( MonsterEvent_t *pEvent )
@@ -261,6 +258,10 @@ void CPantherEye::LeapTouch( CBaseEntity *pOther )
 
 void CPantherEye::StartTask( Task_t *pTask )
 {
+	// with the start of the swing, not with the hit
+	if( pTask->iTask == TASK_MELEE_ATTACK1 )
+		EmitSoundScript( "PantherEye.Attack" );
+
 	m_fLeaping = m_fLeapHit = false;
 	SetTouch( NULL );
 	// "set_touch_early": hits already what it runs into before it leaves the ground
