@@ -15,6 +15,7 @@ GNU General Public License for more details.
 
 #include <stdarg.h>
 #include "gl_gpu_timer.h"
+#include "triangleapi.h"
 #include "gl_common.h"
 #include "const.h"
 #include "com_model.h"
@@ -1216,6 +1217,33 @@ void GL_Setup2D( void )
 	GL_Cull( GL_FRONT );
 	pglColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
 	pglViewport( 0, 0, glState.width, glState.height );
+}
+
+// a picture on the HUD, the 2D view of the engine is set up already
+bool R_DrawPicture( const char *path, int x, int y, int width, int height, float alpha )
+{
+	if( !g_fRenderInitialized || !FILE_EXISTS( path ))
+		return false;
+
+	// the engine keeps it, the same name gives the same texture
+	const TextureHandle picture = LOAD_TEXTURE( path, NULL, 0, TF_CLAMP );
+	if( !picture.Initialized( ))
+		return false;
+
+	gEngfuncs.pTriAPI->RenderMode( kRenderTransTexture );
+	GL_Bind( GL_TEXTURE0, picture );
+	GL_Cull( GL_NONE );
+	pglColor4f( 1.0f, 1.0f, 1.0f, alpha );
+	pglBegin( GL_QUADS );
+		pglTexCoord2f( 0.0f, 0.0f ); pglVertex2f( x, y );
+		pglTexCoord2f( 1.0f, 0.0f ); pglVertex2f( x + width, y );
+		pglTexCoord2f( 1.0f, 1.0f ); pglVertex2f( x + width, y + height );
+		pglTexCoord2f( 0.0f, 1.0f ); pglVertex2f( x, y + height );
+	pglEnd();
+	pglColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
+	GL_Cull( GL_FRONT );
+	gEngfuncs.pTriAPI->RenderMode( kRenderNormal );
+	return true;
 }
 
 /*

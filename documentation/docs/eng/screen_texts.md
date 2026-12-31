@@ -134,6 +134,32 @@ more afterwards. Triggering the entity with "off" or "reset" asks for the code a
 `keypad_press <0-9|c|x>` presses a button, for bindings and tests. The sounds are the sound scripts `Keypad.Open`,
 `Keypad.Accept` and `Keypad.Deny`. Example map: `devkit/example_maps/keypad_test` (code 4711).
 
+## Note pages
+
+A page of paper with words on it, for codes, orders or things on the side. `func_note` is a brush which the player reads
+with the use key (and which then fires its `target`), `game_note` shows a page to the player who triggers it, or to
+everybody. The key `note` names the page. Use, Escape, a mouse button or walking away close it, the mouse wheel and the
+arrow keys scroll.
+
+The pages stand in `scripts/notes.json` and, for one map, in `maps/<map>_notes.json`; the file is read with every page.
+
+```json
+{
+    "papers": {
+        "wet": { "image": "gfx/notes/wet.png", "ink": [20, 30, 60] }
+    },
+    "notes": {
+        "lab_code": { "paper": "bloody", "title": "Laboratory", "text": "I changed the code to 4711.\n\nDr. Weber" },
+        "plan": { "paper": "old", "title": "#plan_title", "text": "#plan_text", "picture": "gfx/notes/plan.png", "picture_height": 0.4 }
+    }
+}
+```
+
+The papers `clean` (the default), `lined`, `old`, `bloody` and `burnt` come with the game
+(`scripts/asset_tools/make_note_papers.py` draws them). A mod adds or replaces one under `papers`: a picture of 4:5, PNG
+with transparency, and the colour of the ink. `picture` puts a drawing or photo above the text. `title` and `text`
+starting with `#` are taken from `messages.<language>.json`.
+
 ## Markers at usable objects
 
 `templates/objecthint.json` puts sprites at entities: at the one that the use key would reach, and at all near ones that are worth finding. Without the file nothing is marked. The file is read on the server when a map is loaded.

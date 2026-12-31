@@ -27,12 +27,20 @@ def main():
                 entity("light", origin=vector((280, 0, 160)), _light="255 244 230 220"),
                 entity("func_door", [box((98, -48, 0), (110, 48, 128), WALL)], targetname="door", angles="-90 0 0", speed="100", wait="-1", lip="8"),
                 entity("func_keypad", [box((92, 64, 48), (96, 88, 80), PANEL)], code="4711", target="door", title="Laboratory", fail_target="alarm"),
+                entity("func_note", [box((60, -96, 40), (76, -84, 56), PANEL)], note="lab_code", targetname="paper"),
+                entity("game_note", origin="0 16 64", targetname="orders", note="orders"),
                 entity("game_dialogue", origin="0 0 64", targetname="alarm", netname="keypad_wrong", spawnflags="1")]
     head = entity("worldspawn", world, wad="develops.wad;zhlt.wad", mapversion="220", ai_story_hud="1")
     (out / "keypad_test.map").write_text("\n".join([head] + entities) + "\n")
     (out / "keypad_test_dialogues.json").write_text(
         '{"speakers": {"base": {"name": "Base", "radio": true}},\n'
         ' "dialogues": {"keypad_wrong": {"lines": [{"speaker": "base", "text": "Wrong code."}]}}}\n')
+    (out / "keypad_test_notes.json").write_text(
+        '{"notes": {\n'
+        ' "lab_code": {"paper": "bloody", "title": "Laboratory", "text": "Whoever reads this: they are inside.\\n\\n'
+        'I changed the code of the door to 4711. Do not let them out.\\n\\n- Dr. Weber"},\n'
+        ' "orders": {"paper": "lined", "title": "Orders", "text": "1. Reach the laboratory.\\n2. Find the samples.\\n'
+        '3. Leave nobody behind.\\n\\nThe guard at the gate knows where the keycard is."}}}\n')
 
 
 if __name__ == "__main__":

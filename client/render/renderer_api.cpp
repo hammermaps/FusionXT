@@ -86,6 +86,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	R_SetNightVision,
 	R_SetWounds,
 	R_SetFlashlightBattery,
+	R_DrawPicture,
 	R_GetPostFxEnabled,
 	R_SetPostFxEnabled,
 	R_ImGuiBackendInit,

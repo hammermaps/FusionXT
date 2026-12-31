@@ -96,6 +96,8 @@ typedef struct client_renderer_api_s
 	void	(*SetNightVision)( bool active );
 	void	(*SetWounds)( float amount, float strength );	// red edges with veins, amount 0 to 1
 	void	(*SetFlashlightBattery)( float battery );	// 0 to 1
+	// a picture of the game folder on the HUD, in pixels of the window; false: there is no such file
+	bool	(*DrawPicture)( const char *path, int x, int y, int width, int height, float alpha );
 
 	// post effects
 	bool	(*GetPostFxEnabled)( void );

@@ -85,4 +85,6 @@ private:
 void R_InitNightVision( void );
 void R_SetNightVision( bool active );
 void R_SetWounds( float amount, float strength );
+// a picture of the game folder on the HUD (gl_backend.cpp)
+bool R_DrawPicture( const char *path, int x, int y, int width, int height, float alpha );
 void R_NightVisionNewMap( void );
