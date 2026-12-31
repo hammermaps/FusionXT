@@ -252,6 +252,7 @@ typedef struct gl_movie_s
 	bool sound_set;
 	bool texture_set;
 	int		texturenum;	// for surfaces, index + 1 into cinTextures
+	float	seen;		// when a surface with it was in view last
 } gl_movie_t;
 
 typedef struct gl_texbuffer_s

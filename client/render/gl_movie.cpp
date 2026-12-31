@@ -163,6 +163,7 @@ void R_UpdateCinematic( const msurface_t *surf )
 		if( tr.cinematics[cinhandle].texturenum <= 0 )
 			tr.cinematics[cinhandle].texturenum = R_AllocateCinematicTexture( TF_NOMIPMAP );
 		es->cintexturenum = tr.cinematics[cinhandle].texturenum;
+		tr.cinematics[cinhandle].seen = tr.time;
 	}
 
 	// a1ba: isn't this kinda stupid? If movie isn't active anymore, we will never draw movie on it again
@@ -254,6 +255,10 @@ void R_UpdateCinSound( cl_entity_t *e )
 	gl_movie_t *cin = &tr.cinematics[cinhandle];
 
 	if( cin->finished )
+		return;
+
+	// a silent screen out of sight needs no pictures, the engine lets it wait meanwhile
+	if( !FBitSet( e->curstate.iuser1, CF_MOVIE_SOUND ) && fabs( tr.time - cin->seen ) > 0.1f )
 		return;
 
 	if( !cin->sound_set )

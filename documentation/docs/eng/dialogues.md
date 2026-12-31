@@ -52,6 +52,11 @@ The same files run on surfaces with `func_screenmovie` (`movie`, relative to
 `media/`; the texture of the brush begins with `movie`). Flag 4 repeats it
 without end. Movies with and without sound work.
 
+Movies stand while a single player game is paused. A screen without sound
+(flag 16 off) also waits while it is out of view, so it costs nothing then.
+Decoding runs in FFmpeg's own threads; large movies still cost time on the
+main thread for every picture, 640x480 is plenty for a screen.
+
 mp4, webm and avi are read by FFmpeg, which `scripts/build_ffmpeg.sh` builds
 before `scripts/build_xash3d.sh`; without it the game runs, movies stay dark.
 H.264 with AAC in mp4 is a good choice. `scripts/asset_tools/make_demo_videos.py`
