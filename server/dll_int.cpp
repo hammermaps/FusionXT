@@ -230,6 +230,16 @@ int DispatchSpawn( edict_t *pent )
 			values.Finish( pEntity );
 			if ( CBaseMonster *pMonster = pEntity->MyMonsterPointer( ))
 				pMonster->ApplySpawnKeys();	// stronger than the template
+
+			// The engine ends the game when such an entity is linked or traced. A brush entity of a map
+			// has its model, one which was created or written as a point entity has not.
+			const char *model = STRING( pEntity->pev->model );
+			if( pEntity->pev->solid == SOLID_BSP && ENTINDEX( pent ) != 0 && model[0] != '*' && !Q_stristr( model, ".bsp" ))
+			{
+				ALERT( at_error, "%s \"%s\" is solid without a brush model, it gets no collision\n",
+					pEntity->GetClassname(), pEntity->GetTargetname( ));
+				pEntity->pev->solid = SOLID_NOT;
+			}
 		}
 
 		// Handle global stuff here
