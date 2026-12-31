@@ -33,6 +33,10 @@ Shows `message` in a window. The mouse wheel and the page keys scroll it; use, a
 
 Up to 8 boxes can be open, the newest one is on top. Open boxes are kept in saved games.
 
+![A message box](../../static/img/screens/messagebox.jpg)
+
+*A message box.*
+
 ## game_journal
 
 Writes the text `message` into the section `netname` of the journal and replaces the old text there. An empty `message` clears the section. The entity is removed after use unless flag 1 is set; with flag 2 the player gets no notification.

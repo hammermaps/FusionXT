@@ -9,6 +9,10 @@ This page covers the tools and conversion helpers for preparing content in the f
 
 The repository ships small cross-platform helpers in `scripts/asset_tools/` for the most common conversions. They are optional wrappers around well-known open-source tools and never replace the image editor for authoring; use them for batch conversion, mipmap generation and validation.
 
+![HLAM, the viewer and editor for models, sprites and textures, with a model of the vegetation](../../static/img/screens/tool_hlam.jpg)
+
+*HLAM, the viewer and editor for models, sprites and textures, with a model of the vegetation.*
+
 ## Helper scripts
 
 Run these scripts from the repository root with Python 3.9+:

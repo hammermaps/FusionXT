@@ -6,6 +6,10 @@ sidebar_position: 32
 
 These monsters come from halflife-featureful. Their models and sounds are not part of this project.
 
+![Some of them next to a pit worm](../../static/img/screens/more_monsters.jpg)
+
+*Some of them next to a pit worm.*
+
 ## Panthereye
 
 `monster_panthereye` (also `monster_panther`) claws at close range and leaps at enemies up to 256 units away. It also leaps when it finds no way to them. Panthereyes of the same kind form squads.

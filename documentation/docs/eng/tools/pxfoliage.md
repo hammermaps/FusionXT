@@ -11,6 +11,10 @@ sdk/pxmaptools/pxfoliage                      # finds the game folder next to it
 pxfoliage --game path/to/primext
 ```
 
+![Profiles and plants on the left, the preview in the middle, the values of the profile on the right](../../../static/img/screens/tool_pxfoliage.jpg)
+
+*Profiles and plants on the left, the preview in the middle, the values of the profile on the right.*
+
 ## Window
 
 - **File**: `scripts/foliage.json`, a preset in `scripts/foliage/` or the file of a map in `maps/`. *New preset* starts one with a copy of the selected profile.

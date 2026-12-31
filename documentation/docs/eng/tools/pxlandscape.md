@@ -15,6 +15,14 @@ pxlandscape my.landscape.json --render preview.png
 
 `--game <dir>` chooses the game directory if the tool does not find it itself.
 
+![The window: top view, 3D preview and settings](../../../static/img/screens/tool_pxlandscape.jpg)
+
+*The window: top view, 3D preview and settings.*
+
+![A rendering of the template "lake valley"](../../../static/img/screens/tool_landscape_render.jpg)
+
+*A rendering of the template "lake valley".*
+
 ## Templates
 `meadow hills`, `mountains`, `winter peaks`, `forest`, `lake valley`, `island`, `canyon`, `desert mesas` and `volcano`. The seed changes where hills and mountains are; "other seed" tries a new one.
 

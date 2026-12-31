@@ -71,3 +71,7 @@ These commands work in the server console and do not need `sv_cheats`. An entity
 | dump_entities | Writes the state of all entities to `entities_<map>.txt` in the game directory, to compare two versions of a map. |
 
 **entity_show** draws the editor icons from `sprites/fgd/` in the game: orange for triggers, red for monsters, blue for `func_*`, yellow for lights, green for the rest. It shows the 128 nearest entities, and only the first player (the host) sees them. The icon `sprites/fgd/<class>.spr` is used if it exists.
+
+![entity_show 3: icons, names and boxes of the entities](../../static/img/screens/entity_show.jpg)
+
+*`entity_show 3`: icons, names and boxes of the entities.*

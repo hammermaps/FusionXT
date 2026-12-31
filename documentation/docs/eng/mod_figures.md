@@ -18,6 +18,10 @@ mods into `mod/primext`.
 
 Each has a corpse: the class name with `_dead`.
 
+![Barniel, Kate, the scientist in the wheelchair, Rosenberg and Otis](../../static/img/screens/characters.jpg)
+
+*Barniel, Kate, the scientist in the wheelchair, Rosenberg and Otis. The models are data of the games and mods.*
+
 ## Aliens
 
 | Class | Model | Notes |

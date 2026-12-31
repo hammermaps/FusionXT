@@ -34,3 +34,7 @@ The optional file `templates/warpball.json` in the game folder describes telepor
 - `warpball_template` of [env_warpball_templated](entities/env_warpball_templated.md)
 
 `dump_warpballs` prints the loaded templates. Mistakes in the file are printed with their line when a map starts.
+
+![A teleport effect](../../static/img/screens/warpball.jpg)
+
+*A teleport effect.*

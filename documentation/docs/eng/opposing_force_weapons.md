@@ -21,6 +21,10 @@ PrimeXT has the code of these weapons, but not their models, sounds and HUD spri
 
 The damage of a held attack is `base` and `factor` for each second, at most `max`.
 
+![M249, sniper rifle, displacer, shock roach, spore launcher and barnacle grapple](../../static/img/screens/opfor_weapons.jpg)
+
+*M249, sniper rifle, displacer, shock roach, spore launcher and barnacle grapple. The models are data of Opposing Force.*
+
 ## Displacer in a map
 
 The secondary attack of the displacer takes the player to an `info_displacer_xen_target`, with less gravity there. A second one, or a touch of the brush `trigger_xen_return`, takes the player to the `info_displacer_earth_target` that is closest to the place where the player left. Triggers turn these targets on and off, the flag `Start disabled` turns them off at the start. If there is no target, the attack fails and costs no ammo. In deathmatch, the player comes to a random spawn point instead.

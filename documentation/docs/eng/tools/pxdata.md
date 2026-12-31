@@ -16,6 +16,10 @@ pxdata --check                      # check all files, without a window
 
 The rules of each file are the ones the game code uses: they are read from its sources when the tool is built, so a tool belongs to the game it was built with.
 
+![The files on the left, the form of the materials on the right](../../../static/img/screens/tool_pxdata.jpg)
+
+*The files on the left, the form of the materials on the right.*
+
 ## Textures and materials
 `sound/materials.json` has its own view. It lists every entry as texture and material, and beside it the textures of the WAD files which have no material yet.
 

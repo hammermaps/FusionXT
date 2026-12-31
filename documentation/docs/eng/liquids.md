@@ -12,6 +12,10 @@ The colour comes from the first of these:
 2. An entry in `scripts/liquid_colors.json`.
 3. The WAD texture, as in Half-Life: the fourth colour of its palette, and the fifth gives the density. Textures without a palette have no colour.
 
+![The same pool with a green and a red color](../../static/img/screens/liquids.jpg)
+
+*The same pool with a green and a red color.*
+
 ## The list
 
 ```text
