@@ -26,6 +26,11 @@ GNU General Public License for more details.
 #include "gl_sprite.h"
 #include "json_file.h"
 
+// windows.h turns the method of rapidjson into GetObjectA
+#ifdef GetObject
+#undef GetObject
+#endif
+
 CQuakePartSystem	g_pParticles;
 
 bool CQuakePart :: Evaluate( float gravity )

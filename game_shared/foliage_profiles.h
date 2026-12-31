@@ -11,6 +11,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <string>
 #include <vector>
 
+// windows.h turns the method of rapidjson into GetObjectA
+#ifdef GetObject
+#undef GetObject
+#endif
+
 // Reads scripts/foliage.json and maps/<map>_foliage.json, the second one adds to the
 // first one and wins. The renderer places the plants, the server only needs the models.
 //
