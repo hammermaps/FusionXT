@@ -38,8 +38,11 @@ if [ "$USE_SDL3" = "1" ]; then
 	fi
 fi
 # movie playback with the FFmpeg of build_ffmpeg.sh, loaded at run time
-FFMPEG_PREFIX="${FFMPEG_PREFIX:-$ROOT/build/ffmpeg/install}"
-if [ -f "$FFMPEG_PREFIX/lib/libavcodec.so" ]; then
+case "$(uname -s)" in
+MINGW*|MSYS*) FFMPEG_PREFIX="${FFMPEG_PREFIX:-$ROOT/build/ffmpeg/install-win64}" ;;
+*) FFMPEG_PREFIX="${FFMPEG_PREFIX:-$ROOT/build/ffmpeg/install}" ;;
+esac
+if [ -f "$FFMPEG_PREFIX/include/libavcodec/avcodec.h" ]; then
 	waf_args+=(--enable-ffmpeg --enable-ffmpeg-dlopen --ffmpeg-dir "$FFMPEG_PREFIX")
 fi
 if [ "$BUILD_DEDICATED" = "1" ]; then

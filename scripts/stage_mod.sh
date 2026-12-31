@@ -119,6 +119,14 @@ for lib in avutil swresample swscale avcodec avformat; do
 		cp -a "$FFMPEG_PREFIX/lib/lib$lib.so."* "$MOD/"
 	fi
 done
+# on Windows the DLLs of build_ffmpeg.sh --windows
+case "$(uname -s)" in
+MINGW*|MSYS*)
+	FFMPEG_PREFIX="$ROOT/build/ffmpeg/install-win64"
+	if [ -d "$FFMPEG_PREFIX/bin" ]; then
+		cp "$FFMPEG_PREFIX"/bin/*.dll "$MOD/"
+	fi ;;
+esac
 if [ -f "$FFMPEG_PREFIX/COPYING.LGPLv2.1" ]; then
 	cp "$FFMPEG_PREFIX/COPYING.LGPLv2.1" "$MOD/FFmpeg-LICENSE.txt"
 fi
