@@ -1,0 +1,13 @@
+{
+	"speakers": {
+		"control": { "name": "Control", "radio": true, "color": [255, 138, 36], "video": "comm_officer.mp4" }
+	},
+	"dialogues": {
+		"call": {
+			"lines": [
+				{ "speaker": "control", "text": "Control here. This is a test of the video link, can you see me?", "duration": 6 },
+				{ "speaker": "control", "text": "The screen on the wall runs in an endless loop. Control out.", "duration": 6 }
+			]
+		}
+	}
+}
