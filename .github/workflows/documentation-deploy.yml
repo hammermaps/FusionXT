@@ -1,6 +1,7 @@
 name: documentation-deploy
 
 on:
+  workflow_dispatch:
   push:
     paths: 
       - '.github/**'
