@@ -6,7 +6,7 @@ To name the same target more than once, add a number after `#` to the key: `door
 
 A key with the name of an entity field, such as `target`, `angles`, `delay` or `master`, sets that field and is not a target. So an entity with such a name cannot be in the list.
 
-`entity_check` in the console reports targets of the list which do not exist.
+`entity_check` in the console reports targets of the list which do not exist. With `developer 1` the console also names a target which does not exist when it is fired (once per target), a manager without targets, a delay which is not a number and a manager locked by its master.
 
 ## Use types
 

@@ -83,18 +83,16 @@ void CMultiSource :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		// the change disabled me and I have a "fire on disable" field
 		ALERT( at_aiconsole, "Multisource %s deactivated (%d inputs)\n", GetTargetname(), m_iTotal );
 
-		if( m_globalstate )
-			UTIL_FireTargets( STRING( pev->netname ), NULL, this, USE_OFF, 0 );
-		else UTIL_FireTargets( STRING( pev->netname ), NULL, this, USE_TOGGLE, 0 );
+		if( !UTIL_FireTargets( STRING( pev->netname ), NULL, this, m_globalstate ? USE_OFF : USE_TOGGLE, 0 ))
+			ALERT( at_warning, "multisource \"%s\": offtarget \"%s\" does not exist\n", GetTargetname(), STRING( pev->netname ));
 	}
 	else if( s == STATE_OFF )
 	{
 		// the change activated me
 		ALERT( at_aiconsole, "Multisource %s enabled (%d inputs)\n", GetTargetname(), m_iTotal );
 
-		if( m_globalstate )
-			UTIL_FireTargets( STRING( pev->target ), NULL, this, USE_ON, 0 );
-		else UTIL_FireTargets( STRING( pev->target ), NULL, this, USE_TOGGLE, 0 );
+		if( !UTIL_FireTargets( STRING( pev->target ), NULL, this, m_globalstate ? USE_ON : USE_TOGGLE, 0 ))
+			ALERT( at_warning, "multisource \"%s\": target \"%s\" does not exist\n", GetTargetname(), STRING( pev->target ));
 	}
 }
 
@@ -165,6 +163,9 @@ void CMultiSource :: Register( void )
 
 	if( dropped > 0 )
 		ALERT( at_error, "multisource \"%s\": %i inputs ignored, the limit is %i\n", GetTargetname(), dropped, MAX_MASTER_TARGETS );
+
+	if( m_iTotal == 0 )
+		ALERT( at_warning, "multisource \"%s\" has no inputs, it always counts as on\n", GetTargetname( ));
 
 	ClearBits( pev->spawnflags, SF_MULTI_INIT );
 }

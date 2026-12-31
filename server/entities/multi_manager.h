@@ -58,12 +58,14 @@ public:
 	int	m_iTargetUse[MAX_MULTI_TARGETS];	// how a target is activated
 	int	m_iReceivedUse;		// how this entity was activated
 	int	m_cDropped;		// keys beyond the limit, only while the map loads
+	uint64_t	m_ullReported;		// targets already reported as missing
 
 protected:
 	enum { TARGET_TOGGLE = 0, TARGET_ON, TARGET_OFF, TARGET_KILL, TARGET_FORWARD, TARGET_REVERSE };
 
 	// a delay can have a suffix for the use type: "1.5#off"
 	static float ReadDelay( const char *text, int &use );
+	void FireTarget( int index, CBaseEntity *activator, CBaseEntity *caller, float value );
 	USE_TYPE GetTargetUse( int index ) const;
 
 private:

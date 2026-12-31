@@ -1743,10 +1743,11 @@ int UTIL_IsMasterTriggered( string_t sMaster, CBaseEntity *pActivator )
 // UTIL_FireTargets - supported prefix "+", "-", ">", "<".
 // supported also this and self pointers - e.g. "fadein(mywall)"
 //========================================================================
-void UTIL_FireTargets( string_t targetName, CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+bool UTIL_FireTargets( string_t targetName, CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	if( targetName != NULL_STRING )
-		UTIL_FireTargets( STRING( targetName ), pActivator, pCaller, useType, value );	
+	if( targetName == NULL_STRING )
+		return true;	// nothing to do
+	return UTIL_FireTargets( STRING( targetName ), pActivator, pCaller, useType, value );
 }
 
 // Targets are used at once, so entities which fire each other without a delay would never return.
@@ -1786,7 +1787,7 @@ struct CFireChain
 };
 }
 
-void UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+bool UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	const char *inputTargetName = targetName;
 	CBaseEntity *inputActivator = pActivator;
@@ -1795,11 +1796,11 @@ void UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEnt
 	char szBuf[128];
 
 	if( !targetName || !*targetName )
-		return;
+		return true;	// nothing to do
 
 	const CFireChain chain;
 	if( chain.Endless( targetName ))
-		return;
+		return true;	// reported
 	
 	if( targetName[0] == '+' )
 	{
@@ -1861,7 +1862,7 @@ void UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEnt
 						{
 							Q_strncpy( szBuf, targetName+i, j - i + 1 );
 							pActivator = UTIL_FindEntityByTargetname( NULL, szBuf, inputActivator );
-							if( !pActivator ) return; // it's a locus specifier, but the locus is invalid.
+							if( !pActivator ) return false; // it's a locus specifier, but the locus is invalid.
 							found = true;
 							break;
 						}
@@ -1874,14 +1875,14 @@ void UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEnt
 			}
 
 			// no, it's not a locus specifier.
-			if( !found ) return;
+			if( !found ) return false;
 
 			Q_strncpy( szBuf, targetName, i );
 			targetName = szBuf;
 			pTarget = UTIL_FindEntityByTargetname( NULL, targetName, inputActivator );
 
 			// it's a locus specifier all right, but the target's invalid.
-			if( !pTarget ) return;
+			if( !pTarget ) return false;
 		}
 	}
 
@@ -1899,6 +1900,7 @@ void UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEnt
 		pTarget = UTIL_FindEntityByTargetname( pTarget, targetName, inputActivator );
 
 	} while( pTarget != NULL );
+	return true;
 }
 
 BOOL UTIL_ShouldShowBlood( int color )

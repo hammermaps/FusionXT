@@ -1,6 +1,6 @@
 # multisource
 
-The multisource entity activates another entity only after several conditions have been met. It takes up to 64 inputs, more are ignored and reported in the console.
+The multisource entity activates another entity only after several conditions have been met. It takes up to 64 inputs, more are ignored and reported in the console. With `developer 1` the console also reports a multisource without inputs, which always counts as on, and a target which does not exist.
 
 ## Properties
 

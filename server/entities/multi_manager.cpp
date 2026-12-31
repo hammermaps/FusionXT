@@ -85,6 +85,8 @@ float CMultiManager::ReadDelay( const char *text, int &use )
 	};
 
 	use = TARGET_TOGGLE;
+	if( *text && *text != '#' && !strchr( "0123456789.-+", *text ))
+		ALERT( at_warning, "multi_manager: the delay \"%s\" is not a number, using 0\n", text );
 	if( const char *suffix = Q_strchr( text, '#' ))
 	{
 		bool found = false;
@@ -117,6 +119,18 @@ USE_TYPE CMultiManager::GetTargetUse( int index ) const
 	}
 }
 
+void CMultiManager::FireTarget( int index, CBaseEntity *activator, CBaseEntity *caller, float value )
+{
+	static_assert( MAX_MULTI_TARGETS <= 64, "one bit of m_ullReported per target" );
+
+	if( UTIL_FireTargets( m_iTargetName[index], activator, caller, GetTargetUse( index ), value ))
+		return;
+	if( m_ullReported & ( 1ull << index ))
+		return;	// once is enough, loops would fill the console
+	m_ullReported |= 1ull << index;
+	ALERT( at_warning, "multi_manager \"%s\": target \"%s\" does not exist\n", GetTargetname(), STRING( m_iTargetName[index] ));
+}
+
 void CMultiManager :: Spawn( void )
 {
 	pev->solid = SOLID_NOT;
@@ -124,6 +138,9 @@ void CMultiManager :: Spawn( void )
 
 	if( m_cDropped > 0 )
 		ALERT( at_error, "multi_manager \"%s\": %i targets ignored, the limit is %i\n", GetTargetname(), m_cDropped, MAX_MULTI_TARGETS );
+
+	if( m_cTargets == 0 )
+		ALERT( at_warning, "multi_manager \"%s\" has no targets\n", GetTargetname( ));
 
 	// Sort targets
 	// Quick and dirty bubble sort
@@ -184,7 +201,7 @@ void CMultiManager :: ManagerThink ( void )
 	time = gpGlobals->time - m_startTime;
 	while( m_index < m_cTargets && m_flTargetDelay[m_index] <= time )
 	{
-		UTIL_FireTargets( STRING( m_iTargetName[m_index] ), m_hActivator, this, GetTargetUse( m_index ), pev->frags );
+		FireTarget( m_index, m_hActivator, this, pev->frags );
 		m_index++;
 	}
 
@@ -246,7 +263,10 @@ void CMultiManager :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 	pev->frags = value;
 
 	if( IsLockedByMaster( ))
+	{
+		ALERT( at_console, "multi_manager \"%s\": locked by the master \"%s\"\n", GetTargetname(), STRING( m_sMaster ));
 		return;
+	}
 
 	if( m_iState == STATE_OFF || useType == USE_RESET )
 		m_iReceivedUse = useType;
@@ -257,7 +277,7 @@ void CMultiManager :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 		while( m_index < m_cTargets )
 		{
 			// firing all targets instantly
-			UTIL_FireTargets( m_iTargetName[ m_index ], this, this, GetTargetUse( m_index ));
+			FireTarget( m_index, this, this, 0 );
 			m_index++;
 			if( m_hActivator == this )
 				break; // break if current target - himself
