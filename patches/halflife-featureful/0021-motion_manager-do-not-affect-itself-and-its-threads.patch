@@ -1,0 +1,32 @@
+From 4c2eb73eb7c8ef93e373446fa581b7b7d136c45c Mon Sep 17 00:00:00 2001
+From: hammermaps <1943606+hammermaps@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:46:15 +0100
+Subject: [PATCH] motion_manager: do not affect itself and its threads
+
+With its own name as the target the motion_manager found each new thread again, which has the same name, until the server stopped with 'no free edicts'.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ dlls/triggers.cpp | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/dlls/triggers.cpp b/dlls/triggers.cpp
+index 585f2b3e..2fcb07f9 100644
+--- a/dlls/triggers.cpp
++++ b/dlls/triggers.cpp
+@@ -6588,7 +6588,11 @@ void CMotionManager::AffectTargets(CBaseEntity* pActivator)
+ 		{
+ 			do
+ 			{
+-				Affect( pTarget, pActivator );
++				// The threads carry the name of their manager: with that name as the target
++				// each new thread was found again and got its own thread.
++				if( pTarget != this && !FClassnameIs( pTarget->pev, "motion_thread" ))
++					Affect( pTarget, pActivator );
++
+ 				pTarget = UTIL_FindEntityByTargetname(pTarget, STRING(pev->target), pActivator);
+ 			} while ( pTarget );
+ 		}
+-- 
+2.43.0
+

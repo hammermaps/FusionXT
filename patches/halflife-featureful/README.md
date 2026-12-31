@@ -7,6 +7,9 @@ All patches change only the server library. None of them needs a change of the e
 
 Submitted on 27.12.2026: https://github.com/FreeSlave/halflife-featureful/pull/63
 
+On 31.12.2026 submitted again as one pull request per bug, rebased on `0954368c`: FreeSlave/halflife-featureful#64 to #84 (in the
+order of the table: 0001 = #64 ... 0018 = #81, 0019 = #82, 0020 = #83, 0021 = #84). 0008 no longer needs 0007 there.
+
 Base: branch `featureful`, commit `e58793ee`. Apply with `git am 0*.patch` in this order.
 Each patch can also be used alone, only 0008 needs 0007.
 
@@ -34,6 +37,9 @@ Each patch can also be used alone, only 0008 needs 0007.
 | 0016 | `scripted_tanksequence` without an enemy: the next trigger, when there is one, only stops the sequence | The next trigger starts it | `t_enemy` |
 | 0017 | `env_rope` without the key `segments`: the server crashes, signal 11 | Rope of 16 segments, the default of the FGD | `rope_noseg` |
 | 0018 | All `info_displacer_earth_target` farther than 8192 units from the point where the player left: `trigger_xen_return` does nothing and the displacer refuses, the player stays in Xen | The nearest target, however far it is | `disp_far` |
+| 0019 | Two `trigger_relay` which trigger each other: the server crashes (stack overflow) | The chain is stopped and reported | `n_relay` |
+| 0020 | `func_train` between two corners at the same place: the server crashes | Keeps running | `n_train` |
+| 0021 | `motion_manager` with its own name as the target: "no free edicts" | It affects neither itself nor its threads | `n_motion` |
 
 ## How it was tested
 

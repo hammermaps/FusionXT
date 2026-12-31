@@ -1,0 +1,67 @@
+From 6b8f988458aae0d22296a3984c4a160659f15c12 Mon Sep 17 00:00:00 2001
+From: hammermaps <1943606+hammermaps@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:46:15 +0100
+Subject: [PATCH] Do not recurse endlessly on moves without a distance
+
+A func_train between two path_corner at the same place crashed the server: LinearMove calls the callback at once, which starts the next move. After 16 instant moves the next one waits for a think.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ dlls/subs.cpp | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/dlls/subs.cpp b/dlls/subs.cpp
+index cf38dc3d..4480e4c8 100644
+--- a/dlls/subs.cpp
++++ b/dlls/subs.cpp
+@@ -440,6 +440,9 @@ void CBaseToggle::KeyValue( KeyValueData *pkvd )
+ 		CBaseDelay::KeyValue( pkvd );
+ }
+ 
++static const int MAX_INSTANT_MOVES = 16;
++static int s_instantMoves;
++
+ /*
+ =============
+ LinearMove
+@@ -458,7 +461,18 @@ void CBaseToggle::LinearMove( Vector vecDest, float flSpeed )
+ 	// Already there?
+ 	if( vecDest == pev->origin )
+ 	{
++		// The callback may start the next move at once. Corners in one place never returned from that.
++		if( s_instantMoves >= MAX_INSTANT_MOVES )
++		{
++			ALERT( at_aiconsole, "%s \"%s\" moves endlessly in one place\n", STRING( pev->classname ), STRING( pev->targetname ));
++			pev->nextthink = pev->ltime + 0.1f;
++			SetThink( &CBaseToggle::LinearMoveDone );
++			return;
++		}
++
++		s_instantMoves++;
+ 		LinearMoveDone();
++		s_instantMoves--;
+ 		return;
+ 	}
+ 
+@@ -522,7 +536,18 @@ void CBaseToggle::AngularMove( Vector vecDestAngle, float flSpeed )
+ 	// Already there?
+ 	if( vecDestAngle == pev->angles )
+ 	{
++		// The callback may start the next move at once. Corners in one place never returned from that.
++		if( s_instantMoves >= MAX_INSTANT_MOVES )
++		{
++			ALERT( at_aiconsole, "%s \"%s\" moves endlessly in one place\n", STRING( pev->classname ), STRING( pev->targetname ));
++			pev->nextthink = pev->ltime + 0.1f;
++			SetThink( &CBaseToggle::AngularMoveDone );
++			return;
++		}
++
++		s_instantMoves++;
+ 		AngularMoveDone();
++		s_instantMoves--;
+ 		return;
+ 	}
+ 
+-- 
+2.43.0
+
