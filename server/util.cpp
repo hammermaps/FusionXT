@@ -2624,11 +2624,11 @@ float UTIL_DotPoints ( const Vector &vecSrc, const Vector &vecCheck, const Vecto
 //=========================================================
 // UTIL_StripToken - for redundant keynames
 //=========================================================
-void UTIL_StripToken( const char *pKey, char *pDest )
+void UTIL_StripToken( const char *pKey, char *pDest, size_t size )
 {
-	int i = 0;
+	size_t i = 0;
 
-	while ( pKey[i] && pKey[i] != '#' )
+	while ( i + 1 < size && pKey[i] && pKey[i] != '#' )
 	{
 		pDest[i] = pKey[i];
 		i++;

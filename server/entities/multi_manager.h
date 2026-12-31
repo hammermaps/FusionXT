@@ -19,7 +19,7 @@
 #include "cbase.h"
 
 //**********************************************************
-// The Multimanager Entity - when fired, will fire up to 16 targets 
+// The Multimanager Entity - when fired, will fire up to MAX_MULTI_TARGETS targets 
 // at specified times.
 // FLAG:		THREAD (create clones when triggered)
 // FLAG:		CLONE (this is a clone for a threaded execution)
@@ -57,6 +57,7 @@ public:
 	float	m_flTargetDelay[MAX_MULTI_TARGETS];	// delay (in seconds) from time of manager fire to target fire
 	int	m_iTargetUse[MAX_MULTI_TARGETS];	// how a target is activated
 	int	m_iReceivedUse;		// how this entity was activated
+	int	m_cDropped;		// keys beyond the limit, only while the map loads
 
 protected:
 	enum { TARGET_TOGGLE = 0, TARGET_ON, TARGET_OFF, TARGET_KILL, TARGET_FORWARD, TARGET_REVERSE };

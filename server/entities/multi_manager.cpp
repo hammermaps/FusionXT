@@ -61,10 +61,15 @@ void CMultiManager :: KeyValue( KeyValueData *pkvd )
 		{
 			char tmp[128];
 
-			UTIL_StripToken( pkvd->szKeyName, tmp );
+			UTIL_StripToken( pkvd->szKeyName, tmp, sizeof( tmp ) );
 			m_iTargetName[m_cTargets] = ALLOC_STRING( tmp );
 			m_flTargetDelay[m_cTargets] = ReadDelay( pkvd->szValue, m_iTargetUse[m_cTargets] );
 			m_cTargets++;
+			pkvd->fHandled = TRUE;
+		}
+		else
+		{
+			m_cDropped++;	// reported in Spawn, the name may not be known yet
 			pkvd->fHandled = TRUE;
 		}
 	}
@@ -116,6 +121,9 @@ void CMultiManager :: Spawn( void )
 {
 	pev->solid = SOLID_NOT;
 	SetThink( &CMultiManager::ManagerThink );
+
+	if( m_cDropped > 0 )
+		ALERT( at_error, "multi_manager \"%s\": %i targets ignored, the limit is %i\n", GetTargetname(), m_cDropped, MAX_MULTI_TARGETS );
 
 	// Sort targets
 	// Quick and dirty bubble sort
@@ -225,6 +233,7 @@ CMultiManager *CMultiManager::Clone( void )
 	memcpy( pMulti->m_flTargetDelay, m_flTargetDelay, sizeof( m_flTargetDelay ));
 	memcpy( pMulti->m_iTargetUse, m_iTargetUse, sizeof( m_iTargetUse ));
 	pMulti->m_cTargets = m_cTargets;
+	pMulti->m_flDelay = m_flDelay;	// not part of pev
 
 	return pMulti;
 }

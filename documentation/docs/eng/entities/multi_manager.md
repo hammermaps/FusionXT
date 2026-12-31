@@ -1,12 +1,22 @@
 # multi_manager
 
-This entity can activate 1 to 16 other entities after specified delays. To use it, turn off "SmartEdit", click "Add", and enter the entity name as the "Key" and its activation time as the "Value". Repeat for each entity.
+This entity can activate up to 64 other entities after specified delays. To use it, turn off "SmartEdit", click "Add", and enter the entity name as the "Key" and its activation time as the "Value". Repeat for each entity. Targets beyond the 64th are ignored and reported in the console.
+
+To name the same target more than once, add a number after `#` to the key: `door#1`, `door#2`.
+
+A key with the name of an entity field, such as `target`, `angles`, `delay` or `master`, sets that field and is not a target. So an entity with such a name cannot be in the list.
+
+`entity_check` in the console reports targets of the list which do not exist.
+
+## Use types
+
+The delay of a target can have a suffix: `1.5#off`, `#on` or `#toggle` (default). `#kill` removes the target, `#forward` passes on the received type and `#reverse` turns it around.
 
 ## Properties
 
 - **`Name`** - Entity name
 - **`Master`** - Master name required for activation
-- **`Delay`** - Time before activation
+- **`Delay`** - Time before the list starts, added to the delay of every target
 
 ## Spawnflags
 
@@ -14,5 +24,6 @@ This entity can activate 1 to 16 other entities after specified delays. To use i
 - **`Loop`** - Loops
 - **`Kill after fire`** - Remove after activation
 - **`Start On`** - Initially on
-- A delay can have a suffix that sets the trigger type: `1.5#off`, `#on`, `#toggle`, `#kill` removes the target, `#forward` passes on the received type and `#reverse` turns it around.
 - **`Instant`** - Targets without delay are fired in the same frame
+
+Triggered with the use type "set", all targets fire at once without their delays.

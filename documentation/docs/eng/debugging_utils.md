@@ -62,7 +62,7 @@ These commands work in the server console and do not need `sv_cheats`. An entity
 | :- | :- |
 | entity_list [name] | Without an argument: number of entities per class. With a name: index, class, name, target and position of every match. |
 | entity_inspect [name] | Position, box, model, flags, render settings and state. Uses `!aim` without an argument. |
-| entity_check | Searches for typical mistakes: targets that do not exist, parents that are not attached, models that are not loaded, brush models without volume, entities inside of walls. |
+| entity_check | Searches for typical mistakes: targets that do not exist (also those in the list of a `multi_manager`), parents that are not attached, models that are not loaded, brush models without volume, entities inside of walls. |
 | entity_goto name [number] | Moves the player next to the entity and looks at it. The number selects one of several matches. |
 | entity_fire name [toggle, on, off, set, reset] [value] | Uses the entity directly and prints its state before and after. |
 | entity_set name key value | Sets a key like in the map editor. Many entities read their keys only while spawning. |

@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 #include "monsters/squadmonster.h"
+#include "entities/multi_manager.h"
 
 // ALERT is silent with "developer 0", but these commands exist for their output
 static void EntityPrint( const char *format, ... )
@@ -434,6 +435,21 @@ static void Cmd_EntCheck_f( void )
 		PrintEntityLine( ent );
 		EntityPrint( "      ^ %s%s\n", text, detail );
 	};
+	auto checkTarget = [&report]( CBaseEntity *ent, const char *target )
+	{
+		if( FStrEq( target, "!activator" ) || FStrEq( target, "!caller" ) || FStrEq( target, "!player" ))
+			return;
+		if( *target == '+' || *target == '-' || *target == '<' || *target == '>' || *target == '!' )
+			target++;
+		// trigger_jump and other entities take a position here
+		if( !*target || *target == '*' || isdigit( (byte)*target ))
+			return;
+		// "name.state" and "name(value)" address an entity called "name"
+		const std::string targetName( target, strcspn( target, "(" ));
+		if( !UTIL_FindEntityByTargetname( NULL, targetName.c_str( ))
+			&& !UTIL_FindEntityByTargetname( NULL, targetName.substr( 0, targetName.rfind( '.' )).c_str( )))
+			report( ent, "target does not exist: ", target );
+	};
 
 	for( int i = 1; i < gpGlobals->maxEntities; i++ )
 	{
@@ -441,19 +457,17 @@ static void Cmd_EntCheck_f( void )
 		if( !ent || ent->IsPlayer( ))
 			continue;
 
-		const char *target = STRING( ent->pev->target );
-		if( FStrEq( target, "!activator" ) || FStrEq( target, "!caller" ) || FStrEq( target, "!player" ))
-			continue;
-		if( *target == '+' || *target == '-' || *target == '<' || *target == '>' || *target == '!' )
-			target++;
-		// trigger_jump and other entities take a position here
-		if( isdigit( (byte)*target ))
-			continue;
-		// "name.state" and "name(value)" address an entity called "name"
-		const std::string targetName( target, strcspn( target, "(" ));
-		if( *target && *target != '*' && !UTIL_FindEntityByTargetname( NULL, targetName.c_str( ))
-			&& !UTIL_FindEntityByTargetname( NULL, targetName.substr( 0, targetName.rfind( '.' )).c_str( )))
-			report( ent, "target does not exist: ", target );
+		checkTarget( ent, STRING( ent->pev->target ));
+		if( FClassnameIs( ent->pev, "multi_manager" ))
+		{
+			const CMultiManager *manager = static_cast<CMultiManager *>( ent );
+			for( int j = 0; j < manager->m_cTargets; j++ )
+			{
+				const char *name = STRING( manager->m_iTargetName[j] );
+				if( *name != '_' )	// keys of map editors
+					checkTarget( ent, name );
+			}
+		}
 		if( ent->m_iParent != NULL_STRING && ent->m_hParent == NULL )
 			report( ent, "parent is not attached: ", STRING( ent->m_iParent ));
 
