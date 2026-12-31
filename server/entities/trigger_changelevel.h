@@ -40,4 +40,5 @@ public:
 	char	m_szLandmarkName[cchMapNameMost];	// trigger_changelevel only:  landmark on next map
 	string_t	m_changeTarget;
 	float	m_changeTargetDelay;
+	int	m_iKeepInventory = -1;	// coop: 1 keep, 0 new equipment, -1 as mp_coop_carry says
 };

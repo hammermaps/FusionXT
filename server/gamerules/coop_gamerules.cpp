@@ -7,12 +7,31 @@
 #include "player.h"
 #include "coop_gamerules.h"
 #include "game.h"
+#include "coop.h"
+#include "map_config.h"
+#include "weapons.h"
 
 BOOL CHalfLifeCoop::FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker )
 {
 	if( pAttacker && pAttacker != pPlayer && pAttacker->IsPlayer() && friendlyfire.value == 0 )
 		return FALSE;
 	return TRUE;
+}
+
+void CHalfLifeCoop::Think( void )
+{
+	CHalfLifeMultiplay::Think();
+	Coop_Think();
+}
+
+void CHalfLifeCoop::PlayerSpawn( CBasePlayer *pPlayer )
+{
+	if( Coop_RestoreEquipment( pPlayer ))
+		return;
+
+	// the file says all of it, also whether there is a suit
+	if( !MapConfig_ApplyFile( pPlayer ))
+		CHalfLifeMultiplay::PlayerSpawn( pPlayer );
 }
 
 int CHalfLifeCoop::PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget )

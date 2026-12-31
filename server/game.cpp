@@ -12,6 +12,7 @@
 *   without written permission from Valve LLC.
 *
 ****/
+#include "coop.h"
 #include "extdll.h"
 #include "eiface.h"
 #include "util.h"
@@ -580,6 +581,7 @@ void GameDLLInit( void )
 	CVAR_REGISTER (&allowmonsters);
 
 	CVAR_REGISTER (&mp_chattime);
+	Coop_RegisterCvars();
 
 	// server debug drawing support requires build up to 1940
 	g_debugdraw = CVAR_GET_POINTER( "phys_debug" );

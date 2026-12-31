@@ -23,6 +23,7 @@
 
 */
 
+#include "coop.h"
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
@@ -687,6 +688,8 @@ void ServerActivate( edict_t *pEdictList, int edictCount, int clientMax )
 	Physics_SetEdictBase( pEdictList );
 
 	LinkUserMessages();
+
+	Coop_MapStarted();
 
 	// Clients have not been initialized yet
 	for ( i = 0; i < edictCount; i++ )

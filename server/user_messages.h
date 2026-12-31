@@ -88,6 +88,7 @@ extern int gmsgJournal;
 extern int gmsgObjective;
 extern int gmsgDialogue;
 extern int gmsgTeamStatus;
+extern int gmsgCoopExit;
 extern int gmsgTeamOrders;
 extern int gmsgBlow;
 extern int gmsgWounds;

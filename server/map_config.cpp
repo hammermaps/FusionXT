@@ -91,25 +91,37 @@ static void Equip( CBasePlayer *player, const map_config_t &config )
 		player->SelectItem( config.deploy.c_str( ));
 }
 
-void MapConfig_ApplyToPlayer( CBasePlayer *player )
+static bool ApplyFile( CBasePlayer *player, const char *path )
+{
+	int length = 0;
+	char *file = (char *)LOAD_FILE( path, &length );
+	if( !file )
+		return false;
+
+	std::vector<std::string> unknown;
+	const map_config_t config = ParseMapConfig( std::string_view( file, length ), unknown );
+	FREE_FILE( file );
+	for( const std::string &name : unknown )
+		ALERT( at_console, "%s: unknown name \"%s\"\n", path, name.c_str( ));
+	Equip( player, config );
+	return true;
+}
+
+static bool ApplyMapFile( CBasePlayer *player )
 {
 	char path[128];
 	Q_snprintf( path, sizeof( path ), "maps/%s.cfg", STRING( gpGlobals->mapname ));
+	return ApplyFile( player, path );
+}
 
-	int length = 0;
-	char *file = (char *)LOAD_FILE( path, &length );
-	bool equipped = false;
+bool MapConfig_ApplyFile( CBasePlayer *player )
+{
+	return ApplyMapFile( player ) || ApplyFile( player, "coop_loadout.cfg" );
+}
 
-	if( file )
-	{
-		std::vector<std::string> unknown;
-		const map_config_t config = ParseMapConfig( std::string_view( file, length ), unknown );
-		FREE_FILE( file );
-		for( const std::string &name : unknown )
-			ALERT( at_console, "%s: unknown name \"%s\"\n", path, name.c_str( ));
-		Equip( player, config );
-		equipped = true;
-	}
+void MapConfig_ApplyToPlayer( CBasePlayer *player )
+{
+	const bool equipped = ApplyMapFile( player );
 
 	// unnamed game_player_settings count for the start, named ones wait for their trigger
 	CBaseEntity *entity = NULL;

@@ -13,6 +13,7 @@
 *
 ****/
 
+#include "coop_hud.h"
 #include "hud.h"
 #include "entity_debug.h"
 #include "captions.h"
@@ -108,6 +109,7 @@ int CHud :: Redraw( float flTime, int intermission )
 			ObjectiveHud_Draw( m_flTimeDelta );
 			DialogueHud_Draw( m_flTimeDelta );
 			TeamHud_Draw( m_flTimeDelta );
+			CoopHud_Draw( m_flTimeDelta );
 			TeamOrders_Draw( m_flTimeDelta );
 		}
 		Captions_Draw( m_flTimeDelta );	// also without the suit or with a hidden HUD

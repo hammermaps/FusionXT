@@ -10,6 +10,7 @@ list(APPEND SVDLL_SOURCES
 	"animation.cpp"
 	"cbase.cpp"
 	"client.cpp"
+	"coop.cpp"
 	"combat.cpp"
 	"defaultai.cpp"
 	"ggrenade.cpp"

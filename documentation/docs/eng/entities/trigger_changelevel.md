@@ -13,6 +13,7 @@ Trigger: Change level (a brush entity).
 | `landmark` | string | Landmark name |  |
 | `changetarget` | target_destination | Change Target |  |
 | `changedelay` | string | Delay before change target | 0 |
+| `keep_inventory` | choices | Coop: equipment on the next level:  = As mp_coop_carry says, 1 = Keep it, 0 = New equipment |  |
 
 ## Spawnflags
 

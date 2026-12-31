@@ -14,6 +14,8 @@
 ****/
 
 #include "trigger_changelevel.h"
+#include "coop.h"
+#include "player.h"
 #include "gamerules.h"
 #include "fireanddie.h"
 #include <utility>
@@ -30,6 +32,7 @@ BEGIN_DATADESC( CChangeLevel )
 	DEFINE_AUTO_ARRAY( m_szLandmarkName, FIELD_CHARACTER ),
 	DEFINE_KEYFIELD( m_changeTarget, FIELD_STRING, "changetarget" ),
 	DEFINE_KEYFIELD( m_changeTargetDelay, FIELD_FLOAT, "changedelay" ),
+	DEFINE_KEYFIELD( m_iKeepInventory, FIELD_INTEGER, "keep_inventory" ),
 	DEFINE_FUNCTION( UseChangeLevel ),
 	DEFINE_FUNCTION( ExecuteChangeLevel ),
 	DEFINE_FUNCTION( TouchChangeLevel ),
@@ -58,6 +61,11 @@ void CChangeLevel :: KeyValue( KeyValueData *pkvd )
 	else if (FStrEq(pkvd->szKeyName, "changetarget"))
 	{
 		m_changeTarget = ALLOC_STRING( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "keep_inventory"))
+	{
+		m_iKeepInventory = atoi( pkvd->szValue ) ? 1 : 0;
 		pkvd->fHandled = TRUE;
 	}
 	else if (FStrEq(pkvd->szKeyName, "changedelay"))
@@ -130,6 +138,8 @@ edict_t *CChangeLevel :: FindLandmark( const char *pLandmarkName )
 //=========================================================
 void CChangeLevel :: UseChangeLevel ( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
+	if( Coop_HoldExit( this, pActivator, false ))
+		return;
 	ChangeLevelNow( pActivator );
 }
 
@@ -151,10 +161,12 @@ void CChangeLevel :: ChangeLevelNow( CBaseEntity *pActivator )
 	pev->dmgtime = gpGlobals->time;
 
 
-	CBaseEntity *pPlayer = CBaseEntity::Instance( INDEXENT( 1 ) );
+	// in a cooperative game any player may leave, and nothing but the players goes with them
+	const bool coop = g_pGameRules->IsCoOp();
+	CBaseEntity *pPlayer = coop && pActivator && pActivator->IsPlayer() ? pActivator : CBaseEntity::Instance( INDEXENT( 1 ) );
 	if( !pPlayer ) return;
 
-	if ( !InTransitionVolume( pPlayer, m_szLandmarkName ) )
+	if ( !coop && !InTransitionVolume( pPlayer, m_szLandmarkName ) )
 	{
 		ALERT( at_aiconsole, "Player isn't in the transition volume %s, aborting\n", m_szLandmarkName );
 		return;
@@ -190,6 +202,7 @@ void CChangeLevel :: ChangeLevelNow( CBaseEntity *pActivator )
 	}
 //	ALERT( at_console, "Level touches %d levels\n", ChangeList( levels, 16 ) );
 	ALERT( at_console, "CHANGE LEVEL: %s %s\n", st_szNextMap, st_szNextSpot );
+	Coop_SaveEquipment( st_szNextMap, m_iKeepInventory );
 	CHANGE_LEVEL( st_szNextMap, st_szNextSpot );
 }
 
@@ -201,6 +214,8 @@ void CChangeLevel :: TouchChangeLevel( CBaseEntity *pOther )
 	if (!FClassnameIs(pOther->pev, "player"))
 		return;
 
+	if( Coop_HoldExit( this, pOther, true ))
+		return;
 	ChangeLevelNow( pOther );
 }
 

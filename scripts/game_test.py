@@ -12,8 +12,9 @@ are neither covered nor lose the focus. --desktop uses the desktop instead.
   game_test.py check [case ...]                                the cases of tests/game_cases.json
 
 A step is "name|command|...": commands go to the console, "sleep <seconds>" waits,
-"!<keys>" presses keys (only if the game has the focus). Names starting with "-" take no
-picture. Pictures and logs go to build/game_test/.
+"!<keys>" presses keys (only if the game has the focus). "join" connects a second player
+to a game started with "+maxplayers 2 ... -port <port>", "2:<command>" goes to their
+console. Names starting with "-" take no picture. Pictures and logs go to build/game_test/.
 
 Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
@@ -91,6 +92,8 @@ class Game:
 		command = ['./primext_run', '-game', 'primext', '-log', '-dev', '2', '-windowed', '-width', '1280', '-height', '720',
 			'+xrcon_enable', '1', '+xrcon_address', '127.0.0.1:' + self.port, '+sv_cheats', '1', '+snd_mute_losefocus', '0',
 			*args.game_args.split(), '+map', map_name]
+		self.game_args = args.game_args.split()
+		self.second = None
 		self.log = open(log_path, 'w')
 		self.process = subprocess.Popen(command, cwd=GAME, env=self.env, stdout=self.log, stderr=self.log, start_new_session=True)
 		self.window = None
@@ -98,6 +101,10 @@ class Game:
 	def text(self):
 		with open(self.log_path, errors='ignore') as log:
 			return re.sub(r'\x1b\[[0-9;]*m', '', log.read())
+
+	def second_text(self):
+		with open(self.second_log.name, errors='ignore') as log:
+			return log.read()
 
 	def alive(self):
 		text = self.text()
@@ -107,10 +114,36 @@ class Game:
 		if self.process.poll() is not None:
 			raise TestError('the game ended with code %s' % self.process.returncode)
 
-	def send(self, *commands, read=0.15):
+	def join(self):
+		"""Starts the game once more, which connects to the first one."""
+		host = self.game_args[self.game_args.index('-port') + 1]
+		self.second_port = str(free_port())
+		# without ports of their own the client would take the packets of the server
+		command = ['./primext_run', '-game', 'primext', '-dev', '2', '-windowed', '-width', '1280', '-height', '720',
+			'-port', str(int(host) + 1), '-clientport', str(int(host) + 2), '+name', 'second',
+			'+xrcon_enable', '1', '+xrcon_address', '127.0.0.1:' + self.second_port]
+		self.second_log = open(self.log_path[:-4] + '_second.log', 'w')
+		self.second = subprocess.Popen(command, cwd=GAME, env=self.env, stdout=self.second_log, stderr=self.second_log, start_new_session=True)
+		# the background of the menu comes first and would drop a "+connect"
+		end = time.time() + 90
+		while 'level loaded' not in self.second_text().lower():
+			self.alive()
+			if time.time() > end:
+				raise TestError('the second game did not start')
+			time.sleep(1)
+		time.sleep(2)
+		self.send('connect 127.0.0.1:' + host, port=self.second_port)
+		while not re.search(r'command: connect [\s\S]*client connected at', self.second_text()):
+			self.alive()
+			if time.time() > end:
+				raise TestError('the second player did not join')
+			time.sleep(1)
+		time.sleep(2)
+
+	def send(self, *commands, read=0.15, port=None):
 		# a leading "-" would be taken as an option
 		commands = [';' + c if c.startswith('-') else c for c in commands]
-		subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'xrcon_cmd.py'), '--port', self.port, '--read', str(read), *commands],
+		subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'xrcon_cmd.py'), '--port', port or self.port, '--read', str(read), *commands],
 			capture_output=True, text=True, timeout=60)
 
 	def wait(self, seconds):
@@ -137,6 +170,11 @@ class Game:
 		return str(self.process.pid) in self.output('xprop', '-id', window, '_NET_WM_PID').split()
 
 	def screenshot(self, path):
+		if self.second:
+			# the window of the second player covers the other one, so the picture shows their view
+			time.sleep(0.7)
+			subprocess.run(['import', '-window', 'root', path], env=self.env, check=True)
+			return
 		if not self.window:
 			for line in self.output('xwininfo', '-root', '-tree').splitlines():
 				if re.search(r'"(primext|Half-Life)', line, re.I) and 'mutter' not in line and self.own(line.split()[0]):
@@ -159,6 +197,10 @@ class Game:
 			self.alive()
 			if command.startswith('sleep '):
 				self.wait(float(command[6:]))
+			elif command == 'join':
+				self.join()
+			elif command.startswith('2:'):
+				self.send(command[2:], port=self.second_port)
 			elif command.startswith('!'):
 				self.keys(command[1:])
 			else:
@@ -166,16 +208,22 @@ class Game:
 		if pictures and not name.startswith('-'):
 			self.screenshot('%s_%s.png' % (prefix, name))
 
-	def close(self):
-		if self.process.poll() is None:
+	def stop(self, process, port):
+		if process.poll() is None:
 			try:
 				# a game which hangs does not answer anymore
-				self.send('exit')
-				self.process.wait(40)
+				self.send('exit', port=port)
+				process.wait(40)
 			except subprocess.TimeoutExpired:
 				# only our own process group
-				os.killpg(self.process.pid, signal.SIGKILL)
-				self.process.wait()
+				os.killpg(process.pid, signal.SIGKILL)
+				process.wait()
+
+	def close(self):
+		if self.second:
+			self.stop(self.second, self.second_port)
+			self.second_log.close()
+		self.stop(self.process, self.port)
 		self.log.close()
 
 

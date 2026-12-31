@@ -6,6 +6,7 @@ sidebar_position: 21
 
 A file `maps/<map>.cfg` says what the player has when a map starts. It is read once, when the
 player first appears in single player. Loading a save or a level change doesn't apply it again.
+In a [cooperative game](cooperative_game.md) every player with new equipment gets it.
 
 ```
 // lines which start with "/" are comments

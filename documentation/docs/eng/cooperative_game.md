@@ -1,0 +1,48 @@
+---
+sidebar_position: 34
+---
+
+# Cooperative Game
+
+A cooperative game is started with `maxplayers` above 1 and `coop 1`, for example `maxplayers 4; coop 1; map <map>`. The players fight on the same side against the monsters.
+
+## Leaving a level
+
+A [`trigger_changelevel`](entities/trigger_changelevel.md) waits until all players are at the exit. The screen shows how many are there already.
+
+- A player is at the exit when they are at most `mp_coop_exit_radius` units from the trigger. Dead players and spectators do not count.
+- If a player uses the trigger (a button, for example), the others have to come to the place where that happened.
+- If a script, a relay or another entity which is not a player fires the trigger, the level changes at once.
+
+| Cvar | Default | Meaning |
+| --- | --- | --- |
+| `mp_coop_exit_radius` | 256 | How close the players have to be. 0: the first player leaves the level for all. |
+| `mp_coop_exit_timeout` | 0 | Seconds after the first arrival at which the level changes anyway. 0: never. |
+
+## Equipment on the next level
+
+| Cvar | Default | Meaning |
+| --- | --- | --- |
+| `mp_coop_carry` | 1 | 1: every player keeps what they have. 0: every player gets new equipment. |
+
+The key `keep_inventory` (0 or 1) of a `trigger_changelevel` overrides the cvar for this exit.
+
+**Keeping it** means health, armor, suit, long jump module, flashlight, weapons with their clips, ammunition, inventory items and the weapon in the hand, as in the single player game. A player who dies on the level gets the same equipment again. Players are recognized by their id and name.
+
+**New equipment** is what a player also gets who joins later, or was dead when the level was left. The first of these applies:
+
+1. `maps/<map>.cfg`, see [Map Config](map_config.md),
+2. `coop_loadout.cfg` in the game folder, with the same format, for all maps without a file of their own,
+3. the [`game_player_equip`](entities/game_player_equip.md) entities of the map,
+4. a suit, the crowbar and the pistol.
+
+For example:
+
+```
+weapon_crowbar
+weapon_357
+ammo!357 30
+starthealth 80
+startarmor 40
+deploy weapon_357
+```

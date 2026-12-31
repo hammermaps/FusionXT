@@ -13,6 +13,9 @@ public:
 	BOOL IsCoOp( void ) override { return TRUE; }
 	BOOL FAllowMonsters( void ) override { return TRUE; }
 	BOOL FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker ) override;
+	void Think( void ) override;
+	// what was carried over from the last level, else maps/<map>.cfg or coop_loadout.cfg, else that of multiplayer
+	void PlayerSpawn( CBasePlayer *pPlayer ) override;
 	int PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget ) override;
 	// fires decay_player1_dead or decay_player2_dead, as Half-Life: Decay does
 	void PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pInflictor ) override;
