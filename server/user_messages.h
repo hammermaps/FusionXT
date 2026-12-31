@@ -58,6 +58,7 @@ extern int gmsgPostFxSettings;
 extern int gmsgEntDebug;
 extern int gmsgCaption;
 extern int gmsgSmoke;
+extern int gmsgGameSound;
 extern int gmsgBreakModel;
 extern int gmsgDLight;
 extern int gmsgSpriteShot;

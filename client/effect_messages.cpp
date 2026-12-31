@@ -50,6 +50,29 @@ static void SmokeCallback( TEMPENTITY *temp, float frametime, float time )
 	}
 }
 
+// byte: stop, byte: volume, string: sample
+static int __MsgFunc_GameSound( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+
+	const bool stop = READ_BYTE() != 0;
+	const float volume = READ_BYTE() / 255.0f;
+	const char *sample = READ_STRING();
+	cl_entity_t *player = gEngfuncs.GetLocalPlayer();
+
+	END_READ();
+
+	if( !player )
+		return 1;
+
+	// the sounds of the own player are not placed in the room
+	if( stop )
+		gEngfuncs.pEventAPI->EV_StopSound( player->index, CHAN_STATIC, sample );
+	else
+		gEngfuncs.pEventAPI->EV_PlaySound( player->index, player->origin, CHAN_STATIC, sample, volume, ATTN_NONE, 0, PITCH_NORM );
+	return 1;
+}
+
 static int __MsgFunc_Smoke( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -803,6 +826,7 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( SkyWeather );
 	HOOK_MESSAGE( NightVision );
 	HOOK_MESSAGE( Smoke );
+	HOOK_MESSAGE( GameSound );
 	HOOK_MESSAGE( BreakModel );
 	HOOK_MESSAGE( VisualFx );
 	HOOK_MESSAGE( Pressure );

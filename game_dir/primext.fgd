@@ -5864,6 +5864,17 @@
 	master(target_destination) : "Master" 
 ]
 
+@PointClass base(Targetname) = game_sound : "Sound without a place, heard by the player"
+[
+	message(sound) : "Sound"
+	volume(integer) : "Volume (1-10)" : 10
+	spawnflags(flags) =
+	[
+		1: "All players" : 0
+		2: "Only once" : 0
+	]
+]
+
 @PointClass base(Targetname, Target) iconsprite("sprites/fgd/game_text.spr") = game_text : "HUD Text Message" 
 [
 	spawnflags(flags) =

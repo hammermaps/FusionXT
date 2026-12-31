@@ -15,6 +15,7 @@ int gmsgResetHUD = 0;
 int gmsgEntDebug = 0;
 int gmsgCaption = 0;
 int gmsgSmoke = 0;
+int gmsgGameSound = 0;
 int gmsgBreakModel = 0;
 int gmsgDLight = 0;
 int gmsgParticle = 0;
@@ -155,6 +156,7 @@ void LinkUserMessages()
 	gmsgEntDebug = REG_USER_MSG("EntDebug", -1);
 	gmsgCaption = REG_USER_MSG("Caption", -1);
 	gmsgSmoke = REG_USER_MSG("Smoke", -1);
+	gmsgGameSound = REG_USER_MSG("GameSound", -1);	// game_sound: a sound without a place
 	gmsgBreakModel = REG_USER_MSG("BreakModel", -1);
 	gmsgDLight = REG_USER_MSG("DLight", -1);
 	gmsgSpriteShot = REG_USER_MSG("SpriteShot", -1);
