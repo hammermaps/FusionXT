@@ -189,6 +189,7 @@ public:
 	virtual bool	MustDisplayHUDInfo( void ) { return false; }
 	string_t		m_iszObjectHint;	// key "objecthint", a template of templates/objecthint.json
 	string_t		m_iszTemplate;	// key "ent_template", without it the class name counts
+	int		m_iSkillMask;	// key "skill", where it does not appear: 1 easy, 2 medium, 4 hard
 	string_t		m_iszOwnerTemplate;	// template of the entity that has created this one
 
 	// keys of entities that move and push others

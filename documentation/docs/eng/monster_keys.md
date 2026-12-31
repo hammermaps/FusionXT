@@ -8,6 +8,7 @@ All monsters have these keys in addition to the usual ones. [monstermaker](entit
 
 | Key | Meaning |
 | --- | --- |
+| `skill` | On which difficulties the monster appears, see below. |
 | `TriggerAltCondition` | Second condition for `TriggerTarget`. Whichever is met first fires it. |
 | `trigger_on_death` | Fired when the monster dies, in addition to `TriggerTarget`. |
 | `invulnerable` | 1: hits are seen and the monster reacts, but they take no health. For fights which never end. |
@@ -30,6 +31,24 @@ All monsters have these keys in addition to the usual ones. [monstermaker](entit
 | 65536 | The corpse isn't solid. |
 | 524288 | The player can't push the monster away. |
 | 1048576 | The monster also acts without a player nearby. This costs time, use it only where it is needed. |
+
+## Difficulty
+
+`skill` leaves an entity out on some difficulties, with the values of Spirit of Half-Life. It works for every entity
+of a map, not only for monsters.
+
+| `skill` | Appears on |
+| --- | --- |
+| 0 | all (default) |
+| 1 | medium and hard |
+| 2 | easy and hard |
+| 4 | easy and medium |
+| 6 | only easy |
+| 5 | only medium |
+| 3 | only hard |
+
+On a [monstermaker](entities/monstermaker.md) the key decides whether the maker itself exists. It isn't passed on to
+its monsters. The difficulty counts when the map starts.
 
 ## Wandering
 

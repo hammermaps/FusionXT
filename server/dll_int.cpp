@@ -194,6 +194,8 @@ int GetNewDLLFunctions( NEW_DLL_FUNCTIONS *pFunctionTable, int *interfaceVersion
 //=======================================================================
 //			ENGINE <-> GAME
 //=======================================================================
+extern DLL_GLOBAL int g_iSkillLevel;
+
 int DispatchSpawn( edict_t *pent )
 {
 	CBaseEntity *pEntity = (CBaseEntity *)GET_PRIVATE(pent);
@@ -227,6 +229,12 @@ int DispatchSpawn( edict_t *pent )
 				return -1; // return that this entity should be deleted
 			if ( pEntity->pev->flags & FL_KILLME )
 				return -1;
+			// only on some difficulties (key "skill"), the world and the players are always there
+			if( ENTINDEX( pent ) > gpGlobals->maxClients && ( pEntity->m_iSkillMask & ( 1 << ( bound( 1, g_iSkillLevel, 3 ) - 1 ))))
+			{
+				ALERT( at_aiconsole, "%s \"%s\" is not part of this difficulty\n", pEntity->GetClassname(), pEntity->GetTargetname( ));
+				return -1;
+			}
 			values.Finish( pEntity );
 			if ( CBaseMonster *pMonster = pEntity->MyMonsterPointer( ))
 				pMonster->ApplySpawnKeys();	// stronger than the template
@@ -292,6 +300,14 @@ void DispatchKeyValue( edict_t *pentKeyvalue, KeyValueData *pkvd )
 
 	if ( !pEntity )
 		return;
+
+	// read here for every class, some take each unknown key for a target
+	if( FStrEq( pkvd->szKeyName, "skill" ))
+	{
+		pEntity->m_iSkillMask = Q_atoi( pkvd->szValue );
+		pkvd->fHandled = TRUE;
+		return;
+	}
 
 	if( FStrEq( pkvd->szKeyName, "ent_template" ))
 	{

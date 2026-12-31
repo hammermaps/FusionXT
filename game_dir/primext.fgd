@@ -172,6 +172,16 @@
 
 @BaseClass = Appearflags
 [
+	skill(choices) : "Appears on difficulty" : 0 =
+	[
+		0 : "All"
+		1 : "Not on easy"
+		2 : "Not on medium"
+		4 : "Not on hard"
+		6 : "Only on easy"
+		5 : "Only on medium"
+		3 : "Only on hard"
+	]
 	spawnflags(Flags) =
 	[
 		2048 : "Not in Deathmatch" : 0
@@ -253,6 +263,16 @@
 //Special version for scientists
 @BaseClass base(Target, Targetname, Reflection, RenderFields, Angles) color(0 200 200) = MonsterNoBody
 [
+	skill(choices) : "Appears on difficulty" : 0 =
+	[
+		0 : "All"
+		1 : "Not on easy"
+		2 : "Not on medium"
+		4 : "Not on hard"
+		6 : "Only on easy"
+		5 : "Only on medium"
+		3 : "Only on hard"
+	]
 	health(integer) : "Initial Health (0 = normal)"
 	ent_template(string) : "Template (templates/entities.json)"
 	model(studio) : "Custom Model"
@@ -395,6 +415,16 @@
 
 @BaseClass base(Target, Targetname, Reflection, RenderFields, Angles) color(0 200 200) = Monster
 [
+	skill(choices) : "Appears on difficulty" : 0 =
+	[
+		0 : "All"
+		1 : "Not on easy"
+		2 : "Not on medium"
+		4 : "Not on hard"
+		6 : "Only on easy"
+		5 : "Only on medium"
+		3 : "Only on hard"
+	]
 	invulnerable(choices) : "Takes no damage" : 0 =
 	[
 		0 : "No"
@@ -8701,6 +8731,16 @@
 ]
 @PointClass base(Targetname, Parent, Reflection, Angles) size(-16 -16 -16, 16 16 16) iconsprite("sprites/fgd/monstermaker.spr") = monstermaker : "Monster Maker"
 [
+	skill(choices) : "Appears on difficulty" : 0 =
+	[
+		0 : "All"
+		1 : "Not on easy"
+		2 : "Not on medium"
+		4 : "Not on hard"
+		6 : "Only on easy"
+		5 : "Only on medium"
+		3 : "Only on hard"
+	]
 	ent_template(string) : "Template of the monsters (templates/entities.json)"
 	target(string) : "Target On Release" 
 	target_activator(choices) : "Activator of the target" : 0 =
