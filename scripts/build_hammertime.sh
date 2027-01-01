@@ -45,6 +45,8 @@ fi
 
 OUTPUT="$HAMMERTIME_BUILD/$RID"
 mkdir -p "$HAMMERTIME_BUILD"
+# global.json of the submodule picks the SDK, dotnet looks for it from the current folder
+cd "$HAMMERTIME"
 rm -rf "$OUTPUT"
 
 SELF_CONTAINED="false"
