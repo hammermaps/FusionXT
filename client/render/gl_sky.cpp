@@ -3,6 +3,7 @@
 //
 //		2006
 
+#include "gl_immediate.h"
 #include "gl_common.h"
 #include "gl_local.h"
 #include "gl_sky_clouds.h"
@@ -227,8 +228,8 @@ static void MakeSkyVec( float s, float t, int axis )
 
 	t = 1.0f - t;
 
-	pglTexCoord2f( s, t );
-	pglVertex3fv( v );
+	GL_ImmTexCoord2f( s, t );
+	GL_ImmVertex3fv( v );
 }
 
 // sky faces of the world seen by each view of the pass hierarchy
@@ -245,20 +246,20 @@ static void DrawSkyFaces( void )
 	{
 		for( glpoly_t *p = fa->polys; p; p = p->next )
 		{
-			pglBegin( GL_POLYGON );
+			GL_ImmBegin( GL_POLYGON );
 			for( int i = 0; i < p->numverts; i++ )
-				pglVertex3fv( p->verts[i] );
-			pglEnd();
+				GL_ImmVertex3fv( p->verts[i] );
+			GL_ImmEnd();
 		}
 	}
 
 	const std::vector<Vector> &triangles = Pxwm_GetSkyTriangles();
 	if( !triangles.empty( ))
 	{
-		pglBegin( GL_TRIANGLES );
+		GL_ImmBegin( GL_TRIANGLES );
 		for( const Vector &vertex : triangles )
-			pglVertex3fv( vertex );
-		pglEnd();
+			GL_ImmVertex3fv( vertex );
+		GL_ImmEnd();
 	}
 }
 
@@ -395,7 +396,7 @@ static void R_DrawSkyCubeFaces( TextureHandle target, int size, bool edges )
 				u->SetValue( 1.0f / size, 1.0f / size );
 		}
 
-		pglBegin( GL_QUADS );
+		GL_ImmBegin( GL_QUADS );
 		for( int corner = 0; corner < 4; corner++ )
 		{
 			const float x = ( corner == 1 || corner == 2 ) ? 1.0f : 0.0f;
@@ -409,12 +410,12 @@ static void R_DrawSkyCubeFaces( TextureHandle target, int size, bool edges )
 					const int axis = vec_to_st[skySides[face]][j];
 					st[j] = (( axis < 0 ? -dir[-axis - 1] : dir[axis - 1] ) + 1.0f ) * 0.5f;
 				}
-				pglTexCoord3f( st[0], 1.0f - st[1], 0.0f );
+				GL_ImmTexCoord3f( st[0], 1.0f - st[1], 0.0f );
 			}
-			else pglTexCoord3f( dir.x, dir.y, dir.z );
-			pglVertex3f( x * 2.0f - 1.0f, y * 2.0f - 1.0f, 0.0f );
+			else GL_ImmTexCoord3f( dir.x, dir.y, dir.z );
+			GL_ImmVertex3f( x * 2.0f - 1.0f, y * 2.0f - 1.0f, 0.0f );
 		}
-		pglEnd();
+		GL_ImmEnd();
 	}
 }
 
@@ -548,12 +549,12 @@ void R_UpdateSkyCube( void )
 
 static void GL_DrawSkySide( int skyside )
 {
-	pglBegin( GL_QUADS );
+	GL_ImmBegin( GL_QUADS );
 		MakeSkyVec( RI->view.skyMins[0][skyside], RI->view.skyMins[1][skyside], skyside );
 		MakeSkyVec( RI->view.skyMins[0][skyside], RI->view.skyMaxs[1][skyside], skyside );
 		MakeSkyVec( RI->view.skyMaxs[0][skyside], RI->view.skyMaxs[1][skyside], skyside );
 		MakeSkyVec( RI->view.skyMaxs[0][skyside], RI->view.skyMins[1][skyside], skyside );
-	pglEnd();
+	GL_ImmEnd();
 }
 
 static void GL_DrawSkySide( word hProgram, int skyside )

@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "gl_immediate.h"
 #include "gl_common.h"
 #include "gl_local.h"
 #include <mathlib.h>
@@ -380,24 +381,24 @@ void CSpriteModelRenderer :: DrawSpriteQuad( mspriteframe_t *frame, const Vector
 {
 	Vector point;
 
-	pglBegin( GL_QUADS );
-		pglTexCoord2f( 0.0f, 1.0f );
+	GL_ImmBegin( GL_QUADS );
+		GL_ImmTexCoord2f( 0.0f, 1.0f );
 		point = org + up * (frame->down * scale);
 		point = point + right * (frame->left * scale);
-		pglVertex3fv( point );
-		pglTexCoord2f( 0.0f, 0.0f );
+		GL_ImmVertex3fv( point );
+		GL_ImmTexCoord2f( 0.0f, 0.0f );
 		point = org + up * (frame->up * scale);
 		point = point + right * (frame->left * scale);
-		pglVertex3fv( point );
-		pglTexCoord2f( 1.0f, 0.0f );
+		GL_ImmVertex3fv( point );
+		GL_ImmTexCoord2f( 1.0f, 0.0f );
 		point = org + up * (frame->up * scale);
 		point = point + right * (frame->right * scale);
-		pglVertex3fv( point );
- 	        	pglTexCoord2f( 1.0f, 1.0f );
+		GL_ImmVertex3fv( point );
+ 	        	GL_ImmTexCoord2f( 1.0f, 1.0f );
 		point = org + up * (frame->down * scale);
 		point = point + right * (frame->right * scale);
-		pglVertex3fv( point );
-	pglEnd();
+		GL_ImmVertex3fv( point );
+	GL_ImmEnd();
 }
 
 int CSpriteModelRenderer :: SpriteHasLightmap( int texFormat )

@@ -3,6 +3,7 @@
 //
 //		2006
 
+#include "gl_immediate.h"
 #include "gl_common.h"
 #include "const.h"
 #include "cdll_int.h"
@@ -2178,14 +2179,7 @@ void R_RenderPxwmSurfaceDecals( world_scene_surface_t *surface, drawlist_t drawl
 		else pglBlendFunc( GL_DST_COLOR, GL_SRC_COLOR );
 
 		r_stats.c_total_tris += (p->numElems / 3);
-		for( int k = 0; k < p->numElems; k += 3 )
-		{
-			pglBegin( GL_TRIANGLES );
-				R_DecalSetupVertex( &p->verts[p->elems[k+0]] );
-				R_DecalSetupVertex( &p->verts[p->elems[k+1]] );
-				R_DecalSetupVertex( &p->verts[p->elems[k+2]] );
-			pglEnd( );
-		}
+		GL_ImmDecalTriangles( p->verts, p->elems, p->numElems );
 	}
 }
 
@@ -2213,11 +2207,11 @@ static void DrawWireDecal( brushdecal_t *decal )
 	// transform decal verts to actual position
 	for( int k = 0; k < decal->numElems; k += 3 )
 	{
-		pglBegin( GL_TRIANGLES );
-			pglVertex3fv( glm->transform.VectorTransform( decal->verts[decal->elems[k+0]].vertex ));
-			pglVertex3fv( glm->transform.VectorTransform( decal->verts[decal->elems[k+1]].vertex ));
-			pglVertex3fv( glm->transform.VectorTransform( decal->verts[decal->elems[k+2]].vertex ));
-		pglEnd();
+		GL_ImmBegin( GL_TRIANGLES );
+			GL_ImmVertex3fv( glm->transform.VectorTransform( decal->verts[decal->elems[k+0]].vertex ));
+			GL_ImmVertex3fv( glm->transform.VectorTransform( decal->verts[decal->elems[k+1]].vertex ));
+			GL_ImmVertex3fv( glm->transform.VectorTransform( decal->verts[decal->elems[k+2]].vertex ));
+		GL_ImmEnd();
 	}
 
 	pglPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
@@ -2277,14 +2271,7 @@ static void R_RenderSurfaceDecals( msurface_t *surf, drawlist_t drawlist_type )
 		r_stats.c_total_tris += (p->numElems / 3);
 
 		// draw decal from cache
-		for( int k = 0; k < p->numElems; k += 3 )
-		{
-			pglBegin( GL_TRIANGLES );
-				R_DecalSetupVertex( &p->verts[p->elems[k+0]] );
-				R_DecalSetupVertex( &p->verts[p->elems[k+1]] );
-				R_DecalSetupVertex( &p->verts[p->elems[k+2]] );
-			pglEnd();
-		}
+		GL_ImmDecalTriangles( p->verts, p->elems, p->numElems );
 	}
 }
 
@@ -2466,18 +2453,7 @@ static void R_ShadeDecals( brushdecal_t *list, const GLfloat *modelMatrix )
 				u->SetValue( modelMatrix );
 		}
 
-		for( int k = 0; k < p->numElems; k += 3 )
-		{
-			pglBegin( GL_TRIANGLES );
-			for( int n = 0; n < 3; n++ )
-			{
-				dvert_t *vert = &p->verts[p->elems[k+n]];
-				pglVertexAttrib4fvARB( ATTR_INDEX_TEXCOORD0, vert->stcoord0 );
-				pglVertexAttrib4fvARB( ATTR_INDEX_TEXCOORD1, shade );
-				pglVertexAttrib3fvARB( ATTR_INDEX_POSITION, vert->vertex );
-			}
-			pglEnd();
-		}
+		GL_ImmDecalShade( p->verts, p->elems, p->numElems, shade );
 		r_stats.c_total_tris += p->numElems / 3;
 	}
 }

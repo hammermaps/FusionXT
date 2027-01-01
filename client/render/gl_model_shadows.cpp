@@ -4,6 +4,7 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+#include "gl_immediate.h"
 #include "hud.h"
 #include "gl_local.h"
 #include "profiler.h"
@@ -214,13 +215,13 @@ static uint32_t HashCaster( const model_shadow_t &shadow, cl_entity_t *ent )
 static void DrawBox( const Vector corners[8] )
 {
 	static const byte sides[6][4] = {{ 0, 2, 3, 1 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 }, { 2, 6, 7, 3 }, { 0, 4, 6, 2 }, { 1, 3, 7, 5 }};
-	pglBegin( GL_QUADS );
+	GL_ImmBegin( GL_QUADS );
 	for( const auto &side : sides )
 	{
 		for( byte corner : side )
-			pglVertex3fv( corners[corner] );
+			GL_ImmVertex3fv( corners[corner] );
 	}
-	pglEnd();
+	GL_ImmEnd();
 }
 
 static void DrawBrushBox( const cl_entity_t *ent )

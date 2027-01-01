@@ -14,6 +14,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "gl_immediate.h"
 #include "gl_common.h"
 #include "const.h"
 #include "gl_local.h"
@@ -70,16 +71,16 @@ static void GL_DrawOcclusionCube( const Vector &absmin, const Vector &absmax )
   		bbox[i][2] = ( i & 4 ) ? absmin[2] : absmax[2];
 	}
 
-	pglBegin( GL_QUADS );
+	GL_ImmBegin( GL_QUADS );
 
 	for( i = 0; i < 6; i++ )
 	{
-		pglVertex3fv( bbox[g_boxpnt[i][0]] );
-		pglVertex3fv( bbox[g_boxpnt[i][1]] );
-		pglVertex3fv( bbox[g_boxpnt[i][2]] );
-		pglVertex3fv( bbox[g_boxpnt[i][3]] );
+		GL_ImmVertex3fv( bbox[g_boxpnt[i][0]] );
+		GL_ImmVertex3fv( bbox[g_boxpnt[i][1]] );
+		GL_ImmVertex3fv( bbox[g_boxpnt[i][2]] );
+		GL_ImmVertex3fv( bbox[g_boxpnt[i][3]] );
 	}
-	pglEnd();
+	GL_ImmEnd();
 }
 
 /*

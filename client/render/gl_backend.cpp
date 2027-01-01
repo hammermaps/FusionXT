@@ -14,6 +14,7 @@ GNU General Public License for more details.
 */
 
 #include <stdarg.h>
+#include "gl_immediate.h"
 #include "gl_gpu_timer.h"
 #include "triangleapi.h"
 #include "gl_common.h"
@@ -675,19 +676,19 @@ void R_RenderQuadPrimitive( CSolidEntry *entry )
 	UnpackRGBA( r, g, b, a, entry->m_iColor );
 	pglColor4ub( r, g, b, a );
 
-	pglBegin( GL_QUADS );
-		pglTexCoord2f( 0.0f, 1.0f );
-		pglVertex3fv( RI->frame.primverts[entry->m_iStartVertex+0] );
+	GL_ImmBegin( GL_QUADS );
+		GL_ImmTexCoord2f( 0.0f, 1.0f );
+		GL_ImmVertex3fv( RI->frame.primverts[entry->m_iStartVertex+0] );
 
-		pglTexCoord2f( 0.0f, 0.0f );
-		pglVertex3fv( RI->frame.primverts[entry->m_iStartVertex+1] );
+		GL_ImmTexCoord2f( 0.0f, 0.0f );
+		GL_ImmVertex3fv( RI->frame.primverts[entry->m_iStartVertex+1] );
 
-		pglTexCoord2f( 1.0f, 0.0f );
-		pglVertex3fv( RI->frame.primverts[entry->m_iStartVertex+2] );
+		GL_ImmTexCoord2f( 1.0f, 0.0f );
+		GL_ImmVertex3fv( RI->frame.primverts[entry->m_iStartVertex+2] );
 
-		pglTexCoord2f( 1.0f, 1.0f );
-		pglVertex3fv( RI->frame.primverts[entry->m_iStartVertex+3] );
-	pglEnd();
+		GL_ImmTexCoord2f( 1.0f, 1.0f );
+		GL_ImmVertex3fv( RI->frame.primverts[entry->m_iStartVertex+3] );
+	GL_ImmEnd();
 
 	if( entry->m_iRenderMode == kRenderGlow )
 		pglEnable( GL_DEPTH_TEST );
@@ -804,16 +805,16 @@ void R_RenderParticlePrimitive( CSolidEntry *entry )
 	if( twoSided )
 		GL_Cull( GL_NONE );
 
-	pglBegin( GL_QUADS );
+	GL_ImmBegin( GL_QUADS );
 	for( int i = 0; i < 4; i++ )
 	{
 		// the first corner is the lower one of the left side, v1 of a shell is its top
 		const float u = corners[i][0] > 0.5f ? uv[2] : uv[0];
 		const float v = energy ? ( corners[i][1] > 0.5f ? uv[1] : uv[3] ) : corners[i][1];
-		pglTexCoord4f( u, v, quad.age, quad.seed );
-		pglVertex3fv( quad.verts[i] );
+		GL_ImmTexCoord4f( u, v, quad.age, quad.seed );
+		GL_ImmVertex3fv( quad.verts[i] );
 	}
-	pglEnd();
+	GL_ImmEnd();
 	if( twoSided )
 		GL_Cull( GL_FRONT );
 
@@ -1234,12 +1235,12 @@ bool R_DrawPicture( const char *path, int x, int y, int width, int height, float
 	GL_Bind( GL_TEXTURE0, picture );
 	GL_Cull( GL_NONE );
 	pglColor4f( 1.0f, 1.0f, 1.0f, alpha );
-	pglBegin( GL_QUADS );
-		pglTexCoord2f( 0.0f, 0.0f ); pglVertex2f( x, y );
-		pglTexCoord2f( 1.0f, 0.0f ); pglVertex2f( x + width, y );
-		pglTexCoord2f( 1.0f, 1.0f ); pglVertex2f( x + width, y + height );
-		pglTexCoord2f( 0.0f, 1.0f ); pglVertex2f( x, y + height );
-	pglEnd();
+	GL_ImmBegin( GL_QUADS );
+		GL_ImmTexCoord2f( 0.0f, 0.0f ); GL_ImmVertex2f( x, y );
+		GL_ImmTexCoord2f( 1.0f, 0.0f ); GL_ImmVertex2f( x + width, y );
+		GL_ImmTexCoord2f( 1.0f, 1.0f ); GL_ImmVertex2f( x + width, y + height );
+		GL_ImmTexCoord2f( 0.0f, 1.0f ); GL_ImmVertex2f( x, y + height );
+	GL_ImmEnd();
 	pglColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
 	GL_Cull( GL_FRONT );
 	gEngfuncs.pTriAPI->RenderMode( kRenderNormal );

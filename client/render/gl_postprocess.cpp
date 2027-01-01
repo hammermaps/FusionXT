@@ -3,6 +3,7 @@
 //
 //		2006
 
+#include "gl_immediate.h"
 #include "gl_gpu_timer.h"
 #include "gl_model_shadows.h"
 #include "gl_postprocess.h"
@@ -609,16 +610,16 @@ void RenderFSQ( void )
 	float screenWidth = (float)glState.width;
 	float screenHeight = (float)glState.height;
 
-	pglBegin( GL_QUADS );
-		pglTexCoord2f( 0.0f, screenHeight );
-		pglVertex2f( 0.0f, 0.0f );
-		pglTexCoord2f( screenWidth, screenHeight );
-		pglVertex2f( screenWidth, 0.0f );
-		pglTexCoord2f( screenWidth, 0.0f );
-		pglVertex2f( screenWidth, screenHeight );
-		pglTexCoord2f( 0.0f, 0.0f );
-		pglVertex2f( 0.0f, screenHeight );
-	pglEnd();
+	GL_ImmBegin( GL_QUADS );
+		GL_ImmTexCoord2f( 0.0f, screenHeight );
+		GL_ImmVertex2f( 0.0f, 0.0f );
+		GL_ImmTexCoord2f( screenWidth, screenHeight );
+		GL_ImmVertex2f( screenWidth, 0.0f );
+		GL_ImmTexCoord2f( screenWidth, 0.0f );
+		GL_ImmVertex2f( screenWidth, screenHeight );
+		GL_ImmTexCoord2f( 0.0f, 0.0f );
+		GL_ImmVertex2f( 0.0f, screenHeight );
+	GL_ImmEnd();
 }
 
 void RenderFSQ( int wide, int tall )
@@ -626,38 +627,38 @@ void RenderFSQ( int wide, int tall )
 	float screenWidth = (float)wide;
 	float screenHeight = (float)tall;
 
-	pglBegin( GL_QUADS );
-		pglTexCoord2f( 0.0f, 1.0f );
-		pglNormal3fv( tr.screen_normals[0] );
-		pglVertex2f( 0.0f, 0.0f );
-		pglTexCoord2f( 1.0f, 1.0f );
-		pglNormal3fv( tr.screen_normals[1] );
-		pglVertex2f( screenWidth, 0.0f );
-		pglTexCoord2f( 1.0f, 0.0f );
-		pglNormal3fv( tr.screen_normals[2] );
-		pglVertex2f( screenWidth, screenHeight );
-		pglTexCoord2f( 0.0f, 0.0f );
-		pglNormal3fv( tr.screen_normals[3] );
-		pglVertex2f( 0.0f, screenHeight );
-	pglEnd();
+	GL_ImmBegin( GL_QUADS );
+		GL_ImmTexCoord2f( 0.0f, 1.0f );
+		GL_ImmNormal3fv( tr.screen_normals[0] );
+		GL_ImmVertex2f( 0.0f, 0.0f );
+		GL_ImmTexCoord2f( 1.0f, 1.0f );
+		GL_ImmNormal3fv( tr.screen_normals[1] );
+		GL_ImmVertex2f( screenWidth, 0.0f );
+		GL_ImmTexCoord2f( 1.0f, 0.0f );
+		GL_ImmNormal3fv( tr.screen_normals[2] );
+		GL_ImmVertex2f( screenWidth, screenHeight );
+		GL_ImmTexCoord2f( 0.0f, 0.0f );
+		GL_ImmNormal3fv( tr.screen_normals[3] );
+		GL_ImmVertex2f( 0.0f, screenHeight );
+	GL_ImmEnd();
 }
 
 void GL_DrawScreenSpaceQuad( void )
 {
-	pglBegin( GL_QUADS );
-		pglTexCoord2f( 0.0f, 1.0f );
-		pglNormal3fv( tr.screen_normals[0] );
-		pglVertex3f( 0.0f, 0.0f, 0.0f );
-		pglNormal3fv( tr.screen_normals[1] );
-		pglTexCoord2f( 0.0f, 0.0f );
-		pglVertex3f( 0.0f, glState.height, 0.0f );
-		pglNormal3fv( tr.screen_normals[2] );
-		pglTexCoord2f( 1.0f, 0.0f );
-		pglVertex3f( glState.width, glState.height, 0.0f );
-		pglNormal3fv( tr.screen_normals[3] );
-		pglTexCoord2f( 1.0f, 1.0f );
-		pglVertex3f( glState.width, 0.0f, 0.0f );
-	pglEnd();
+	GL_ImmBegin( GL_QUADS );
+		GL_ImmTexCoord2f( 0.0f, 1.0f );
+		GL_ImmNormal3fv( tr.screen_normals[0] );
+		GL_ImmVertex3f( 0.0f, 0.0f, 0.0f );
+		GL_ImmNormal3fv( tr.screen_normals[1] );
+		GL_ImmTexCoord2f( 0.0f, 0.0f );
+		GL_ImmVertex3f( 0.0f, glState.height, 0.0f );
+		GL_ImmNormal3fv( tr.screen_normals[2] );
+		GL_ImmTexCoord2f( 1.0f, 0.0f );
+		GL_ImmVertex3f( glState.width, glState.height, 0.0f );
+		GL_ImmNormal3fv( tr.screen_normals[3] );
+		GL_ImmTexCoord2f( 1.0f, 1.0f );
+		GL_ImmVertex3f( glState.width, 0.0f, 0.0f );
+	GL_ImmEnd();
 }
 
 void V_RenderPostEffect( word hProgram, TextureHandle screenMap )
