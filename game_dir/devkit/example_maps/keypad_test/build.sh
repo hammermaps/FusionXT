@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds keypad_test into mod/primext/maps. The code of the door is 4711.
+# Builds keypad_test into mod/fusionxt/maps. The code of the door is 4711.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
-MAPS="$ROOT/mod/primext/maps"
+MAPS="$ROOT/mod/fusionxt/maps"
 TOOLS="${TOOLS:-$ROOT/mod/sdk}"
 
 python3 "$HERE/make.py" "$MAPS"

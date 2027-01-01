@@ -89,7 +89,7 @@ class Game:
 
 		self.port = str(free_port())
 		self.log_path = log_path
-		command = ['./primext_run', '-game', 'primext', '-log', '-dev', '2', '-windowed', '-width', '1280', '-height', '720',
+		command = ['./fusionxt_run', '-game', 'fusionxt', '-log', '-dev', '2', '-windowed', '-width', '1280', '-height', '720',
 			'+xrcon_enable', '1', '+xrcon_address', '127.0.0.1:' + self.port, '+sv_cheats', '1', '+snd_mute_losefocus', '0',
 			*args.game_args.split(), '+map', map_name]
 		self.game_args = args.game_args.split()
@@ -119,7 +119,7 @@ class Game:
 		host = self.game_args[self.game_args.index('-port') + 1]
 		self.second_port = str(free_port())
 		# without ports of their own the client would take the packets of the server
-		command = ['./primext_run', '-game', 'primext', '-dev', '2', '-windowed', '-width', '1280', '-height', '720',
+		command = ['./fusionxt_run', '-game', 'fusionxt', '-dev', '2', '-windowed', '-width', '1280', '-height', '720',
 			'-port', str(int(host) + 1), '-clientport', str(int(host) + 2), '+name', 'second',
 			'+xrcon_enable', '1', '+xrcon_address', '127.0.0.1:' + self.second_port]
 		self.second_log = open(self.log_path[:-4] + '_second.log', 'w')
@@ -177,7 +177,7 @@ class Game:
 			return
 		if not self.window:
 			for line in self.output('xwininfo', '-root', '-tree').splitlines():
-				if re.search(r'"(primext|Half-Life)', line, re.I) and 'mutter' not in line and self.own(line.split()[0]):
+				if re.search(r'"(fusionxt|Half-Life)', line, re.I) and 'mutter' not in line and self.own(line.split()[0]):
 					self.window = line.split()[0]
 			if not self.window:
 				raise TestError('the window of the game was not found')
@@ -229,14 +229,14 @@ class Game:
 
 def run(name, map_name, steps, args, pictures=True):
 	"""Runs the steps and returns the console log."""
-	if not os.path.exists(os.path.join(GAME, 'primext_run')):
+	if not os.path.exists(os.path.join(GAME, 'fusionxt_run')):
 		raise TestError('no staged game in mod/, run scripts/stage_mod.sh')
 	os.makedirs(args.out, exist_ok=True)
 	prefix = os.path.join(os.path.abspath(args.out), name)
 
 	saved = []
 	for config in CONFIGS:
-		path = os.path.join(GAME, 'primext', config)
+		path = os.path.join(GAME, 'fusionxt', config)
 		if os.path.exists(path + '.game_test'):
 			os.replace(path + '.game_test', path)	# left over by a run which was killed
 		if os.path.exists(path):

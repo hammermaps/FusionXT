@@ -9,16 +9,16 @@ The language of the texts and the language of the speech are set separately, und
 | Setting | Console variable | Effect |
 | --- | --- | --- |
 | Text language | `ui_language` | menu, HUD, captions, texts of dialogues |
-| Speech | `ui_voice_language` | sounds from `primext_<language>/`; empty: like the text |
+| Speech | `ui_voice_language` | sounds from `fusionxt_<language>/`; empty: like the text |
 
-`stage_mod.sh` fills `primext_german/` with the own recordings and, if installed, the voices of the German Half-Life,
+`stage_mod.sh` fills `fusionxt_german/` with the own recordings and, if installed, the voices of the German Half-Life,
 Blue Shift and Opposing Force.
 
-English is the base and lies in `primext/`. A change takes full effect after a restart. Both are saved in `vfs.cfg`.
+English is the base and lies in `fusionxt/`. A change takes full effect after a restart. Both are saved in `vfs.cfg`.
 
 ## Files of a translation
 
-- Speech: the same file names as the English ones, below `primext_<language>/sound/`.
+- Speech: the same file names as the English ones, below `fusionxt_<language>/sound/`.
 - Dialogues: `maps/<map>_dialogues.json` (or `dialogues.json`) has the dialogues. `<name>_<language>.json` beside it
   replaces only the names of the speakers and the texts of the lines, so it works with the speech of any language.
   A dialogue needs the same number of lines in both files.

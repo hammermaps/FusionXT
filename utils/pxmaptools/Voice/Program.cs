@@ -23,7 +23,7 @@ for (int i = 0; i < args.Length; i++)
 root ??= Backend.FindRoot();
 if (root == null)
 {
-	Console.Error.WriteLine("no project folder with mod/primext found, use --root <folder>");
+	Console.Error.WriteLine("no project folder with mod/fusionxt found, use --root <folder>");
 	return 1;
 }
 var runtime = new Runtime(Path.GetFullPath(root));

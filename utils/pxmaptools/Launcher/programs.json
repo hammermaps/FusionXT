@@ -1,8 +1,8 @@
 {
 	"game": {
-		"path": "primext_run",
-		"arguments": ["-game", "primext"],
-		"maps": "primext/maps"
+		"path": "fusionxt_run",
+		"arguments": ["-game", "fusionxt"],
+		"maps": "fusionxt/maps"
 	},
 	"groups": [
 		{

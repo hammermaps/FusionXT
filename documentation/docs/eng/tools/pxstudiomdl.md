@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 # pxstudiomdl
-This model compiler is derived from the `Paranoia 2 Savior studiomdl` compiler, but includes new model features, higher limits, and several bug fixes. It is designed for Xash3D and FusionXT, but is also compatible with GoldSrc. The compiler is available as part of the FusionXT build, in the `sdk` directory (the `sdk/` directory next to the game directory `primext/`).
+This model compiler is derived from the `Paranoia 2 Savior studiomdl` compiler, but includes new model features, higher limits, and several bug fixes. It is designed for Xash3D and FusionXT, but is also compatible with GoldSrc. The compiler is available as part of the FusionXT build, in the `sdk` directory (the `sdk/` directory next to the game directory `fusionxt/`).
 
 ## Features
 - Supports texture tiling on models (FusionXT/Xash3D only)

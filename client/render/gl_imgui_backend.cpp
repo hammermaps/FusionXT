@@ -79,7 +79,7 @@ bool CImGuiBackend::Init(const char *glsl_version)
     // Setup backend capabilities flags
     ImGui_ImplOpenGL3_Data *bd = IM_NEW(ImGui_ImplOpenGL3_Data)();
     io.BackendRendererUserData = (void *)bd;
-    io.BackendRendererName = "imgui_impl_primext_opengl3";
+    io.BackendRendererName = "imgui_impl_fusionxt_opengl3";
     io.BackendPlatformName = BuildInfo::GetPlatform();
 
     // Query for GL version (e.g. 320 for GL 3.2)

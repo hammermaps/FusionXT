@@ -27,7 +27,7 @@ GNU General Public License for more details.
 #include <shellapi.h> // CommandLineToArgvW
 #endif
 
-#define GAMEDIR	"primext"
+#define GAMEDIR	"fusionxt"
 #define ENGINE_LIBRARY OS_LIB_PREFIX "xash." OS_LIB_EXT
 
 #if XASH_WIN32 == 1

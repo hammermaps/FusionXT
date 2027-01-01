@@ -14,7 +14,7 @@ public static class Compiler
 	{
 		string compiler = OperatingSystem.IsWindows() ? "pxcsg.exe" : "pxcsg";
 		for (var folder = new DirectoryInfo(gameDir); folder != null; folder = folder.Parent)
-			foreach (string candidate in new[] { "sdk", "devkit", "sdk/devkit", "build/RelWithDebInfo/primext/devkit", "build/Debug/primext/devkit" })
+			foreach (string candidate in new[] { "sdk", "devkit", "sdk/devkit", "build/RelWithDebInfo/fusionxt/devkit", "build/Debug/fusionxt/devkit" })
 			{
 				string path = Path.Combine(folder.FullName, candidate);
 				if (File.Exists(Path.Combine(path, compiler)))

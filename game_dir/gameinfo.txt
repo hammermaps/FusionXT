@@ -2,7 +2,7 @@
 
 
 basedir		"valve"
-gamedir		"primext"
+gamedir		"fusionxt"
 title		"FusionXT"
 startmap	"env_cubemap"
 trainmap	"env_sky"

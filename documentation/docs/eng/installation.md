@@ -17,9 +17,9 @@ Every change is built automatically. The archives of the [latest build](https://
 
 | Archive | For |
 | --- | --- |
-| `primext-windows-x64-release.zip` | Windows, optimized |
-| `primext-windows-x64-debug.zip` | Windows, for debugging |
-| `primext-linux-x64-debug.zip` | Linux, for debugging |
+| `fusionxt-windows-x64-release.zip` | Windows, optimized |
+| `fusionxt-windows-x64-debug.zip` | Windows, for debugging |
+| `fusionxt-linux-x64-debug.zip` | Linux, for debugging |
 
 They hold the game libraries, the tools and the game files, **not the engine** of FusionXT. To play, build the engine
 as described below and unpack the archive into its folder.
@@ -54,7 +54,7 @@ sounds and maps of the games are not part of FusionXT.
 
 ```sh
 cd mod
-./primext_run -game primext
+./fusionxt_run -game fusionxt
 ```
 
 `map sky_demo` in the console starts one of the [example maps](./example_maps.md).

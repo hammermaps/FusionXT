@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 PrimeXT contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Compares the entities and keys of two FGD files, and of primext.fgd with the server code.
+"""Compares the entities and keys of two FGD files, and of fusionxt.fgd with the server code.
 
-  scripts/fgd_compare.py                     primext.fgd with the FGD of halflife-featureful
-  scripts/fgd_compare.py --code              entities in primext.fgd without code and the reverse
+  scripts/fgd_compare.py                     fusionxt.fgd with the FGD of halflife-featureful
+  scripts/fgd_compare.py --code              entities in fusionxt.fgd without code and the reverse
   scripts/fgd_compare.py --keys              keys and values declared twice, keys which the code of the entity
                                              doesn't read and keys it reads which are not listed (a text search:
                                              look at each finding)
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OURS = ROOT / "game_dir/primext.fgd"
+OURS = ROOT / "game_dir/fusionxt.fgd"
 THEIRS = ROOT / "external/featureful-release/game/halflife_featureful.fgd"
 # strings first, a "//" or a bracket inside them has no meaning
 TOKEN = re.compile(r'"[^"\n]*"?|//[^\n]*|@\w+|[\[\]():=,+]|[^\s\[\]():=,+"]+')

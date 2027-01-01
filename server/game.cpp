@@ -995,7 +995,7 @@ void GameDLLInit( void )
 // END REGISTER CVARS FOR SKILL LEVEL STUFF
 
 	SERVER_COMMAND( "exec skill.cfg\n" );
-	SERVER_COMMAND( "exec skill_primext.cfg\n" );	// our own values on top
+	SERVER_COMMAND( "exec skill_fusionxt.cfg\n" );	// our own values on top
 
 	WorldPhysic->InitPhysic();	// initialize physic world
 	LinkUserMessages();			// yes in the Xash3D we can register messages here

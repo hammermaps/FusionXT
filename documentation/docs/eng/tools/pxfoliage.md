@@ -8,7 +8,7 @@ sidebar_label: pxfoliage
 
 ```sh
 sdk/pxmaptools/pxfoliage                      # finds the game folder next to it
-pxfoliage --game path/to/primext
+pxfoliage --game path/to/fusionxt
 ```
 
 ![Profiles and plants on the left, the preview in the middle, the values of the profile on the right](../../../static/img/screens/tool_pxfoliage.jpg)
@@ -25,7 +25,7 @@ pxfoliage --game path/to/primext
 
 Changes are visible at once and written with *Save*. Comment lines at the top of a file stay, comments inside the data are lost. The game reads the files again with `r_foliage_reload`; a new preset file needs a restart of the map.
 
-The tool edits the folder shown in the title. `scripts/stage_mod.sh` replaces the staged `mod/primext`, so copy files which should stay to `game_dir/scripts`, or open `game_dir` with `--game`.
+The tool edits the folder shown in the title. `scripts/stage_mod.sh` replaces the staged `mod/fusionxt`, so copy files which should stay to `game_dir/scripts`, or open `game_dir` with `--game`.
 
 ## Preview and game
 

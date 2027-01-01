@@ -5,7 +5,7 @@ sidebar_position: 32
 # Figures of Azure Sheep and Half-Life: Decay
 
 The models and sounds are **not** part of FusionXT. `scripts/stage_extra_mods.sh` copies them from your own copy of the
-mods into `mod/primext`.
+mods into `mod/fusionxt`.
 
 ## People
 

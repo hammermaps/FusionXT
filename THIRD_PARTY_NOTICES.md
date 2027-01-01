@@ -67,7 +67,7 @@ gilt für solche Pakete mindestens: nur kostenlos, mit beiden Lizenztexten.
 ## 4. Staging
 
 `scripts/stage_mod.sh` kopiert `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`
-und `LICENSES/` in das gestagte Game-Verzeichnis (`mod/primext/`);
+und `LICENSES/` in das gestagte Game-Verzeichnis (`mod/fusionxt/`);
 Tool-spezifische Lizenzen (HLAM, HammerTime, Tracy) werden beim Staging der
 jeweiligen Werkzeuge mitgeführt. Release-Pakete müssen diese Dateien
 mitführen.

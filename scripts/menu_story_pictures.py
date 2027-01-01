@@ -3,7 +3,7 @@
 
 They show maps of other people (Half-Life, mods, props of the user), so they are
 kept in build/menu_stories and never committed; stage_mod.sh copies them to
-mod/primext/ui/html/stories. Needs the staged game in mod/ and a desktop.
+mod/fusionxt/ui/html/stories. Needs the staged game in mod/ and a desktop.
 
   scripts/menu_story_pictures.py [map ...]
 """
@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAME = os.path.join(ROOT, 'mod', 'primext')
+GAME = os.path.join(ROOT, 'mod', 'fusionxt')
 OUT = os.path.join(ROOT, 'build', 'menu_stories')
 STAGED = os.path.join(GAME, 'ui', 'html', 'stories')
 
@@ -41,7 +41,7 @@ def main():
 	failed = 0
 	for name in args.maps or VIEWS:
 		if not any(os.path.exists(os.path.join(ROOT, 'mod', folder, 'maps', name + ext))
-				for folder in ('primext', 'valve') for ext in ('.bsp', '.pxwm')):
+				for folder in ('fusionxt', 'valve') for ext in ('.bsp', '.pxwm')):
 			print('%s: no map, skipped' % name)
 			continue
 

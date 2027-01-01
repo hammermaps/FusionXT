@@ -68,7 +68,7 @@ BSP30 and PXWM world surfaces.
 Run the map from the staged `mod/` directory:
 
 ```sh
-cd mod && ./primext_run -game primext -log -dev 1 -windowed +map pbr_test
+cd mod && ./fusionxt_run -game fusionxt -log -dev 1 -windowed +map pbr_test
 ```
 
 The texture name in the map is lowercase (`pbr_test`) because the map compile
@@ -85,7 +85,7 @@ before WAD textures, matching the BSP30 loader, so the same pbr_test material
 and its `_norm`/`_pbr`/`_luma`/`_hmap` maps work in both formats:
 
 ```sh
-cd mod && ./primext_run -game primext -log -dev 1 -windowed +map pbr_test_pxwm
+cd mod && ./fusionxt_run -game fusionxt -log -dev 1 -windowed +map pbr_test_pxwm
 ```
 
 Both variants were checked with the same console pose and cvars: base albedo +

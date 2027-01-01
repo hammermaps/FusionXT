@@ -120,25 +120,25 @@ jobs:
         run: |
           ls -l build/
           mkdir artifacts/
-          mkdir -p publish/primext/bin
-          mkdir -p publish/primext/devkit
-          cp -r build/${{ matrix.build_conf }}/primext/* publish/primext/
-          cp build/${{ matrix.build_conf }}/primext_run publish/ || true
-          cp build/${{ matrix.build_conf }}/primext.exe publish/ || true
-          cp -r game_dir/* publish/primext
+          mkdir -p publish/fusionxt/bin
+          mkdir -p publish/fusionxt/devkit
+          cp -r build/${{ matrix.build_conf }}/fusionxt/* publish/fusionxt/
+          cp build/${{ matrix.build_conf }}/fusionxt_run publish/ || true
+          cp build/${{ matrix.build_conf }}/fusionxt.exe publish/ || true
+          cp -r game_dir/* publish/fusionxt
 
       - name: Pack artifact files to archive (Linux)
         if: runner.os == 'Linux'
         run: |
           pushd publish
-          zip -r ../artifacts/primext-${{ matrix.cmake_preset }}.zip ./*
+          zip -r ../artifacts/fusionxt-${{ matrix.cmake_preset }}.zip ./*
           popd
 
       # we forced to do this split because Git on Windows can't use zip, bruh
       - name: Pack artifact files to archive (Windows)
         if: runner.os == 'Windows'
         run: |
-          Compress-Archive -Path publish\* -Destination artifacts\primext-${{ matrix.cmake_preset }}.zip
+          Compress-Archive -Path publish\* -Destination artifacts\fusionxt-${{ matrix.cmake_preset }}.zip
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7

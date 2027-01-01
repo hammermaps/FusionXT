@@ -9,7 +9,7 @@ The tool needs the .NET 10 runtime. It is in `sdk/pxmaptools/` next to the game 
 ## Usage
 
 ```sh
-pxmap2mdl house.map --game path/to/primext
+pxmap2mdl house.map --game path/to/fusionxt
 ```
 
 This writes:
@@ -63,4 +63,4 @@ A model is one object: it is drawn as a whole, even if only a corner is in view,
 ## Example
 `sdk/example_maps/map2mdl/shed.map` is a small building with stairs, an arch and a fence, `map2mdl_test.map` shows it made of brushes next to the model.
 
-Give the light compiler the full path of the map: `pxrad path/to/primext/maps/mymap`. With only a file name it does not find the models and their shadows and light are missing.
+Give the light compiler the full path of the map: `pxrad path/to/fusionxt/maps/mymap`. With only a file name it does not find the models and their shadows and light are missing.

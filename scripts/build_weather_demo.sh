@@ -5,16 +5,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MOD="${MOD:-$ROOT/mod}"
 TOOLS="${TOOLS:-$MOD/sdk}"
-[[ -x "$TOOLS/pxcsg" ]] || TOOLS="$ROOT/build/${CONFIG:-Debug}/primext/devkit"
-if [[ ! -x "$TOOLS/pxcsg" || ! -d "$MOD/primext" ]]; then
+[[ -x "$TOOLS/pxcsg" ]] || TOOLS="$ROOT/build/${CONFIG:-Debug}/fusionxt/devkit"
+if [[ ! -x "$TOOLS/pxcsg" || ! -d "$MOD/fusionxt" ]]; then
 	echo "build_weather_demo: no compilers or no staged game, skipped"
 	exit 0
 fi
 
-mkdir -p "$MOD/primext/maps"
+mkdir -p "$MOD/fusionxt/maps"
 for name in weather_test sohl_demo skyzone_demo; do
-	cp "$ROOT/game_dir/devkit/example_maps/$name.map" "$MOD/primext/maps/"
-	cd "$MOD/primext/maps"
+	cp "$ROOT/game_dir/devkit/example_maps/$name.map" "$MOD/fusionxt/maps/"
+	cd "$MOD/fusionxt/maps"
 	map="$PWD/$name"
 	"$TOOLS/pxcsg" -format pxwm "$map" >$name.build.log 2>&1
 	"$TOOLS/pxbsp" "$map" >>$name.build.log 2>&1

@@ -399,7 +399,7 @@ public sealed class MainWindow : Window
 
 	void Install()
 	{
-		string target = Path.Combine(runtime.Root, "mod", "primext", "sound", "story");
+		string target = Path.Combine(runtime.Root, "mod", "fusionxt", "sound", "story");
 		Directory.CreateDirectory(target);
 		var takes = results.Items.OfType<Take>().ToList();
 		foreach (var made in takes)

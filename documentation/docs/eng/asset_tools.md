@@ -92,7 +92,7 @@ pxcsg -format pxwm world && pxbsp world && pxvis -fast world && pxrad world
 `game_dir/devkit/lights.rad` (staged as `mod/sdk/lights.rad`) lists the lamp textures of Half-Life with color and brightness. `pxrad` reads `lights.rad` from the directory it is started in, and `maps/<map>.rad` for a single map:
 
 ```sh
-cp game_dir/devkit/lights.rad mod/primext/maps/
+cp game_dir/devkit/lights.rad mod/fusionxt/maps/
 ```
 
 The colors are measured from the lightmaps on the lamps of the original maps, the brightness is adjusted until the light around the lamps matches the original. `info_texlights` entities in a map replace the values of the list. Many of the published sources contain such an entity with values for other compilers, remove it to use the list.
@@ -260,7 +260,7 @@ Notes:
 python3 scripts/asset_tools/check_assets.py game_dir
 
 # Scan your staged mod and fail on warnings too
-python3 scripts/asset_tools/check_assets.py mod/primext --strict
+python3 scripts/asset_tools/check_assets.py mod/fusionxt --strict
 
 # Check one directory tree
 python3 scripts/asset_tools/check_assets.py path/to/textures path/to/sound

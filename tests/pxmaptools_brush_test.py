@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds a small door with pxbrush from a generated picture and compiles it.
 
-python3 tests/pxmaptools_brush_test.py --tool build/pxmaptools/pxbrush --compilers build/RelWithDebInfo/primext/devkit --game mod/primext
+python3 tests/pxmaptools_brush_test.py --tool build/pxmaptools/pxbrush --compilers build/RelWithDebInfo/fusionxt/devkit --game mod/fusionxt
 """
 import argparse, json, pathlib, re, struct, subprocess, tempfile, zlib
 

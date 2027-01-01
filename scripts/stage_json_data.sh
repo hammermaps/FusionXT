@@ -8,7 +8,7 @@ MOD="${MOD:-$ROOT/mod}"
 # convert <kind> <name without extension>
 convert()
 {
-	local own="$MOD/primext/$2.txt" base="$MOD/valve/$2.txt" target="$MOD/primext/$2.json" source=""
+	local own="$MOD/fusionxt/$2.txt" base="$MOD/valve/$2.txt" target="$MOD/fusionxt/$2.json" source=""
 	if [ -f "$own" ]; then source="$own"; elif [ -f "$base" ]; then source="$base"; fi
 	[ -n "$source" ] || return 0
 	if [ ! -f "$target" ]; then
@@ -27,12 +27,12 @@ convert cdaudio media/cdaudio
 # the sprite lists of the HUD and of the weapons
 while IFS= read -r list; do
 	convert hud_sprites "sprites/$list"
-done < <(for dir in "$MOD/primext/sprites" "$MOD/valve/sprites"; do
+done < <(for dir in "$MOD/fusionxt/sprites" "$MOD/valve/sprites"; do
 	[ -d "$dir" ] && find "$dir" -maxdepth 1 -type f \( -name 'hud.txt' -o -name 'weapon_*.txt' \) -printf '%f\n'
 done | sed 's/\.txt$//' | sort -u)
 
 # the captions; the colors of the speakers were a file of their own
-SOUND="$MOD/primext/sound"
+SOUND="$MOD/fusionxt/sound"
 for own in "$SOUND"/captions.txt "$SOUND"/captions_*.txt; do
 	[ -f "$own" ] && [ "$(basename "$own")" != captions_profiles.txt ] || continue
 	target="${own%.txt}.json"

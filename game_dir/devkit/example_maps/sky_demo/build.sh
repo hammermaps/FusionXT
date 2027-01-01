@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds sky_demo into mod/primext/maps and copies it to game_dir/maps. In the game: map sky_demo
+# Builds sky_demo into mod/fusionxt/maps and copies it to game_dir/maps. In the game: map sky_demo
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
-MAPS="$ROOT/mod/primext/maps"
+MAPS="$ROOT/mod/fusionxt/maps"
 TOOLS="${TOOLS:-$ROOT/mod/sdk}"
 
 python3 "$HERE/make.py" "$MAPS/sky_demo.map"

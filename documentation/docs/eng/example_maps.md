@@ -2,7 +2,7 @@
 sidebar_position: 12
 ---
 # Example maps
-The sources of the example maps are in `sdk/example_maps/` next to the game directory (`game_dir/devkit/example_maps/` in the repository). Compile them inside `primext/maps/`, so that the compilers find the textures and WAD files.
+The sources of the example maps are in `sdk/example_maps/` next to the game directory (`game_dir/devkit/example_maps/` in the repository). Compile them inside `fusionxt/maps/`, so that the compilers find the textures and WAD files.
 
 ## sky_demo
 A yard under an open sky with a button for every [effect of the sky](./sky_effects.md): clouds, night, shooting stars,
@@ -12,8 +12,8 @@ polar lights, lightning, rainbow and sandstorm. Compiled in `maps/`, start it wi
 A large outdoor area made with [pxterrain](./tools/pxterrain.md): a terraced pit with a walkway, floodlights, ramps down to the bottom and a drain which falls into a basin, two broken radar dishes, a watch tower, a camp, and a bunker with stairs down to a maintenance station (corridor, generator room, supplies, store hall). It shows terrain, a painted sky, fog and `sky_sun`. Its textures, sky and `coldstart.wad` come with the game; people and some sprites are those of Half-Life.
 
 ```sh
-cp sdk/example_maps/cold_start.map sdk/example_maps/cold_start_foliage.json primext/maps/
-cd primext/maps
+cp sdk/example_maps/cold_start.map sdk/example_maps/cold_start_foliage.json fusionxt/maps/
+cd fusionxt/maps
 pxcsg cold_start && pxbsp cold_start && pxvis cold_start
 pxrad -fastsky -bounce 4 "$PWD/cold_start"
 ```
@@ -38,7 +38,7 @@ ground dynamic lights ([env_dynlight](./entities/env_dynlight.md)) flicker and p
 
 ## outlands
 
-The demo maps of Spirit of Half-Life as one world which is walked through: the court of `spiritdemo` leads through a cave to the canyon of `weathdemo`, the hall of `gruntbattledemo` lies behind the service door beside its start room, and a corridor leads from that room to the store hall of `cold_start`. Every connection is marked at both ends with a frame in yellow and black. Built by `game_dir/devkit/example_maps/outlands/build.sh` from `external/spirit-of-half-life` into `mod/primext/maps`; the data is not ours and is not part of the repository.
+The demo maps of Spirit of Half-Life as one world which is walked through: the court of `spiritdemo` leads through a cave to the canyon of `weathdemo`, the hall of `gruntbattledemo` lies behind the service door beside its start room, and a corridor leads from that room to the store hall of `cold_start`. Every connection is marked at both ends with a frame in yellow and black. Built by `game_dir/devkit/example_maps/outlands/build.sh` from `external/spirit-of-half-life` into `mod/fusionxt/maps`; the data is not ours and is not part of the repository.
 
 A pair of portals shortens each long way: from the first room to the canyon and back, and from the start room of `weathdemo` to the store hall and back. The dust of `cold_start` (`env_airdust` named `cold_dust`) is switched on and off by triggers in its corridor. The test center has a niche which leads here, when `outlands` was built before it.
 
@@ -59,9 +59,9 @@ place of which is written in `cold_start/prefabs.json`; `scripts/asset_tools/pre
 `shed.map` is a small building. `map2mdl_test.map` places it twice: once made of brushes and as a [model](./tools/pxmap2mdl.md), also turned and at half size. Convert the building first, then compile the test map:
 
 ```sh
-pxmap2mdl sdk/example_maps/map2mdl/shed.map --game primext --origin "0 0 0"
-cp sdk/example_maps/map2mdl/map2mdl_test.map primext/maps/
-cd primext/maps
+pxmap2mdl sdk/example_maps/map2mdl/shed.map --game fusionxt --origin "0 0 0"
+cp sdk/example_maps/map2mdl/map2mdl_test.map fusionxt/maps/
+cd fusionxt/maps
 pxcsg -format pxwm map2mdl_test && pxbsp map2mdl_test && pxvis map2mdl_test
 pxrad "$PWD/map2mdl_test"
 ```

@@ -620,7 +620,7 @@ Konkrete Umsetzungsvorschläge: `open_point_proposals.md`.
 | `CMakeLists.txt`, `utils/CMakeLists.txt`, `utils/pxwmdump/CMakeLists.txt`, `utils/pxwmrun/CMakeLists.txt` | Bibliotheken `pxwm_format`/`pxwm_runtime` (STATIC, `lz4::lz4`) und Tools `pxwmdump`/`pxwmrun` in `devkit/` |
 | `vcpkg.json` | LZ4 1.10.0 als Basisdependency |
 | `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `LICENSES/` | Lizenzstufe 1 (Root-Scope, Notices, maschinenlesbare Inventur, GPL/LZ4/Tracy/HammerTime-Texte) |
-| `scripts/stage_mod.sh` | Staging der Lizenzdateien nach `mod/primext/` sowie HLAM-`LICENSE.md`/`README.md` |
+| `scripts/stage_mod.sh` | Staging der Lizenzdateien nach `mod/fusionxt/` sowie HLAM-`LICENSE.md`/`README.md` |
 
 ### 13.2 Exakte Serialisierung (V1-Prototyp)
 

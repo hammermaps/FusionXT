@@ -19,7 +19,7 @@ A file `launcher.json` in the folder of the game replaces the list of programs, 
 
 ```json
 {
-    "game": { "path": "primext_run", "arguments": ["-game", "mymod"], "maps": "mymod/maps" },
+    "game": { "path": "fusionxt_run", "arguments": ["-game", "mymod"], "maps": "mymod/maps" },
     "groups": [
         { "title": "Tools", "programs": [ { "name": "My tool", "path": "sdk/mytool", "description": "What it does", "arguments": [] } ] }
     ]

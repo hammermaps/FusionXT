@@ -144,7 +144,7 @@ def main():
 	os.makedirs(args.out, exist_ok=True)
 	names = args.classes or classes(args.all_classes)
 
-	configs = [os.path.join(game_test.GAME, 'primext', c) for c in game_test.CONFIGS]
+	configs = [os.path.join(game_test.GAME, 'fusionxt', c) for c in game_test.CONFIGS]
 	saved = {path: open(path, 'rb').read() for path in configs if os.path.exists(path)}
 	fuzz = Fuzz(args)
 	try:
@@ -161,7 +161,7 @@ def main():
 		for path, content in saved.items():
 			with open(path, 'wb') as config:
 				config.write(content)
-		for path in glob.glob(os.path.join(game_test.GAME, 'primext', 'save', 'fz_save.*')):
+		for path in glob.glob(os.path.join(game_test.GAME, 'fusionxt', 'save', 'fz_save.*')):
 			os.remove(path)
 
 	for what, crash in fuzz.crashes:

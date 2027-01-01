@@ -7,7 +7,7 @@ Everything is computed, no foreign assets are needed. The models show how plants
 for env_foliage are built: the body part "studioLOD" holds the levels of detail,
 the normals of the leaves point away from the middle of the crown.
 
-  python3 scripts/asset_tools/make_foliage_models.py --tools build/Debug/primext/devkit
+  python3 scripts/asset_tools/make_foliage_models.py --tools build/Debug/fusionxt/devkit
 """
 import argparse, math, random, shutil, subprocess, sys, tempfile
 from pathlib import Path

@@ -20,7 +20,7 @@ description: "All difficulty values of the game, generated from the server code.
 
 Health, damage and other numbers which depend on the difficulty. Each exists three times, with the number of the
 difficulty at the end of its name: `1` easy, `2` medium, `3` hard, for example `sk_nail2`. `skill.cfg` sets them,
-`skill_primext.cfg` is read after it and overrides single values. [Entity templates](./entity_templates.md) change them
+`skill_fusionxt.cfg` is read after it and overrides single values. [Entity templates](./entity_templates.md) change them
 for single entities.
 
 ## Values with a default in the code

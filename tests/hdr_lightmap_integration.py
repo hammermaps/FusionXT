@@ -192,7 +192,7 @@ def main():
     parser.add_argument("--output", type=Path, help="An empty directory for the generated fixture")
     args = parser.parse_args()
     tools = args.tools.resolve()
-    output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="primext-hdr-"))
+    output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="fusionxt-hdr-"))
     output.mkdir(parents=True, exist_ok=True)
     check(not any(output.iterdir()), "Output directory must be empty")
     game = output / "fixture"

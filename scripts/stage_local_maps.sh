@@ -20,10 +20,10 @@ RMF="$ROOT/external/prefabs/halflife_prefabs.rmf"
 
 maps=(tram_station)
 [ -z "$RMF" ] || maps+=(cold_start)
-TOOLS="$ROOT/build/$CONFIG/primext/devkit"
+TOOLS="$ROOT/build/$CONFIG/fusionxt/devkit"
 PXTERRAIN="${PXTERRAIN:-$ROOT/build/pxmaptools/pxterrain}"
-OUT="$MOD/primext/maps"
-mkdir -p "$MOD/primext/models/local" "$OUT" "$CACHE"
+OUT="$MOD/fusionxt/maps"
+mkdir -p "$MOD/fusionxt/models/local" "$OUT" "$CACHE"
 
 if [ -n "$RAIL" ] && { [ "${1:-}" = "--rebuild" ] || [ ! -f "$RAIL/model/tram_monorail.mdl" ]; }; then
 	[ -x "$TOOLS/pxstudiomdl" ] || { echo "stage_local_maps: no devkit in $TOOLS" >&2; exit 0; }
@@ -31,7 +31,7 @@ if [ -n "$RAIL" ] && { [ "${1:-}" = "--rebuild" ] || [ ! -f "$RAIL/model/tram_mo
 	python3 "$ROOT/scripts/asset_tools/rfg2smd.py" "$RAIL/source/HalfLifeMonorailTram.rfg" "$RAIL/source" "$RAIL/model" --name tram_monorail --skip-uid 75
 	(cd "$RAIL/model" && "$TOOLS/pxstudiomdl" tram_monorail.qc > compile.log)
 fi
-[ -z "$RAIL" ] || cp "$RAIL/model/tram_monorail.mdl" "$MOD/primext/$MODEL"
+[ -z "$RAIL" ] || cp "$RAIL/model/tram_monorail.mdl" "$MOD/fusionxt/$MODEL"
 
 for name in "${maps[@]}"; do
 	if [ "${1:-}" = "--rebuild" ] || [ ! -f "$CACHE/$name.pxwm" ]; then

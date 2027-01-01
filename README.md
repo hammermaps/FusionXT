@@ -11,7 +11,7 @@ to pick one SDK and give up the features of the others.
 
 It grew out of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), a modernized toolkit with PhysX physics and an improved
 renderer (which in turn is based on XashXT and Spirit of Half-Life). The repository keeps the name `PrimeXT-GM`, the
-game folder is still `primext`.
+game folder is still `fusionxt`.
 
 | Part | Version | What comes from it |
 | --- | --- | --- |
@@ -107,8 +107,8 @@ The sources of the test maps are in `game_dir/devkit/example_maps`, some are com
 staging:
 
 ```sh
-cd mod && ./primext_run -game primext                       # menu
-cd mod && ./primext_run -game primext +map env_cubemap    # a test map
+cd mod && ./fusionxt_run -game fusionxt                       # menu
+cd mod && ./fusionxt_run -game fusionxt +map env_cubemap    # a test map
 ```
 
 The game needs the data of Half-Life (folder `valve`). Data of other games and mods is not part of the repository.
@@ -130,7 +130,7 @@ external/vcpkg/bootstrap-vcpkg.sh
 scripts/build_all.sh --release      # game, engine, master server and tools, staged into mod/
 ```
 
-Single parts: `scripts/build_primext.sh`, `build_xash3d.sh`, `build_pxmaptools.sh` (.NET 10 SDK), `build_hlam.sh`,
+Single parts: `scripts/build_fusionxt.sh`, `build_xash3d.sh`, `build_pxmaptools.sh` (.NET 10 SDK), `build_hlam.sh`,
 `build_hammertime.sh`; `scripts/stage_mod.sh` copies the results into `mod/`. Without `--release` a debug build is made,
 which runs much slower.
 

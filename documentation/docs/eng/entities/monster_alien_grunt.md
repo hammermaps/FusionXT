@@ -1,4 +1,4 @@
-<!-- generated from primext.fgd by scripts/fgd_docs.py, do not edit: write a page by hand instead -->
+<!-- generated from fusionxt.fgd by scripts/fgd_docs.py, do not edit: write a page by hand instead -->
 
 # monster_alien_grunt
 

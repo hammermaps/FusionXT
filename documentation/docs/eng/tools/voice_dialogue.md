@@ -27,7 +27,7 @@ A voice is learned once from all its recordings and stored as a small file
 `voices/<name>.voice`. After that the game sounds are not needed any more.
 
 - "Alle Spielstimmen lernen": soldiers, guards, scientist and the other
-  characters whose sounds are in `mod/primext/sound` or `mod/valve/sound`.
+  characters whose sounds are in `mod/fusionxt/sound` or `mod/valve/sound`.
 - "Aus Dateien lernen": an own voice from recordings you choose.
 
 With the German games installed (`*_german` folders of Half-Life in Steam, or
@@ -45,7 +45,7 @@ speakers can reach 0.9. Judge by ear.
 Pick the NPC, type the text (one recording per line), choose German or English,
 radio sound, excitement and pace. Another "Variante" gives another take. The
 recordings go to `build/voice/story`; "Ins Spiel übernehmen" copies them to
-`mod/primext/sound/story`, "Dialogzeilen kopieren" gives the lines for a
+`mod/fusionxt/sound/story`, "Dialogzeilen kopieren" gives the lines for a
 [dialogue file](../dialogues.md).
 
 ## Radio
@@ -78,7 +78,7 @@ then `entity_fire t`.
 ## Two languages
 
 English is the base (`game_dir`), German the language folder
-(`game_dir_german`, staged to `primext_german`) with the same file names; the
+(`game_dir_german`, staged to `fusionxt_german`) with the same file names; the
 engine takes it with `ui_language german` and `fs_mount_l10n 1`.
 `scripts/voice_lines.py` records every line of the dialogue files and of
 `scripts/guard_lines.json` which is still missing into

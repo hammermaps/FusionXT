@@ -10,5 +10,5 @@ For agents: you can be the model yourself. Run `pxbrush prompt`, look at the pic
 
 - `Recipe.cs` format and checks, `Model.cs` brushes, textures, hinge, entity keys; `Output.cs` map/WAD/test room; `Preview.cs`; `Llm.cs` question and backends.
 - The preview does not prove that the map compiles: check `faces=` in the compile log or run the test.
-- Test: `python3 tests/pxmaptools_brush_test.py --tool build/pxmaptools/pxbrush [--compilers <devkit> --game mod/primext]`.
+- Test: `python3 tests/pxmaptools_brush_test.py --tool build/pxmaptools/pxbrush [--compilers <devkit> --game mod/fusionxt]`.
 Docs: `documentation/docs/eng/tools/pxbrush.md`.

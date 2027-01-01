@@ -85,7 +85,7 @@ a time, so keep the address local. `python3 scripts/xrcon_cmd.py "map crossfire"
 
 ## Profiling
 
-A build with `ENABLE_TRACY_PROFILER=1 scripts/build_primext.sh` sends zones of renderer and server to the Tracy
+A build with `ENABLE_TRACY_PROFILER=1 scripts/build_fusionxt.sh` sends zones of renderer and server to the Tracy
 profiler, which `scripts/build_tracy.sh` builds into `sdk/tracy/`. Nothing is collected before the profiler connects.
 
 ## Entity tools

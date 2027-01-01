@@ -664,7 +664,7 @@ def build_set(compiler, hd, materials):
 
 
 def main():
-	compiler = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'build', 'RelWithDebInfo', 'primext', 'devkit', 'pxstudiomdl')
+	compiler = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'build', 'RelWithDebInfo', 'fusionxt', 'devkit', 'pxstudiomdl')
 	if not os.path.exists(compiler):
 		sys.exit('no pxstudiomdl at %s, build the devkit first' % compiler)
 	materials = []

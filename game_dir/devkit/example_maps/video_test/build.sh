@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds video_test into mod/primext/maps. In the game: map video_test
+# Builds video_test into mod/fusionxt/maps. In the game: map video_test
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
-MAPS="$ROOT/mod/primext/maps"
+MAPS="$ROOT/mod/fusionxt/maps"
 TOOLS="${TOOLS:-$ROOT/mod/sdk}"
 
 python3 "$HERE/make.py" "$MAPS/video_test.map"

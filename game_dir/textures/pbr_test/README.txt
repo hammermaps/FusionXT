@@ -67,7 +67,7 @@ pxrad -hdr. The loader checks _gloss, then _pbr, then _spec, so pbr_test_pbr.dds
 exercises the _pbr suffix path.
 
 Run:
-    cd mod && ./primext_run -game primext -log -dev 1 -windowed +map pbr_test
+    cd mod && ./fusionxt_run -game fusionxt -log -dev 1 -windowed +map pbr_test
 
 PXWM variant: maps/pbr_test_pxwm.pxwm (same source map, built with
 `pxcsg pbr_test_pxwm.map` followed by `pxbsp -format pxwm

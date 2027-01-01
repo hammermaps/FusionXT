@@ -12,7 +12,7 @@ A PNG with a **straight front view** of the object, without perspective. Top and
 ## Use
 ```sh
 pxbrush make door.png                              # ask a model, build
-pxbrush make door.png --game mod/primext --compile # and compile a test room
+pxbrush make door.png --game mod/fusionxt --compile # and compile a test room
 pxbrush build fire_door/recipe.json                # build again after a change
 pxbrush prompt door.png                            # the question, for a chat by hand
 ```

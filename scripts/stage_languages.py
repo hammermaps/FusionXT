@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Puts the speech of both languages into the game, run by stage_mod.sh.
 
-mod/primext has English, mod/primext_german the German files of the same names; the engine
+mod/fusionxt has English, mod/fusionxt_german the German files of the same names; the engine
 takes them with ui_language "german" (fs_mount_l10n 1 in vfs.cfg). The dialogue files get
 the sounds and durations of the recordings which exist, sentences.json gets the new lines
 of the guards, the same for both languages. Barney's German is the one of the German
@@ -20,7 +20,7 @@ import subprocess
 import voice_lines as lines
 
 MOD = os.environ.get("MOD", os.path.join(lines.ROOT, "mod"))
-FOLDERS = {"english": os.path.join(MOD, "primext"), "german": os.path.join(MOD, "primext_german")}
+FOLDERS = {"english": os.path.join(MOD, "fusionxt"), "german": os.path.join(MOD, "fusionxt_german")}
 # folders with speech; sounds of weapons and the sentence list stay as they are
 VOICES = ("barney", "scientist", "hgrunt", "fgrunt", "gman", "holo", "nihilanth", "otis", "rosenberg", "ba_holo",
 	"tride", "tram", "vox", "intro", "ops", "radio", "drill", "sentences")
@@ -42,7 +42,7 @@ def barney_original(language, name):
 	if language == "german":
 		folders = [os.path.join(STEAM, game, "sound", "barney") for game in ("valve_german", "bshift_german")]
 	else:
-		folders = [os.path.join(MOD, game, "sound", "barney") for game in ("primext", "valve")]
+		folders = [os.path.join(MOD, game, "sound", "barney") for game in ("fusionxt", "valve")]
 	return next(filter(None, (find(os.path.join(folder, name)) for folder in folders)), None)
 
 
@@ -145,7 +145,7 @@ def stage_texts():
 
 
 def mount_languages():
-	"""the engine only looks into primext_<language> with fs_mount_l10n 1"""
+	"""the engine only looks into fusionxt_<language> with fs_mount_l10n 1"""
 	path = os.path.join(FOLDERS["english"], "vfs.cfg")
 	text = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
 	text, found = re.subn(r'fs_mount_l10n\s+"?\d+"?', 'fs_mount_l10n "1"', text)
@@ -163,7 +163,7 @@ def main():
 	stage_sentences()
 	stage_texts()
 	mount_languages()
-	print("languages staged: English in primext, German in primext_german")
+	print("languages staged: English in fusionxt, German in fusionxt_german")
 
 
 if __name__ == "__main__":

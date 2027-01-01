@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds the test center into mod/primext/maps, with the maps it changes to if they are not there yet.
+# Builds the test center into mod/fusionxt/maps, with the maps it changes to if they are not there yet.
 # "all" compiles those again as well. cold_start and tram_station of scripts/stage_local_maps.sh are kept.
 # In the game: map testcenter
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
-MAPS="$ROOT/mod/primext/maps"
+MAPS="$ROOT/mod/fusionxt/maps"
 TOOLS="${TOOLS:-$ROOT/mod/sdk}"
 
 compile()

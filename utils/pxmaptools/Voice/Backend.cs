@@ -22,7 +22,7 @@ public sealed class Backend : IDisposable
 	{
 		foreach (string start in new[] { Environment.GetEnvironmentVariable("FUSIONXT_ROOT") ?? "", AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
 			for (var folder = start.Length > 0 ? new DirectoryInfo(start) : null; folder != null; folder = folder.Parent)
-				if (Directory.Exists(Path.Combine(folder.FullName, "mod", "primext")))
+				if (Directory.Exists(Path.Combine(folder.FullName, "mod", "fusionxt")))
 					return folder.FullName;
 		return null;
 	}

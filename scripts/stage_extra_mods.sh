@@ -2,7 +2,7 @@
 # Copies the voices and models of single figures and weapons from mods the user put into external/ (not part of the
 # repository, their data must not be committed): monster_barniel and monster_kate from Azure Sheep
 # (external/asheep, also its weapons), monster_wheelchair and monster_rosenberg from Half-Life: Decay (external/decay).
-# Only files which neither mod/primext nor mod/valve have, and their sentences are appended.
+# Only files which neither mod/fusionxt nor mod/valve have, and their sentences are appended.
 # stage_mod.sh calls it. Usage: scripts/stage_extra_mods.sh
 set -euo pipefail
 
@@ -13,8 +13,8 @@ if [ ! -d "$ROOT/external/asheep" ] && [ ! -d "$ROOT/external/decay" ]; then
 	echo "note: no external/asheep or external/decay, their figures are optional"
 	exit 0
 fi
-if [ ! -d "$MOD/primext" ]; then
-	echo "error: $MOD/primext is missing, run stage_mod.sh first" >&2
+if [ ! -d "$MOD/fusionxt" ]; then
+	echo "error: $MOD/fusionxt is missing, run stage_mod.sh first" >&2
 	exit 1
 fi
 
@@ -70,7 +70,7 @@ def files(root):
 	return found
 
 converter = sys.argv[3]
-sentences = os.path.join(mod, 'primext/sound/sentences.json')
+sentences = os.path.join(mod, 'fusionxt/sound/sentences.json')
 for folder, wanted, groups in MODS:
 	root = os.path.join(external, folder)
 	if not os.path.isdir(root):
@@ -81,9 +81,9 @@ for folder, wanted, groups in MODS:
 		# names of a pak are data: nothing may lead out of the folder
 		if '..' in name.split('/') or not any(fnmatch.fnmatchcase(name, w) for w in wanted):
 			continue
-		if any(os.path.exists(os.path.join(mod, base, name)) for base in ('primext', 'valve')):
+		if any(os.path.exists(os.path.join(mod, base, name)) for base in ('fusionxt', 'valve')):
 			continue
-		target = os.path.join(mod, 'primext', name)
+		target = os.path.join(mod, 'fusionxt', name)
 		os.makedirs(os.path.dirname(target), exist_ok=True)
 		with open(target, 'wb') as out:
 			out.write(read())
@@ -102,13 +102,13 @@ for folder, wanted, groups in MODS:
 		text = read()
 		for sheet in set(re.findall(rb'\b(?:640|320)hud\d\b', text)):
 			theirs = source.get('sprites/' + sheet.decode() + '.spr')
-			ours = next((p for p in (os.path.join(mod, base, 'sprites', sheet.decode() + '.spr') for base in ('primext', 'valve')) if os.path.isfile(p)), None)
+			ours = next((p for p in (os.path.join(mod, base, 'sprites', sheet.decode() + '.spr') for base in ('fusionxt', 'valve')) if os.path.isfile(p)), None)
 			if not theirs or not ours or theirs() == open(ours, 'rb').read():
 				continue
-			with open(os.path.join(mod, 'primext/sprites', prefix + sheet.decode() + '.spr'), 'wb') as out:
+			with open(os.path.join(mod, 'fusionxt/sprites', prefix + sheet.decode() + '.spr'), 'wb') as out:
 				out.write(theirs())
 			text = re.sub(rb'\b' + sheet + rb'\b', prefix.encode() + sheet, text)
-		target = os.path.join(mod, 'primext', name)
+		target = os.path.join(mod, 'fusionxt', name)
 		if os.path.isfile(target) and open(target, 'rb').read() != text:
 			with open(target, 'wb') as out:
 				out.write(text)

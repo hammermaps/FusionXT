@@ -3,7 +3,7 @@
 
 The engine must be started with XRCON enabled, for example:
 
-    ./primext_run -game primext -log -dev 1 -windowed \
+    ./fusionxt_run -game fusionxt -log -dev 1 -windowed \
         +xrcon_enable 1 +xrcon_address 127.0.0.1:27000 +map env_cubemap
 
 Usage:

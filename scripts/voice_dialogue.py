@@ -31,7 +31,7 @@ import wave
 ROOT = os.environ.get("FUSIONXT_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOME = os.path.expanduser(os.environ.get("FUSIONXT_VOICE_HOME", "~/.local/share/fusionxt-voice"))
 os.environ.setdefault("HF_HOME", os.path.join(HOME, "models"))	# the speech model stays with its runtime
-SOUNDS = os.path.join(ROOT, "mod", "primext", "sound")
+SOUNDS = os.path.join(ROOT, "mod", "fusionxt", "sound")
 # where the samples come from: our game folder and Half-Life beside it
 SOURCES = [SOUNDS, os.path.join(ROOT, "mod", "valve", "sound")]
 LLM_URL = os.environ.get("LLM_URL", "http://127.0.0.1:41741/v1")
@@ -475,7 +475,7 @@ def speak(args):
 		shutil.copytree(os.path.join(out, "story"), os.path.join(SOUNDS, "story"), dirs_exist_ok=True,
 			ignore=shutil.ignore_patterns("clean"))
 		print("sounds copied to " + os.path.join(SOUNDS, "story"))
-		print("put the dialogue file at mod/primext/maps/<map>_dialogues.json or add it to dialogues.json")
+		print("put the dialogue file at mod/fusionxt/maps/<map>_dialogues.json or add it to dialogues.json")
 
 
 def main():
@@ -523,7 +523,7 @@ def main():
 	s.add_argument("--rate", type=int, default=22050)
 	s.add_argument("--strength", type=float, default=0.5, help="of the radio distortion, 0 to 1")
 	s.add_argument("--out", help="folder for the sounds")
-	s.add_argument("--install", action="store_true", help="copy the sounds into mod/primext")
+	s.add_argument("--install", action="store_true", help="copy the sounds into mod/fusionxt")
 	args = parser.parse_args()
 	if args.command == "voices":
 		if args.list:

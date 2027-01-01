@@ -612,13 +612,13 @@ Im Root `/home/masterbee/Dokumente/GitHub/PrimeXT-GM`:
 | `dotnet build utils/hammertime/HammerTime.Desktop/HammerTime.Desktop.csproj -c Release --no-restore` | Exit 0, 0 Warnungen, 0 Fehler. |
 | `dotnet build utils/hammertime/HammerTime.sln -c Release -p:Platform=x64 -p:EnableWindowsTargeting=true --no-restore` | Exit 0, 273 Warnungen (überwiegend MSB3243/MSB3245 Legacy-Referenzen), 0 Fehler. |
 | `g++ -std=c++17 -fsanitize=address ... tests/<unit>.cpp` + Ausführung | Alle sechs Standalone-Tests Exit 0: `bsp_extdata_test`, `hdr_vertexlight_test`, `hdr_probe_test`, `photometry_test`, `debug_draw_batch_test`, `utils_mathlib_header_test`. `bsp_extdata_test` und `photometry_test` sind assertion-only (keine Ausgabe). |
-| `python3 tests/hdr_lightmap_integration.py --tools build/Debug/primext/devkit --output <scratch>` | Exit 0; `All compiler integration checks passed: 2416 HDR samples, max radiance 102656.` |
-| `python3 tests/hdr_probe_integration.py --tools build/Debug/primext/devkit --output <scratch>` | Exit 0; PASS-Zeile für HDR-Probes, Budget, Styles, Determinismus, LDR-Erhalt, Stale-Chunk-Entfernung. |
-| `python3 tests/environment_light_integration.py --tools build/Debug/primext/devkit --output <scratch>` | Exit 0; `All environment illuminance integration checks passed.` |
+| `python3 tests/hdr_lightmap_integration.py --tools build/Debug/fusionxt/devkit --output <scratch>` | Exit 0; `All compiler integration checks passed: 2416 HDR samples, max radiance 102656.` |
+| `python3 tests/hdr_probe_integration.py --tools build/Debug/fusionxt/devkit --output <scratch>` | Exit 0; PASS-Zeile für HDR-Probes, Budget, Styles, Determinismus, LDR-Erhalt, Stale-Chunk-Entfernung. |
+| `python3 tests/environment_light_integration.py --tools build/Debug/fusionxt/devkit --output <scratch>` | Exit 0; `All environment illuminance integration checks passed.` |
 | `python3 tests/hdr_vertexlight_integration.py --tools ... --model ...` | **nicht ausgeführt**: im Checkout keine `.mdl`-Datei vorhanden (`find game_dir -iname '*.mdl'` leer); Test braucht ein externes eingebettetes Modell. |
 
-Artefakte lagen zum Prüfzeitpunkt vor: `build/Debug/primext/bin/client_amd64.so`,
-`server_amd64.so`, `build/Debug/primext/devkit/pxcsg|pxbsp|pxvis|pxrad`,
+Artefakte lagen zum Prüfzeitpunkt vor: `build/Debug/fusionxt/bin/client_amd64.so`,
+`server_amd64.so`, `build/Debug/fusionxt/devkit/pxcsg|pxbsp|pxvis|pxrad`,
 `xash3d/build/engine/libxash.so`, `ref/gl/libref_gl.so`,
 `filesystem/filesystem_stdio.so`, `game_launch/xash3d`,
 `build/hlam/hlam`, `build/hammertime/linux-x64/HammerTime.Desktop` und

@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-bash "$SCRIPT_DIR/build_primext.sh" "$@"
+bash "$SCRIPT_DIR/build_fusionxt.sh" "$@"
 if [ "$(uname -s)" = Linux ] && [ ! -e "$SCRIPT_DIR/../build/sdl3/install/lib/libSDL3.so.0" ]; then
 	bash "$SCRIPT_DIR/build_sdl3.sh"
 fi

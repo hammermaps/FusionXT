@@ -97,10 +97,10 @@ def run(gpu, width, height, args, out):
 	env["MANGOHUD_CONFIG"] = (f"output_folder={folder},autostart_log=1,log_duration={duration},"
 		"log_interval=0,no_display")
 
-	backup = {p: p.read_bytes() for p in (MOD / "primext").glob("*.cfg")}
+	backup = {p: p.read_bytes() for p in (MOD / "fusionxt").glob("*.cfg")}
 	log = (folder / "game.log").open("w")
 	start = time.monotonic()
-	game = subprocess.Popen(["mangohud", "--dlsym", "./primext_run", "-gpu", gpu, "-game", "primext",
+	game = subprocess.Popen(["mangohud", "--dlsym", "./fusionxt_run", "-gpu", gpu, "-game", "fusionxt",
 		"-log", "-dev", "1", "-windowed", "-width", str(width), "-height", str(height),
 		"+xrcon_enable", "1", "+xrcon_address", f"127.0.0.1:{PORT}", "+map", args.map],
 		cwd=MOD, env=env, stdout=log, stderr=subprocess.STDOUT)

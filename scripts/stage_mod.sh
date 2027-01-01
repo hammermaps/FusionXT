@@ -16,15 +16,15 @@ done
 MOD="$ROOT/mod"
 
 # Check before mod/ is wiped.
-if [ ! -d "$ROOT/build/$CONFIG/primext/bin" ]; then
-	echo "error: no $CONFIG build in $ROOT/build/$CONFIG; run build_primext.sh first" >&2
+if [ ! -d "$ROOT/build/$CONFIG/fusionxt/bin" ]; then
+	echo "error: no $CONFIG build in $ROOT/build/$CONFIG; run build_fusionxt.sh first" >&2
 	exit 1
 fi
 
 # Keep a user-provided mod/valve directory (base game assets) across restaging.
 VALVE_STASH=""
 if [ -e "$MOD/valve" ] || [ -L "$MOD/valve" ]; then
-	VALVE_STASH="$(mktemp -d "${TMPDIR:-/tmp}/primext_valve_stage.XXXXXX")"
+	VALVE_STASH="$(mktemp -d "${TMPDIR:-/tmp}/fusionxt_valve_stage.XXXXXX")"
 	mv "$MOD/valve" "$VALVE_STASH/valve"
 fi
 restore_valve()
@@ -40,41 +40,41 @@ restore_valve()
 trap restore_valve EXIT
 
 rm -rf "$MOD"
-mkdir -p "$MOD/primext/bin" "$MOD/sdk"
+mkdir -p "$MOD/fusionxt/bin" "$MOD/sdk"
 
 # PrimeXT game directory, excluding SDK-only files moved to mod/sdk.
-cp -a "$ROOT/game_dir/." "$MOD/primext/"
-rm -rf "$MOD/primext/devkit" "$MOD/primext/primext.fgd"
+cp -a "$ROOT/game_dir/." "$MOD/fusionxt/"
+rm -rf "$MOD/fusionxt/devkit" "$MOD/fusionxt/fusionxt.fgd"
 
 # License and third-party notices required for staged distributions.
 for doc in LICENSE NOTICE THIRD_PARTY_NOTICES.md CREDITS.md; do
 	if [ -f "$ROOT/$doc" ]; then
-		cp -a "$ROOT/$doc" "$MOD/primext/"
+		cp -a "$ROOT/$doc" "$MOD/fusionxt/"
 	fi
 done
 if [ -d "$ROOT/LICENSES" ]; then
-	mkdir -p "$MOD/primext/LICENSES"
-	cp -a "$ROOT/LICENSES/." "$MOD/primext/LICENSES/"
+	mkdir -p "$MOD/fusionxt/LICENSES"
+	cp -a "$ROOT/LICENSES/." "$MOD/fusionxt/LICENSES/"
 fi
 
 # PrimeXT client/server libraries and loader.
-cp -a "$ROOT/build/$CONFIG/primext/bin/." "$MOD/primext/bin/"
+cp -a "$ROOT/build/$CONFIG/fusionxt/bin/." "$MOD/fusionxt/bin/"
 # When Tracy profiling is enabled, Windows resolves tracy-client.dll from the
 # engine/application directory; keep a copy next to the loaders in mod root.
-if [ -f "$ROOT/build/$CONFIG/primext/bin/tracy-client.dll" ]; then
-	cp -a "$ROOT/build/$CONFIG/primext/bin/tracy-client.dll" "$MOD/"
+if [ -f "$ROOT/build/$CONFIG/fusionxt/bin/tracy-client.dll" ]; then
+	cp -a "$ROOT/build/$CONFIG/fusionxt/bin/tracy-client.dll" "$MOD/"
 fi
-for loader in primext_run primext.exe primext; do
+for loader in fusionxt_run fusionxt.exe fusionxt; do
 	if [ -f "$ROOT/build/$CONFIG/$loader" ]; then
 		cp -a "$ROOT/build/$CONFIG/$loader" "$MOD/"
 	fi
 done
 
 # PrimeXT developer tools and SDK files.
-if [ -d "$ROOT/build/$CONFIG/primext/devkit" ]; then
-	cp -a "$ROOT/build/$CONFIG/primext/devkit/." "$MOD/sdk/"
+if [ -d "$ROOT/build/$CONFIG/fusionxt/devkit" ]; then
+	cp -a "$ROOT/build/$CONFIG/fusionxt/devkit/." "$MOD/sdk/"
 fi
-cp -a "$ROOT/game_dir/primext.fgd" "$MOD/sdk/"
+cp -a "$ROOT/game_dir/fusionxt.fgd" "$MOD/sdk/"
 if [ -d "$ROOT/game_dir/devkit" ]; then
 	cp -a "$ROOT/game_dir/devkit/." "$MOD/sdk/"
 fi
@@ -134,7 +134,7 @@ fi
 # Vulkan renderer shaders and map data. Shaders are loaded by ref_vk through
 # the game filesystem, so stage them into the active gamedir.
 if [ -d "$XASH/ref/vk/shaders" ]; then
-	cp -a "$XASH/ref/vk/shaders/." "$MOD/primext/"
+	cp -a "$XASH/ref/vk/shaders/." "$MOD/fusionxt/"
 fi
 if [ -d "$ROOT/xash3d/ref/vk/data" ]; then
 	cp -a "$ROOT/xash3d/ref/vk/data/." "$MOD/"
@@ -349,11 +349,11 @@ echo "Staged into $MOD"
 
 # pictures of the story tiles, made by scripts/menu_story_pictures.py
 if compgen -G "$ROOT/build/menu_stories/*.jpg" >/dev/null; then
-	mkdir -p "$MOD/primext/ui/html/stories"
-	cp "$ROOT"/build/menu_stories/*.jpg "$MOD/primext/ui/html/stories/"
+	mkdir -p "$MOD/fusionxt/ui/html/stories"
+	cp "$ROOT"/build/menu_stories/*.jpg "$MOD/fusionxt/ui/html/stories/"
 fi
 
-# speech in English (primext) and German (primext_german), new sentences of the guards
+# speech in English (fusionxt) and German (fusionxt_german), new sentences of the guards
 MOD="$MOD" python3 "$ROOT/scripts/stage_languages.py"
 
 # sounds as Ogg Vorbis, the WAV originals go to build/sound_originals (SOUND_OGG=0: keep WAV)

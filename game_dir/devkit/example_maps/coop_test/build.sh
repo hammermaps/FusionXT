@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds coop_test and coop_test2 into mod/primext/maps. In the game: maxplayers 2; coop 1; map coop_test
+# Builds coop_test and coop_test2 into mod/fusionxt/maps. In the game: maxplayers 2; coop 1; map coop_test
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
-MAPS="$ROOT/mod/primext/maps"
+MAPS="$ROOT/mod/fusionxt/maps"
 TOOLS="${TOOLS:-$ROOT/mod/sdk}"
 
 python3 "$HERE/make.py" "$MAPS"

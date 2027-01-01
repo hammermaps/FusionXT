@@ -2,16 +2,16 @@
 """Writes a documentation page for every FGD entity that has none written by hand.
 
 Pages made here carry MARKER and are rewritten on every run, all others are never
-touched. Run after changing game_dir/primext.fgd:  python3 scripts/fgd_docs.py
+touched. Run after changing game_dir/fusionxt.fgd:  python3 scripts/fgd_docs.py
 """
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FGD = ROOT / "game_dir" / "primext.fgd"
+FGD = ROOT / "game_dir" / "fusionxt.fgd"
 PAGES = ROOT / "documentation" / "docs" / "eng" / "entities"
-MARKER = "<!-- generated from primext.fgd by scripts/fgd_docs.py, do not edit: write a page by hand instead -->"
+MARKER = "<!-- generated from fusionxt.fgd by scripts/fgd_docs.py, do not edit: write a page by hand instead -->"
 TOKEN = re.compile(r'//[^\n]*|"([^"]*)"|([@=:\[\]()+,])|([^\s@=:\[\]()+,"]+)')
 
 

@@ -95,7 +95,7 @@ static string? FindGameDir()
 {
 	foreach (string start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
 		for (var folder = new DirectoryInfo(start); folder != null; folder = folder.Parent)
-			foreach (string candidate in new[] { folder.FullName, Path.Combine(folder.FullName, "primext"), Path.Combine(folder.FullName, "game_dir") })
+			foreach (string candidate in new[] { folder.FullName, Path.Combine(folder.FullName, "fusionxt"), Path.Combine(folder.FullName, "game_dir") })
 				if (File.Exists(Path.Combine(candidate, "scripts/foliage.json")))
 					return candidate;
 	return null;

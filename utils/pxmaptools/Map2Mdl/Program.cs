@@ -147,7 +147,7 @@ static double[] Numbers(string text, int count)
 static string? FindCompiler()
 {
 	string file = OperatingSystem.IsWindows() ? "pxstudiomdl.exe" : "pxstudiomdl", here = AppContext.BaseDirectory;
-	return new[] { "", "..", "../RelWithDebInfo/primext/devkit", "../Debug/primext/devkit" }.Select(folder => Path.GetFullPath(Path.Combine(here, folder, file))).FirstOrDefault(File.Exists);
+	return new[] { "", "..", "../RelWithDebInfo/fusionxt/devkit", "../Debug/fusionxt/devkit" }.Select(folder => Path.GetFullPath(Path.Combine(here, folder, file))).FirstOrDefault(File.Exists);
 }
 
 // file names on Windows can't hold every sign that is allowed in a WAD

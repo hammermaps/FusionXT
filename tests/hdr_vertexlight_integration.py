@@ -62,7 +62,7 @@ def main():
     args = parser.parse_args()
     tools, model = args.tools.resolve(), args.model.resolve()
     check(model.is_file(), "Studio model not found")
-    output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="primext-hvlt-"))
+    output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="fusionxt-hvlt-"))
     output.mkdir(parents=True, exist_ok=True)
     check(not any(output.iterdir()), "Output directory must be empty")
     game = output / "fixture"

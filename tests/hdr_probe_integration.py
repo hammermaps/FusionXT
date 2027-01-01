@@ -54,7 +54,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     tools = args.tools.resolve()
-    output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="primext-probes-"))
+    output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="fusionxt-probes-"))
     output.mkdir(parents=True, exist_ok=True)
     check(not any(output.iterdir()), "Output directory must be empty")
     game = output / "fixture"
