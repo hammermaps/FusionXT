@@ -126,11 +126,17 @@ void main( void )
 	}
 	else if( shape > 8.5 )
 	{
-		// a cloud of the sheet, its thin parts go first while it ages
-		vec4 cloud = ColorMap( uv );
-		float gone = age * 0.4;
-		color.rgb *= cloud.rgb * 1.9;	// the sheet is grey
-		color.a *= saturate(( cloud.a - gone ) / ( 1.0 - gone ));
+		// A cloud of the sheet gives the outline and a hint of its light. Turbulence which drifts
+		// while it ages tears the border and breaks up the body, so that it reads as smoke, not as a solid
+		vec2 drift = vec2( seed * 31.0, seed * 17.0 - age * 1.6 );
+		vec2 swirl = vec2( Noise( uv * 14.0 + drift ), Noise( uv * 14.0 - drift.yx + 5.2 )) - 0.5;
+		vec4 cloud = ColorMap( uv + swirl * ( 0.016 + 0.02 * age ));
+		float body = Noise( uv * 13.0 + drift * 0.7 );
+		float gone = age * 0.3;
+		float density = saturate(( cloud.a - gone ) / ( 1.0 - gone ));
+		color.rgb *= mix( 1.15, cloud.rgb.r * 2.1, 0.35 ) * ( 0.92 + 0.16 * body );
+		// soft towards the border of the square as well, so that single clouds do not stand out
+		color.a *= pow( density, 1.4 ) * ( 0.7 + 0.5 * body ) * ( 1.0 - smoothstep( 0.55, 1.05, length( p )));
 	}
 	else if( shape > 7.5 )
 	{
