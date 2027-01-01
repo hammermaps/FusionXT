@@ -18,7 +18,7 @@ scripts/build_pxmaptools.sh    # pxmaterials
 scripts/build_pxpbr.sh         # pxpbr; downloads several GB of libraries and the PBRify models (CC0)
 
 build/pxmaptools/pxmaterials textures <folder with .tga> <output>
-build/pxpbr/pxpbr textures <folder with .tga> <output> [--smoothness 1] [--height] [--only-height] [--metal names.txt]
+build/pxpbr/pxpbr textures <folder with .tga> <output> [--smoothness 1] [--height] [--only-height] [--metal names.txt] [--coarse names.txt]
 build/pxpbr/pxpbr models <folder with .mdl> <output>
 ```
 
@@ -42,3 +42,5 @@ frozen animations. Models which would lose sequences, script events, body parts 
 World textures get height maps (`_hmap`) too, and the renderer shows them with parallax (`gl_parallax 2`, the default).
 A material may set the depth with `reliefScale`; without a value `r_relief_default` (0.06) applies, 0 switches it off
 for such textures.
+
+Metal textures which lie on floors get a coarse, strong relief in their normal map (`--coarse`), so that plates and joints can be seen while walking; `scripts/stage_hd.py` finds them in the installed maps. Original maps show it in the baked light with `r_baked_relief 1` (the default).
