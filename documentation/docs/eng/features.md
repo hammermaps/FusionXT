@@ -21,6 +21,9 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | ![Materials](../../static/img/screens/materials_pbr.jpg)<br/>Materials | ![Dynamic light](../../static/img/screens/dynamic_lights.jpg)<br/>Dynamic light |
 | ![Explosions](../../static/img/screens/explosion.jpg)<br/>Explosions | ![Energy wave](../../static/img/screens/energy_wave.jpg)<br/>Energy wave |
 | ![Orders for the team](../../static/img/screens/team_orders.jpg)<br/>Orders for the team | ![Movies and radio](../../static/img/screens/video.jpg)<br/>Movies and radio |
+| ![Story HUD](../../static/img/screens/story_hud.jpg)<br/>Story HUD | ![Inventory](../../static/img/screens/inventory.jpg)<br/>Inventory |
+| ![Keypad](../../static/img/screens/keypad.jpg)<br/>Keypad | ![Note pages](../../static/img/screens/note_page.jpg)<br/>Note pages |
+| ![Launcher](../../static/img/screens/tool_launcher.jpg)<br/>Launcher | ![Settings](../../static/img/screens/menu_settings.jpg)<br/>Settings |
 
 ## Maps and compilers
 
@@ -50,6 +53,9 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | Feature | Explained in | Try it on |
 |---|---|---|
 | Soldier AI, a team with orders, radio, objectives, story HUD with player list, inventory, keypads, note pages | [Soldier AI](./soldier_ai.md), [Dialogues](./dialogues.md), [Objectives](./objectives.md) | `story_test` |
+| Story HUD with heart monitor, stamina (`ai_story_hud`, `ai_stamina`) | [Soldier AI](./soldier_ai.md#story-hud) | `story_test` |
+| Doors with a code on a keypad, note pages on seven kinds of paper | [Keypads and notes](./screen_texts.md#keypads) | `keypad_test` |
+| Entities only on some difficulties (`skill`) or not in coop, deathmatch or team deathmatch | [Keys of monsters](./monster_keys.md#difficulty) | |
 | Movies on screens and in the radio window | [Dialogues and radio](./dialogues.md) | `video_test` |
 | Cooperative game: meeting at the exit, checkpoints, survival with watching, shared story | [Cooperative game](./cooperative_game.md) | `coop_test` |
 | Languages of texts and speech, subtitles | [Localization](./localization.md), [Subtitles](./subtitles.md) | |

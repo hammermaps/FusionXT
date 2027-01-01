@@ -102,6 +102,8 @@ The look of the journal and of the message boxes is set by these optional parts 
 
 ### Inventory of the story HUD
 
+![The inventory of the story HUD](../../static/img/screens/inventory.jpg)
+
 With the [story HUD](soldier_ai.md#story-hud) the player holds `i` (or a key bound to `+inventory`) and sees everything
 carried: keycards, tools, documents, with name, count, description and the icon if the item has a sprite. An item needs no
 entry in the file for this. Picking something up shows a short line "Received: â€¦". Titles, descriptions and the words
@@ -116,6 +118,8 @@ entry in the file for this. Picking something up shows a short line "Received: â
 ```
 
 ## Keypads
+
+![A keypad with a code which was found](../../static/img/screens/keypad.jpg)
 
 The brush entity `func_keypad` is a keypad at a wall or a door. Using it shows a panel with the digits; the player types the
 code with the number keys or the number pad, or moves the cursor with the mouse and clicks. The right code fires `target`
@@ -141,6 +145,12 @@ keypad, or has entered it. The keypad then shows it underneath. The player turns
 *Game* (`cl_keypad_hint 0`). On the difficulty *hard* the server never sends the code, so the switch is locked there.
 
 ## Note pages
+
+![A note page smeared with blood](../../static/img/screens/note_page.jpg)
+
+The papers which come with the game:
+
+![The seven papers](../../static/img/screens/note_papers.jpg)
 
 A page of paper with words on it, for codes, orders or things on the side. `func_note` is a brush which the player reads
 with the use key (and which then fires its `target`), `game_note` shows a page to the player who triggers it, or to

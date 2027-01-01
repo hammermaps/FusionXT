@@ -14,8 +14,8 @@ const FeatureList = [
   },
   {
     title: 'Story and cooperative play',
-    description: 'Objectives, radio calls, a team which follows orders, and cooperative play with checkpoints, '
-      + 'survival and level changes which keep the equipment.',
+    description: 'Objectives, radio calls, a team which follows orders, keypads and notes, and cooperative play '
+      + 'with checkpoints, survival and level changes which keep the equipment.',
   },
   {
     title: 'Tools and data',

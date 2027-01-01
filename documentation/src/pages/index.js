@@ -13,11 +13,17 @@ const GALLERY = [
   ['explosion', 'Explosions', 'docs/eng/explosions_and_effects'],
   ['energy_wave', 'Energy wave', 'docs/eng/explosions_and_effects'],
   ['team_orders', 'A team which takes orders', 'docs/eng/soldier_ai'],
+  ['story_hud', 'Story HUD', 'docs/eng/soldier_ai'],
+  ['inventory', 'Inventory for mission objects', 'docs/eng/screen_texts'],
+  ['keypad', 'Doors with a code', 'docs/eng/screen_texts'],
+  ['note_page', 'Notes on paper', 'docs/eng/screen_texts'],
   ['video', 'Movies and radio', 'docs/eng/dialogues'],
   ['vehicle', 'PhysX vehicle', 'docs/eng/physics'],
   ['coop_exit', 'Cooperative games', 'docs/eng/cooperative_game'],
   ['tool_landscape_render', 'Landscape generator', 'docs/eng/tools/pxlandscape'],
   ['tool_pxfoliage', 'Vegetation editor', 'docs/eng/tools/pxfoliage'],
+  ['tool_launcher', 'One launcher', 'docs/eng/tools/pxlauncher'],
+  ['menu_settings', 'Main menu', 'docs/eng/html_menu'],
 ];
 
 function Shot({name, title, to}) {

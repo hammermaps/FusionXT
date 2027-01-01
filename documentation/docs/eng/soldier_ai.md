@@ -302,6 +302,8 @@ be translated in `messages.<language>.json`. `cl_teamhud 0` hides it.
 
 ### Story HUD
 
+![The story HUD with team, objectives, heart monitor and stamina](../../static/img/screens/story_hud.jpg)
+
 With `ai_story_hud` (or `ai_extensions`) health and armor stand in one box at the
 bottom left, the ammo of the weapon in one at the bottom right, and the player
 list (`+showscores` in multiplayer) uses the same boxes. Health of 25 or less and

@@ -29,6 +29,8 @@ keys and titles of saved games come from the game and follow `ui_language`.
 
 ## The page
 
+![Settings of the game in the HTML menu](../../static/img/screens/menu_settings.jpg)
+
 The page is drawn by a program of its own, without network access and limited to
 local files. Its background is transparent, so the background map of the game
 shows through. Avoid animations over the whole page: CEF draws them on the CPU.

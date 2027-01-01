@@ -3,6 +3,8 @@ sidebar_position: 1
 ---
 # pxlauncher
 
+![The launcher](../../../static/img/screens/tool_launcher.jpg)
+
 One window to start the game, the map editor and the tools. After a build it is `pxlauncher` (Windows:
 `pxlauncher.cmd`) in the folder of the game.
 
