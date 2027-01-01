@@ -90,7 +90,7 @@ const config = {
             items: [
               { label: 'Documentation', to: '/docs/eng/intro' },
               { label: 'Source code', href: 'https://github.com/hammermaps/FusionXT' },
-              { label: 'Engine branch', href: 'https://github.com/hammermaps/xash3d-fwgs-gm' },
+              { label: 'Engine branch', href: 'https://github.com/hammermaps/FusionXT-Engine' },
             ],
           },
           {

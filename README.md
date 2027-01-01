@@ -23,7 +23,7 @@ renderer (which in turn is based on XashXT and Spirit of Half-Life).
 
 Not every function of these projects is here yet. FusionXT is a development version: saved games, own file formats and
 the network protocol may change. It uses its own engine branch
-([xash3d-fwgs-gm](https://github.com/hammermaps/xash3d-fwgs-gm)). Data of the games (models, sounds, maps) is **not**
+([FusionXT-Engine](https://github.com/hammermaps/FusionXT-Engine)). Data of the games (models, sounds, maps) is **not**
 part of the repository, you need your own copies.
 
 ## Screenshots

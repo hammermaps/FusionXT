@@ -5,7 +5,7 @@ description: "What the engine of FusionXT does differently from Xash3D FWGS."
 
 # Changes of the engine
 
-FusionXT ships its own fork of Xash3D FWGS, [xash3d-fwgs-gm](https://github.com/hammermaps/xash3d-fwgs-gm), which
+FusionXT ships its own fork of Xash3D FWGS, [FusionXT-Engine](https://github.com/hammermaps/FusionXT-Engine), which
 follows the changes of FWGS. Use it for the game: many features depend on its changes.
 
 ## Platforms
@@ -46,7 +46,7 @@ follows the changes of FWGS. Use it for the game: many features depend on its ch
 ## Servers
 
 * A second player can join a listen server.
-* The [XashMS master server](https://github.com/hammermaps/XashMS-GM) is built with the project.
+* The [XashMS master server](https://github.com/hammermaps/FusionXT-MasterServer) is built with the project.
 
 ## Games of GoldSrc
 

@@ -9,7 +9,7 @@ das geplante Kartenformat.
 
 | Punkt | Wert |
 | --- | --- |
-| Repository | `utils/hammertime` (Submodul von `https://github.com/hammermaps/hammertime.git`) |
+| Repository | `utils/hammertime` (Submodul von `https://github.com/hammermaps/FusionXT-HammerTime.git`) |
 | Revision | `07ab695fc6dcfcfa459a874716fee8cbcd151fdd`, Branch `master` |
 | Arbeitsbaum | Schmutzig, 20 geänderte Dateien; untracked: `HammerTime.Desktop/`, `global.json`, `Directory.Build.props`, `.github/workflows/dotnet-build-linux.yml`. Die Änderungen sind lokale Portierungsarbeiten (TFM-Umstellung, .NET-10-Retargeting, Avalonia-Host, Linux-Workflow). |
 | Werkzeuge | `dotnet 10.0.116` innerhalb des Submoduls (global `dotnet --version` 11.0.101; `global.json`: SDK `10.0.100`, `rollForward: latestMinor`), Linux x64. |
@@ -93,7 +93,7 @@ und von Tests genutzt werden kann.
 ### 3.1 Fork-/Upstreamstand, Buildskripte und mitgelieferte Binärdateien
 
 - **Forkstand:** Einziges Remote ist `origin
-  https://github.com/hammermaps/hammertime.git`; einziger lokaler Branch ist
+  https://github.com/hammermaps/FusionXT-HammerTime.git`; einziger lokaler Branch ist
   `master`. Die Historie enthält den Merge `35f29312 Merge pull request #63
   from Duude92/source` und bestätigt damit den Fork von
   `Duude92/hammertime` (Sledge-Ursprung). Ein separater Upstream-Remote oder
