@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "alphatest.h"
 #include "const.h"
 #include "mathlib.h"
 #include "texfetch.h"
@@ -56,4 +57,5 @@ void main( void )
 	diffuse.rgb = CalculateFog(diffuse.rgb, u_FogParams, gl_FragCoord.z / gl_FragCoord.w);
 #endif
 	out_FragColor = diffuse;
+	AlphaTest( out_FragColor.a );
 }

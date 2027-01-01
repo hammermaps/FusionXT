@@ -183,6 +183,9 @@ word CStudioModelRenderer :: ShaderSceneForward( mstudiomaterial_t *mat, int lig
 	if (R_HasWeatherSurfaces())
 		GL_AddShaderDirective( options, "APPLY_WEATHER" );
 
+	if (flagMasked)
+		GL_AddShaderDirective( options, "ALPHA_TEST_STATE" );
+
 	if (tr.fogEnabled && !RP_CUBEPASS())
 		GL_AddShaderDirective( options, "APPLY_FOG_EXP" );
 
@@ -401,6 +404,9 @@ word CStudioModelRenderer :: ShaderSceneDepth( mstudiomaterial_t *mat, bool bone
 
 	if( bone_weighting )
 		GL_AddShaderDirective( options, "APPLY_BONE_WEIGHTING" );
+
+	if( FBitSet( mat->flags, STUDIO_NF_MASKED|STUDIO_NF_HAS_ALPHA ))
+		GL_AddShaderDirective( options, "ALPHA_TEST_STATE" );
 
 	word shaderNum = GL_FindUberShader( glname, options );
 	if( !shaderNum ) return 0; // something bad happens

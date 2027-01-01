@@ -1530,7 +1530,7 @@ void CStudioModelRenderer :: DrawLightForMeshList( void )
 	if( !CVAR_TO_BOOL( cv_nosort ))
 		RI->frame.light_meshes.Sort( SortSolidMeshes );
 
-	pglAlphaFunc( GL_GEQUAL, 0.5f );
+	GL_AlphaFunc( GL_GEQUAL, 0.5f );
 	RI->currententity = NULL;
 	RI->currentmodel = NULL;
 	m_pCurrentMaterial = NULL;
@@ -1678,12 +1678,12 @@ void CStudioModelRenderer :: DrawSingleMesh( CSolidEntry *entry, bool force, boo
 	{
 		if (texFlagMasked)
 		{
-			pglAlphaFunc( GL_GEQUAL, 0.5f );
+			GL_AlphaFunc( GL_GEQUAL, 0.5f );
 			GL_AlphaTest( GL_TRUE );
 		}
 		else if (texHasAlpha)
 		{
-			pglAlphaFunc( GL_GEQUAL, 0.999f );
+			GL_AlphaFunc( GL_GEQUAL, 0.999f );
 			GL_AlphaTest( GL_TRUE );
 		}
 		else GL_AlphaTest( GL_FALSE );
@@ -2195,7 +2195,7 @@ void CStudioModelRenderer :: RenderSolidStudioList( void )
 	if( !RI->frame.solid_meshes.Count() )
 		return;
 
-	pglAlphaFunc( GL_GEQUAL, 0.5f );
+	GL_AlphaFunc( GL_GEQUAL, 0.5f );
 	GL_Blend( GL_FALSE );
 	GL_AlphaTest( GL_FALSE );
 	GL_DepthMask( GL_TRUE );
@@ -2278,7 +2278,7 @@ void CStudioModelRenderer :: RenderTransMesh( CTransEntry *entry )
 		return;
 
 	GL_DEBUG_SCOPE();
-	pglAlphaFunc( GL_GEQUAL, 0.5f );
+	GL_AlphaFunc( GL_GEQUAL, 0.5f );
 	GL_DepthMask( GL_TRUE );
 
 	if( m_iDrawModelType == DRAWSTUDIO_NORMAL )

@@ -1009,7 +1009,14 @@ static word Mod_ShaderSceneDepth( msurface_t *s )
 	if( es->forwardDepth.IsValid( ))
 		return es->forwardDepth.GetHandle();
 
-	word shaderNum = GL_FindUberShader( "forward/depth_bmodel" );
+	world_surface_t state;
+	R_FillBspRenderSurface( s, state );
+
+	char options[MAX_OPTIONS_LENGTH] = {};
+	if( state.material && FBitSet( state.material->flags, BRUSH_TRANSPARENT|BRUSH_HAS_ALPHA ))
+		GL_AddShaderDirective( options, "ALPHA_TEST_STATE" );
+
+	word shaderNum = GL_FindUberShader( "forward/depth_bmodel", options );
 	es->forwardDepth.SetShader( shaderNum );
 
 	return shaderNum;
@@ -2789,7 +2796,7 @@ void R_RenderSolidBrushList( void )
 
 	RI->frame.solid_faces.Sort( R_SortSolidBrushFaces );
 	World_BeginOpaquePass();
-	pglAlphaFunc( GL_GREATER, 0.25f );
+	GL_AlphaFunc( GL_GREATER, 0.25f );
 	GL_DEBUG_SCOPE();
 	numTempElems = 0;
 
@@ -2999,7 +3006,7 @@ void R_RenderShadowBrushList( void )
 		RI->frame.solid_faces.Sort( R_SortSolidBrushFaces );
 	GL_DEBUG_SCOPE();
 	pglBindVertexArray( world->vertex_array_object );
-	pglAlphaFunc( GL_GREATER, 0.25f );
+	GL_AlphaFunc( GL_GREATER, 0.25f );
 	numTempElems = 0;
 
 	for( int i = 0; i < RI->frame.solid_faces.Count(); i++ )

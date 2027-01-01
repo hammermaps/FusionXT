@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "alphatest.h"
 #include "const.h"
 #include "mathlib.h"
 #include "texfetch.h"
@@ -130,4 +131,5 @@ void main( void )
 #if defined( APPLY_FOG_EXP )
 	out_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
 #endif
+	AlphaTest( out_FragColor.a );
 }

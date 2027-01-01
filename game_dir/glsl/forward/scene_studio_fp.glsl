@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "alphatest.h"
 #include "const.h"
 #include "mathlib.h"
 #include "texfetch.h"
@@ -256,4 +257,7 @@ void main( void )
 #endif
 	// compute final color
 	out_FragColor = result;
+#if defined( ALPHA_TEST_STATE )
+	AlphaTest( out_FragColor.a );
+#endif
 }

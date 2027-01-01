@@ -107,6 +107,7 @@ namespace
 
 	static PxwmState g_pxwm;
 	static word g_pxwm_depth_shader = 0;
+	static word g_pxwm_depth_alpha_shader = 0;	// materials with holes
 
 	// The surface whose uniforms are bound and the index ranges which are
 	// waiting to be drawn with them. The lists are sorted, so many surfaces
@@ -1322,6 +1323,7 @@ void Pxwm_FreeWorld( void )
 	g_pxwm.sky_triangles.clear();
 	g_pxwm.material_flags_reported = false;
 	g_pxwm_depth_shader = 0;
+	g_pxwm_depth_alpha_shader = 0;
 }
 
 world_scene_t *Pxwm_GetRenderScene( void )
@@ -2475,6 +2477,15 @@ void Pxwm_AddShadowDrawList( void )
 			return;
 	}
 
+	if( !g_pxwm_depth_alpha_shader )
+	{
+		char options[MAX_OPTIONS_LENGTH] = {};
+		GL_AddShaderDirective( options, "ALPHA_TEST_STATE" );
+		g_pxwm_depth_alpha_shader = GL_FindUberShader( "forward/depth_bmodel", options );
+		if( !g_pxwm_depth_alpha_shader )
+			return;
+	}
+
 	world_scene_t &scene = g_pxwm.scene;
 	const std::vector<cl_entity_t *> &submodels = GetVisibleSubmodels();
 	const cl_entity_t *no_shadow_parent = nullptr;
@@ -2521,7 +2532,8 @@ void Pxwm_AddShadowDrawList( void )
 			continue;
 
 		CSolidEntry entry;
-		entry.SetRenderWorldSurface( &surface, g_pxwm_depth_shader );
+		const bool holes = state.material && FBitSet( state.material->flags, BRUSH_TRANSPARENT|BRUSH_HAS_ALPHA );
+		entry.SetRenderWorldSurface( &surface, holes ? g_pxwm_depth_alpha_shader : g_pxwm_depth_shader );
 		RI->frame.solid_faces.AddToTail( entry );
 	}
 }

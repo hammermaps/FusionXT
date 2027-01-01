@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "alphatest.h"
 uniform sampler2D	u_ColorMap;
 
 in vec2		var_TexCoord;
@@ -20,4 +21,7 @@ in vec2		var_TexCoord;
 void main()
 {
 	out_FragColor = texture( u_ColorMap, var_TexCoord );
+#if defined( ALPHA_TEST_STATE )
+	AlphaTest( out_FragColor.a );
+#endif
 }

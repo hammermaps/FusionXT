@@ -13,6 +13,8 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include <cfloat>
+#include <cmath>
 #include <stdarg.h>
 #include "gl_immediate.h"
 #include "gl_gpu_timer.h"
@@ -646,8 +648,6 @@ void R_RenderQuadPrimitive( CSolidEntry *entry )
 	switch( entry->m_iRenderMode )
 	{
 	case kRenderTransAlpha:
-		GL_AlphaTest( GL_TRUE );
-		pglAlphaFunc( GL_GREATER, 0.0f );
 	case kRenderTransColor:
 	case kRenderTransTexture:
 		GL_Blend( GL_TRUE );
@@ -692,9 +692,6 @@ void R_RenderQuadPrimitive( CSolidEntry *entry )
 
 	if( entry->m_iRenderMode == kRenderGlow )
 		pglEnable( GL_DEPTH_TEST );
-
-	if( entry->m_iRenderMode == kRenderTransAlpha )
-		GL_AlphaTest( GL_FALSE );
 }
 
 /*
@@ -983,16 +980,58 @@ void GL_DepthMask( GLint enable )
 
 /*
 ==============
-GL_AlphaTest
+GL_AlphaTest / GL_AlphaFunc
+
+The shaders test the alpha themselves (glsl/alphatest.h). They read the limit from a
+uniform block: one buffer per limit in use, a change only binds another one.
 ==============
 */
+static bool s_alphaTest;
+static GLenum s_alphaFunc = GL_GREATER;
+static GLfloat s_alphaReference;
+
+static void GL_ApplyAlphaTest( void )
+{
+	struct limit_t { GLfloat value; GLuint buffer; };
+	static limit_t limits[8];
+	static int count, next;
+
+	// a fragment with less alpha than the limit is dropped
+	GLfloat limit = -FLT_MAX;
+	if( s_alphaTest )
+		limit = ( s_alphaFunc == GL_GREATER ) ? std::nextafter( s_alphaReference, FLT_MAX ) : s_alphaReference;
+
+	for( int i = 0; i < count; i++ )
+	{
+		if( limits[i].value == limit )
+		{
+			pglBindBufferBase( GL_UNIFORM_BUFFER, 1, limits[i].buffer );
+			return;
+		}
+	}
+
+	limit_t &entry = ( count < 8 ) ? limits[count++] : limits[next++ % 8];
+	const GLfloat block[4] = { limit, 0.0f, 0.0f, 0.0f };
+	if( !entry.buffer )
+		pglGenBuffersARB( 1, &entry.buffer );
+	entry.value = limit;
+	pglBindBufferBase( GL_UNIFORM_BUFFER, 1, entry.buffer );
+	pglBufferDataARB( GL_UNIFORM_BUFFER, sizeof( block ), block, GL_STATIC_DRAW_ARB );
+}
+
 void GL_AlphaTest( GLint enable )
 {
-	if( pglIsEnabled( GL_ALPHA_TEST ) == enable )
-		return;
+	pglDisable( GL_ALPHA_TEST ); // the engine leaves its own test on
+	s_alphaTest = enable != GL_FALSE;
+	GL_ApplyAlphaTest();
+}
 
-	if( enable ) pglEnable( GL_ALPHA_TEST );
-	else pglDisable( GL_ALPHA_TEST );
+void GL_AlphaFunc( GLenum func, GLfloat reference )
+{
+	ASSERT( func == GL_GREATER || func == GL_GEQUAL );
+	s_alphaFunc = func;
+	s_alphaReference = reference;
+	GL_ApplyAlphaTest();
 }
 
 /*

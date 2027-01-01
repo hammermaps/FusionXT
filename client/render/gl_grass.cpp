@@ -1017,7 +1017,7 @@ void R_RenderGrassOnList( void )
 	GL_AlphaTest( GL_TRUE );
 
 	GL_DEBUG_SCOPE();
-	pglAlphaFunc( GL_GREATER, r_grass_alpha->value );
+	GL_AlphaFunc( GL_GREATER, r_grass_alpha->value );
 	GL_Cull( GL_NONE );	// grass is double-sided poly
 	GL_DepthMask( GL_TRUE );
 	GL_Blend( GL_FALSE );
@@ -1088,7 +1088,7 @@ void R_DrawLightForGrass( CDynLight *pl )
 		return; // don't waste time
 
 	GL_AlphaTest( GL_TRUE );
-	pglAlphaFunc( GL_GREATER, r_grass_alpha->value );
+	GL_AlphaFunc( GL_GREATER, r_grass_alpha->value );
 	GL_Cull( GL_NONE );
 
 	// sorting list to reduce shader switches
@@ -1166,7 +1166,7 @@ void R_RenderShadowGrassOnList( void )
 
 	GL_DEBUG_SCOPE();
 	GL_AlphaTest( GL_TRUE );
-	pglAlphaFunc( GL_GREATER, r_grass_alpha->value );
+	GL_AlphaFunc( GL_GREATER, r_grass_alpha->value );
 	GL_Cull( GL_NONE );	// grass is double-sided poly
 
 	// sorting list to reduce shader switches

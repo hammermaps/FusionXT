@@ -819,6 +819,7 @@ void GL_ClipPlane(bool enable);
 void GL_BindFBO(GLuint buffer);
 void GL_ResolveHdrDepth();
 void GL_AlphaTest(GLint enable);
+void GL_AlphaFunc(GLenum func, GLfloat reference);
 void GL_AlphaToCoverage(bool enable);
 bool GL_UsingAlphaToCoverage();
 void GL_DepthTest(GLint enable);

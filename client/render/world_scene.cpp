@@ -227,6 +227,9 @@ world_shader_result_t World_ResolveForwardShader( const world_surface_t &surface
 			GL_AddShaderDirective( options, "WEATHER_SKY" );
 	}
 
+	if( FBitSet( mat->flags, BRUSH_TRANSPARENT|BRUSH_HAS_ALPHA ))
+		GL_AddShaderDirective( options, "ALPHA_TEST_STATE" );
+
 	// and finally select the render-mode
 	if( FBitSet( mat->flags, BRUSH_LIQUID ))
 	{
@@ -759,7 +762,7 @@ void World_BeginOpaquePass( void )
 	GL_Blend( GL_FALSE );
 	GL_AlphaTest( GL_FALSE );
 	GL_DepthMask( GL_TRUE );
-	pglAlphaFunc( GL_GREATER, 0.25f );
+	GL_AlphaFunc( GL_GREATER, 0.25f );
 
 	if( GL_Support( R_SEAMLESS_CUBEMAP ))
 		pglEnable( GL_TEXTURE_CUBE_MAP_SEAMLESS );
