@@ -20,6 +20,7 @@ MOD = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'mod'
 # world textures of Half-Life ReSrced, converted once and linked into the game
 RESRCED = ROOT / 'external' / 'Half-Life_ReSrced_HD_Graphics_Mod_v1' / 'Half-Life ReSrced download (v1)' / 'STEP 4'
 CACHE = ROOT / 'build' / 'hd_textures'
+CUSTOM = ROOT / 'external' / 'custom_hd'
 CONVERTER = ROOT / 'build' / 'pxmaptools' / 'pxmaterials'
 # better normal and gloss maps from neural networks, if built (scripts/build_pxpbr.sh)
 PBR = ROOT / 'build' / 'pxpbr' / 'pxpbr'
@@ -261,6 +262,10 @@ def main():
 		shutil.copyfile(wad, MOD / 'valve_hd' / 'halflife.wad')
 	textures()
 	figures()
+	# own textures replace the converted ones
+	if (CUSTOM / 'textures').is_dir():
+		for folder in ('valve_hd', 'fusionxt_hd'):
+			link(CUSTOM / 'textures', MOD / folder / 'textures')
 	print('HD pack installed, switch it on with fs_mount_hd 1')
 
 

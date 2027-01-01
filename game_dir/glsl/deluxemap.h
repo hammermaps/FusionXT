@@ -50,6 +50,11 @@ void ApplyLightStyle( const vec3 lminfo, const vec3 N, const vec3 V, const vec4 
 #else // !HAS_DELUXEMAP
 	// fallback for old maps without deluxedata
 	lighting.diffuse += ComputeIndirectDiffuse(N, V, albedo.rgb, lightmap, mat);
+#if defined( APPLY_PBS )
+	// metal has no diffuse light, it mirrors its surroundings. Without a probe the baked light stands for them,
+	// tinted with the color of the metal by the caller
+	lighting.diffuse += lightmap * mat.metalness * 0.8;
+#endif
 	return;
 #endif // HAS_DELUXEMAP
 }

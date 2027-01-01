@@ -44,3 +44,7 @@ A material may set the depth with `reliefScale`; without a value `r_relief_defau
 for such textures.
 
 Metal textures which lie on floors get a coarse, strong relief in their normal map (`--coarse`), so that plates and joints can be seen while walking; `scripts/stage_hd.py` finds them in the installed maps. Original maps show it in the baked light with `r_baked_relief 1` (the default).
+
+## Own textures
+
+Files in `external/custom_hd/textures/` (`<name>.dds`, `_norm`, `_gloss`, `_hmap`) replace the converted textures of the same name; `scripts/stage_hd.py` links them into the HD folders at the end. The folder is not part of the repository.
