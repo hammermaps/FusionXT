@@ -933,6 +933,8 @@ typedef unsigned int GLhandleARB;
 #define GL_DEBUG_SEVERITY_NOTIFICATION  0x826B
 
 #define GL_COMPILE_STATUS			0x8B81
+#define GL_COMPUTE_SHADER			0x91B9
+#define GL_TEXTURE_FETCH_BARRIER_BIT		0x0008
 #define GL_LINK_STATUS				0x8B82
 #define GL_VALIDATE_STATUS			0x8B83
 #define GL_INFO_LOG_LENGTH			0x8B84
@@ -1310,6 +1312,9 @@ EXTERN void (APIENTRY *pglShaderSource)(GLuint shader, GLsizei count, const GLch
 EXTERN void (APIENTRY *pglGetShaderiv)(GLuint shader, GLenum pname, GLint *params);
 EXTERN void (APIENTRY *pglDeleteShader)(GLuint shader);
 EXTERN void (APIENTRY *pglLinkProgram)(GLuint program);
+EXTERN void (APIENTRY *pglDispatchCompute)(GLuint groupsX, GLuint groupsY, GLuint groupsZ);
+EXTERN void (APIENTRY *pglBindImageTexture)(GLuint unit, GLuint texture, GLint level, GLboolean layered, GLint layer, GLenum access, GLenum format);
+EXTERN void (APIENTRY *pglMemoryBarrier)(GLbitfield barriers);
 EXTERN void (APIENTRY *pglUseProgram)(GLuint program);
 EXTERN void (APIENTRY *pglValidateProgram)(GLuint program);
 EXTERN GLhandleARB (APIENTRY *pglCreateProgram)(void);

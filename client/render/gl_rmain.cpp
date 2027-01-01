@@ -19,6 +19,7 @@ GNU General Public License for more details.
 #include "gl_common.h"
 #include "entity_types.h"
 #include "gl_local.h"
+#include "gl_ssao.h"
 #include "gl_blast.h"
 #include "gl_footprints.h"
 #include "gl_energywave.h"
@@ -1094,6 +1095,7 @@ void R_RenderScene( const ref_viewpass_t *rvp, RefParams params )
 		CGpuTimerScope gpuTimer( "sky" );
 		R_DrawSkyBox();
 		R_DrawSkyDepth();
+		R_CaptureSkyForOcclusion();
 	}
 	{
 		CGpuTimerScope gpuTimer( "world" );
@@ -1103,6 +1105,7 @@ void R_RenderScene( const ref_viewpass_t *rvp, RefParams params )
 		CGpuTimerScope gpuTimer( "models" );
 		R_RenderSolidStudioList();
 	}
+	R_RenderAmbientOcclusion();
 	Renderer_GetClientAPI().DrawNormalTriangles();
 	R_RenderSurfOcclusionList();
 	R_DrawParticles( false );

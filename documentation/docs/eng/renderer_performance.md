@@ -26,6 +26,7 @@ The console command `r_quality <low|medium|high|ultra>` does the same as the sli
 | `gl_shadowmap_size` | 512 | 512 | 1024 | 2048 |
 | `gl_parallax` | 0 | 2 | 2 | 2 |
 | `r_lighting_brdf` | 0 | 1 | 1 | 1 |
+| `r_ssao` | 0 | 0 | 1 | 1 |
 | `r_bloom` | 0 | 1 | 1 | 1 |
 | `r_dof` | 0 | 0 | 1 | 1 |
 | `gl_sunshafts` | 0 | 1 | 1 | 1 |
@@ -74,6 +75,7 @@ The menu has these and further settings (HD content, relief depth, normal maps, 
 - `r_model_shadows` (default 12, at most 16): how many moving objects cast a shadow in the light of the lightmap. The closest characters, models, items and pushable brushes get one; `r_model_shadows_dist` (default 1024) is the distance at which it has faded out. The shadow falls away from the strongest light at the object, gets softer with the distance to it and only darkens the world, not other models. Entities with disabled shadows, `env_static` and moving brushes such as doors are left out. It works on all maps, needs `r_shadows` above 0 and is independent of the shadows of dynamic lights. `r_renderplayershadow 0` hides the own shadow. 0 turns the feature off. 15 animated characters took 0.13 ms on an RTX 5060 and 0.7 ms on an Iris Xe (1280x720).
 - `r_shadow_budget` (default 2): how many shadow maps of resting lights are redrawn per frame because something moved in their range. The others keep the last map until it's their turn, so shadows of moving objects can lag a few frames behind. New and moving lights are always drawn at once. 0 removes the limit.
 - `gl_shadow_cache` (default 1): keeps the shadow maps of point and spot lights until the light or an object in its range moves. 0 redraws all of them in each frame and exists for comparison. The swaying of grass isn't followed.
+- `r_ssao` (default 1): darkens corners, gaps and the lines where things touch, on the opaque world and on models; not on the sky, on transparent surfaces, on the view model or in reflections. It needs compute shaders and `gl_hdr 1`. 2 shows the occlusion alone, for comparison. `r_ssao_radius` (40) is the reach in units, `r_ssao_strength` (1.3) how dark it gets. It fades out with the fog and between 1500 and 2500 units.
 - `gl_parallax`: 2 stops at the first hit and is faster than 1, which always takes all steps.
 - `gl_light_batch` (default 1): draws up to four point lights in one pass. 0 draws each light separately and exists for comparison.
 - `r_grass_far_density` (default 0.5): share of the bushes that is left in the distance, 1 draws all of them. The grass gets thinner from 512 units on and reaches this share `r_grass_fade_start` units later; single bushes shrink, so nothing pops up. Works for PXWM maps. On a dense meadow (ten times the usual density, 1280x720) 1 / 0.5 / 0.2 took 2.6 / 1.7 / 1.0 ms on an RTX 5060 and 16.7 / 11.6 / 7.2 ms on an Iris Xe.

@@ -364,6 +364,15 @@ static dllfunc_t instancedarraysfuncs[] =
 { NULL, NULL }
 };
 
+static dllfunc_t computefuncs[] =
+{
+{ "glDispatchCompute"		, (void **)&pglDispatchCompute },
+{ "glBindImageTexture"		, (void **)&pglBindImageTexture },
+{ "glMemoryBarrier"		, (void **)&pglMemoryBarrier },
+{ "glCopyImageSubData"		, (void **)&pglCopyImageSubData },
+{ NULL, NULL }
+};
+
 static dllfunc_t nv_dither_control_func[] =
 {
 { "glAlphaToCoverageDitherControlNV", (void **)&pglAlphaToCoverageDitherControlNV },
@@ -646,6 +655,9 @@ static void GL_InitExtensions( void )
 
 	// GPU time per pass (r_speeds 8)
 	GL_CheckExtension( "GL_ARB_timer_query", timerqueryfunc, "gl_timer_query", R_TIMER_QUERY );
+
+	// compute passes (ambient occlusion)
+	GL_CheckExtension( "GL_ARB_compute_shader", computefuncs, "gl_compute_shader", R_COMPUTE_SHADER );
 
 	// separate blend
 	GL_CheckExtension( "GL_EXT_blend_func_separate", blendseparatefunc, "gl_separate_blend", R_SEPARATE_BLENDFUNC_EXT );

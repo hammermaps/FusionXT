@@ -45,6 +45,7 @@
 "Drops on the view" "Tropfen im Blick"
 "Physically based materials" "Physikalische Materialien (PBR)"
 "Relief mapping" "Relief-Oberflächen"
+"Ambient occlusion" "Umgebungsverdeckung"
 "Bloom" "Überstrahlung (Bloom)"
 "Depth of field" "Tiefenunschärfe"
 "Sun shafts" "Sonnenstrahlen"

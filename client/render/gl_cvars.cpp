@@ -38,6 +38,9 @@ cvar_t *r_show_luminance;
 cvar_t *cv_crosshair;
 cvar_t *r_shadows;
 cvar_t *r_light_batch;
+cvar_t *r_ssao;
+cvar_t *r_ssao_radius;
+cvar_t *r_ssao_strength;
 cvar_t *r_light_budget;
 cvar_t *r_effect_lights;
 cvar_t *r_movie_light;
@@ -184,6 +187,7 @@ static const quality_setting_t g_qualitySettings[] =
 	{ "gl_shadowmap_size",	{ 512.0f,	512.0f,	1024.0f,	2048.0f } },
 	{ "gl_parallax",		{ 0.0f,	2.0f,	2.0f,	2.0f } },	// 1 costs more than 2
 	{ "r_lighting_brdf",	{ 0.0f,	1.0f,	1.0f,	1.0f } },
+	{ "r_ssao",		{ 0.0f,	0.0f,	1.0f,	1.0f } },
 	{ "r_bloom",		{ 0.0f,	1.0f,	1.0f,	1.0f } },
 	{ "r_dof",		{ 0.0f,	0.0f,	1.0f,	1.0f } },
 	{ "gl_sunshafts",		{ 0.0f,	1.0f,	1.0f,	1.0f } },
@@ -265,6 +269,9 @@ void R_InitializeConVars()
 	// setup some engine cvars for custom rendering
 	r_shadows = CVAR_REGISTER("r_shadows", "4", FCVAR_ARCHIVE);
 	r_light_batch = CVAR_REGISTER("gl_light_batch", "1", 0);
+	r_ssao = CVAR_REGISTER("r_ssao", "1", FCVAR_ARCHIVE);
+	r_ssao_radius = CVAR_REGISTER("r_ssao_radius", "40", FCVAR_ARCHIVE);
+	r_ssao_strength = CVAR_REGISTER("r_ssao_strength", "1.3", FCVAR_ARCHIVE);
 	r_light_budget = CVAR_REGISTER("r_light_budget", "16", FCVAR_ARCHIVE);
 	r_effect_lights = CVAR_REGISTER("r_effect_lights", "24", FCVAR_ARCHIVE);
 	r_movie_light = CVAR_REGISTER("r_movie_light", "1.5", FCVAR_ARCHIVE);
