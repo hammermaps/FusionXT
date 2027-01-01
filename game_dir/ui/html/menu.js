@@ -224,6 +224,7 @@ const settings = {
 			toggle("Überstrahlen (Bloom)", "r_bloom"),
 			toggle("Tiefenunschärfe", "r_dof"),
 			toggle("Spiegelnde Pfützen", "gl_realtime_puddles"),
+		toggle("Umgebungsverdeckung", "r_ssao"),
 			head("Gras"),
 			toggle("Gras", "r_grass"),
 			choice("Sichtweite Gras", "r_grass_fade_dist", [[1024, "Nah"], [2048, "Mittel"], [4096, "Weit"]],
@@ -325,6 +326,12 @@ const settings = {
 	game: ["Spiel", () => [
 		head("Hilfen"),
 		keypadHint(),
+		head("Sicht"),
+		toggle("Lebendige Sicht", "cl_viewfeel"),
+		slider("Atmung", { cvar: "cl_view_breath", min: 0, max: 2, step: 0.1, scale: 100, unit: " %" }),
+		slider("Waffenschwung", { cvar: "cl_view_sway", min: 0, max: 2, step: 0.1, scale: 100, unit: " %" }),
+		slider("Abfedern beim Springen", { cvar: "cl_view_jump", min: 0, max: 2, step: 0.1, scale: 100, unit: " %" }),
+		toggle("Weiches Ducken", "cl_view_crouch"),
 		head("Verbindung"),
 		toggle("Dateien von Servern laden", "cl_allowdownload"),
 		slider("Befehle je Sekunde", { cvar: "cl_cmdrate", min: 20, max: 100, step: 1 }),
@@ -385,13 +392,13 @@ const playerTab = () => [
 const wanted = {
 	display: "vid_mode fullscreen gl_vsync fps_max gamma brightness hud_scale",
 	graphics: "r_quality_level r_render_scale r_shadows gl_shadowmap_size r_light_budget r_grass_fade_dist r_lighting_brdf "
-		+ "gl_parallax r_bloom r_dof gl_sunshafts gl_realtime_puddles r_grass r_grass_shadows r_blast_effects r_blast_scale "
+		+ "gl_parallax r_bloom r_dof r_ssao gl_sunshafts gl_realtime_puddles r_grass r_grass_shadows r_blast_effects r_blast_scale "
 		+ "r_blast_feel r_blast_variant r_blast_flash r_blast_wave r_blast_fire r_blast_sparks r_blast_dust r_blast_ring "
 		+ "r_blast_chunks r_blast_water sv_blast_debris",
 	sound: "volume MP3Volume suitvolume cl_subtitles r_blast_ringing room_off dsp_coeff_table snd_mute_losefocus vibration_enable vibration_length",
 	mouse: "sensitivity m_pitch m_rawinput look_filter crosshair sv_aim lookspring lookstrafe joy_enable osk_enable joy_side joy_forward joy_pitch joy_yaw "
 		+ "joy_gyro_enable joy_gyro_pitch joy_gyro_yaw joy_gyro_roll joy_gyro_pitch_deadzone joy_gyro_yaw_deadzone joy_gyro_roll_deadzone",
-	game: "cl_keypad_hint skill cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language ui_language ui_voice_language",
+	game: "cl_keypad_hint cl_viewfeel cl_view_breath cl_view_sway cl_view_jump cl_view_crouch skill cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language ui_language ui_voice_language",
 	player: "name model topcolor bottomcolor cl_himodels voice_modenable voice_transmit_scale voice_scale cl_logofile cl_logocolor",
 	host: "hostname maxplayers sv_password",
 	join: "password",
