@@ -136,6 +136,49 @@ def convert(mode, source, target, metal=None):
 			done.touch()
 
 
+def floor_list(game, metals):
+	"""The metal textures which the maps of the game use on floors."""
+	found = set()
+	metal = set(metals.read_text().split())
+	for path in sorted((MOD / ('valve' if game == 'valve' else 'fusionxt') / 'maps').glob('*.bsp')):
+		data = path.read_bytes()
+		if len(data) < 124 or struct.unpack_from('<i', data)[0] != 30:
+			continue
+		planes, texdata, texinfo, faces = (struct.unpack_from('<i', data, 4 + lump * 8)[0] for lump in (1, 2, 6, 7))
+		count = struct.unpack_from('<i', data, texdata)[0]
+		names = [data[texdata + offset:texdata + offset + 16].split(b'\0')[0].decode('latin1').lower() if offset >= 0 else ''
+			for offset in struct.unpack_from(f'<{count}i', data, texdata + 4)]
+		for face in range(struct.unpack_from('<i', data, 4 + 7 * 8 + 4)[0] // 20):
+			plane, side, _, _, info = struct.unpack_from('<HHiHH', data, faces + face * 20)
+			up = struct.unpack_from('<f', data, planes + plane * 20 + 8)[0] * (-1 if side else 1)
+			if up > 0.7:
+				name = names[struct.unpack_from('<i', data, texinfo + info * 40 + 32)[0]]
+				if name in metal:
+					found.add(name)
+	return found
+
+
+def coarsen(game, source, metals):
+	"""Gives the normal maps of metal floors a coarse relief, again when maps bring new ones."""
+	done = CACHE / game / '.coarse'
+	had = set(done.read_text().split()) if done.is_file() else set()
+	wanted = floor_list(game, metals) - had
+	if not PBR.is_file() or not wanted:
+		return
+	work = CACHE / 'work'
+	shutil.rmtree(work, ignore_errors=True)
+	work.mkdir(parents=True)
+	for file in source.glob('*'):
+		if file.suffix.lower() == '.tga' and file.stem.lower() in wanted:
+			shutil.copyfile(file, work / file.name.lower())
+	names = CACHE / f'floor_{game}.txt'
+	names.write_text('\n'.join(sorted(wanted)) + '\n')
+	# written into the files which the packs are linked to
+	if subprocess.run([PBR, 'textures', work, CACHE / game, '--coarse', names, '--metal', metals], check=False).returncode == 0:
+		done.write_text('\n'.join(sorted(had | wanted)) + '\n')
+	shutil.rmtree(work)
+
+
 def figures():
 	"""Copies the figures of the extended pack and makes the maps of their textures."""
 	if not EXTENDED.is_dir():
@@ -189,7 +232,9 @@ def textures():
 	for game in ('valve', 'gearbox'):
 		source = RESRCED / game / 'materials' / 'common'
 		if source.is_dir():
-			convert('textures', source, CACHE / game, metal_list(game, source))
+			metals = metal_list(game, source)
+			convert('textures', source, CACHE / game, metals)
+			coarsen(game, source, metals)
 	for game, folder in (('valve', 'valve_hd'), ('valve', 'fusionxt_hd'), ('gearbox', 'fusionxt_hd')):
 		if (CACHE / game).is_dir():
 			link(CACHE / game, MOD / folder / 'textures')

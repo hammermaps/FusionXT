@@ -21,6 +21,7 @@ static class Program
 			Console.Error.WriteLine("  --smoothness <f>     scale of the smoothness, default 1");
 			Console.Error.WriteLine("  --height             write <name>_hmap.dds too");
 			Console.Error.WriteLine("  --only-height        only write the height maps (and the gloss maps of --metal)");
+			Console.Error.WriteLine("  --coarse <file>      names of textures whose normal maps get a coarse, strong relief");
 			Console.Error.WriteLine("  --metal <file>       names of the metal textures, one per line");
 			Console.Error.WriteLine("  --metalness <f>      how metallic they are, default 0.85");
 			Console.Error.WriteLine("  --cpu                don't use the graphics card");
@@ -36,6 +37,8 @@ static class Program
 		bool writeHeight = onlyHeight || args.Contains("--height");
 		float smoothness = float.Parse(Option("--smoothness", "1"), CultureInfo.InvariantCulture);
 		float metalness = float.Parse(Option("--metalness", "0.85"), CultureInfo.InvariantCulture);
+		string floorList = Option("--coarse", "");
+		var coarse = floorList.Length > 0 ? new HashSet<string>(File.ReadLines(floorList).Select(l => l.Trim().ToLowerInvariant())) : new HashSet<string>();
 		string list = Option("--metal", "");
 		var metals = list.Length > 0 ? new HashSet<string>(File.ReadLines(list).Select(l => l.Trim().ToLowerInvariant())) : new HashSet<string>();
 		string weights = Option("--weights", Path.Combine(AppContext.BaseDirectory, "pbrify"));
@@ -93,6 +96,8 @@ static class Program
 						// the model draws green downwards, the renderer wants it upwards
 						var normals = Run(normal, image, !models);
 						normals.select(1, 1).neg_().add_(1);
+						if (!models && coarse.Contains(target))
+							normals = Coarsen(normals, high, true);
 						Dds.WriteNormal(path + "_norm.dds", ToPicture(normals));
 					}
 					if (!onlyHeight || metal)
@@ -180,6 +185,27 @@ static class Program
 		float low = sorted[count / 50].ToSingle(), top = sorted[count - 1 - count / 50].ToSingle();
 		float scale = Math.Clamp(1f / Math.Max(top - low, 0.01f), 1f, 2f);
 		return (1 - (top - height) * scale).clamp(0, 1);
+	}
+
+	// the network draws fine grain: take the slopes of the smoothed height over several texels as well,
+	// so that plates and joints are still seen from the distance
+	static Tensor Coarsen(Tensor normals, Tensor height, bool repeat)
+	{
+		long h = height.shape[2], w = height.shape[3];
+		long step = Math.Max(2, Math.Max(h, w) / 128), radius = step;
+		var smooth = nn.functional.avg_pool2d(Take(height, -radius, -radius, h + 2 * radius, w + 2 * radius, repeat), radius * 2 + 1, 1);
+		var left = Take(smooth, 0, -step, h, w, repeat);
+		var right = Take(smooth, 0, step, h, w, repeat);
+		var above = Take(smooth, -step, 0, h, w, repeat);
+		var below = Take(smooth, step, 0, h, w, repeat);
+		var n = normals * 2 - 1;
+		var z = n.narrow(1, 2, 1).clamp(0.2, 1);
+		// green points upwards in the picture
+		var x = n.narrow(1, 0, 1) / z * 1.5f + (left - right) * 6f;
+		var y = n.narrow(1, 1, 1) / z * 1.5f + (below - above) * 6f;
+		var bent = cat(new[] { x, y, ones_like(x) }, 1);
+		bent /= bent.pow(2).sum(1, true).sqrt();
+		return bent * 0.5f + 0.5f;
 	}
 
 	// what lies lower than its surroundings gets less of the light from around

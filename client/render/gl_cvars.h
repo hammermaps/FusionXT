@@ -93,6 +93,7 @@ extern cvar_t *cv_specular;
 extern cvar_t *r_studio_gloss;	// share of the specular light on models, 0 - 1
 extern cvar_t *cv_parallax;
 extern cvar_t *r_relief_default;
+extern cvar_t *r_baked_relief;
 extern cvar_t *cv_decals;
 extern cvar_t *cv_realtime_puddles;
 extern cvar_t *cv_shadow_offset;

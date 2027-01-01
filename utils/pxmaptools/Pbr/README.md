@@ -15,4 +15,4 @@ It needs about 1 GB of graphics memory. The files are the same ones `pxmaterials
 tool guesses the relief from the brightness and needs no graphics card.
 
 Optionen für Höhe und Metall: `--height` (Höhenkarten dazu), `--only-height` (nur Höhenkarten und die Gloss-Karten der
-Metalle), `--metal <datei>` (Namen der Metalltexturen, einer je Zeile), `--metalness` (0,85).
+Metalle), `--metal <datei>` (Namen der Metalltexturen, einer je Zeile), `--metalness` (0,85), `--coarse <datei>` (diese Texturen bekommen ein grobes, starkes Relief in der Normalkarte; `scripts/stage_hd.py` nimmt dafür die Metalltexturen, die in den Karten als Boden liegen).

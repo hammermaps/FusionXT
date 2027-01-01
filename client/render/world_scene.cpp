@@ -204,6 +204,9 @@ world_shader_result_t World_ResolveForwardShader( const world_surface_t &surface
 
 		GL_AddShaderDirective( options, "HAS_NORMALMAP" );
 		using_normalmap = true;
+		// without a deluxemap the baked light has no direction which would show the normal map
+		if( !surface.has_deluxemap && !FBitSet( mat->flags, BRUSH_LIQUID ) && CVAR_TO_BOOL( r_baked_relief ))
+			GL_AddShaderDirective( options, "BAKED_RELIEF" );
 	}
 
 	if( FBitSet( mat->flags, BRUSH_HAS_HEIGHTMAP ) && World_ReliefScale( mat ) > 0.0f )

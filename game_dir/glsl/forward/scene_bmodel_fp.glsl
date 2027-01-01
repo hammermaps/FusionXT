@@ -228,6 +228,11 @@ void main( void )
 
 	// lighting the world polys
 #if !defined( LIGHTING_FULLBRIGHT )
+#if defined( BAKED_RELIEF )
+	// an assumed light from the side above, a flat normal map changes nothing
+	const vec3 bakedL = vec3( 0.48, 0.48, 0.734 );
+	float bakedRelief = clamp( dot( N, bakedL ) / bakedL.z, 0.25, 1.75 );
+#endif
 #if defined( APPLY_STYLE0 )
 	ApplyLightStyle( var_TexLight0, N, V, albedo, mat, lighting );
 #endif
@@ -256,6 +261,9 @@ void main( void )
 #else
 	// apply diffuse & specular lighting
 	lighting.diffuse = SurfaceLight( lighting.diffuse );
+#if defined( BAKED_RELIEF )
+	lighting.diffuse *= bakedRelief;
+#endif
 	result.rgb = (result.rgb / M_PI) * lighting.diffuse;
 	result.rgb += lighting.specular;
 #if defined( APPLY_WEATHER ) && !defined( REFLECTION_CUBEMAP )

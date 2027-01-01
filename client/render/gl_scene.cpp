@@ -176,6 +176,12 @@ void R_CheckChanges(void)
 		settings_changed = true;
 	}
 
+	if (FBitSet(r_baked_relief->flags, FCVAR_CHANGED))
+	{
+		ClearBits(r_baked_relief->flags, FCVAR_CHANGED);
+		settings_changed = true;
+	}
+
 	if (FBitSet(cv_brdf->flags, FCVAR_CHANGED))
 	{
 		ClearBits(cv_brdf->flags, FCVAR_CHANGED);
