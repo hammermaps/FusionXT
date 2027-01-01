@@ -356,6 +356,7 @@ static uniformTable_t glsl_uniformTable[] =
 { "u_ScreenSize",		UT_CUSTOM,		0 },
 { "u_Color",		UT_CUSTOM,		0 },
 { "u_UseTexture",		UT_CUSTOM,		0 },
+{ "u_Textures",		UT_CUSTOM,		0 },	// the units are in the shader (sprite_batch)
 { "u_Undefined",		UT_UNDEFINED,		0 },
 };
 

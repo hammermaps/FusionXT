@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "gl_sprite_batch.h"
 #include "gl_texture_stream.h"
 #include "team_order.h"
 #include "gl_gpu_timer.h"
@@ -666,6 +667,7 @@ static void R_SetupViewCache( const ref_viewpass_t *rvp )
 			g_pParticleSystems.UpdateSystems();
 			g_pParticles.Update();
 			Blast_AddToDrawList();
+			SpriteBench_AddToDrawList();
 			Footprints_AddToDrawList();
 	EnergyWave_AddToDrawList();
 	Lightning_AddToDrawList();
@@ -997,6 +999,7 @@ void R_RenderTransList( void )
 	RI->frame.trans_list.Sort( R_SortTransMeshes );
 
 	const cl_entity_t *ghost = NULL;
+	SpriteBench_BeginDraw();
 
 	for( int i = 0; i < RI->frame.trans_list.Count(); i++ )
 	{
@@ -1014,6 +1017,11 @@ void R_RenderTransList( void )
 					R_RenderGhostDepth( mesh );
 			}
 		}
+
+		// sprites which follow each other are drawn together
+		if( SpriteBatch_Add( entry ))
+			continue;
+		SpriteBatch_Flush();
 
 		switch( entry->m_bDrawType )
 		{
@@ -1034,6 +1042,9 @@ void R_RenderTransList( void )
 			break;
 		}
 	}
+
+	SpriteBatch_Flush();
+	SpriteBench_EndDraw();
 
 	R_RenderDecalsTransList( DRAWLIST_SOLID );
 

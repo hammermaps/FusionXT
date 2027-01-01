@@ -15,6 +15,7 @@ GNU General Public License for more details.
 
 #include "gl_gpu_timer.h"
 #include "gl_cvars.h"
+#include "gl_sprite_batch.h"
 #include "gl_pxwm_stream.h"
 #include "gl_texture_stream.h"
 #include "gl_pxwm_geometry.h"
@@ -266,6 +267,7 @@ void R_InitializeConVars()
 	ADD_COMMAND( "r_texture_stream", TexStream_Info_f );
 	ADD_COMMAND( "r_geometry_stream", Pxwm_GeometryInfo_f );
 	R_GpuTimerInit();
+	SpriteBatch_Init();
 	CVAR_REGISTER("r_quality_level", "0", 0);
 	r_render_scale = CVAR_REGISTER("r_render_scale", "1", FCVAR_ARCHIVE);
 	// setup some engine cvars for custom rendering
