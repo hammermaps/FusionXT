@@ -39,6 +39,7 @@ extern cvar_t *cv_crosshair;
 extern cvar_t *r_shadows;
 extern cvar_t *r_light_batch;
 extern cvar_t *r_ssao;
+extern cvar_t *r_gpu_particles;
 extern cvar_t *r_ssao_radius;
 extern cvar_t *r_ssao_strength;
 extern cvar_t *r_light_budget;

@@ -120,6 +120,7 @@
 			"useNormal": "ofs"
 		},
 		"metal_spark": {
+			"gpuSparks": "24..40",
 			"normalSpeed": "50..170",
 			"count": "14..22",
 			"texture": "gfx/particles/spark.dds",

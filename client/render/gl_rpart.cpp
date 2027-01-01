@@ -17,6 +17,7 @@ GNU General Public License for more details.
 #include "const.h"
 #include <mathlib.h>
 #include "gl_local.h"
+#include "gl_gpu_particles.h"
 #include "com_model.h"
 #include "r_studioint.h"
 #include "gl_rpart.h"
@@ -345,6 +346,7 @@ void CQuakePartSystem :: ParsePartInfos( const char *filename )
 					"length": { "$ref": "#/definitions/value" }, "lengthVelocity": { "$ref": "#/definitions/value" },
 					"rotation": { "$ref": "#/definitions/value" }, "bounceFactor": { "$ref": "#/definitions/value" },
 					"frame": { "$ref": "#/definitions/value" }, "count": { "$ref": "#/definitions/value" },
+					"gpuSparks": { "$ref": "#/definitions/value" },
 					"normalSpeed": { "$ref": "#/definitions/value" },
 					"light": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number" } },
 					"flags": { "type": "array", "items": { "type": "string" } },
@@ -434,6 +436,13 @@ void CQuakePartSystem :: CreateEffect( const char *name, const Vector &origin, c
 		R_SetupLightParams( light, origin + normal * 8.0f, g_vecZero, pInfo->lightRadius, 0.0f, LIGHT_OMNI, DLF_SOFT | DLF_NOSHADOWS );
 		R_SetDlightColor( light, pInfo->lightColor );
 		R_SetDlightDie( light, GET_CLIENT_TIME() + pInfo->lightTime );
+	}
+
+	const int sparks = (int)pInfo->gpuSparks.Random();
+	if( sparks > 0 && R_GpuParticlesEnabled( ))
+	{
+		R_EmitGpuSparks( origin, normal, sparks, Q_max( pInfo->normalSpeed.Random() * 1.6f, 100.0f ));
+		return;
 	}
 
 	for( int i = 0; i < count; i++ )
@@ -554,6 +563,7 @@ void CQuakePartSystem :: ParsePartInfo( CQuakePartInfo *info, const rapidjson::V
 		{ "rotation", &CQuakePartInfo::rotation }, { "bounceFactor", &CQuakePartInfo::bounce },
 		{ "frame", &CQuakePartInfo::frame }, { "count", &CQuakePartInfo::count },
 		{ "normalSpeed", &CQuakePartInfo::normalSpeed },
+		{ "gpuSparks", &CQuakePartInfo::gpuSparks },
 	};
 
 	for( const auto &property : effect.GetObj( ))

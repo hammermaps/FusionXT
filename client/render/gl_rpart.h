@@ -93,6 +93,7 @@ public:
 	RandomRange	bounce;
 	RandomRange	frame;
 	RandomRange	count;		// particle count
+	RandomRange	gpuSparks;	// with r_gpu_particles these instead of the particles
 	RandomRange	normalSpeed;	// added speed away from the surface
 
 	Vector		lightColor;	// a short light at the effect, none with radius 0

@@ -19,6 +19,7 @@ GNU General Public License for more details.
 #include "gl_common.h"
 #include "entity_types.h"
 #include "gl_local.h"
+#include "gl_gpu_particles.h"
 #include "gl_ssao.h"
 #include "gl_blast.h"
 #include "gl_footprints.h"
@@ -1105,6 +1106,7 @@ void R_RenderScene( const ref_viewpass_t *rvp, RefParams params )
 		R_RenderSolidStudioList();
 	}
 	R_RenderAmbientOcclusion();
+	R_UpdateGpuParticles();
 	Renderer_GetClientAPI().DrawNormalTriangles();
 	R_RenderSurfOcclusionList();
 	R_DrawParticles( false );
@@ -1120,6 +1122,7 @@ void R_RenderScene( const ref_viewpass_t *rvp, RefParams params )
 		R_RenderTransList();
 		RenderGroundMist();
 		R_DrawParticles( true );
+		R_DrawGpuParticles();
 		R_DrawWeather();
 		Renderer_GetClientAPI().DrawTransparentTriangles();
 	}

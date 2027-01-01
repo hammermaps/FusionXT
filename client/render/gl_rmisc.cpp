@@ -16,6 +16,7 @@ GNU General Public License for more details.
 #include "gl_texture_stream.h"
 #include "gl_common.h"
 #include "gl_local.h"
+#include "gl_gpu_particles.h"
 #include "gl_effect_lights.h"
 #include "gl_blast.h"
 #include "gl_footprints.h"
@@ -1005,6 +1006,7 @@ void GL_MapChanged( void )
 	g_pParticleSystems.ClearSystems(); // buz
 
 	g_pParticles.Clear();
+	R_ClearGpuParticles();
 
 	CL_ClearDlights();
 	EffectLights_NewMap();
