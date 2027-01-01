@@ -46,6 +46,8 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | Clouds, stars, moon, polar lights, rainbow, sandstorm | [Effects of the sky](./sky_effects.md) | `sky_demo` |
 | Fog and coloured liquids | [Fog](./fog.md), [Liquids](./liquids.md) | |
 | Rain, snow, wet ground, footprints, clouds, lightning, sandstorm, night sky, dust | [Weather](./weather.md) | `weather_test`, `weather_bsp` |
+| Ambient occlusion in screen space (`r_ssao`) | [Lighting and rendering](./rendering.md#ambient-occlusion) | any map |
+| Sparks simulated on the graphics card, sprites and particles drawn together | [Explosions and effects](./explosions_and_effects.md#sparks-and-sprites-on-the-graphics-card) | `weather_test` |
 | Explosions, energy wave, smoke and fire, lights of effects | [Explosions and effects](./explosions_and_effects.md) | `weather_test` |
 
 ## Game
@@ -60,7 +62,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | Movies on screens and in the radio window | [Dialogues and radio](./dialogues.md) | `video_test` |
 | Cooperative game: meeting at the exit, checkpoints, survival with watching, shared story | [Cooperative game](./cooperative_game.md) | `coop_test` |
 | Languages of texts and speech, subtitles | [Localization](./localization.md), [Subtitles](./subtitles.md) | |
-| Menu pages in HTML (first version) | [HTML menu](./html_menu.md) | |
+| Main menu in HTML with pages for all settings (experimental) | [HTML menu](./html_menu.md) | |
 | PhysX: vehicles, crates, gibs, ropes, rolling weeds | [Physics](./physics.md) | `func_physbox`, `push_test`, `rope_test` |
 | All monsters with pictures | [All monsters](./monsters.md) | |
 | Monsters of Opposing Force and more | [More monsters](./more_monsters.md), [Opposing Force monsters](./opposing_force_monsters.md) | |

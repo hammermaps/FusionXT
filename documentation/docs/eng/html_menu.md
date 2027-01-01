@@ -31,6 +31,10 @@ keys and titles of saved games come from the game and follow `ui_language`.
 
 ![Settings of the game in the HTML menu](../../static/img/screens/menu_settings.jpg)
 
+Below the start page each page has a sidebar with symbols, a head line and cards for its sections; the keys which work
+are listed at the bottom. Switches, sliders and the tiles of the stories are made for mouse, keyboard and gamepad.
+"Options → Game → View" holds the lively first person view, "Graphics quality" the ambient occlusion.
+
 The page is drawn by a program of its own, without network access and limited to
 local files. Its background is transparent, so the background map of the game
 shows through. Avoid animations over the whole page: CEF draws them on the CPU.

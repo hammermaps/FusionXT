@@ -66,6 +66,11 @@ edge, unrest and an emptying battery (`r_flashlight_brightness`, `r_flashlight_f
 
 *The same kind of hall through the night vision goggles.*
 
+## Ambient occlusion
+
+`r_ssao` darkens corners, gaps and the lines where things touch, computed on the graphics card from the depth of the
+picture.
+
 ## Reflections, mirrors and portals
 
 Cubemaps reflect the surroundings in wet and polished surfaces. Mirrors, monitors and portals draw a second view of the map.
@@ -84,19 +89,17 @@ Cubemaps reflect the surroundings in wet and polished surfaces. Mirrors, monitor
 
 ## Which OpenGL the renderer uses
 
-The renderer needs **OpenGL 4.6**: its shaders are GLSL 4.60. It still runs in the compatibility profile, because
-the sky, some effects and the engine use the fixed-function parts of OpenGL. Most newer interfaces are not used yet.
+The renderer needs **OpenGL 4.6**: its shaders are GLSL 4.60. It draws with vertex buffers and shaders only; the
+compatibility profile is still needed because the engine uses the fixed-function parts of OpenGL.
 
 | Used | Not used yet |
 | --- | --- |
-| Vertex buffers and vertex array objects | Uniform buffer objects and shader storage buffers |
-| Framebuffer objects, pixel buffer objects | Compute shaders |
-| GLSL shaders, cached program binaries | Multi-draw indirect |
-| Instanced drawing | Direct state access, immutable and persistently mapped storage |
-| Occlusion and timer queries, seamless cube maps | Bindless textures |
-
-Some older paths (parts of the sky, decals, sprites, post-processing, debug drawing) still draw with `glBegin` and the
-matrix stack. A core profile is therefore not possible today.
+| Vertex buffers and vertex array objects | Multi-draw indirect |
+| Uniform buffer objects, shader storage buffers | Direct state access, immutable and persistently mapped storage |
+| Compute shaders (ambient occlusion, sparks) | Bindless textures |
+| Framebuffer objects, pixel buffer objects | |
+| Instanced drawing, cached program binaries | |
+| Occlusion and timer queries, seamless cube maps | |
 
 There is no Vulkan or Direct3D version of this renderer. Started with `ref -vk`, the engine draws with its own basic Vulkan
 renderer, without the effects described here.
