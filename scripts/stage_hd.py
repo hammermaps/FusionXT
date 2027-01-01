@@ -7,6 +7,7 @@ The engine mounts these folders with "fs_mount_hd 1". The pack is third party da
 Models which break scripts are left out, and in the copies the animations are fitted to the times of the weapons.
 """
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -20,7 +21,19 @@ MOD = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'mod'
 RESRCED = ROOT / 'external' / 'Half-Life_ReSrced_HD_Graphics_Mod_v1' / 'Half-Life ReSrced download (v1)' / 'STEP 4'
 CACHE = ROOT / 'build' / 'hd_textures'
 CONVERTER = ROOT / 'build' / 'pxmaptools' / 'pxmaterials'
+# better normal and gloss maps from neural networks, if built (scripts/build_pxpbr.sh)
+PBR = ROOT / 'build' / 'pxpbr' / 'pxpbr'
 
+# figures taken from external/Extended_High_Definition_Pack, if it is there: those which the pack above has not, and
+# two which it has with frozen animations (barney, zombie). Each was compared with the original model: sequences,
+# activities, script events, body parts, skins, attachments and controllers.
+EXTENDED = ROOT / 'external' / 'Extended_High_Definition_Pack_v16.4' / 'Extended High Definition Pack v16.4'
+FIGURES = (
+	'baby_headcrab', 'barnacle', 'barney', 'barney_helmet', 'barney_vest', 'civ_paper_scientist', 'civ_scientist',
+	'console_civ_scientist', 'construction', 'controller', 'deadhaz', 'drill', 'garg', 'geneworm', 'gonome',
+	'gordon_scientist', 'hassault', 'headcrab', 'leech', 'miniturret', 'pit_drone', 'recruit', 'turret', 'zombie',
+	'zombie_barney', 'zombie_soldier',
+)
 LEFT_OUT = {
 	'barney.mdl',		# sequences of scripts are empty
 	'houndeye.mdl',		# two sequences are missing
@@ -72,7 +85,7 @@ def copy(source, target):
 
 def link(source, target):
 	for file in source.rglob('*'):
-		if not file.is_file():
+		if not file.is_file() or file.name.startswith('.'):
 			continue
 		linked = target / file.relative_to(source)
 		linked.parent.mkdir(parents=True, exist_ok=True)
@@ -83,27 +96,112 @@ def link(source, target):
 			shutil.copyfile(file, linked)
 
 
+def metal_list(game, source):
+	"""The textures which sound/materials.txt calls metal, grating or vent, and those named so."""
+	def key(name):
+		name = name.upper()
+		if name[:1] in '-+' and len(name) > 2:
+			name = name[2:]
+		if name[:1] in '{!~ ':
+			name = name[1:]
+		return name[:12]
+
+	listed = set()
+	materials = MOD / 'valve' / 'sound' / 'materials.txt'
+	if materials.is_file():
+		for line in materials.read_text('latin1').splitlines():
+			words = line.split()
+			if len(words) >= 2 and words[0].upper() in ('M', 'V', 'G'):
+				listed.add(words[1].upper()[:12])
+	named = re.compile(r'met(al)?[_0-9]|metal|steel|iron|vent|duct|pipe|grat|chrome', re.I)
+	names = sorted(file.stem.lower() for file in source.glob('*.tga'))
+	found = [n for n in names if key(n) in listed or (named.search(n) and 'sign' not in n.lower())]
+	path = CACHE / f'metal_{game}.txt'
+	path.parent.mkdir(parents=True, exist_ok=True)
+	path.write_text('\n'.join(found) + '\n')
+	return path
+
+
+def convert(mode, source, target, metal=None):
+	"""Runs the converters once; a run which fails (the graphics card may be full) is repeated next time."""
+	for tool, mark in ((CONVERTER, '.done'), (PBR, '.pbr')):
+		done = target / mark
+		if not tool.is_file() or done.is_file():
+			continue
+		# depth only for the textures of the world, models would swim
+		options = ['--height'] if tool == PBR and mode == 'textures' else []
+		if options and metal:
+			options += ['--metal', metal]
+		if subprocess.run([tool, mode, source, target, *options], check=False).returncode == 0:
+			done.touch()
+
+
+def figures():
+	"""Copies the figures of the extended pack and makes the maps of their textures."""
+	if not EXTENDED.is_dir():
+		return
+	packs = [EXTENDED / f'{name}_hd' / 'models' for name in ('valve', 'gearbox', 'bshift', 'decay')]
+	for folder in ('valve_hd', 'fusionxt_hd'):
+		cache = CACHE / ('models_' + folder)
+		changed = []
+		for name in FIGURES:
+			# plain Half-Life needs only its own figures
+			if folder == 'valve_hd' and not (MOD / 'valve' / 'models' / f'{name}.mdl').is_file():
+				continue
+			found = next((pack for pack in packs if (pack / f'{name}.mdl').is_file()), None)
+			if not found:
+				continue
+			# the model, its textures and its sequence groups
+			parts = [file for file in found.iterdir() if re.fullmatch(rf'{name}(t|\d\d)?\.mdl', file.name, re.I)]
+			target = MOD / folder / 'models'
+			target.mkdir(parents=True, exist_ok=True)
+			for file in parts:
+				shutil.copyfile(file, target / file.name.lower())
+			stamp = cache / f'.{name}'
+			size = str(sum(file.stat().st_size for file in parts))
+			if not stamp.is_file() or stamp.read_text() != size:
+				changed.append((name, stamp, size, [target / file.name.lower() for file in parts]))
+		if not changed or not CONVERTER.is_file():
+			continue
+		work = CACHE / 'work'
+		shutil.rmtree(work, ignore_errors=True)
+		work.mkdir(parents=True)
+		for name, _, _, files in changed:
+			# maps of another model of this name would not fit
+			for suffix in ('', 't'):
+				shutil.rmtree(cache / (name + suffix), ignore_errors=True)
+				shutil.rmtree(MOD / folder / 'textures' / (name + suffix), ignore_errors=True)
+			for file in files:
+				shutil.copyfile(file, work / file.name)
+		tools = [tool for tool in (CONVERTER, PBR) if tool.is_file()]
+		if all(subprocess.run([tool, 'models', work, cache], check=False).returncode == 0 for tool in tools):
+			for _, stamp, size, _ in changed:
+				stamp.parent.mkdir(parents=True, exist_ok=True)
+				stamp.write_text(size)
+		shutil.rmtree(work)
+		link(cache, MOD / folder / 'textures')
+
+
 def textures():
 	if not CONVERTER.is_file():
 		print('note: no pxmaterials (scripts/build_pxmaptools.sh), the HD textures are left out')
 		return
 	for game in ('valve', 'gearbox'):
 		source = RESRCED / game / 'materials' / 'common'
-		done = CACHE / game / '.done'
-		if source.is_dir() and not done.is_file():
-			subprocess.run([CONVERTER, 'textures', source, CACHE / game], check=False)
-			done.parent.mkdir(parents=True, exist_ok=True)
-			done.touch()
+		if source.is_dir():
+			convert('textures', source, CACHE / game, metal_list(game, source))
 	for game, folder in (('valve', 'valve_hd'), ('valve', 'fusionxt_hd'), ('gearbox', 'fusionxt_hd')):
 		if (CACHE / game).is_dir():
 			link(CACHE / game, MOD / folder / 'textures')
 		sky = RESRCED / game / 'gfx' / 'env'
 		if sky.is_dir():
 			link(sky, MOD / folder / 'gfx' / 'env')
-	# normal maps for the textures inside of the installed models
+	# normal and gloss maps for the textures inside of the installed models
 	for folder in ('valve_hd', 'fusionxt_hd'):
 		if (MOD / folder / 'models').is_dir():
-			subprocess.run([CONVERTER, 'models', MOD / folder / 'models', MOD / folder / 'textures'], check=False)
+			cache = CACHE / ('models_' + folder)
+			convert('models', MOD / folder / 'models', cache)
+			link(cache, MOD / folder / 'textures')
 
 
 def main():
@@ -117,6 +215,7 @@ def main():
 	if wad.is_file():
 		shutil.copyfile(wad, MOD / 'valve_hd' / 'halflife.wad')
 	textures()
+	figures()
 	print('HD pack installed, switch it on with fs_mount_hd 1')
 
 

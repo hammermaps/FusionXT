@@ -90,6 +90,7 @@ cvar_t *cv_bump;
 cvar_t *cv_bumpvecs;
 cvar_t *cv_specular;
 cvar_t *cv_parallax;
+cvar_t *r_relief_default;
 cvar_t *cv_decals;
 cvar_t *cv_realtime_puddles;
 cvar_t *cv_shadow_offset;
@@ -340,6 +341,7 @@ void R_InitializeConVars()
 	cv_specular = CVAR_REGISTER("gl_specular", "1", FCVAR_ARCHIVE);
 	cv_dynamiclight = CVAR_REGISTER("gl_dynlight", "1", FCVAR_ARCHIVE);
 	cv_parallax = CVAR_REGISTER("gl_parallax", "2", FCVAR_ARCHIVE);
+	r_relief_default = CVAR_REGISTER("r_relief_default", "0.06", FCVAR_ARCHIVE);
 	cv_shadow_offset = CVAR_REGISTER("gl_shadow_offset", "0.02", FCVAR_ARCHIVE);
 	cv_cube_lod_bias = CVAR_REGISTER("gl_cube_lod_bias", "3", FCVAR_ARCHIVE);
 	gl_alpha2coverage = CVAR_REGISTER("gl_alpha2coverage", "1", FCVAR_GLCONFIG);

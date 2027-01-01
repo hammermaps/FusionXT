@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>pxpbr</AssemblyName>
+		<RootNamespace>PxPbr</RootNamespace>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">linux-x64</RuntimeIdentifier>
+		<SelfContained>false</SelfContained>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="TorchSharp" Version="0.105.1" />
+		<PackageReference Include="Razorvine.Pickle" Version="1.5.0" />
+		<PackageReference Include="libtorch-cuda-12.8-linux-x64" Version="2.7.1" Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
+		<PackageReference Include="libtorch-cuda-12.8-win-x64" Version="2.7.1" Condition="'$(RuntimeIdentifier)' == 'win-x64'" />
+		<!-- the files are written like pxmaterials writes them -->
+		<Compile Include="../Materials/Dds.cs" Link="Dds.cs" />
+		<Compile Include="../Materials/Sources.cs" Link="Sources.cs" />
+	</ItemGroup>
+</Project>

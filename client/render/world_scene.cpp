@@ -53,6 +53,12 @@ static bool UseWeatherSurface( const world_surface_t &surface )
 		&& !FBitSet( surface.surfflags, SURF_SCREEN|SURF_PORTAL|SURF_MOVIE ) && !FBitSet( surface.material->flags, BRUSH_LIQUID );
 }
 
+// a height map without a value in the materials gets the default depth, for texture packs which bring height maps
+static float World_ReliefScale( const material_t *mat )
+{
+	return mat->impl->reliefScale > 0.0f ? mat->impl->reliefScale : Q_max( r_relief_default->value, 0.0f );
+}
+
 /*
 =================
 World_ResolveForwardShader
@@ -200,7 +206,7 @@ world_shader_result_t World_ResolveForwardShader( const world_surface_t &surface
 		using_normalmap = true;
 	}
 
-	if( FBitSet( mat->flags, BRUSH_HAS_HEIGHTMAP ) && mat->impl->reliefScale > 0.0f )
+	if( FBitSet( mat->flags, BRUSH_HAS_HEIGHTMAP ) && World_ReliefScale( mat ) > 0.0f )
 	{
 		if(( mat->impl->gl_heightmap_id != tr.blackTexture ) && ( cv_parallax->value > 0.0f ))
 		{
@@ -486,7 +492,7 @@ void World_BindSurfaceUniforms( word hProgram, const world_surface_t &surface, b
 			TextureHandle hmap = surface.heightmap.Initialized() ? surface.heightmap : mat->impl->gl_heightmap_id;
 			float width = hmap.GetWidth();
 			float height = hmap.GetHeight();
-			u->SetValue( width, height, mat->impl->reliefScale, cv_shadow_offset->value );
+			u->SetValue( width, height, World_ReliefScale( mat ), cv_shadow_offset->value );
 			break;
 		}
 		case UT_FITNORMALMAP:
@@ -928,7 +934,7 @@ word World_ResolveLightShader( CDynLight *dl, const world_surface_t &surface )
 	if( CVAR_TO_BOOL( cv_specular ) && FBitSet( mat->flags, BRUSH_HAS_SPECULAR ))
 		GL_AddShaderDirective( options, "HAS_GLOSSMAP" );
 
-	if( FBitSet( mat->flags, BRUSH_HAS_HEIGHTMAP ) && mat->impl->reliefScale > 0.0f )
+	if( FBitSet( mat->flags, BRUSH_HAS_HEIGHTMAP ) && World_ReliefScale( mat ) > 0.0f )
 	{
 		if(( mat->impl->gl_heightmap_id != tr.blackTexture ) && ( cv_parallax->value > 0.0f ))
 		{

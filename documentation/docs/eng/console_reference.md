@@ -59,6 +59,8 @@ Values in brackets are the defaults.
 | `gl_glows` (1) | glow sprites |
 | `gl_sun_shadows` (1) | shadows of the sun |
 | `r_pssm_split_weight` (0.9) | distribution of the shadow cascades of the sun |
+| `gl_parallax` (2) | depth of textures with a height map: 0 off, 1 simple, 2 occlusion mapping |
+| `r_relief_default` (0.06) | depth for materials which give none themselves, 0 off |
 | `gl_shadow_offset` (0.02) | offset of the self shadowing of relief decals |
 | `r_grass_lighting` (1) | dynamic light on grass |
 | `r_grass_alpha` (0.5) | alpha cut of grass |
