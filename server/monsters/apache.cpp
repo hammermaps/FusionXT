@@ -198,7 +198,7 @@ void CApache :: DyingThink( void )
 			WRITE_SHORT( g_sModelIndexFireball );
 			WRITE_BYTE( RANDOM_LONG( 0, 29 ) + 30  ); // scale * 10
 			WRITE_BYTE( 12  ); // framerate
-			WRITE_BYTE( TE_EXPLFLAG_NONE );
+			WRITE_BYTE( TE_EXPLFLAG_NOPARTICLES );
 		MESSAGE_END();
 
 		// lots of smoke

@@ -18,7 +18,6 @@
 //=========================================================
 #include	"streak_spiral.h"
 
-extern void StreakSplash(const Vector &origin, const Vector &direction, int color, int count, int speed, int velocityRange);
 
 LINK_ENTITY_TO_CLASS( streak_spiral, CSpiral );
 
@@ -72,7 +71,7 @@ void CSpiral::Think( void )
 		position = position + gpGlobals->v_forward * radius;
 		direction = (direction + gpGlobals->v_forward).Normalize();
 
-		StreakSplash( position, Vector(0,0,1), RANDOM_LONG(8,11), 20, RANDOM_LONG(50,150), 400 );
+		UTIL_SparkBurst( position, Vector( 0.0f, 0.0f, 1.0f ), 20, 220 );
 
 		// Jeez, how many counters should this take ? :)
 		pev->dmgtime += SPIRAL_INTERVAL;

@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gl_common.h"
 #include "gl_local.h"
+#include "gl_gpu_particles.h"
 #include "gl_lightning.h"
 #include "gl_effect_lights.h"
 #include "gl_sky_clouds.h"
@@ -56,6 +57,7 @@ namespace
 		Vector	origin;
 		int		seed = 0;
 		float	size = 1.0f;
+		float	emberTime = 0.0f;	// the next rising ember
 	};
 
 	strike_t g_strikes[MAX_STRIKES];
@@ -233,6 +235,7 @@ namespace
 		}
 		slot->origin = params.ground;
 		slot->start = time;
+		slot->emberTime = time;
 		slot->end = time + params.fireTime;
 		slot->seed = params.seed;
 		slot->size = bound( 0.6f, sqrtf( params.energy ), 2.0f );
@@ -301,6 +304,22 @@ void Lightning_Think( void )
 {
 	const float time = GET_CLIENT_TIME();
 	const cl_entity_t *player = gEngfuncs.GetLocalPlayer();
+
+	for( fire_t &fire : g_fires )
+	{
+		if( time >= fire.end || time < fire.emberTime )
+			continue;
+		fire.emberTime = time + 0.12f;
+
+		spark_burst_t ember;
+		ember.origin = fire.origin + Vector( RANDOM_FLOAT( -24.0f, 24.0f ), RANDOM_FLOAT( -24.0f, 24.0f ), 8.0f ) * fire.size;
+		ember.normal = Vector( 0.0f, 0.0f, 1.0f );
+		ember.speed = 35.0f;
+		ember.focus = 2.0f;
+		ember.gravity = -30.0f;
+		ember.width = 1.6f;
+		R_EmitGpuSparks( ember );
+	}
 
 	for( strike_t &strike : g_strikes )
 	{
@@ -439,13 +458,6 @@ void Lightning_AddToDrawList( void )
 			const Vector drift( sinf( i * 2.4f ) * 30.0f * part, cosf( i * 1.7f ) * 30.0f * part, 30.0f + 130.0f * part );
 			AddPuff( fire.origin + drift, size, size, PARTICLE_SMOKE, part, Random( fire.seed, i + 100 ),
 				Vector4D( 0.12f, 0.11f, 0.1f, 0.5f * strength * sinf( part * M_PI )), kRenderTransTexture );
-		}
-		// sparks
-		for( int i = 0; i < 10; i++ )
-		{
-			const float part = fmodf( time / ( 0.9f + Random( fire.seed, i + 120 )) + Random( fire.seed, i + 140 ), 1.0f );
-			const Vector place = fire.origin + Vector( sinf( i * 3.1f + part * 4.0f ) * 26.0f * part, cosf( i * 2.3f + part * 3.0f ) * 26.0f * part, 8.0f + 90.0f * part );
-			AddPuff( place, 1.2f, 1.2f, PARTICLE_FLASH, 0.0f, 0.0f, Vector4D( 1.0f, 0.55f, 0.15f, ( 1.0f - part ) * strength ), kRenderTransAdd );
 		}
 	}
 }

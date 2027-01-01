@@ -394,6 +394,9 @@ extern void		UTIL_RestoreStudioDecal(const Vector &vecEnd, const Vector &vecNorm
 extern void		UTIL_PlayerDecalTrace( TraceResult *pTrace, int playernum, int decalNumber );
 extern void		UTIL_GunshotDecalTrace( TraceResult *pTrace, const char *decalNumber );
 extern void		UTIL_Sparks( const Vector &position );
+// sparks of the client: normal zero = to all sides, flashSprite -1 = the usual flash, 0 = none, else a model
+extern void		UTIL_SparkBurst( const Vector &position, const Vector &normal, int count, int speed,
+				int flashSprite = 0, float duration = 0.1f, float scaleMin = 0.5f, float scaleMax = 1.0f );
 extern void		UTIL_DoSpark( entvars_t *pev, const Vector &location );
 extern void		UTIL_Ricochet( const Vector &position, float scale );
 extern void		UTIL_StringToVector( float *pVector, const char *pString );

@@ -357,7 +357,7 @@ static int __MsgFunc_Impact( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
-// an env_spark with its own values
+// sparks of the server, with the flash of an env_spark
 static int __MsgFunc_Sparks( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -368,12 +368,17 @@ static int __MsgFunc_Sparks( const char *pszName, int iSize, void *pbuf )
 		const float duration = READ_BYTE() / 50.0f;
 		const float scaleMin = READ_BYTE() / 50.0f;
 		const float scaleMax = READ_BYTE() / 50.0f;
+		Vector normal;
+		for( int i = 0; i < 3; i++ )
+			normal[i] = ( READ_BYTE() - 127 ) / 127.0f;
 	END_READ();
 
-	if( model_t *model = gEngfuncs.pfnGetModelByIndex( sprite ))
+	if( sprite < 0 )
+		RendererAPI().ParticleEffect( "metal_flash", origin, normal );
+	else if( model_t *model = sprite ? gEngfuncs.pfnGetModelByIndex( sprite ) : nullptr )
 		gEngfuncs.pEfxAPI->R_RicochetSprite( origin, model, duration, RANDOM_FLOAT( scaleMin, scaleMax ));
 	if( count > 0 )
-		gEngfuncs.pEfxAPI->R_SparkStreaks( origin, count, -velocity, velocity );
+		RendererAPI().EmitSparks( origin, normal, count, velocity );
 	return 1;
 }
 

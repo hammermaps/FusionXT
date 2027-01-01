@@ -250,7 +250,7 @@ void CCrossbowBolt::ExplodeThink( void )
 		}
 		WRITE_BYTE( iScale  ); // scale * 10
 		WRITE_BYTE( 15  ); // framerate
-		WRITE_BYTE( TE_EXPLFLAG_NONE );
+		WRITE_BYTE( TE_EXPLFLAG_NOPARTICLES );
 	MESSAGE_END();
 
 	entvars_t *pevOwner;

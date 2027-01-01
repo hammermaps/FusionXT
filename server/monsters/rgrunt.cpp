@@ -217,7 +217,7 @@ void CRoboGrunt::ExplodeThink( void )
 		WRITE_SHORT( UTIL_PointContents( origin ) == CONTENTS_WATER ? g_sModelIndexWExplosion : g_sModelIndexFireball );
 		WRITE_BYTE( bound( 1, (int)(( damage - 50.0f ) * 0.6f ), 255 ));	// scale * 10
 		WRITE_BYTE( 15 );	// framerate
-		WRITE_BYTE( TE_EXPLFLAG_NONE );
+		WRITE_BYTE( TE_EXPLFLAG_NOPARTICLES );
 	MESSAGE_END();
 
 	CSoundEnt::InsertSound( bits_SOUND_COMBAT, origin, NORMAL_EXPLOSION_VOLUME, 3.0f );

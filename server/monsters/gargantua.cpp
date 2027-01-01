@@ -218,23 +218,6 @@ void CGargantua::EyeOff( void )
 	m_eyeBrightness = 0;
 }
 
-void StreakSplash(const Vector &origin, const Vector &direction, int color, int count, int speed, int velocityRange)
-{
-	MESSAGE_BEGIN(MSG_PVS, SVC_TEMPENTITY, origin);
-	WRITE_BYTE(TE_STREAK_SPLASH);
-	WRITE_COORD(origin.x);		// origin
-	WRITE_COORD(origin.y);
-	WRITE_COORD(origin.z);
-	WRITE_COORD(direction.x);	// direction
-	WRITE_COORD(direction.y);
-	WRITE_COORD(direction.z);
-	WRITE_BYTE(color);	// Streak color 6
-	WRITE_SHORT(count);	// count
-	WRITE_SHORT(speed);
-	WRITE_SHORT(velocityRange);	// Random velocity modifier
-	MESSAGE_END();
-}
-
 void CGargantua::EyeUpdate( void )
 {
 	if ( m_pEyeGlow )
@@ -355,7 +338,7 @@ void CGargantua :: FlameUpdate( void )
 
 			if ( trace.flFraction != 1.0 && gpGlobals->time > m_streakTime )
 			{
-				StreakSplash( trace.vecEndPos, trace.vecPlaneNormal, 6, 20, 50, 400 );
+				UTIL_SparkBurst( trace.vecEndPos, trace.vecPlaneNormal, 20, 220 );
 				streaks = TRUE;
 				UTIL_DecalTrace( &trace, "{smscorch1" );
 			}

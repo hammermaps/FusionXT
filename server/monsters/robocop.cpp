@@ -115,7 +115,7 @@ public:
 			WRITE_SHORT( g_sModelIndexFireball );
 			WRITE_BYTE( (int)( pev->iuser1 * pev->speed ));
 			WRITE_BYTE( 15 );
-			WRITE_BYTE( TE_EXPLFLAG_NOSOUND );
+			WRITE_BYTE( TE_EXPLFLAG_NOSOUND | TE_EXPLFLAG_NOPARTICLES );
 		MESSAGE_END();
 
 		pev->speed -= 0.1f;
@@ -690,7 +690,7 @@ void CRoboCop::RunTask( Task_t *pTask )
 			spark.x = ( spark.x + head.x ) * 0.5f + RANDOM_FLOAT( -pev->size.x, pev->size.x ) * 0.3f;
 			spark.y = ( spark.y + head.y ) * 0.5f + RANDOM_FLOAT( -pev->size.y, pev->size.y ) * 0.3f;
 			spark.z += RANDOM_FLOAT( 0, 4 );
-			CBaseEntity::Create( "spark_shower", spark, g_vecZero, NULL );
+			UTIL_SparkBurst( spark, g_vecZero, 40, 220, -1 );
 			EmitSoundScript( "RoboCop.Spark" );
 			m_flSparkTime = gpGlobals->time + 0.5f;
 		}

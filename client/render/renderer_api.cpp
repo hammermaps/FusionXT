@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "gl_gpu_particles.h"
 #include "gl_sky_clouds.h"
 #include "gl_sky_aurora.h"
 #include "gl_sky_night.h"
@@ -76,6 +77,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	R_SetAirDust,
 	R_GunSmoke,
 	R_ParticleEffect,
+	R_EmitGpuSparks,
 	R_SetupRain,
 	R_SetFog,
 	R_SetPrecipVolume,

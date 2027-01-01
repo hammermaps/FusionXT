@@ -206,7 +206,7 @@ void CGrenade::Explode( TraceResult *pTrace, int bitsDamageType )
 		}
 		WRITE_BYTE( (pev->dmg - 50) * .60  ); // scale * 10
 		WRITE_BYTE( 15  ); // framerate
-		WRITE_BYTE( TE_EXPLFLAG_NONE );
+		WRITE_BYTE( TE_EXPLFLAG_NOPARTICLES );
 	MESSAGE_END();
 
 	CSoundEnt::InsertSound ( bits_SOUND_COMBAT, absOrigin, NORMAL_EXPLOSION_VOLUME, 3.0 );
@@ -238,12 +238,8 @@ void CGrenade::Explode( TraceResult *pTrace, int bitsDamageType )
 	SetAbsVelocity( g_vecZero );
 	pev->nextthink = gpGlobals->time + 0.3;
 
-	if (iContents != CONTENTS_WATER)
-	{
-		int sparkCount = RANDOM_LONG(0,3);
-		for ( int i = 0; i < sparkCount; i++ )
-			Create( "spark_shower", absOrigin, pTrace->vecPlaneNormal, NULL );
-	}
+	if( iContents != CONTENTS_WATER )
+		UTIL_SparkBurst( absOrigin, pTrace->vecPlaneNormal, RANDOM_LONG( 20, 120 ), 320 );
 }
 
 

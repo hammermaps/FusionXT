@@ -2083,14 +2083,26 @@ void UTIL_GunshotDecalTrace( TraceResult *pTrace, const char *decalName )
 }
 
 
-void UTIL_Sparks( const Vector &position )
+void UTIL_SparkBurst( const Vector &position, const Vector &normal, int count, int speed, int flashSprite, float duration, float scaleMin, float scaleMax )
 {
-	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, position );
-		WRITE_BYTE( TE_SPARKS );
+	MESSAGE_BEGIN( MSG_PVS, gmsgSparks, position );
 		WRITE_COORD( position.x );
 		WRITE_COORD( position.y );
 		WRITE_COORD( position.z );
+		WRITE_SHORT( flashSprite );
+		WRITE_BYTE( bound( 0, count, 255 ));
+		WRITE_SHORT( speed );
+		WRITE_BYTE( bound( 1, (int)( duration * 50.0f ), 255 ));
+		WRITE_BYTE( bound( 1, (int)( scaleMin * 50.0f ), 255 ));
+		WRITE_BYTE( bound( 1, (int)( scaleMax * 50.0f ), 255 ));
+		for( int i = 0; i < 3; i++ )
+			WRITE_BYTE( bound( 0, (int)( normal[i] * 127.0f ) + 127, 254 ));
 	MESSAGE_END();
+}
+
+void UTIL_Sparks( const Vector &position )
+{
+	UTIL_SparkBurst( position, g_vecZero, 32, 200, -1 );
 }
 
 //
@@ -2115,6 +2127,9 @@ void UTIL_Ricochet( const Vector &position, float scale )
 		WRITE_COORD( position.z );
 		WRITE_BYTE( (int)(scale*10) );
 	MESSAGE_END();
+
+	// the sprite and the sound come from the message above
+	UTIL_SparkBurst( position, g_vecZero, 8, 170, 0 );
 }
 
 

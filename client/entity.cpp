@@ -444,7 +444,8 @@ void DLLEXPORT HUD_StudioEvent( const struct mstudioevent_s *event, const struct
 		RendererAPI().GunSmoke(entity->attachment[3], 2);
 		break;
 	case 5002:
-		gEngfuncs.pEfxAPI->R_SparkEffect( (float *)&entity->attachment[0], atoi( event->options), -100, 100 );
+		RendererAPI().ParticleEffect( "metal_flash", entity->attachment[0], g_vecZero );
+		RendererAPI().EmitSparks( entity->attachment[0], g_vecZero, Q_max( atoi( event->options ), 8 ), 100.0f );
 		break;
 	// Client side sound
 	case 5004:		
@@ -637,33 +638,7 @@ void DLLEXPORT HUD_TempEntUpdate (
 			
 			VectorCopy( pTemp->entity.origin, pTemp->entity.prevstate.origin );
 
-			if ( pTemp->flags & FTENT_SPARKSHOWER )
-			{
-				// Adjust speed if it's time
-				// Scale is next think time
-				if ( client_time > pTemp->entity.baseline.scale )
-				{
-					// Show Sparks
-					gEngfuncs.pEfxAPI->R_SparkEffect( pTemp->entity.origin, 8, -200, 200 );
-
-					// Reduce life
-					pTemp->entity.baseline.framerate -= 0.1;
-
-					if ( pTemp->entity.baseline.framerate <= 0.0 )
-					{
-						pTemp->die = client_time;
-					}
-					else
-					{
-						// So it will die no matter what
-						pTemp->die = client_time + 0.5;
-
-						// Next think
-						pTemp->entity.baseline.scale = client_time + 0.1;
-					}
-				}
-			}
-			else if ( pTemp->flags & FTENT_PLYRATTACHMENT )
+			if ( pTemp->flags & FTENT_PLYRATTACHMENT )
 			{
 				cl_entity_t *pClient;
 

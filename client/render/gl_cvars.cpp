@@ -189,7 +189,6 @@ static const quality_setting_t g_qualitySettings[] =
 	{ "gl_shadowmap_size",	{ 512.0f,	512.0f,	1024.0f,	2048.0f } },
 	{ "gl_parallax",		{ 0.0f,	2.0f,	2.0f,	2.0f } },	// 1 costs more than 2
 	{ "r_lighting_brdf",	{ 0.0f,	1.0f,	1.0f,	1.0f } },
-	{ "r_gpu_particles",	{ 0.0f,	1.0f,	1.0f,	1.0f } },
 	{ "r_ssao",		{ 0.0f,	0.0f,	1.0f,	1.0f } },
 	{ "r_bloom",		{ 0.0f,	1.0f,	1.0f,	1.0f } },
 	{ "r_dof",		{ 0.0f,	0.0f,	1.0f,	1.0f } },

@@ -7,6 +7,7 @@ struct Spark
 	vec4	position;	// w: time left
 	vec4	velocity;	// w: whole life
 	vec4	color;		// w: width
+	vec4	motion;		// gravity, 1 = cools down to red
 };
 
 layout( std430, binding = 0 ) buffer Sparks
@@ -20,7 +21,7 @@ layout( location = 0 ) uniform vec4	u_Origin;	// w: near
 layout( location = 1 ) uniform vec4	u_Forward;	// w: far
 layout( location = 2 ) uniform vec4	u_Right;	// w: tangent of half the field of view
 layout( location = 3 ) uniform vec4	u_Up;		// w: the same
-layout( location = 4 ) uniform vec4	u_Step;		// seconds, gravity
+layout( location = 4 ) uniform vec4	u_Step;		// seconds
 
 ivec2 g_Size;
 
@@ -48,7 +49,7 @@ void main( void )
 	float dt = u_Step.x;
 
 	g_Size = textureSize( u_DepthMap, 0 );
-	spark.velocity.z -= u_Step.y * dt;
+	spark.velocity.z -= spark.motion.x * dt;
 	spark.velocity.xyz *= max( 1.0 - 0.6 * dt, 0.0 );
 	vec3 next = spark.position.xyz + spark.velocity.xyz * dt;
 

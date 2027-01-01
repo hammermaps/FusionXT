@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gl_common.h"
 #include "gl_local.h"
+#include "gl_gpu_particles.h"
 #include "gl_energywave.h"
 #include "gl_effect_lights.h"
 #include "const.h"
@@ -26,7 +27,8 @@ static constexpr int ECHOES = 3;	// weaker waves which follow the front
 static constexpr float ECHO_DELAY = 0.22f;
 static constexpr int BOLTS = 11;
 static constexpr int BOLT_PARTS = 16;
-static constexpr int SPARKS = 90;
+static constexpr int SPARKS = 12;	// thrown off the front in one step
+static constexpr float SPARK_STEP = 0.05f;
 static constexpr int DUST = 270;	// puffs of the wall of dust
 static constexpr int FOG = 220;		// patches of fog inside
 static constexpr float FOG_RADIUS = 1000.0f;	// smaller waves have none
@@ -46,6 +48,7 @@ struct energywave_t : energywave_params_t
 	bool	own = false;	// the textures bring their colours
 	Vector	forward, right, up;	// of a directed wave
 	int	seed = 0;
+	float	sparkTime = 0.0f;	// the next sparks of the front
 	float	ground[GROUND_AROUND][GROUND_OUT];	// height in rings around the centre
 };
 
@@ -510,20 +513,27 @@ static void AddBolts( const energywave_t &wave, float front, float age, float st
 }
 
 // sparks which the front throws ahead and up
-static void AddSparks( const energywave_t &wave, float front, float age, float strength )
+static void AddSparks( energywave_t &wave, float front, float time )
 {
+	if( time < wave.sparkTime )
+		return;
+	wave.sparkTime = time + SPARK_STEP;
+
 	const float scale = bound( 1.0f, wave.radius / 800.0f, 8.0f );
-	const Vector4D color( 0.5f + wave.color.x * 0.5f, 0.5f + wave.color.y * 0.5f, 0.5f + wave.color.z * 0.5f, strength );
+	spark_burst_t burst;
+	burst.speed = bound( 100.0f, wave.speed * 0.4f, 700.0f );
+	burst.focus = 4.0f;
+	burst.life = 1.2f;
+	burst.gravity = 250.0f;
+	burst.width = 1.5f * scale;
+	burst.color = Vector( 0.5f, 0.5f, 0.5f ) + wave.color * 0.5f;
 
 	for( int i = 0; i < SPARKS; i++ )
 	{
-		const float cycle = age * ( 1.2f + Random( wave, i ) ) + Random( wave, i + 500 );
-		const float life = cycle - floorf( cycle );
-		const Vector out = Way( wave, Random( wave, i + 1500 ), Random( wave, i + 1000 ) + floorf( cycle ) * 0.38f - floorf( Random( wave, i + 1000 ) + floorf( cycle ) * 0.38f ), 0.4f );
-		const Vector head = wave.origin + out * ( front * ( 0.95f + 0.2f * life )) + Vector( 0.0f, 0.0f, 90.0f * scale * life );
-		const Vector tail = head - out * ( 40.0f * scale * ( 1.0f - life ));
-		const float uv[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
-		AddRibbon( tail, head, 2.0f * scale, uv, PARTICLE_FLASH, age, Vector4D( color.x, color.y, color.z, color.w * ( 1.0f - life )), tr.whiteTexture );
+		const Vector out = Way( wave, RANDOM_FLOAT( 0.0f, 1.0f ), RANDOM_FLOAT( 0.0f, 1.0f ), 0.4f );
+		burst.origin = wave.origin + out * front;
+		burst.normal = ( out + Vector( 0.0f, 0.0f, 0.35f )).Normalize();
+		R_EmitGpuSparks( burst );
 	}
 }
 
@@ -720,7 +730,7 @@ void EnergyWave_AddToDrawList( void )
 {
 	const float time = GET_CLIENT_TIME();
 
-	for( const energywave_t &wave : g_waves )
+	for( energywave_t &wave : g_waves )
 	{
 		if( !Running( wave, time ))
 			continue;
@@ -796,7 +806,7 @@ void EnergyWave_AddToDrawList( void )
 		if( !( wave.parts & ENERGYWAVE_NO_LIGHTNING ))
 			AddBolts( wave, front, age, strength, style.wallTexture );
 		if( !( wave.parts & ENERGYWAVE_NO_SPARKS ))
-			AddSparks( wave, front, age, strength );
+			AddSparks( wave, front, time );
 		if( wave.core > 0.0f )
 			AddCore( wave, age, strength, style.wallTexture, style.ringTexture );
 		if( wave.column > 0.0f )

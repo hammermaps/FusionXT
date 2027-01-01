@@ -95,21 +95,9 @@ void CEnvSpark::MakeSpark( void )
 {
 	const Vector origin = GetAbsOrigin() + pev->size * 0.5f;	// as UTIL_DoSpark
 
-	if( pev->model || m_iStreakCount || m_iStreakVelocity || m_flSparkDuration || m_flSparkScaleMin || m_flSparkScaleMax )
-	{
-		MESSAGE_BEGIN( MSG_PVS, gmsgSparks, origin );
-			WRITE_COORD( origin.x );
-			WRITE_COORD( origin.y );
-			WRITE_COORD( origin.z );
-			WRITE_SHORT( m_iSparkSprite );
-			WRITE_BYTE( bound( 0, m_iStreakCount > 0 ? m_iStreakCount : 8, 255 ));
-			WRITE_SHORT( m_iStreakVelocity > 0 ? m_iStreakVelocity : 200 );
-			WRITE_BYTE( bound( 1, (int)(( m_flSparkDuration > 0.0f ? m_flSparkDuration : 0.1f ) * 50.0f ), 255 ));
-			WRITE_BYTE( bound( 1, (int)(( m_flSparkScaleMin > 0.0f ? m_flSparkScaleMin : 0.5f ) * 50.0f ), 255 ));
-			WRITE_BYTE( bound( 1, (int)(( m_flSparkScaleMax > 0.0f ? m_flSparkScaleMax : 1.0f ) * 50.0f ), 255 ));
-		MESSAGE_END();
-	}
-	else UTIL_Sparks( origin );
+	UTIL_SparkBurst( origin, g_vecZero, m_iStreakCount > 0 ? m_iStreakCount : 32, m_iStreakVelocity > 0 ? m_iStreakVelocity : 200,
+		pev->model || m_iSparkSprite ? m_iSparkSprite : -1, m_flSparkDuration > 0.0f ? m_flSparkDuration : 0.1f,
+		m_flSparkScaleMin > 0.0f ? m_flSparkScaleMin : 0.5f, m_flSparkScaleMax > 0.0f ? m_flSparkScaleMax : 1.0f );
 
 	if( !m_iSparkSilent )
 	{

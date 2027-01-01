@@ -84,6 +84,7 @@ typedef struct client_renderer_api_s
 	void	(*SetAirDust)( const struct airdust_params_t &params );
 	void	(*GunSmoke)( const Vector &pos, int count );
 	void	(*ParticleEffect)( const char *name, const Vector &pos, const Vector &normal );	// of gfx/particles/effects.json
+	void	(*EmitSparks)( const Vector &pos, const Vector &normal, int count, float speed );	// normal zero: to all sides
 
 	// weather
 	void	(*SetupRain)( const rain_params_t &params );

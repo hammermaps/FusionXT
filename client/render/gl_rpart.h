@@ -136,11 +136,7 @@ public:
 	void		CreateEffect( const char *name, const Vector &origin, const Vector &normal );
 
 	// example presets
-	void		ExplosionParticles( const Vector &pos );
-	void		BulletParticles( const Vector &org, const Vector &dir );
 	void		BubbleParticles( const Vector &org, int count, float magnitude );
-	void		SparkParticles( const Vector &org, const Vector &dir );
-	void		RicochetSparks( const Vector &org, float scale );
 	void		SmokeParticles( const Vector &pos, int count );
 	void		GunSmoke( const Vector &pos, int count );
 };

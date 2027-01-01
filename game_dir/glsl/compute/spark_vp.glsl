@@ -5,6 +5,7 @@ struct Spark
 	vec4	position;	// w: time left
 	vec4	velocity;	// w: whole life
 	vec4	color;		// w: width
+	vec4	motion;		// gravity, 1 = cools down to red
 };
 
 layout( std430, binding = 0 ) readonly buffer Sparks
@@ -61,6 +62,7 @@ void main( void )
 	var_Corner = vec2( corner.x * 2.0 - 1.0, corner.y );
 	float left = clamp( spark.position.w / spark.velocity.w, 0.0, 1.0 );
 	float fog = exp2( -u_Fog.x * max( at.z - u_Fog.y, 0.0 ));
-	// cools down from yellow to red
-	var_Color = spark.color.rgb * vec3( 1.0, 0.35 + 0.65 * left, left ) * smoothstep( 0.0, 0.25, left ) * fog;
+	// hot metal cools down from yellow to red, other sparks only fade
+	vec3 cooling = mix( vec3( left ), vec3( 1.0, 0.35 + 0.65 * left, left ), spark.motion.y );
+	var_Color = spark.color.rgb * cooling * smoothstep( 0.0, 0.25, left ) * fog;
 }

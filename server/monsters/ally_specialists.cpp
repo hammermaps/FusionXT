@@ -589,9 +589,7 @@ void CAllyTorch::PutOutFlame( void )
 
 void CAllyTorch::UpdateFlame( void )
 {
-	extern void StreakSplash( const Vector &origin, const Vector &direction, int color, int count, int speed, int velocityRange );
 	constexpr float REACH = 5.0f;
-	constexpr int SPARK_COLOR = 10;
 
 	if( m_hFlame == NULL )
 		return;
@@ -606,7 +604,7 @@ void CAllyTorch::UpdateFlame( void )
 	{
 		UTIL_Sparks( tr.vecEndPos );
 		UTIL_DecalTrace( &tr, "{shot1" );
-		StreakSplash( tr.vecEndPos, tr.vecPlaneNormal, SPARK_COLOR, 30, 25, 50 );
+		UTIL_SparkBurst( tr.vecEndPos, tr.vecPlaneNormal, 30, 60 );
 	}
 	if( const visual_t *visual = GetVisual( VISUAL_FLAME ))
 	{
@@ -682,9 +680,9 @@ void CAllyTorch::ExplodeTank( void )
 		WRITE_SHORT( g_sModelIndexFireball );
 		WRITE_BYTE( 15 );	// scale * 10
 		WRITE_BYTE( 15 );	// framerate
-		WRITE_BYTE( TE_EXPLFLAG_NONE );
+		WRITE_BYTE( TE_EXPLFLAG_NOPARTICLES );
 	MESSAGE_END();
-	Create( "spark_shower", m_vecTankHit, Vector( 0.0f, 0.0f, 1.0f ));
+	UTIL_SparkBurst( m_vecTankHit, Vector( 0.0f, 0.0f, 1.0f ), 60, 300 );
 
 	pev->takedamage = DAMAGE_NO;	// it is dead already
 	::RadiusDamage( GetAbsOrigin(), pev, pev, Q_min( pev->max_health, MAX_DAMAGE ), RADIUS, CLASS_NONE, DMG_BLAST );

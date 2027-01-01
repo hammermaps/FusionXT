@@ -25,6 +25,7 @@ namespace
 		float	position[4];	// w: time left
 		float	velocity[4];	// w: whole life
 		float	color[4];	// w: width
+		float	motion[4];	// gravity, 1 = cools down to red
 	};
 
 	struct particles_t
@@ -97,39 +98,52 @@ bool R_GpuParticlesEnabled( void )
 	return CVAR_TO_BOOL( r_gpu_particles ) && GL_Support( R_COMPUTE_SHADER );
 }
 
-void R_EmitGpuSparks( const Vector &origin, const Vector &normal, int count, float speed )
+void R_EmitGpuSparks( const spark_burst_t &burst )
 {
 	if( !R_GpuParticlesEnabled( ))
 		return;
 
-	count = Q_min( count, MAX_SPARKS - (int)g_sparks.pending.size( ));
+	const int count = Q_min( burst.count, MAX_SPARKS - (int)g_sparks.pending.size( ));
 	// all are dead: start at the front again, so only few slots have to be moved and drawn
 	if( g_sparks.pending.empty() && !Flying( ))
 		g_sparks.next = g_sparks.used = 0;
 
+	const bool hot = burst.color == g_vecZero;
+
 	for( int i = 0; i < count; i++ )
 	{
-		spark_t spark;
+		spark_t spark = {};
 		Vector direction( RANDOM_FLOAT( -1.0f, 1.0f ), RANDOM_FLOAT( -1.0f, 1.0f ), RANDOM_FLOAT( -1.0f, 1.0f ));
-		direction = ( normal * 0.8f + direction ).Normalize();
-		const Vector velocity = direction * ( speed * RANDOM_FLOAT( 0.35f, 1.6f ));
-		const Vector start = origin + normal * 2.0f;
-		const float life = RANDOM_FLOAT( 0.5f, LONGEST_LIFE );
+		direction = ( burst.normal * burst.focus + direction ).Normalize();
+		const Vector velocity = direction * ( burst.speed * RANDOM_FLOAT( 0.35f, 1.6f ));
+		const Vector start = burst.origin + burst.normal * 2.0f;
+		const float life = Q_min( burst.life, LONGEST_LIFE ) * RANDOM_FLOAT( 0.25f, 1.0f );
 		const float heat = RANDOM_FLOAT( 0.0f, 1.0f );
+		const Vector color = hot ? Vector( 3.0f, 1.2f + heat * 1.2f, 0.3f + heat * 0.7f ) : burst.color * ( 2.0f + heat );
 
 		VectorCopy( start, spark.position );
 		spark.position[3] = life;
 		VectorCopy( velocity, spark.velocity );
 		spark.velocity[3] = life;
-		spark.color[0] = 3.0f;
-		spark.color[1] = 1.2f + heat * 1.2f;
-		spark.color[2] = 0.3f + heat * 0.7f;
-		spark.color[3] = RANDOM_FLOAT( 0.25f, 0.55f );
+		VectorCopy( color, spark.color );
+		spark.color[3] = RANDOM_FLOAT( 0.25f, 0.55f ) * burst.width;
+		spark.motion[0] = burst.gravity;
+		spark.motion[1] = hot ? 1.0f : 0.0f;
 		g_sparks.pending.push_back( spark );
 	}
 
 	if( count > 0 )
 		g_sparks.alive = tr.time + LONGEST_LIFE;
+}
+
+void R_EmitGpuSparks( const Vector &origin, const Vector &normal, int count, float speed )
+{
+	spark_burst_t burst;
+	burst.origin = origin;
+	burst.normal = normal;
+	burst.count = count;
+	burst.speed = speed;
+	R_EmitGpuSparks( burst );
 }
 
 void R_UpdateGpuParticles( void )
@@ -152,7 +166,7 @@ void R_UpdateGpuParticles( void )
 
 	pglUseProgram( g_sparks.update );
 	SetCamera();
-	pglUniform4fARB( 4, Q_min( (float)tr.frametime, 0.05f ), 400.0f, 0.0f, 0.0f );	// step, gravity
+	pglUniform4fARB( 4, Q_min( (float)tr.frametime, 0.05f ), 0.0f, 0.0f, 0.0f );	// step
 	pglBindBufferBase( GL_SHADER_STORAGE_BUFFER, 0, g_sparks.buffer );
 	pglDispatchCompute(( g_sparks.used + 63 ) / 64, 1, 1 );
 	pglMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );

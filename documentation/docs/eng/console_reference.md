@@ -49,7 +49,7 @@ Values in brackets are the defaults.
 | `r_tonemap` (1) | tone mapping |
 | `r_postfx_enable` (1) | post-processing of [env_postfx_controller](./entities/env_postfx_controller) |
 | `r_ssao` (1), `r_ssao_radius`, `r_ssao_strength` (40, 1.3) | ambient occlusion in screen space, see [Renderer performance](./renderer_performance) |
-| `r_gpu_particles` (1), `r_gpu_sparks [count]` | sparks on the graphics card; the command shows a burst |
+| `r_gpu_particles` (1), `r_gpu_sparks [count]` | all sparks, simulated on the graphics card (0 = none); the command shows a burst |
 | `r_bloom_scale` (0.7) | strength of bloom |
 | `r_dof_focal_length`, `r_dof_fstop` (600, 8) | depth of field: lens |
 | `r_dof_hold_time`, `r_dof_change_time` (0.2, 0.8) | depth of field: how fast the focus follows |

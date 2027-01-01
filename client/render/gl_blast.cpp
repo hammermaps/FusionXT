@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gl_common.h"
 #include "gl_local.h"
+#include "gl_gpu_particles.h"
 #include "gl_cvars.h"
 #include "gl_effect_lights.h"
 #include "effect_light_set.h"
@@ -24,7 +25,7 @@ enum { BLAST_MIXED, BLAST_FIERY, BLAST_EARTHY, BLAST_COLUMN, BLAST_UNIFORM };
 static constexpr int FIRE_PUFFS = 14;
 static constexpr int DUST_PUFFS = 18;
 static constexpr int RING_PUFFS = 14;
-static constexpr int EMBERS = 18;
+static constexpr int EMBERS = 120;
 static constexpr int CHUNKS = 90;
 static constexpr float CHUNK_GRAVITY = 700.0f;
 static constexpr float FIRE_TIME = 0.9f;
@@ -338,6 +339,17 @@ bool Blast_Start( const Vector &origin, float scale )
 	slot->open = water && FindSurface( origin, slot->surface );
 	if( slot->open )
 		slot->light = R_ParticleMapLight( Vector( origin.x, origin.y, slot->surface + 16.0f ));
+	if( !water && CVAR_TO_BOOL( r_blast_sparks ))
+	{
+		spark_burst_t embers;
+		embers.origin = origin;
+		embers.normal = Vector( 0.0f, 0.0f, slot->grounded ? 1.0f : 0.0f );
+		embers.count = int( EMBERS * size );
+		embers.speed = 320.0f * sqrtf( size );
+		embers.life = 1.3f;
+		embers.width = 1.8f;
+		R_EmitGpuSparks( embers );
+	}
 	// without the fireball the sprite of the game shows the fire
 	return water || CVAR_TO_BOOL( r_blast_fire );
 }
@@ -681,7 +693,6 @@ void Blast_AddToDrawList( void )
 		const int firePuffs = !CVAR_TO_BOOL( r_blast_fire ) ? 0 : 5 + int( fiery * ( FIRE_PUFFS - 5 ));
 		const int dustPuffs = !CVAR_TO_BOOL( r_blast_dust ) ? 0 : 9 + int( earthy * ( DUST_PUFFS - 9 ));
 		const int ringPuffs = CVAR_TO_BOOL( r_blast_ring ) && blast.grounded ? RING_PUFFS : 0;
-		const int embers = CVAR_TO_BOOL( r_blast_sparks ) ? EMBERS : 0;
 		const int chunks = !CVAR_TO_BOOL( r_blast_chunks ) ? 0 : CHUNKS / 3 + int(( uniform ? 0.5f : Random( blast, 904 )) * CHUNKS * 2 / 3 );
 
 		if( age < FLASH_TIME && CVAR_TO_BOOL( r_blast_flash ))
@@ -696,26 +707,6 @@ void Blast_AddToDrawList( void )
 			const float part = age / WAVE_TIME;
 			AddQuad( blast.origin, ( 30.0f + 330.0f * sqrtf( part )) * size, 0.0f, PARTICLE_SHOCKWAVE, part, 0.0f, 24.0f,
 				Vector4D( 1.0f, 1.0f, 1.0f, 1.0f - part ), kRenderTransTexture );
-		}
-
-		// splinters which fly in arcs and cool down, the floor hides what falls through it
-		for( int i = 0; i < embers; i++ )
-		{
-			const int number = 100 + i * 5;
-			const float life = 0.5f + 0.8f * Random( blast, number );
-			if( age >= life )
-				continue;
-
-			const float yaw = Random( blast, number + 1 ) * M_PI * 2.0f;
-			const float height = 0.1f + 0.9f * Random( blast, number + 2 );
-			const float flat = sqrtf( 1.0f - height * height );
-			const float speed = ( 180.0f + 320.0f * Random( blast, number + 3 )) * sqrtf( size );
-			const Vector velocity = Vector( cosf( yaw ) * flat, sinf( yaw ) * flat, height ) * speed;
-			const auto position = [&]( float t ) { return blast.origin + velocity * t + Vector( 0.0f, 0.0f, -400.0f * t * t ); };
-			const float left = 1.0f - age / life;
-
-			AddStreak( position( age ), position( Q_max( age - 0.06f, 0.0f )), 1.2f + 1.2f * left,
-				Vector4D( 1.0f, 0.3f + 0.5f * left, 0.08f + 0.25f * left * left, left ));
 		}
 
 		// the ground it stands on, or the place itself in the air
