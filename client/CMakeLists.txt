@@ -57,6 +57,7 @@ list(APPEND CLDLL_SOURCES
 	"train.cpp"
 	"utils.cpp"
 	"r_view.cpp"
+	"view_feel.cpp"
 	"postfx_controller.cpp"
 	"postfx_parameters.cpp"
 	"client_weapon_layer_impl.cpp"

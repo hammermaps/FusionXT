@@ -13,6 +13,7 @@
 #include <mathlib.h>
 #include "render_api/renderer_public.h"
 #include "coop_hud.h"
+#include "view_feel.h"
 
 // thirdperson camera
 void CAM_Think( void ) {}
@@ -113,6 +114,7 @@ void V_Init( void )
 	cl_vsmoothing = CVAR_REGISTER("cl_vsmoothing", "0.05", FCVAR_ARCHIVE);
 	cl_viewsize = CVAR_GET_POINTER("viewsize");
 	
+	ViewFeel_Init();
 	RendererAPI().InitializeConVars();
 	ADD_COMMAND( "r_gpu", V_SelectGPU_f );
 	ADD_COMMAND( "thirdperson", V_ThirdPerson );
@@ -960,6 +962,10 @@ void V_CalcFirstPersonRefdef( struct ref_params_s *pparams )
 	pparams->viewangles += pparams->punchangle;
 
 	static float lasttime, oldz = 0;
+
+	// ducking moves the player at once, the stair smoothing must not see that as a step
+	if( ViewFeel_Apply( pparams, view ))
+		oldz = pparams->simorg[2];
 
 	if( !pparams->smoothing && pparams->onground && pparams->simorg[2] - oldz > 0.0f )
 	{

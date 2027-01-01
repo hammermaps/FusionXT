@@ -49,6 +49,7 @@ Values in brackets are the defaults.
 | `r_tonemap` (1) | tone mapping |
 | `r_postfx_enable` (1) | post-processing of [env_postfx_controller](./entities/env_postfx_controller) |
 | `r_ssao` (1), `r_ssao_radius`, `r_ssao_strength` (40, 1.3) | ambient occlusion in screen space, see [Renderer performance](./renderer_performance) |
+| `cl_viewfeel` (1), `cl_view_breath`, `cl_view_sway`, `cl_view_jump`, `cl_view_crouch` (1, 0 to 2) | lively first person view: breathing, weapon sway while turning, knees giving way after jumps, smooth ducking; `cl_viewfeel 0` switches all off (also in the game options) |
 | `r_gpu_particles` (1), `r_gpu_sparks [count]` | all sparks, simulated on the graphics card (0 = none); the command shows a burst |
 | `r_bloom_scale` (0.7) | strength of bloom |
 | `r_dof_focal_length`, `r_dof_fstop` (600, 8) | depth of field: lens |

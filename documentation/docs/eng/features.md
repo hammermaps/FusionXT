@@ -52,6 +52,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 
 | Feature | Explained in | Try it on |
 |---|---|---|
+| Lively first person view: breathing, weapon sway, knees after jumps, smooth ducking; can be switched off (`cl_viewfeel`, game options) | [Console reference](./console_reference.md) | any map |
 | Soldier AI, a team with orders, radio, objectives, story HUD with player list, inventory, keypads, note pages | [Soldier AI](./soldier_ai.md), [Dialogues](./dialogues.md), [Objectives](./objectives.md) | `story_test` |
 | Story HUD with heart monitor, stamina (`ai_story_hud`, `ai_stamina`) | [Soldier AI](./soldier_ai.md#story-hud) | `story_test` |
 | Doors with a code on a keypad, note pages on seven kinds of paper | [Keypads and notes](./screen_texts.md#keypads) | `keypad_test` |
