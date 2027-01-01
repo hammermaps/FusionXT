@@ -190,7 +190,6 @@ public:
 
 	void    BuildRegionTables(void);
 	void    ComputeStaticRoutingTables(void);
-	void    TestRoutingTables(void);
 
 	void	HashInsert(int iSrcNode, int iDestNode, int iKey);
 	void    HashSearch(int iSrcNode, int iDestNode, int &iKey);

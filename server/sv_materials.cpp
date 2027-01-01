@@ -35,16 +35,6 @@ int		sv_numterrains;
 bool g_pxwmWorld = false;
 bool g_primextMap = false;
 
-bool SV_IsPrimeXTMap()
-{
-	if( g_primextMap )
-		return true;
-	// Listen servers do not call SV_ProcessWorldData() for native PXWM maps;
-	// fall back to the engine's world-model handle.
-	model_t *world = (model_t *)WORLD_HANDLE();
-	return world && world->type == mod_pxwm;
-}
-
 /*
 ==================
 SV_InitMaterials

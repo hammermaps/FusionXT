@@ -410,7 +410,6 @@ void IN_AttackDown( void )	{ KeyDown( &in_attack ); }
 void IN_AttackUp( void )	{ KeyUp( &in_attack ); in_cancel = 0; }
 void IN_ScoreDown(void)	{ KeyDown(&in_score); }
 void IN_ScoreUp(void)	{ KeyUp(&in_score); }
-void IN_Cancel( void )	{ in_cancel = 1; }	// Special handling
 void IN_Impulse( void )	{ in_impulse = Q_atoi( CMD_ARGV( 1 )); }
 
 void IN_MLookUp( void )

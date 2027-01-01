@@ -30,7 +30,6 @@ public:
 	static BEAM *pBeam;
 	static BEAM *pBeam2;
 private:
-	EGON_FIRESTATE GetFireState() const;
 	EGON_FIREMODE GetFireMode() const;
 	bool IsStartup() const;
 };

@@ -414,8 +414,6 @@ public:
 	CBasePlayerItem *GetNamedPlayerItem( const char *name ) const;
 	BOOL HasNamedPlayerItem( const char *pszItemName );
 	BOOL HasWeapons( void );// do I have ANY weapons?
-	void SelectPrevItem( int iItem );
-	void SelectNextItem( int iItem );
 	void SelectLastItem(void);
 	void SelectItem(const char *pstr);
 	void ItemPreFrame( void );

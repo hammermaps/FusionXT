@@ -256,7 +256,6 @@ public:
 
 	const Vector&	GetBaseVelocity( void ) const { return pev->basevelocity; }
 	Vector		GetScale() const;
-	void		ApplyLocalVelocityImpulse( const Vector &vecImpulse );
 	void		ApplyAbsVelocityImpulse( const Vector &vecImpulse );
 
 	void		CalcAbsolutePosition();
@@ -584,7 +583,6 @@ public:
 	int	TriggerIntersects( CBaseEntity *pOther );
 	void	MakeDormant( void );
 	int	IsDormant( void );
-	int	IsWater( void );
 	virtual BOOL	IsLockedByMaster( void ) { return FALSE; }
 	virtual bool	HandleDoorBlockage( CBaseEntity *door ) { return false; }	// true: made room, the door goes on
 	virtual bool	IsUsefulFor( class CBasePlayer *pPlayer ) { return true; }	// for the look of object hints
@@ -1061,7 +1059,6 @@ public:
 	void AngularMoveDone( void );
 	void ComplexMoveDone( void );
 
-	static float	AxisValue( int flags, const Vector &angles );
 	static void	AxisDir( entvars_t *pev );
 	static float	AxisDelta( int flags, const Vector &angle1, const Vector &angle2 );
 };

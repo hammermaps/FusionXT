@@ -87,13 +87,3 @@ void CStringPool :: Dump( void )
 
 	Msg( "\nSize:  %d items\n", m_Strings.Count() );
 }
-
-void CStringPool :: DumpSorted( void )
-{
-	for( int i = m_Strings.FirstInorder(); i != m_Strings.InvalidIndex(); i = m_Strings.NextInorder(i) )
-	{
-		Msg( "  %d (0x%x) : %s\n", i, m_Strings[i], m_Strings[i] );
-	}
-
-	Msg( "\nSize:  %d items\n", m_Strings.Count() );
-}

@@ -205,25 +205,6 @@ void CFlyingMonster::MoveExecute( CBaseEntity *pTargetEnt, const Vector &vecDir,
 }
 
 
-float CFlyingMonster::CeilingZ( const Vector &position )
-{
-	TraceResult tr;
-
-	Vector minUp = position;
-	Vector maxUp = position;
-	maxUp.z += 4096.0;
-
-	UTIL_TraceLine(position, maxUp, ignore_monsters, NULL, &tr);
-	if (tr.flFraction != 1.0)
-		maxUp.z = tr.vecEndPos.z;
-
-	if ((pev->flags) & FL_SWIM)
-	{
-		return UTIL_WaterLevel( position, minUp.z, maxUp.z );
-	}
-	return maxUp.z;
-}
-
 BOOL CFlyingMonster::ProbeZ( const Vector &position, const Vector &probe, float *pFraction)
 {
 	int conPosition = UTIL_PointContents(position);

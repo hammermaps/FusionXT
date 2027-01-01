@@ -95,9 +95,7 @@ public:
 	void  Swim( void );
 	Vector DoProbe(const Vector &Probe);
 
-	float VectorToPitch( const Vector &vec);
 	float FlPitchDiff( void );
-	float ChangePitch( int speed );
 
 	Vector m_SaveVelocity;
 	float m_idealDist;

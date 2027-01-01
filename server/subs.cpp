@@ -511,16 +511,6 @@ STATE CBaseToggle :: GetState ( void )
 	}
 }
 
-float CBaseToggle :: AxisValue( int flags, const Vector &angles )
-{
-	if ( FBitSet( flags, SF_DOOR_ROTATE_Z ))
-		return angles.z;
-	if ( FBitSet( flags, SF_DOOR_ROTATE_X ))
-		return angles.x;
-
-	return angles.y;
-}
-
 void CBaseToggle :: AxisDir( entvars_t *pev )
 {
 	if( FBitSet( pev->spawnflags, SF_DOOR_ROTATE_Z ))

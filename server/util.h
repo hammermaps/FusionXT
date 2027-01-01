@@ -306,9 +306,6 @@ extern void DumpStrings_f( void );
 
 extern const char* GetStringForUseType( USE_TYPE useType );
 extern const char* GetStringForState( STATE state );
-extern const char* GetStringForGlobalState( GLOBALESTATE state );
-extern const char* GetContentsString( int contents );
-extern void PrintStringForDamage( int dmgbits );
 extern STATE GetStateForString( const char *string );
 extern void CheckForMultipleParents( CBaseEntity *pEntity, CBaseEntity *pParent );
 
@@ -380,7 +377,6 @@ extern TraceResult		UTIL_GetGlobalTrace( void );
 extern void		UTIL_CopyTraceToGlobal( TraceResult *trace );
 extern void		UTIL_TraceModel( const Vector &vecStart, const Vector &vecEnd, int hullNumber, edict_t *pentModel, TraceResult *ptr);
 extern void		UTIL_TraceEntity( CBaseEntity *pEntity, const Vector &vecStart, const Vector &vecEnd, TraceResult *ptr );
-extern Vector		UTIL_GetAimVector( edict_t* pent, float flSpeed );
 extern int		UTIL_PointContents( const Vector &vec );
 
 extern int 		UTIL_IsMasterTriggered( string_t sMaster, CBaseEntity *pActivator );
@@ -439,7 +435,6 @@ inline void		UTIL_CenterPrintAll( const char *msg_name, const char *param1 = NUL
 
 class CBasePlayerItem;
 class CBasePlayer;
-extern BOOL UTIL_GetNextBestWeapon( CBasePlayer *pPlayer, CBasePlayerItem *pCurrentWeapon );
 
 // prints messages through the HUD
 extern void ClientPrint( entvars_t *client, int msg_dest, const char *msg_name, const char *param1 = NULL, const char *param2 = NULL, const char *param3 = NULL, const char *param4 = NULL );
@@ -472,9 +467,6 @@ extern void	UTIL_HudMessage( CBaseEntity *pEntity, const hudtextparms_t &textpar
 
 // for handy use with ClientPrint params
 extern char *UTIL_dtos1( int d );
-extern char *UTIL_dtos2( int d );
-extern char *UTIL_dtos3( int d );
-extern char *UTIL_dtos4( int d );
 
 // Writes message to console with timestamp and FragLog header.
 extern void			UTIL_LogPrintf( char *fmt, ... ) PRINTF_CHECK( 1 );
@@ -664,11 +656,9 @@ extern modtype_t UTIL_GetModelType( int modelindex );
 extern void SV_Impact( CBaseEntity *pEntity1, CBaseEntity *pEntity2, TraceResult *trace );
 extern BOOL SV_TestEntityPosition( CBaseEntity *pEntity, CBaseEntity *pBlocker );
 extern void SV_UpdateBaseVelocity( CBaseEntity *pEntity );
-extern BOOL UITL_ExternalBmodel( int modelindex );
 extern angletype_t UTIL_GetSpriteType( int modelindex );
 extern BOOL UTIL_AllowHitboxTrace( CBaseEntity *pEntity );
 extern void UTIL_Teleport( CBaseEntity *pSource, TeleportListEntry_t &entry, const Vector *newPosition, const Vector *newAngles, const Vector *newVelocity );
-extern void UTIL_ParentToWorldSpace( CBaseEntity *pEntity, Vector &vecPosition, Vector &vecAngles );
 extern void UTIL_GetModelBounds( int modelIndex, Vector &mins, Vector &maxs );
 extern void UTIL_SetSize( CBaseEntity *pEntity, const Vector &min, const Vector &max );
 
@@ -694,7 +684,6 @@ int UTIL_HullPointContents( hull_t *hull, int num, const Vector &p );
 bool UTIL_HasBspHulls( int modelindex );
 hull_t *UTIL_HullForBsp( CBaseEntity *pEntity, const Vector &mins, const Vector &maxs, Vector &offset );
 void UTIL_AreaNode(	Vector vecAbsMin, Vector vecAbsMax, int type, AREACHECK pfnCallback );
-trace_t UTIL_CombineTraces( trace_t *cliptrace, trace_t *trace, CBaseEntity *pTouch );
 int UTIL_DropToFloor( CBaseEntity *pEntity );
 void UTIL_WaterMove( CBaseEntity *pEntity );
 int UTIL_LoadSoundPreset( int iString );

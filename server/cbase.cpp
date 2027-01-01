@@ -416,18 +416,6 @@ Vector CBaseEntity::GetScale() const
 	return pev->scale > 0.001f ? vec3_t(pev->scale) : vec3_t(1.0f);
 }
 
-void CBaseEntity::ApplyLocalVelocityImpulse( const Vector &vecImpulse )
-{
-	// NOTE: Don't have to use GetVelocity here because local values
-	// are always guaranteed to be correct, unlike abs values which may 
-	// require recomputation
-	if( vecImpulse != g_vecZero )
-	{
-		InvalidatePhysicsState( FL_ABSVELOCITY );
-		m_vecVelocity += vecImpulse;
-	}
-}
-
 void CBaseEntity::ApplyAbsVelocityImpulse( const Vector &vecImpulse )
 {
 	// NOTE: Have to use GetAbsVelocity here to ensure it's the correct value
@@ -1635,17 +1623,6 @@ int CBaseEntity :: TriggerIntersects( CBaseEntity *pOther )
 	UTIL_TraceModel( pOther->GetAbsOrigin(), pOther->GetAbsOrigin(), hullNumber, edict(), &trace );
 
 	return trace.fStartSolid;
-}
-
-int CBaseEntity :: IsWater( void )
-{
-	if( pev->solid == SOLID_NOT && pev->skin <= CONTENTS_WATER && pev->skin > CONTENTS_TRANSLUCENT )
-	{
-		modtype_t type = UTIL_GetModelType( pev->modelindex );
-		if( type == mod_brush || type == mod_pxwm )
-			return true;
-	}
-	return false;
 }
 
 void CBaseEntity :: MakeDormant( void )

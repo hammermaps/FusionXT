@@ -58,7 +58,6 @@ public:
 
 	BOOL AbsorbSphere( void );
 	BOOL EmitSphere( void );
-	void TargetSphere( USE_TYPE useType, float value );
 	CBaseEntity *RandomTargetname( const char *szName );
 	void ShootBalls( void );
 	void MakeFriend( Vector vecPos );

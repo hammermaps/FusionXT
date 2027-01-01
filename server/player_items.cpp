@@ -303,52 +303,6 @@ void CBasePlayer::RemoveAllItems( BOOL removeSuit, BOOL removeCycler )
 	MESSAGE_END();
 }
 
-void CBasePlayer::SelectNextItem( int iItem )
-{
-	CBasePlayerItem *pItem;
-
-	pItem = m_rgpPlayerItems[ iItem ];
-	
-	if (!pItem)
-		return;
-
-	if (pItem == m_pActiveItem)
-	{
-		// select the next one in the chain
-		pItem = m_pActiveItem->m_pNext;  
-		if (! pItem)
-		{
-			return;
-		}
-
-		CBasePlayerItem *pLast;
-		pLast = pItem;
-		while (pLast->m_pNext)
-			pLast = pLast->m_pNext;
-
-		// relink chain
-		pLast->m_pNext = m_pActiveItem;
-		m_pActiveItem->m_pNext = NULL;
-		m_rgpPlayerItems[ iItem ] = pItem;
-	}
-
-	ResetAutoaim( );
-
-	// FIX, this needs to queue them up and delay
-	if (m_pActiveItem)
-	{
-		m_pActiveItem->Holster( );
-	}
-	
-	m_pActiveItem = pItem;
-
-	if (m_pActiveItem)
-	{
-		m_pActiveItem->Deploy( );
-		m_pActiveItem->UpdateItemInfo( );
-	}
-}
-
 void CBasePlayer::SelectItem(const char *pstr)
 {
 	if (!pstr)
@@ -439,10 +393,6 @@ BOOL CBasePlayer::HasWeapons( void )
 	}
 
 	return FALSE;
-}
-
-void CBasePlayer::SelectPrevItem( int iItem )
-{
 }
 
 //

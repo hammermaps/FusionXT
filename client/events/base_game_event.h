@@ -30,7 +30,6 @@ protected:
 	Vector GetVelocity() const { return Vector(m_arguments->velocity); };
 	int32_t GetEntityIndex() const { return m_arguments->entindex; };
 	bool IsEventLocal() const;
-	bool IsEntityPlayer() const;
 
 	event_args_t *m_arguments;
 };

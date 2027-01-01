@@ -28,8 +28,3 @@ bool CBaseGameEvent::IsEventLocal() const
 {
 	return gEngfuncs.pEventAPI->EV_IsLocal(m_arguments->entindex - 1) != 0;
 }
-
-bool CBaseGameEvent::IsEntityPlayer() const
-{
-	return (m_arguments->entindex >= 1) && (m_arguments->entindex <= gEngfuncs.GetMaxClients());
-}

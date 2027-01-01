@@ -35,7 +35,6 @@ public:
 	inline void	SetFlyingMomentum( float momentum ) { m_momentum = momentum; }
 	inline void	SetFlyingFlapSound( const char *pFlapSound ) { m_pFlapSound = pFlapSound; }
 	inline void	SetFlyingSpeed( float speed ) { m_flightSpeed = speed; }
-	float		CeilingZ( const Vector &position );
 	float		FloorZ( const Vector &position );
 	BOOL		ProbeZ( const Vector &position, const Vector &probe, float *pFraction );
 	

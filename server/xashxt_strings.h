@@ -26,7 +26,6 @@ public:
 
 	void Dump( void );
 
-	void DumpSorted( void );
 protected:
 	typedef CUtlRBTree<const char *, unsigned short> CStrSet;
 

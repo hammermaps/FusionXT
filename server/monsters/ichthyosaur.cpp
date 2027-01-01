@@ -619,20 +619,6 @@ void CIchthyosaur :: RunTask ( Task_t *pTask )
 
 
 
-float CIchthyosaur::VectorToPitch( const Vector &vec )
-{
-	float pitch;
-	if (vec.z == 0 && vec.x == 0)
-		pitch = 0;
-	else
-	{
-		pitch = (int) (atan2(vec.z, sqrt(vec.x*vec.x+vec.y*vec.y)) * 180 / M_PI);
-		if (pitch < 0)
-			pitch += 360;
-	}
-	return pitch;
-}
-
 //=========================================================
 void CIchthyosaur::Move(float flInterval)
 {
@@ -664,26 +650,6 @@ float CIchthyosaur::FlPitchDiff( void )
 			flPitchDiff = flPitchDiff + 360;
 	}
 	return flPitchDiff;
-}
-
-float CIchthyosaur :: ChangePitch( int speed )
-{
-	if ( pev->movetype == MOVETYPE_FLY )
-	{
-		float diff = FlPitchDiff();
-		float target = 0;
-		if ( m_IdealActivity != GetStoppedActivity() )
-		{
-			if (diff < -20)
-				target = 45;
-			else if (diff > 20)
-				target = -45;
-		}
-		Vector vecAngles = GetAbsAngles();
-		vecAngles.x = UTIL_ApproachAngle( target, vecAngles.x, 220.0 * 0.1 );
-		SetAbsAngles( vecAngles );
-	}
-	return 0;
 }
 
 float CIchthyosaur::ChangeYaw( int speed )

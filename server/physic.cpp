@@ -1893,33 +1893,6 @@ void SV_AddGravity( CBaseEntity *pEntity )
 
 /*
 ============
-SV_AddHalfGravity
-
-============
-*/
-void SV_AddHalfGravity( CBaseEntity *pEntity, float timestep )
-{
-	float	ent_gravity;
-
-	if( pEntity->pev->gravity )
-		ent_gravity = pEntity->pev->gravity;
-	else ent_gravity = 1.0f;
-
-	float gravity = CVAR_GET_FLOAT( "sv_gravity" );
-	Vector vecAbsVelocity = pEntity->GetAbsVelocity();
-
-	// Add 1/2 of the total gravitational effects over this timestep
-	vecAbsVelocity.z -= ( 0.5f * ent_gravity * gravity * timestep );
-	vecAbsVelocity.z += pEntity->pev->basevelocity.z * gpGlobals->frametime;
-	pEntity->pev->basevelocity.z = 0.0f;
-	pEntity->SetAbsVelocity( vecAbsVelocity );
-	
-	// bound velocity
-	SV_CheckVelocity( pEntity );
-}
-
-/*
-============
 SV_PushEntity
 
 Does not change the entities velocity at all

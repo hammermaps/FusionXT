@@ -22,25 +22,6 @@ GNU General Public License for more details.
 #include "render_api/renderer_public.h"
 #include "safe_string.h"
 
-void DrawQuad( float xmin, float ymin, float xmax, float ymax )
-{
-	// top left
-	gEngfuncs.pTriAPI->TexCoord2f( 0, 0 );
-	gEngfuncs.pTriAPI->Vertex3f( xmin, ymin, 0 ); 
-
-	// bottom left
-	gEngfuncs.pTriAPI->TexCoord2f( 0, 1 );
-	gEngfuncs.pTriAPI->Vertex3f( xmin, ymax, 0 );
-
-	// bottom right
-	gEngfuncs.pTriAPI->TexCoord2f( 1, 1 );
-	gEngfuncs.pTriAPI->Vertex3f( xmax, ymax, 0 );
-
-	// top right
-	gEngfuncs.pTriAPI->TexCoord2f( 1, 0 );
-	gEngfuncs.pTriAPI->Vertex3f( xmax, ymin, 0 );
-}
-
 void ScaleColors( int &r, int &g, int &b, int a )
 {
 	float x = (float)a / 255;
@@ -125,106 +106,6 @@ bool UTIL_IsPlayer( int idx )
 	if ( idx >= 1 && idx <= gEngfuncs.GetMaxClients() )
 		return true;
 	return false;
-}
-
-/*
-====================
-SPRITE_GetList
-
-====================
-*/
-char *ParseHudSprite( char *pfile, char *psz, client_sprite_t *result )
-{
-	client_sprite_t tempSprite;
-	int x = 0, y = 0, width = 0, height = 0;
-	int section = 0;
-	char token[256];
-	
-	memset( &tempSprite, 0, sizeof( tempSprite ));
-	memset( result, 0, sizeof( *result ));
-          
-	while( pfile )
-	{
-		pfile = COM_ParseFile( pfile, token );	
-
-		if( !Q_stricmp( token, psz ))
-		{
-			pfile = COM_ParseFile( pfile, token );	
-			if( !Q_stricmp( token, "{" )) section = 1;
-		}
-
-		if( section )
-		{
-			if( !Q_stricmp( token, "}" ))
-				break; // end section
-			
-			if( !Q_stricmp( token, "file" )) 
-			{                                          
-				pfile = COM_ParseFile( pfile, token );
-				Str_Copy( tempSprite.szSprite, token );
-				void *testSprite;
-
-				if(( testSprite = gEngfuncs.COM_LoadFile( tempSprite.szSprite, 5, NULL )) != NULL )
-				{
-					gEngfuncs.COM_FreeFile( testSprite );
-
-					// fill structure at default
-					SpriteHandle m_hSprite = SPR_Load( tempSprite.szSprite );
-
-					width = SPR_Width( m_hSprite, 0 );
-					height = SPR_Height( m_hSprite, 0 );
-					x = y = 0;
-				}
-				else
-				{
-					return pfile;
-				}
-			}
-			else if( !Q_stricmp( token, "name" )) 
-			{                                          
-				pfile = COM_ParseFile( pfile, token );
-				Str_Copy( tempSprite.szName, token );
-			}
-			else if( !Q_stricmp( token, "x" )) 
-			{                                          
-				pfile = COM_ParseFile( pfile, token );
-				x = Q_atoi( token );
-			}
-			else if( !Q_stricmp( token, "y" )) 
-			{                                          
-				pfile = COM_ParseFile( pfile, token );
-				y = Q_atoi( token );
-			}
-			else if( !Q_stricmp( token, "width" )) 
-			{                                          
-				pfile = COM_ParseFile( pfile, token );
-				width = Q_atoi( token );
-			}
-			else if( !Q_stricmp( token, "height" )) 
-			{                                          
-				pfile = COM_ParseFile( pfile, token );
-				height = Q_atoi( token );
-			}
-		}
-	}
-
-	if( !section )
-		return pfile; // data not found
-
-	// calculate sprite position
-	tempSprite.rc.left = x;
-	tempSprite.rc.right = x + width; 
-	tempSprite.rc.top = y;
-	tempSprite.rc.bottom = y + height;
-
-	// write resolution for backward compatibility
-	if( ScreenWidth < 640 )
-		tempSprite.iRes = 320;
-	else tempSprite.iRes = 640;
-
-	*result = tempSprite;
-
-	return pfile;
 }
 
 /* =================================

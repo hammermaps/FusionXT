@@ -112,11 +112,6 @@ void CEgonFireEvent::UpdateBeams()
 	}
 }
 
-EGON_FIRESTATE CEgonFireEvent::GetFireState() const
-{
-	return static_cast<EGON_FIRESTATE>(m_arguments->iparam1);
-}
-
 EGON_FIREMODE CEgonFireEvent::GetFireMode() const
 {
 	return static_cast<EGON_FIREMODE>(m_arguments->iparam2);

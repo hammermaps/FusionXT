@@ -78,7 +78,6 @@ private:
 	void	Log( DATAMAP *pMap, const char *pName, const char *pFieldName, FIELDTYPE fieldType, void *value, int count );
 	int	DataEmpty( const char *pdata, int size );
 	void	BufferField( const char *pname, int size, const char *pdata );
-	void	BufferString( char *pdata, int len );
 	void	BufferData( const char *pdata, int size );
 	void	BufferHeader( const char *pname, int size );
 };
@@ -103,8 +102,6 @@ public:
 	int	ReadFunction( DATAMAP *pMap, void **pValue, const char *pszFunctionName );
 	int	ReadInt( void );
 	short	ReadShort( void );
-	int	ReadNamedInt( const char *pName );
-	char	*ReadNamedString( const char *pName );
 	int	Empty( void ) { return (m_pdata == NULL) || ((m_pdata->pCurrentData-m_pdata->pBaseData)>=m_pdata->bufferSize); }
 	inline	void SetGlobalMode( int global ) { m_global = global; }
 	void	PrecacheMode( BOOL mode ) { m_precache = mode; }

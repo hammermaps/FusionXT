@@ -905,14 +905,6 @@ int CSave :: WriteFields( const char *pname, const void *pBaseData, DATAMAP *pMa
 	return 1;
 }
 
-void CSave :: BufferString( char *pdata, int len )
-{
-	char c = 0;
-
-	BufferData( pdata, len );		// Write the string
-	BufferData( &c, 1 );			// Write a null terminator
-}
-
 int CSave :: DataEmpty( const char *pdata, int size )
 {
 	for ( int i = 0; i < size; i++ )
@@ -1244,26 +1236,6 @@ int CRestore::ReadInt( void )
 	BufferReadBytes( (char *)&tmp, sizeof(int) );
 
 	return tmp;
-}
-
-int CRestore::ReadNamedInt( const char *pName )
-{
-	HEADER header;
-
-	BufferReadHeader( &header );
-	return ((int *)header.pData)[0];
-}
-
-char *CRestore::ReadNamedString( const char *pName )
-{
-	HEADER header;
-
-	BufferReadHeader( &header );
-#ifdef TOKENIZE
-	return (char *)(m_pdata->pTokens[*(short *)header.pData]);
-#else
-	return (char *)header.pData;
-#endif
 }
 
 char *CRestore::BufferPointer( void )

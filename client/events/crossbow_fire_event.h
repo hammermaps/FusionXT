@@ -27,5 +27,4 @@ public:
 
 private:
 	bool ClipEmpty();
-	bool OutOfAmmo();
 };

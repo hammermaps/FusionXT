@@ -36,7 +36,6 @@ extern float v_idlescale;
 extern int g_iXashEngineBuildNumber;
 
 client_sprite_t *GetSpriteList( client_sprite_t *pList, const char *psz, int iRes, int iCount );
-extern void DrawQuad( float xmin, float ymin, float xmax, float ymax );
 
 // dll managment
 bool Sys_LoadLibrary( const char *dllname, dllhandle_t *handle, const dllfunc_t *fcts = NULL );

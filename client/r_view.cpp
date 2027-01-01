@@ -568,35 +568,6 @@ float ApplyViewLocking( ref_params_t *params, float flAngleRaw, float flAngleCla
 	return flAngleOut;
 }
 
-void RemapViewAngles( struct ref_params_s *pparams, ViewSmoothingData_t *pData, Vector &vehicleEyeAngles )
-{
-	Vector vecEyeAnglesRemapped;
-
-	// Clamp pitch.
-	RemapAngleRange_CurvePart_t ePitchCurvePart;
-	vecEyeAnglesRemapped.x = RemapAngleRange( pData->flPitchCurveZero, pData->flPitchCurveLinear, vehicleEyeAngles.x, &ePitchCurvePart );
-
-	vehicleEyeAngles.z = vecEyeAnglesRemapped.z = AngleNormalize( vehicleEyeAngles.z );
-
-	// Blend out the roll dampening as our pitch approaches 90 degrees, to avoid gimbal lock problems.
-	float flBlendRoll = 1.0;
-
-	if( fabs( vehicleEyeAngles.x ) > 60 )
-	{
-		flBlendRoll = RemapValClamped( fabs( vecEyeAnglesRemapped.x ), 60, 80, 1, 0);
-	}
-
-	RemapAngleRange_CurvePart_t eRollCurvePart;
-	float flRollDamped = RemapAngleRange( pData->flRollCurveZero, pData->flRollCurveLinear, vecEyeAnglesRemapped.z, &eRollCurvePart );
-	vecEyeAnglesRemapped.z = Lerp( flBlendRoll, vecEyeAnglesRemapped.z, flRollDamped );
-
-	//Msg("PITCH ");
-	vehicleEyeAngles.x = ApplyViewLocking( pparams, vehicleEyeAngles.x, vecEyeAnglesRemapped.x, pData->pitchLockData, ePitchCurvePart );
-
-	//Msg("ROLL ");
-	vehicleEyeAngles.z = ApplyViewLocking( pparams, vehicleEyeAngles.z, vecEyeAnglesRemapped.z, pData->rollLockData, eRollCurvePart );
-}
-
 //==========================
 // V_CalcCameraRefdef
 //==========================

@@ -817,33 +817,6 @@ BOOL CNihilanth :: EmitSphere( void )
 }
 
 
-void CNihilanth :: 	TargetSphere( USE_TYPE useType, float value )
-{
-	int i;
-	CBaseMonster *pSphere;
-
-	for (i = 0; i < N_SPHERES; i++)
-	{
-		if (m_hSphere[i] != NULL)
-		{
-			pSphere = m_hSphere[i]->MyMonsterPointer();
-			if (pSphere->m_hEnemy == NULL)
-				break;
-		}
-	}
-
-	if (i == N_SPHERES)
-	{
-		return;
-	}
-
-	Vector vecSrc, vecAngles;
-	GetAttachment( 2, vecSrc, vecAngles ); 
-	UTIL_SetOrigin( pSphere, vecSrc );
-	pSphere->Use( this, this, useType, value );
-	pSphere->SetAbsVelocity( m_vecDesired * RANDOM_FLOAT( 50, 100 ) + Vector( RANDOM_FLOAT( -50, 50 ), RANDOM_FLOAT( -50, 50 ), RANDOM_FLOAT( -50, 50 ) ));
-}
-
 void CNihilanth :: HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch( pEvent->event )

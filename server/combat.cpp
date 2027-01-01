@@ -139,61 +139,6 @@ void CGib :: AdjustVelocityBasedOnHealth( int nHealth, Vector &vecVelocity )
 	}
 }
 
-void CGib :: SpawnStickyGibs( entvars_t *pevVictim, Vector vecOrigin, int cGibs )
-{
-	int i;
-
-	if ( g_Language == LANGUAGE_GERMAN )
-	{
-		// no sticky gibs in germany right now!
-		return; 
-	}
-
-	for ( i = 0 ; i < cGibs ; i++ )
-	{
-		CGib *pGib = GetClassPtr( (CGib *)NULL );
-
-		pGib->Spawn( "models/stickygib.mdl" );
-		pGib->pev->body = RANDOM_LONG(0,2);
-
-		if ( pevVictim )
-		{
-			pGib->SetLocalOrigin( Vector(
-				vecOrigin.x + RANDOM_FLOAT( -3, 3 ),
-				vecOrigin.y + RANDOM_FLOAT( -3, 3 ),
-				vecOrigin.z + RANDOM_FLOAT( -3, 3 )
-			));
-
-			// make the gib fly away from the attack vector
-			Vector vecNewVelocity = g_vecAttackDir * -1;
-
-			// mix in some noise
-			vecNewVelocity.x += RANDOM_FLOAT( -0.15f, 0.15f );
-			vecNewVelocity.y += RANDOM_FLOAT( -0.15f, 0.15f );
-			vecNewVelocity.z += RANDOM_FLOAT( -0.15f, 0.15f );
-
-			vecNewVelocity *= 900;
-
-			Vector vecAngVelocity( RANDOM_FLOAT( 250, 400 ), RANDOM_FLOAT( 250, 400 ), 0 );
-			pGib->SetLocalAvelocity( vecAngVelocity );
-
- 			pGib->AdjustVelocityBasedOnHealth( pevVictim->health, vecNewVelocity );
-			pGib->SetAbsVelocity( vecNewVelocity );
-
-			// copy owner's blood color
-			pGib->m_bloodColor = (CBaseEntity::Instance(pevVictim))->BloodColor();
-
-			pGib->pev->movetype = MOVETYPE_TOSS;
-			pGib->pev->solid = SOLID_BBOX;
-			UTIL_SetSize( pGib->pev, g_vecZero, g_vecZero );
-			pGib->SetTouch( &CGib::StickyGibTouch );
-			pGib->SetThink( NULL );
-		}
-
-		pGib->LimitVelocity();
-	}
-}
-
 void CGib :: SpawnHeadGib( entvars_t *pevVictim )
 {
 	CGib *pGib = GetClassPtr( (CGib *)NULL );
@@ -1951,59 +1896,6 @@ void CBaseEntity :: TraceBleed( float flDamage, Vector vecDir, TraceResult *ptr,
 		UTIL_TraceLine( ptr->vecEndPos, ptr->vecEndPos + traceDir * 172, ignore_monsters, ENT(pev), &bloodTrace); 
 		if (bloodTrace.flFraction < 1.0f) {
 			UTIL_BloodDecalTrace( &bloodTrace, BloodColor() );
-		}
-	}
-}
-
-//=========================================================
-//=========================================================
-void CBaseMonster :: MakeDamageBloodDecal ( int cCount, float flNoise, TraceResult *ptr, const Vector &vecDir )
-{
-	// make blood decal on the wall! 
-	TraceResult Bloodtr;
-	Vector vecTraceDir; 
-	int i;
-
-	if ( !IsAlive() )
-	{
-		// dealing with a dead monster. 
-		if ( pev->max_health <= 0 )
-		{
-			// no blood decal for a monster that has already decalled its limit.
-			return; 
-		}
-		else
-		{
-			pev->max_health--;
-		}
-	}
-
-	for ( i = 0 ; i < cCount ; i++ )
-	{
-		vecTraceDir = vecDir;
-
-		vecTraceDir.x += RANDOM_FLOAT( -flNoise, flNoise );
-		vecTraceDir.y += RANDOM_FLOAT( -flNoise, flNoise );
-		vecTraceDir.z += RANDOM_FLOAT( -flNoise, flNoise );
-
-		UTIL_TraceLine( ptr->vecEndPos, ptr->vecEndPos + vecTraceDir * 172, ignore_monsters, ENT(pev), &Bloodtr);
-
-/*
-		MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
-			WRITE_BYTE( TE_SHOWLINE);
-			WRITE_COORD( ptr->vecEndPos.x );
-			WRITE_COORD( ptr->vecEndPos.y );
-			WRITE_COORD( ptr->vecEndPos.z );
-			
-			WRITE_COORD( Bloodtr.vecEndPos.x );
-			WRITE_COORD( Bloodtr.vecEndPos.y );
-			WRITE_COORD( Bloodtr.vecEndPos.z );
-		MESSAGE_END();
-*/
-
-		if ( Bloodtr.flFraction != 1.0 )
-		{
-			UTIL_BloodDecalTrace( &Bloodtr, BloodColor() );
 		}
 	}
 }

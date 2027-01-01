@@ -45,8 +45,3 @@ bool CCrossbowFireEvent::ClipEmpty()
 {
 	return m_arguments->bparam1 != 0;
 }
-
-bool CCrossbowFireEvent::OutOfAmmo()
-{
-	return m_arguments->bparam2 != 0;
-}

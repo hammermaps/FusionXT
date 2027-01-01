@@ -496,77 +496,6 @@ STATE GetStateForString( const char *string )
 	return (STATE)-1;
 }
 
-void PrintStringForDamage( int dmgbits )
-{
-	char szDmgBits[256];
-	Str_Append( szDmgBits, "DAMAGE: " );
-
-	if( dmgbits & DMG_GENERIC ) Str_Append( szDmgBits, "Generic " );
-	if( dmgbits & DMG_CRUSH ) Str_Append( szDmgBits, "Crush "  );
-	if( dmgbits & DMG_BULLET ) Str_Append( szDmgBits, "Bullet "   );
-	if( dmgbits & DMG_SLASH ) Str_Append( szDmgBits, "Slash " );
-	if( dmgbits & DMG_BURN ) Str_Append( szDmgBits, "Burn " );
-	if( dmgbits & DMG_FREEZE ) Str_Append( szDmgBits, "Freeze "  );
-	if( dmgbits & DMG_FALL ) Str_Append( szDmgBits, "Fall " );
-	if( dmgbits & DMG_BLAST ) Str_Append( szDmgBits, "Blast "  );
-	if( dmgbits & DMG_CLUB ) Str_Append( szDmgBits, "Club "   );
-	if( dmgbits & DMG_SHOCK ) Str_Append( szDmgBits, "Shock " );
-	if( dmgbits & DMG_SONIC ) Str_Append( szDmgBits, "Sonic " );
-	if( dmgbits & DMG_ENERGYBEAM ) Str_Append( szDmgBits, "Energy Beam " );
-	if( dmgbits & DMG_NEVERGIB ) Str_Append( szDmgBits, "Never Gib " );
-	if( dmgbits & DMG_ALWAYSGIB ) Str_Append( szDmgBits, "Always Gib " );
-	if( dmgbits & DMG_DROWN ) Str_Append( szDmgBits, "Drown " );
-	if( dmgbits & DMG_PARALYZE ) Str_Append( szDmgBits, "Paralyze Gas " );
-	if( dmgbits & DMG_NERVEGAS ) Str_Append( szDmgBits, "Nerve Gas " );
-	if( dmgbits & DMG_POISON ) Str_Append( szDmgBits, "Poison "  );
-	if( dmgbits & DMG_RADIATION ) Str_Append( szDmgBits, "Radiation " );
-	if( dmgbits & DMG_DROWNRECOVER ) Str_Append( szDmgBits, "Drown Recover "  );
-	if( dmgbits & DMG_ACID ) Str_Append( szDmgBits, "Acid "   );
-	if( dmgbits & DMG_SLOWBURN ) Str_Append( szDmgBits, "Slow Burn " );
-	if( dmgbits & DMG_SLOWFREEZE ) Str_Append( szDmgBits, "Slow Freeze " );
-	if( dmgbits & DMG_MORTAR ) Str_Append( szDmgBits, "Mortar "  );
-	if( dmgbits & DMG_NUCLEAR ) Str_Append( szDmgBits, "Nuclear Explode " );		
-
-	Msg( "%s\n", szDmgBits );
-}
-
-const char* GetContentsString( int contents )
-{
-	switch( contents )
-	{
-	case -1: return "EMPTY";
-	case -2: return "SOLID";
-	case -3: return "WATER";
-	case -4: return "SLIME";
-	case -5: return "LAVA";
-	case -6: return "SKY";
-	case -16: return "LADDER";
-	case -17: return "FLYFIELD";
-	case -18: return "GRAVITY_FLYFIELD";
-	case -19: return "FOG";
-	case -20: return "SPECIAL 1";
-	case -21: return "SPECIAL 2";
-	case -22: return "SPECIAL 3";
-	default: return "NO CONTENTS!";
-	}
-}
-
-const char* GetStringForGlobalState( GLOBALESTATE state )
-{
-	switch( state )
-	{
-	case GLOBAL_ON: return "GLOBAL ON";
-	case GLOBAL_OFF: return "GLOBAL OFF";
-	case GLOBAL_DEAD: return "GLOBAL DEAD";
-	default: return "UNKNOWN STATE!";
-	}
-}
-
-BOOL UTIL_GetNextBestWeapon( CBasePlayer *pPlayer, CBasePlayerItem *pCurrentWeapon )
-{
-	return g_pGameRules->GetNextBestWeapon( pPlayer, pCurrentWeapon );
-}
-
 // ripped this out of the engine
 float	UTIL_AngleMod(float a)
 {
@@ -699,36 +628,6 @@ void UTIL_Teleport( CBaseEntity *pSource, TeleportListEntry_t &entry, const Vect
 	pTeleport->ClearGroundEntity();
 	pTeleport->OnTeleport();		// call event
 	pTeleport->m_iTeleportFilter = FALSE;
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Convert a vector an angle from worldspace to the entity's parent's local space
-// Input  : *pEntity - Entity whose parent we're concerned with
-//-----------------------------------------------------------------------------
-void UTIL_ParentToWorldSpace( CBaseEntity *pEntity, Vector &vecPosition, Vector &vecAngles )
-{
-	if ( pEntity == NULL )
-		return;
-
-	// Construct the entity-to-world matrix
-	// Start with making an entity-to-parent matrix
-	matrix4x4 matEntityToParent = matrix3x4( vecPosition, vecAngles );
-
-	// concatenate with our parent's transform
-	matrix4x4 matResult, matParentToWorld;
-	
-	if( pEntity->m_hParent != NULL )
-	{
-		matParentToWorld = pEntity->GetParentToWorldTransform();
-	}
-	else
-	{
-		matParentToWorld = pEntity->EntityToWorldTransform();
-	}
-
-	matResult = matParentToWorld.ConcatTransforms( matEntityToParent );
-	vecPosition = matResult.GetOrigin();
-	vecAngles = matResult.GetAngles();
 }
 
 int UTIL_EntitiesInBox( CBaseEntity **pList, int listMax, const Vector &mins, const Vector &maxs, int flagMask )
@@ -1333,27 +1232,6 @@ char *UTIL_dtos1( int d )
 	return buf;
 }
 
-char *UTIL_dtos2( int d )
-{
-	static char buf[8];
-	Str_Printf( buf, "%d", d );
-	return buf;
-}
-
-char *UTIL_dtos3( int d )
-{
-	static char buf[8];
-	Str_Printf( buf, "%d", d );
-	return buf;
-}
-
-char *UTIL_dtos4( int d )
-{
-	static char buf[8];
-	Str_Printf( buf, "%d", d );
-	return buf;
-}
-
 void UTIL_ShowMessage( const char *pString, CBaseEntity *pEntity )
 {
 	if ( !pEntity || !pEntity->IsNetClient() )
@@ -1479,30 +1357,6 @@ void UTIL_CopyTraceToGlobal( trace_t *trace )
 	else gpGlobals->trace_ent = ENT(0); // world
 }
 
-/*
-=============
-UTIL_ConvertTrace
-
-convert trace_t to TraceResult
-=============
-*/
-void UTIL_ConvertTrace( TraceResult *dst, trace_t *src )
-{
-	dst->fAllSolid = src->allsolid;
-	dst->fStartSolid = src->startsolid;
-	dst->fInOpen = src->inopen;
-	dst->fInWater = src->inwater;
-	dst->flFraction = src->fraction;
-	dst->vecEndPos = src->endpos;
-	dst->flPlaneDist = src->plane.dist;
-	dst->vecPlaneNormal = src->plane.normal;
-	dst->pHit = src->ent;
-	dst->iHitgroup = src->hitgroup;
-
-	// reset trace flags
-	gpGlobals->trace_flags = 0;
-}
-	
 void UTIL_SetSize( entvars_t *pev, const Vector &vecMin, const Vector &vecMax )
 {
 	SET_SIZE( ENT(pev), vecMin, vecMax );
@@ -1643,13 +1497,6 @@ char* UTIL_VarArgs( char *format, ... )
 	return string;	
 }
 	
-Vector UTIL_GetAimVector( edict_t *pent, float flSpeed )
-{
-	Vector tmp;
-	GET_AIM_VECTOR(pent, flSpeed, tmp);
-	return tmp;
-}
-
 int UTIL_IsMasterTriggered( string_t sMaster, CBaseEntity *pActivator )
 {
 	const char *szMaster;
@@ -2751,20 +2598,6 @@ angletype_t UTIL_GetSpriteType( int modelindex )
 	return (angletype_t)spr->type;
 }
 
-BOOL UITL_ExternalBmodel( int modelindex )
-{
-	if( !g_fPhysicInitialized || modelindex <= 1 )
-		return FALSE;
-
-	model_t *mod = (model_t *)MODEL_HANDLE( modelindex );
-
-	// brush models can be stored as individual bsp-files and go across the transition
-	if( mod && mod->type == mod_brush && mod->name[0] != '*' )
-		return TRUE;
-
-	return FALSE;	
-}
-
 /*
 ===================
 UTIL_GetModelBounds
@@ -3056,23 +2889,6 @@ int UTIL_HullPointContents( hull_t *hull, int num, const Vector &p )
 		num = hull->clipnodes[num].children[PlaneDiff( p, plane ) < 0];
 	}
 	return num;
-}
-
-trace_t UTIL_CombineTraces( trace_t *cliptrace, trace_t *trace, CBaseEntity *pTouch )
-{
-	if( trace->allsolid || trace->startsolid || trace->fraction < cliptrace->fraction )
-	{
-		trace->ent = pTouch->edict();
-		
-		if( cliptrace->startsolid )
-		{
-			*cliptrace = *trace;
-			cliptrace->startsolid = true;
-		}
-		else *cliptrace = *trace;
-	}
-
-	return *cliptrace;
 }
 
 void UTIL_WaterMove( CBaseEntity *pEntity )

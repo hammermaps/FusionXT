@@ -78,7 +78,6 @@ list(APPEND SVDLL_SOURCES
 	"sound.cpp"
 	"soundent.cpp"
 	"spectator.cpp"
-	"stats.cpp"
 	"strings.cpp"
 	"subs.cpp"
 	"sv_materials.cpp"

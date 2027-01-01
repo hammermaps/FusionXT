@@ -431,7 +431,6 @@ public:
 		virtual void PrescheduleThink( void ) { return; };
 
 		BOOL GetEnemy ( void );
-		void MakeDamageBloodDecal ( int cCount, float flNoise, TraceResult *ptr, const Vector &vecDir );
 		void TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType);
 
 	// combat functions
