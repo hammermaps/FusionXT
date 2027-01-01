@@ -13,6 +13,7 @@ const GALLERY = [
   ['pbr_room', 'PBR materials', 'docs/eng/pbr_test_map'],
   ['demo_featureful', 'Demo maps', 'docs/eng/example_maps'],
   ['parent', 'Objects which carry each other', 'docs/eng/parent_system'],
+  ['monsters', 'All monsters', 'docs/eng/monsters'],
   ['explosion', 'Explosions', 'docs/eng/explosions_and_effects'],
   ['energy_wave', 'Energy wave', 'docs/eng/explosions_and_effects'],
   ['team_orders', 'A team which takes orders', 'docs/eng/soldier_ai'],

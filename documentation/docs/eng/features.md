@@ -61,6 +61,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | Languages of texts and speech, subtitles | [Localization](./localization.md), [Subtitles](./subtitles.md) | |
 | Menu pages in HTML (first version) | [HTML menu](./html_menu.md) | |
 | PhysX: vehicles, crates, gibs, ropes, rolling weeds | [Physics](./physics.md) | `func_physbox`, `push_test`, `rope_test` |
+| All monsters with pictures | [All monsters](./monsters.md) | |
 | Monsters of Opposing Force and more | [More monsters](./more_monsters.md), [Opposing Force monsters](./opposing_force_monsters.md) | |
 | Weapons, weapon templates | [Weapon templates](./weapon_templates.md), [Opposing Force weapons](./opposing_force_weapons.md), [Azure Sheep weapons](./azure_sheep_weapons.md) | |
 | Entities and values for map logic | [More map entities](./more_map_entities.md), [Map values](./map_values.md) | |
