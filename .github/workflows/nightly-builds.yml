@@ -207,7 +207,8 @@ jobs:
           sudo apt-get install -y cmake ninja-build nasm pkg-config libgl1-mesa-dev libvulkan-dev glslc \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
             libxkbcommon-dev libwayland-dev libwayland-bin libdecor-0-dev libegl-dev libgl-dev libgles-dev libdrm-dev \
-            libgbm-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev
+            libgbm-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev \
+            libfreetype-dev libfontconfig1-dev zlib1g-dev libpng-dev libbrotli-dev libbz2-dev
           scripts/build_sdl3.sh
           scripts/build_ffmpeg.sh
           scripts/build_xash3d.sh
