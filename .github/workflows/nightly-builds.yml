@@ -209,6 +209,9 @@ jobs:
             libxkbcommon-dev libwayland-dev libwayland-bin libdecor-0-dev libegl-dev libgl-dev libgles-dev libdrm-dev \
             libgbm-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev \
             libfreetype-dev libfontconfig1-dev zlib1g-dev libpng-dev libbrotli-dev libbz2-dev
+          # the Vulkan headers of the system are too old for ref_vk
+          git clone -q --depth 1 --branch v1.4.372 https://github.com/KhronosGroup/Vulkan-Headers.git "$RUNNER_TEMP/vulkan"
+          export VULKAN_SDK="$RUNNER_TEMP/vulkan"
           scripts/build_sdl3.sh
           scripts/build_ffmpeg.sh
           scripts/build_xash3d.sh
