@@ -4,6 +4,7 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+#include "view_matrices.h"
 #include "const.h"
 #include "matrix.h"
 #include "mathlib.h"
@@ -28,8 +29,8 @@ void main( void )
 	var_Normal = normalize( tbn[2] );
 	worldpos.xyz += var_Normal * u_RenderColor.a;
 
-	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
-	gl_ClipVertex = gl_ModelViewMatrix * worldpos;
+	gl_Position = view_ModelViewProjection * worldpos;
+	gl_ClipVertex = view_ModelView * worldpos;
 
 	var_Position = attr_Position;	// the pattern stays on the model
 	var_ViewDir = u_ViewOrigin - worldpos.xyz;

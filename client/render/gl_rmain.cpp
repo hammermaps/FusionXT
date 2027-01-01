@@ -819,6 +819,8 @@ void R_SetupGLstate( void )
 		pglLoadMatrixf( RI->glstate.modelviewMatrix );
 	}
 
+	GL_SyncViewMatrices();
+
 	if( FBitSet( RI->params, RP_CLIPPLANE ))
 		GL_ClipPlane( true );
 }

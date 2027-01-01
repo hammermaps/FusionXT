@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "view_matrices.h"
 #include "const.h"
 #include "mathlib.h"
 #include "lightmodel.h"
@@ -62,8 +63,8 @@ void main( void )
 	mat4 boneMatrix = ComputeSkinningMatrix();
 	vec4 worldpos = boneMatrix * position;
 
-	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
-	gl_ClipVertex = gl_ModelViewMatrix * worldpos;
+	gl_Position = view_ModelViewProjection * worldpos;
+	gl_ClipVertex = view_ModelView * worldpos;
 
 	// compute TBN
 	mat3 tbn = ComputeTBN( boneMatrix );

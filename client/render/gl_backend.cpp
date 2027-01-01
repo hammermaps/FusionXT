@@ -1196,6 +1196,36 @@ void GL_LoadMatrix( const matrix4x4 &source )
 
 /*
 =================
+GL_SyncViewMatrices
+=================
+*/
+void GL_SyncViewMatrices( void )
+{
+	// ViewMatrices of glsl/view_matrices.h: projection, modelview and their product, columns first
+	static GLuint buffer;
+	GLfloat block[3][16];
+
+	pglGetFloatv( GL_PROJECTION_MATRIX, block[0] );
+	pglGetFloatv( GL_MODELVIEW_MATRIX, block[1] );
+	for( int column = 0; column < 4; column++ )
+	{
+		for( int row = 0; row < 4; row++ )
+		{
+			float sum = 0.0f;
+			for( int k = 0; k < 4; k++ )
+				sum += block[0][k * 4 + row] * block[1][column * 4 + k];
+			block[2][column * 4 + row] = sum;
+		}
+	}
+
+	if( !buffer )
+		pglGenBuffersARB( 1, &buffer );
+	pglBindBufferBase( GL_UNIFORM_BUFFER, 0, buffer );
+	pglBufferDataARB( GL_UNIFORM_BUFFER, sizeof( block ), block, GL_STREAM_DRAW_ARB );
+}
+
+/*
+=================
 GL_Setup2D
 =================
 */
@@ -1209,6 +1239,7 @@ void GL_Setup2D( void )
 
 	pglMatrixMode( GL_MODELVIEW );
 	pglLoadIdentity();
+	GL_SyncViewMatrices();
 
 	pglDisable( GL_DEPTH_TEST );
 	GL_AlphaTest( GL_FALSE );
@@ -1261,6 +1292,7 @@ void GL_Setup3D( void )
 
 	pglMatrixMode( GL_MODELVIEW );
 	GL_LoadMatrix( RI->glstate.modelviewMatrix );
+	GL_SyncViewMatrices();
 
 	pglEnable( GL_DEPTH_TEST );
 	GL_DepthMask( GL_TRUE );

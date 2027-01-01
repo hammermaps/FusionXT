@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "view_matrices.h"
 #include "matrix.h"
 #include "tnbasis.h"
 
@@ -70,8 +71,8 @@ void main( void )
 	vec4 position = vec4( attr_Position, 1.0 ); // in object space
 	vec4 worldpos = u_ModelMatrix * position;
 
-	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
-	gl_ClipVertex = gl_ModelViewMatrix * worldpos;
+	gl_Position = view_ModelViewProjection * worldpos;
+	gl_ClipVertex = view_ModelView * worldpos;
 
 	// compute TBN
 	mat3 tbn = ComputeTBN( u_ModelMatrix );

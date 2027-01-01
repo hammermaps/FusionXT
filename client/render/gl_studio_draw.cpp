@@ -1361,6 +1361,7 @@ bool CStudioModelRenderer :: ComputeCustomFov( matrix4x4 &projMatrix, matrix4x4 
 
 		pglMatrixMode( GL_PROJECTION );
 		pglLoadMatrixf( RI->glstate.projectionMatrix );
+		GL_SyncViewMatrices();
 
 		return true;
 	}
@@ -1378,6 +1379,7 @@ void CStudioModelRenderer :: RestoreNormalFov( matrix4x4 &projMatrix, matrix4x4 
 
 	pglMatrixMode( GL_PROJECTION );
 	pglLoadMatrixf( RI->glstate.projectionMatrix );
+		GL_SyncViewMatrices();
 }
 
 /*

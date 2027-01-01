@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "view_matrices.h"
 #include "const.h"
 #include "mathlib.h"
 #include "grassdata.h"
@@ -50,7 +51,7 @@ void main( void )
 	vec4 worldpos = u_ModelMatrix * position;
 	if( bool( vertexID == 1 || vertexID == 2 ))
 		worldpos.xyz += PushPlant( worldpos.xyz, min( attr_Position.w * scale, 32.0 ));
-	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
+	gl_Position = view_ModelViewProjection * worldpos;
 	var_TexDiffuse = GetTexCoordsForVertex( vertexNum );
-	gl_ClipVertex = gl_ModelViewMatrix * worldpos;
+	gl_ClipVertex = view_ModelView * worldpos;
 }

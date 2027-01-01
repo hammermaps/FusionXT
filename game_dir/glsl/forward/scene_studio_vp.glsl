@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "view_matrices.h"
 #include "const.h"
 #include "matrix.h"
 #include "mathlib.h"
@@ -89,8 +90,8 @@ void main( void )
 	vec4 worldpos = boneMatrix * position;
 
 	// transform vertex position into homogenous clip-space
-	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
-	gl_ClipVertex = gl_ModelViewMatrix * worldpos;
+	gl_Position = view_ModelViewProjection * worldpos;
+	gl_ClipVertex = view_ModelView * worldpos;
 
 	// compute TBN
 	mat3 tbn = ComputeTBN( boneMatrix );

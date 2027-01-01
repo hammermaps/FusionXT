@@ -4,6 +4,7 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+#include "view_matrices.h"
 #include "mathlib.h"
 #include "fog.h"
 
@@ -41,7 +42,7 @@ float Fbm( vec2 p )
 // distance along the view of a depth value
 float Distance( float depth )
 {
-	return gl_ProjectionMatrix[3][2] / ( depth * 2.0 - 1.0 + gl_ProjectionMatrix[2][2] );
+	return view_Projection[3][2] / ( depth * 2.0 - 1.0 + view_Projection[2][2] );
 }
 
 void main( void )

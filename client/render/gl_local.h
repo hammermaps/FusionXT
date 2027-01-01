@@ -828,6 +828,8 @@ void GL_Blend(GLint enable);
 void GL_Cull(GLenum cull);
 void GL_Setup2D(void);
 void GL_Setup3D(void);
+// hands the current matrices to the shaders (glsl/view_matrices.h), call after changing them
+void GL_SyncViewMatrices(void);
 
 //
 // gl_cubemaps.cpp

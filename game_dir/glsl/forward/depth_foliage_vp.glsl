@@ -4,11 +4,12 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+#include "view_matrices.h"
 #include "foliage.h"
 
 out vec2	var_TexDiffuse;
 
 void main( void )
 {
-	gl_Position = gl_ModelViewProjectionMatrix * vec4( FoliagePosition( var_TexDiffuse ), 1.0 );
+	gl_Position = view_ModelViewProjection * vec4( FoliagePosition( var_TexDiffuse ), 1.0 );
 }

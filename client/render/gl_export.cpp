@@ -293,6 +293,7 @@ static dllfunc_t binaryshaderfuncs[] =
 static dllfunc_t vbofuncs[] =
 {
 { "glBindBufferARB"    , (void **)&pglBindBufferARB },
+{ "glBindBufferBase"   , (void **)&pglBindBufferBase },
 { "glDeleteBuffersARB" , (void **)&pglDeleteBuffersARB },
 { "glGenBuffersARB"    , (void **)&pglGenBuffersARB },
 { "glIsBufferARB"      , (void **)&pglIsBufferARB },

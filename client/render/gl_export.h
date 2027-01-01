@@ -663,6 +663,7 @@ typedef unsigned int GLhandleARB;
 #define GL_EDGE_FLAG_ARRAY_BUFFER_BINDING_ARB	0x889B
 #define GL_WEIGHT_ARRAY_BUFFER_BINDING_ARB	0x889E
 #define GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING_ARB	0x889F
+#define GL_UNIFORM_BUFFER			0x8A11
 #define GL_STREAM_DRAW_ARB			0x88E0
 #define GL_STREAM_READ_ARB			0x88E1
 #define GL_STREAM_COPY_ARB			0x88E2
@@ -1368,6 +1369,7 @@ EXTERN void ( APIENTRY *pglVertexAttrib3fvARB)( GLuint index, const GLfloat *v )
 EXTERN void ( APIENTRY *pglVertexAttrib4fvARB)( GLuint index, const GLfloat *v );
 EXTERN void ( APIENTRY *pglVertexAttrib4ubvARB)( GLuint index, const GLubyte *b );
 EXTERN void ( APIENTRY *pglBindBufferARB) (GLenum target, GLuint buffer);
+EXTERN void ( APIENTRY *pglBindBufferBase) (GLenum target, GLuint index, GLuint buffer);
 EXTERN void ( APIENTRY *pglDeleteBuffersARB) (GLsizei n, const GLuint *buffers);
 EXTERN void ( APIENTRY *pglGenBuffersARB) (GLsizei n, GLuint *buffers);
 EXTERN GLboolean ( APIENTRY *pglIsBufferARB) (GLuint buffer);

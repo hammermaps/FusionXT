@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "view_matrices.h"
 out vec4	var_Vertex;
 out vec3 	var_Normal;
 out vec2	var_TexCoord;
@@ -50,5 +51,5 @@ void main( void )
 
 	var_TexCoord = gl_MultiTexCoord0.xy;
 
-	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+	gl_Position = view_ModelViewProjection * gl_Vertex;
 }

@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "view_matrices.h"
 in vec3		attr_Position;
 in vec2		attr_TexCoord0;
 
@@ -27,8 +28,8 @@ void main( void )
 	vec4 worldpos = u_ModelMatrix * position;
 
 	// transform vertex position into homogenous clip-space
-	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
-	gl_ClipVertex = gl_ModelViewMatrix * worldpos;
+	gl_Position = view_ModelViewProjection * worldpos;
+	gl_ClipVertex = view_ModelView * worldpos;
 
 	var_TexCoord = attr_TexCoord0 + u_TexOffset;
 }

@@ -387,6 +387,7 @@ static bool R_CaptureFoliage( foliage_model_t &model, const std::vector<foliage_
 			};
 			pglMatrixMode( GL_PROJECTION );
 			pglLoadMatrixf( matrix );
+			GL_SyncViewMatrices();
 			pglViewport(( view % FOLIAGE_VIEW_COLUMNS ) * size, ( view / FOLIAGE_VIEW_COLUMNS ) * size, size, size );
 
 			for( const foliage_mesh_t &mesh : meshes )
@@ -423,6 +424,7 @@ static bool R_CaptureFoliage( foliage_model_t &model, const std::vector<foliage_
 	pglPopMatrix();
 	pglMatrixMode( GL_MODELVIEW );
 	pglPopMatrix();
+	GL_SyncViewMatrices();
 	GL_Cull( GL_FRONT );
 	GL_BindFBO( previous );
 	GL_FreeDrawbuffer( buffer );

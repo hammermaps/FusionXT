@@ -4,6 +4,7 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+#include "view_matrices.h"
 #include "const.h"
 #include "mathlib.h"
 #include "foliage.h"
@@ -24,8 +25,8 @@ out vec3	var_LightDir;
 void main( void )
 {
 	vec4 worldpos = vec4( FoliagePosition( var_TexDiffuse ), 1.0 );
-	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
-	gl_ClipVertex = gl_ModelViewMatrix * worldpos;
+	gl_Position = view_ModelViewProjection * worldpos;
+	gl_ClipVertex = view_ModelView * worldpos;
 #if defined( APPLY_WEATHER )
 	var_Weather = WeatherPlant( worldpos.xyz, u_ViewOrigin );
 #endif

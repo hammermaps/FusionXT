@@ -16,6 +16,7 @@ GNU General Public License for more details.
 #ifndef SHADOW_PROJ_H
 #define SHADOW_PROJ_H
 
+#include "view_matrices.h"
 uniform sampler2DShadow	u_ShadowMap0;
 uniform sampler2DShadow	u_ShadowMap1;
 uniform sampler2DShadow	u_ShadowMap2;
@@ -43,7 +44,7 @@ float ShadowProj( const in vec3 world )
 	float shadow = 0.0;
 
 	// transform to camera space
-	vec4 cam = gl_ModelViewMatrix * vec4( world.xyz, 1.0 );
+	vec4 cam = view_ModelView * vec4( world.xyz, 1.0 );
 	float vertexDistanceToCamera = -cam.z;
 	vec3 shadowVert;
 

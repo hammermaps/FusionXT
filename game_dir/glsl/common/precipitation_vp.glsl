@@ -4,6 +4,7 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+#include "view_matrices.h"
 #include "mathlib.h"
 #include "fog.h"
 
@@ -228,7 +229,7 @@ void main( void )
 	vec3 ambient = vec3( GetLuminance( AmbientColor( )));
 	vec3 light = ambient * ( carried ? 1.4 : 1.0 ) + vec3( carried ? 0.22 : 0.07 ) + min( LampColor( position ) * 0.08, vec3( 0.2 ));
 	var_Color = vec4( light * u_PrecipParams[3].rgb, min( alpha, 1.0 ));
-	gl_Position = gl_ModelViewProjectionMatrix * vec4( position, 1.0 );
+	gl_Position = view_ModelViewProjection * vec4( position, 1.0 );
 	return;	// what follows is for rain and snow
 #else
 	vec3 drift = vec3(( random.yz * 2.0 - 1.0 ) * u_PrecipParams[4].xy, 0.0 );
@@ -314,5 +315,5 @@ void main( void )
 	var_Color.rgb *= u_PrecipVolume[2].rgb;
 #endif
 #endif
-	gl_Position = gl_ModelViewProjectionMatrix * vec4( position, 1.0 );
+	gl_Position = view_ModelViewProjection * vec4( position, 1.0 );
 }

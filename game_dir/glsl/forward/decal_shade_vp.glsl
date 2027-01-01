@@ -3,6 +3,7 @@ decal_shade_vp.glsl - decals with an alpha channel in the light of dynamic light
 Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
+#include "view_matrices.h"
 in vec3	attr_Position;
 in vec4	attr_TexCoord0;	// decal, surface
 in vec4	attr_TexCoord1;	// x: strength
@@ -16,8 +17,8 @@ void main( void )
 {
 	vec4 worldpos = u_ModelMatrix * vec4( attr_Position, 1.0 );
 
-	gl_Position = gl_ModelViewProjectionMatrix * worldpos;
-	gl_ClipVertex = gl_ModelViewMatrix * worldpos;
+	gl_Position = view_ModelViewProjection * worldpos;
+	gl_ClipVertex = view_ModelView * worldpos;
 	var_TexCoord = attr_TexCoord0.xy;
 	var_Strength = attr_TexCoord1.x;
 }
