@@ -1018,7 +1018,7 @@ void R_RenderTransList( void )
 			}
 		}
 
-		// sprites which follow each other are drawn together
+		// sprites and particles which follow each other are drawn together
 		if( SpriteBatch_Add( entry ))
 			continue;
 		SpriteBatch_Flush();
@@ -1036,9 +1036,6 @@ void R_RenderTransList( void )
 			break;
 		case DRAWTYPE_QUAD:
 			R_RenderQuadPrimitive( entry );
-			break;
-		case DRAWTYPE_PARTICLE:
-			R_RenderParticlePrimitive( entry );
 			break;
 		}
 	}

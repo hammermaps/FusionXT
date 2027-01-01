@@ -1,5 +1,5 @@
 /*
-gl_sprite_batch.h - sprite quads of the translucent list, many in one draw call
+gl_sprite_batch.h - sprite and particle quads of the translucent list, many in one draw call
 Copyright (C) 2027 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */

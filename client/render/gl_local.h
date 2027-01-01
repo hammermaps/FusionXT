@@ -798,7 +798,6 @@ TextureHandle R_GetSpriteTexture(const model_t *m_pSpriteModel, int frame);
 void GL_BindDrawbuffer(gl_drawbuffer_t *framebuffer);
 void GL_DepthRange(GLfloat depthmin, GLfloat depthmax);
 void R_RenderQuadPrimitive(CSolidEntry *entry);
-void R_RenderParticlePrimitive(CSolidEntry *entry);
 
 // gl_aurora.cpp
 Vector R_ParticleMapLight( const Vector &point );

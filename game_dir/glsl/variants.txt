@@ -135,7 +135,7 @@
 1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
 1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
 1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
-1|forward/particle|forward/particle|forward/particle|
+1|forward/sprite_batch|forward/sprite_batch|forward/sprite_batch|
 1|common/precipitation|common/precipitation|common/precipitation|#define WEATHER_SKY~
 1|common/precipitation|common/precipitation|common/precipitation|#define PRECIP_DUST~#define WEATHER_SKY~
 1|forward/sky_depth|forward/sky_depth|forward/sky_depth|
