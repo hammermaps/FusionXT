@@ -13,6 +13,9 @@ in vec4		attr_LightColor;
 out vec2	var_TexCoord;
 out vec4	var_Color;
 
+// the sky depth passes (sky_depth_vp.glsl) have to agree to the last bit
+invariant gl_Position;
+
 void main( void )
 {
 	var_TexCoord = attr_TexCoord0.xy;
