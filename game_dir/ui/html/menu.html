@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>FusionXT</title><link rel="stylesheet" href="menu.css"></head><body>
-<h1>Fusion<span>XT</span><small id="where"></small></h1>
+<h1>Fusion<span>XT</span></h1>
+<!-- title of the page below the home page -->
+<header id="head" hidden><i class="icon"></i><div><h3></h3><p></p></div></header>
 
 <section id="home" class="page">
 	<nav>
@@ -17,8 +19,8 @@
 
 <section id="newgame" class="page" hidden>
 	<nav>
-		<button id="training" hidden>Training</button>
-		<button data-page="home">‹ Zurück</button>
+		<button id="training" data-icon="target" hidden>Training</button>
+		<button data-page="home" data-icon="back">Zurück</button>
 	</nav>
 	<!-- a tile shows up if the game has its map; picture: stories/<map>.jpg -->
 	<main id="tiles">
@@ -41,6 +43,8 @@
 	<button id="preview" hidden title="Ziehen oder links/rechts dreht die Figur"></button>
 	<!-- and the spray logo into this one -->
 	<div id="logo" hidden></div></section>
+
+<footer id="hints" hidden><span><kbd>Esc</kbd>Zurück</span><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>Auswählen</span><span><kbd>⏎</kbd>Öffnen</span></footer>
 
 <div id="dialog" hidden><div><p></p><div></div></div></div>
 <script src="lang.js"></script>

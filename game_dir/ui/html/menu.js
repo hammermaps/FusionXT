@@ -15,6 +15,93 @@ const game = { ingame: false, have: [], saves: [], keys: [], modes: [], models: 
 let page = "home";
 let tab = "";
 
+// ------------------------------------------------------------------ looks
+
+// line drawings, 24 x 24
+const icons = {
+	back: "M15 5l-7 7 7 7",
+	target: "M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 100 8 4 4 0 000-8z",
+	newgame: "M7 4l13 8-13 8z",
+	load: "M4 6h6l2 2h8v11H4zM12 11v6M9 14l3 3 3-3",
+	save: "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6",
+	settings: "M4 7h10M18 7h2M4 17h4M12 17h8M16 4v6M10 14v6",
+	multiplayer: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M17 14c2.5.5 4 2.5 4 6",
+	mods: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
+	display: "M3 5h18v12H3zM9 21h6M12 17v4",
+	graphics: "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",
+	sound: "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11",
+	keys: "M3 6h18v12H3zM7 10h.5M11 10h.5M15 10h.5M7 14h10",
+	mouse: "M12 3a6 6 0 016 6v6a6 6 0 01-12 0V9a6 6 0 016-6zM12 7v4",
+	game: "M7 8h10a5 5 0 015 5c0 5-4 6-6 2H8c-2 4-6 3-6-2a5 5 0 015-5zM7 11v4M5 13h4M16 12h.5M18 14h.5",
+	join: "M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L21 21",
+	host: "M4 4h16v7H4zM4 13h16v7H4zM7 7.5h.5M7 16.5h.5",
+	player: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-5 4-7 8-7s8 2 8 7",
+};
+
+function icon(name) {
+	const ns = "http://www.w3.org/2000/svg";
+	const picture = document.createElementNS(ns, "svg");
+	picture.setAttribute("viewBox", "0 0 24 24");
+	const path = document.createElementNS(ns, "path");
+	path.setAttribute("d", icons[name] || "");
+	picture.append(path);
+	return picture;
+}
+
+// what the header of a page says below its title
+const about = {
+	newgame: "Wähle eine Geschichte", load: "Weiterspielen, wo du warst", save: "Den Stand festhalten",
+	settings: "Bild, Ton und Steuerung", multiplayer: "Gemeinsam spielen", mods: "Andere Spiele im selben Programm",
+};
+
+function header() {
+	const head = $("#head");
+	head.hidden = $("#hints").hidden = page === "home";
+	document.body.dataset.page = page;
+	if (page === "home")
+		return;
+	head.querySelector(".icon").replaceChildren(icon(page));
+	head.querySelector("h3").textContent = t(titles[page]);
+	head.querySelector("p").textContent = t(about[page]);
+}
+
+// a short slide when the page or the tab changes
+function enter() {
+	const main = $("#" + page + " main");
+	if (!main)
+		return;
+	main.classList.remove("enter");
+	void main.offsetWidth;	// the animation starts again
+	main.classList.add("enter");
+}
+
+// the sections of a tab, each on a card of its own
+function cards(nodes) {
+	const result = [];
+	let card = null;
+	for (const node of nodes) {
+		if (node.tagName === "H2") {
+			card = el("div", { className: "card" });
+			result.push(card);
+		}
+		if (card)
+			card.append(node);
+		else
+			result.push(node);
+	}
+	return result;
+}
+
+// sliders show how far they are
+function fill(input) {
+	const min = +input.min || 0, max = +input.max || 100;
+	input.style.setProperty("--fill", 100 * (input.value - min) / (max - min || 1) + "%");
+}
+document.addEventListener("input", event => {
+	if (event.target.type === "range")
+		fill(event.target);
+});
+
 // ------------------------------------------------------------------ dialog
 
 let dialogClose = null;
@@ -569,14 +656,22 @@ function modItem(mod) {
 	return item;
 }
 
+function backButton() {
+	const button = action("Zurück", () => show("home"));
+	button.prepend(icon("back"));
+	button.classList.add("back");
+	return button;
+}
+
 function sidebar(tabs) {
 	const nav = $("#" + page + " nav");
 	nav.replaceChildren(...Object.entries(tabs).map(([name, entry]) => {
 		const button = action(entry[0], () => openTab(name));
+		button.prepend(icon(name));
 		button.classList.toggle("on", name === tab);
 		button.dataset.tab = name;
 		return button;
-	}), action("‹ Zurück", () => show("home")));
+	}), backButton());
 }
 
 function render() {
@@ -604,7 +699,8 @@ function render() {
 	} else {
 		const tabs = page === "settings" ? settings : multiplayer;
 		sidebar(tabs);
-		main.replaceChildren(...tabs[tab][1]());
+		main.replaceChildren(...cards(tabs[tab][1]()));
+		main.querySelectorAll("input[type=range]").forEach(fill);
 	}
 
 	main.scrollTop = scroll;
@@ -636,6 +732,7 @@ function openTab(name) {
 	load();
 	$("#" + page + " main").scrollTop = 0;
 	render();
+	enter();
 	if (name === "join" && !game.servers.size)
 		refresh("lan");
 }
@@ -652,7 +749,7 @@ function show(name) {
 	page = name;
 	for (const section of document.querySelectorAll(".page"))
 		section.hidden = section.id !== name;
-	$("#where").textContent = t(titles[name]);
+	header();
 	document.activeElement?.blur();
 
 	if (name === "load" || name === "save")
@@ -661,8 +758,10 @@ function show(name) {
 		openTab("display");
 	else if (name === "multiplayer")
 		openTab("join");
-	else
+	else {
 		render();
+		enter();
+	}
 }
 
 // ------------------------------------------------------------------ language
@@ -682,7 +781,7 @@ function setLanguage(name) {
 	for (const [node, german] of fixed)
 		node.data = t(german.trim());
 	$("#preview").title = t(previewTitle);
-	$("#where").textContent = t(titles[page]);
+	header();
 }
 
 // ------------------------------------------------------------------ the game
@@ -734,6 +833,9 @@ function gameState(state) {
 	if (changed && !document.querySelector(".drop ul:not([hidden])") && document.activeElement?.type !== "text" && document.activeElement?.type !== "password")
 		render();
 }
+
+for (const button of document.querySelectorAll("[data-icon]"))
+	button.prepend(icon(button.dataset.icon));
 
 for (const tile of document.querySelectorAll("[data-map]")) {
 	const url = "stories/" + tile.dataset.map + ".jpg";
