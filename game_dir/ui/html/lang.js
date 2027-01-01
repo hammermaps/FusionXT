@@ -114,6 +114,7 @@ const english = {
 	"Weiteres": "More",
 	"Untertitel": "Subtitles",
 	"Hilfen": "Help",
+	"HTML in Textfenstern und Servernachricht": "HTML in text windows and the server message",
 	"Auswählen": "Select",
 	"Öffnen": "Open",
 	"Wähle eine Geschichte": "Choose a story",

@@ -17,3 +17,4 @@ bool HudNotes_JournalIsOpen( void );
 
 #include <string>
 std::string HudNotes_Text( const std::string &name );	// from messages.json or titles.txt
+void HudNotes_ShowMotd( const std::string &text );	// in a window like a message box

@@ -19,6 +19,42 @@ Entities send the name of a text, the text itself is in a file. This way a map c
 
 A name that is not found is looked up in `titles.txt`, then it is shown as it is.
 
+## HTML in text windows
+
+`game_messagebox` and the message of the day can be written in a small part of HTML. Such a text begins with `<html>`
+(or `<!DOCTYPE html>`), every other text is shown as it is written. The player turns the formatting on with
+`cl_html_text 1` ("Options → Game → Help" in the menu, off by default); without it the tags are removed and the text is
+shown plainly.
+
+```html
+<html>
+<h1>Welcome</h1>
+<p>Text with <b>bold</b>, <u>underlined</u> and <font color="#40c0ff">coloured</font> words.</p>
+<ul><li>an entry of a list</li></ul>
+<hr>
+<center><img src="sprites/320_train.spr"></center>
+</html>
+```
+
+| Understood | Notes |
+|---|---|
+| `h1`, `h2`, `h3` | colours and a line below `h1`; there is only one font size |
+| `p`, `div`, `br`, `hr`, `center`, `align="center"` | |
+| `b`, `strong`, `i`, `em`, `u`, `a` | bold and italic are shown with colours, `a` is only underlined |
+| `font color`, `span style="color: …"` | `#rgb`, `#rrggbb` or a usual name like `red` |
+| `ul`, `ol`, `li`, `tr`, `td` | tables become one line per row |
+| `img src` | only `.spr` files below `sprites/` of the game, in their own size; a picture which does not fit into the window is left out |
+| `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&nbsp;`, `&#228;`, `&auml;` … | text is UTF-8 |
+
+Other tags are left out and their text stays; `head`, `style` and `script` are not shown. Nothing is run or loaded from
+elsewhere, so a foreign server can not do anything with it. A long text is best kept in its own file, see [Texts](#texts).
+
+## Message of the day
+
+In a multiplayer or cooperative game a joining player sees the file of the cvar `motdfile` (default `motd.txt` in the
+game folder) in a window like a message box. It scrolls with the mouse wheel and closes with use, attack or jump. Up to
+4095 bytes are sent.
+
 ## env_hudhint
 
 Shows for 5 seconds which key the player has bound to a command. `command` is the console command (`+use`, `+jump`, `impulse 100`), `message` the text. Without a text the usual name of the command is shown.

@@ -413,6 +413,7 @@ const settings = {
 	game: ["Spiel", () => [
 		head("Hilfen"),
 		keypadHint(),
+		toggle("HTML in Textfenstern und Servernachricht", "cl_html_text"),
 		head("Sicht"),
 		toggle("Lebendige Sicht", "cl_viewfeel"),
 		slider("Atmung", { cvar: "cl_view_breath", min: 0, max: 2, step: 0.1, scale: 100, unit: " %" }),
@@ -485,7 +486,7 @@ const wanted = {
 	sound: "volume MP3Volume suitvolume cl_subtitles r_blast_ringing room_off dsp_coeff_table snd_mute_losefocus vibration_enable vibration_length",
 	mouse: "sensitivity m_pitch m_rawinput look_filter crosshair sv_aim lookspring lookstrafe joy_enable osk_enable joy_side joy_forward joy_pitch joy_yaw "
 		+ "joy_gyro_enable joy_gyro_pitch joy_gyro_yaw joy_gyro_roll joy_gyro_pitch_deadzone joy_gyro_yaw_deadzone joy_gyro_roll_deadzone",
-	game: "cl_keypad_hint cl_viewfeel cl_view_breath cl_view_sway cl_view_jump cl_view_crouch skill cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language ui_language ui_voice_language",
+	game: "cl_keypad_hint cl_html_text cl_viewfeel cl_view_breath cl_view_sway cl_view_jump cl_view_crouch skill cl_allowdownload cl_cmdrate cl_updaterate rate ui_html_language ui_language ui_voice_language",
 	player: "name model topcolor bottomcolor cl_himodels voice_modenable voice_transmit_scale voice_scale cl_logofile cl_logocolor",
 	host: "hostname maxplayers sv_password",
 	join: "password",

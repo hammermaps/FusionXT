@@ -191,7 +191,6 @@ void CHud :: VidInit( void )
 	m_Train.VidInit();
 	m_Battery.VidInit();
 	m_Flash.VidInit();
-	m_MOTD.VidInit();
 	m_Message.VidInit();
 	m_Scoreboard.VidInit();
 	m_StatusBar.VidInit();

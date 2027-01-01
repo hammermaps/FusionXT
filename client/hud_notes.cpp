@@ -15,6 +15,8 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "hud_notes.h"
 #include "hud_config.h"
 #include "hud_text.h"
+#include "hud_panel.h"
+#include "html_text.h"
 #include "inventory_hud.h"
 #include "objective_hud.h"
 #include "coop_hud.h"
@@ -32,6 +34,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 static constexpr float HINT_TIME = 5.0f;
 static constexpr float NOTIFICATION_TIME = 4.0f;
 static constexpr int WHEEL_LINES = 3;
+static constexpr int MOTD_BOX = -1;	// no entity
 
 struct hint_t
 {
@@ -45,9 +48,12 @@ struct message_box_t
 	int			id;	// of the entity
 	std::string	text;
 	int			firstLine;
-	std::vector<std::string> lines;
+	std::vector<html::Line> lines;
 	int			screenWidth;	// the lines were made for this width
+	bool		formatted;	// and with this value of cl_html_text
 };
+
+static cvar_t *cl_html_text;
 
 struct journal_page_t
 {
@@ -198,7 +204,7 @@ static int __MsgFunc_MessageBox( const char *pszName, int iSize, void *pbuf )
 
 	g_boxes.erase( std::remove_if( g_boxes.begin(), g_boxes.end(), [id]( const message_box_t &box ) { return box.id == id; }), g_boxes.end( ));
 	if( open )
-		g_boxes.push_back({ id, FindText( name ), 0, {}, 0 });
+		g_boxes.push_back({ id, FindText( name ), 0, {}, 0, false });
 	return 1;
 }
 
@@ -279,21 +285,123 @@ static void Scroll( message_box_t &box, int lines )
 	box.firstLine = std::clamp( box.firstLine + lines, 0, std::max( (int)box.lines.size() - RowsPerPage(), 0 ));
 }
 
+// one line of the height of a row for each line of the text, pictures take several
+static void SplitBox( message_box_t &box, int width )
+{
+	box.lines.clear();
+	if( !html::IsHtml( box.text ))
+	{
+		for( const std::string &text : HudText_Split( box.text, width ))
+		{
+			html::Line line;
+			line.pieces.push_back({ text, html::Style(), 0, 0 });
+			box.lines.push_back( line );
+		}
+		return;
+	}
+
+	std::vector<html::Block> blocks = html::Parse( box.text );
+	if( !box.formatted )
+	{
+		box.text = html::PlainText( blocks );
+		SplitBox( box, width );
+		return;
+	}
+
+	const int lineHeight = HudText_LineHeight();
+	for( html::Line &line : html::Layout( blocks, width, HudText_Width( "    " ), HudText_Width ))
+	{
+		int rows = 1;
+		if( line.kind == html::Kind::Image )
+		{
+			// only sprites of the game, the text may come from a foreign server
+			const std::string &source = line.source;
+			const bool sprite = !source.compare( 0, 8, "sprites/" ) && source.find( ".." ) == std::string::npos
+				&& source.size() > 12 && !Q_stricmp( source.c_str() + source.size() - 4, ".spr" );
+			const SpriteHandle handle = sprite ? SPR_Load( source.c_str( )) : 0;
+			if( !handle )
+				continue;
+			line.width = SPR_Width( handle, 0 );
+			line.height = SPR_Height( handle, 0 );
+			if( line.x )	// centered, now that the size is known
+				line.x = std::max(( width - line.width ) / 2, 0 );
+			rows = ( line.height + lineHeight - 1 ) / lineHeight;
+		}
+		box.lines.push_back( line );
+		for( int i = 1; i < rows; i++ )
+			box.lines.push_back( html::Line());
+		if( line.heading == 1 )
+		{
+			html::Line rule;
+			rule.kind = html::Kind::Rule;
+			box.lines.push_back( rule );
+		}
+	}
+}
+
+static void DrawLine( const html::Line &line, int x, int y, int width, int bottom, const hud_color_t &color )
+{
+	const int lineHeight = HudText_LineHeight();
+	if( line.kind == html::Kind::Rule )
+	{
+		Rule( x, y + lineHeight / 2, width, 1, color, 200.0f );
+		return;
+	}
+	if( line.kind == html::Kind::Image )
+	{
+		const SpriteHandle handle = y + line.height <= bottom ? SPR_Load( line.source.c_str( )) : 0;
+		if( handle )
+		{
+			SPR_Set( handle, 255, 255, 255 );
+			SPR_DrawHoles( 0, x + line.x, y, NULL );
+		}
+		return;
+	}
+
+	for( const html::Piece &piece : line.pieces )
+	{
+		// there is only one font: headings and marked words get other colours
+		hud_color_t shown = color;
+		if( line.heading )
+			shown = line.heading == 3 ? MENU_LIGHT : MENU_ORANGE;
+		else if( piece.style.bold )
+			shown = {{ 255, 255, 255 }};
+		else if( piece.style.italic )
+			shown = MENU_LIGHT;
+		if( piece.style.color >= 0 )
+			shown = {{ ( piece.style.color >> 16 ) & 255, ( piece.style.color >> 8 ) & 255, piece.style.color & 255 }};
+		HudText_Draw( x + piece.x, y, piece.text, shown.rgb[0], shown.rgb[1], shown.rgb[2] );
+		if( piece.style.underline )
+			Fill( x + piece.x, y + lineHeight - 1, piece.width, 1, shown, 220.0f );
+	}
+}
+
 static void DrawMessageBox( message_box_t &box )
 {
-	const window_t window = DrawWindow();
-	const hud_color_t color = HudColor( g_journal.textColor );
-	const int lineHeight = HudText_LineHeight(), rows = RowsPerPage();
-	if( box.screenWidth != ScreenWidth )
+	const bool motd = box.id == MOTD_BOX;
+	const window_t window = DrawWindow( !motd );
+	if( motd )	// in the look of the main menu
 	{
-		box.lines = HudText_Split( box.text, window.width );
+		const int pad = HudText_LineHeight();
+		MenuBox( window.x - pad, window.y - pad, window.width + pad * 2, window.height + pad * 2, 230.0f, false );
+	}
+	const hud_color_t color = motd ? MENU_WHITE : HudColor( g_journal.textColor );
+	const int lineHeight = HudText_LineHeight(), rows = RowsPerPage();
+	const bool formatted = cl_html_text && cl_html_text->value != 0.0f;
+	if( box.screenWidth != ScreenWidth || box.formatted != formatted )
+	{
+		const std::string source = box.text;
+		box.formatted = formatted;
+		SplitBox( box, window.width );
+		box.text = source;	// for the next time
 		box.screenWidth = ScreenWidth;
 	}
 	Scroll( box, 0 );
 
 	const int count = (int)box.lines.size();
+	const int bottom = window.y + rows * lineHeight;
 	for( int i = 0; i < std::min( rows, count ); i++ )
-		HudText_Draw( window.x, window.y + i * lineHeight, box.lines[box.firstLine + i], color.rgb[0], color.rgb[1], color.rgb[2] );
+		DrawLine( box.lines[box.firstLine + i], window.x, window.y + i * lineHeight, window.width, bottom, color );
 
 	std::string help = "[" + KeyName( "+use" ) + "]";
 	if( count > rows )
@@ -416,9 +524,19 @@ static void CloseMessageBox( void )
 {
 	if( g_boxes.empty( ))
 		return;
-	const std::string command = "close_messagebox " + std::to_string( g_boxes.back().id ) + "\n";
-	gEngfuncs.pfnServerCmd( command.c_str( ));
+	if( g_boxes.back().id != MOTD_BOX )
+	{
+		const std::string command = "close_messagebox " + std::to_string( g_boxes.back().id ) + "\n";
+		gEngfuncs.pfnServerCmd( command.c_str( ));
+	}
 	g_boxes.pop_back();
+}
+
+void HudNotes_ShowMotd( const std::string &text )
+{
+	g_boxes.erase( std::remove_if( g_boxes.begin(), g_boxes.end(), []( const message_box_t &box ) { return box.id == MOTD_BOX; }), g_boxes.end( ));
+	if( !text.empty( ))
+		g_boxes.push_back({ MOTD_BOX, text, 0, {}, 0, false });
 }
 
 bool HudNotes_KeyDown( int key, const char *binding )
@@ -459,6 +577,7 @@ void HudNotes_Init( void )
 	TeamOrders_Init();
 	WoundHud_Init();
 	gEngfuncs.pfnAddCommand( "messagebox_close", CloseMessageBox );
+	cl_html_text = CVAR_REGISTER( "cl_html_text", "0", FCVAR_ARCHIVE );
 	InventoryHud_Init();
 }
 

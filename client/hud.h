@@ -55,7 +55,7 @@ typedef struct cvar_s	cvar_t;
 #define HUD_INTERMISSION		2
 
 #define MAX_PLAYER_NAME_LENGTH	32
-#define MAX_MOTD_LENGTH		1536
+#define MAX_MOTD_LENGTH		4096
 
 #define ROLL_CURVE_ZERO		20	// roll less than this is clamped to zero
 #define ROLL_CURVE_LINEAR		90	// roll greater than this is copied out
@@ -205,17 +205,12 @@ class CHudMOTD : public CHudBase
 {
 public:
 	int Init( void );
-	int VidInit( void );
-	int Draw( float flTime );
 	void Reset( void );
 
 	int MsgFunc_MOTD( const char *pszName, int iSize, void *pbuf );
 
 protected:
 	char m_szMOTD[MAX_MOTD_LENGTH];
-	int MOTD_DISPLAY_TIME;
-	float m_flActiveTill;
-	int m_iLines;
 };
 
 //

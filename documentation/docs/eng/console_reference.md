@@ -40,7 +40,8 @@ Values in brackets are the defaults.
 | `hud_saytext` (1), `hud_saytext_time` (5) | chat lines and how long they stay |
 | `hud_deathnotice_time` (6) | how long a death notice stays |
 | `hud_drawhistory_time` | how long a picked up item stays listed |
-| `motd_display_time` (6) | how long the message of the day stays |
+| `cl_html_text` (0) | text windows and the message of the day which begin with `<html>` are formatted, see [screen texts](./screen_texts.md#html-in-text-windows) |
+| `motdfile` (motd.txt) | file of the message of the day, shown to a player who joins |
 
 ## Picture
 
