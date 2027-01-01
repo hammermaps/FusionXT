@@ -158,6 +158,9 @@ int Initialize( cl_enginefunc_t *pEnginefuncs, int iVersion )
 		return 0;
 	}
 
+	// shown by the engine in its version line, next to its own commit
+	gEngfuncs.pfnRegisterVariable( "game_commit", BuildInfo::GetCommitHash(), 0 );
+
 	ALERT(at_console, "Running FusionXT: built ^1%s^7, commit ^2%s^7, architecture ^3%s^7, platform ^5%s\n", 
 		BuildInfo::GetDate(),
 		BuildInfo::GetCommitHash(),

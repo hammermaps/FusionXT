@@ -23,6 +23,10 @@ Every change is built automatically. The archives of the [latest build](https://
 
 Unpack the archive, copy the folder `valve` of your own Half-Life into it (step 3) and start `fusionxt` (step 4).
 
+The line at the bottom right of the main menu names the commits the build was made from, for example
+`game 69156d2, engine 55df598`. A `-dirty` behind one means that it was built with changes which are not committed. Name
+this line when you report a problem.
+
 ## 1. Get the sources
 
 ```sh
