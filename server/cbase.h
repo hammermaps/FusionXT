@@ -158,6 +158,7 @@ class CStudioBoneSetup;
 //
 // spawnflags of every entity: not part of such a game; the bits are used by no entity for itself
 #define SF_NOT_IN_COOP		(1 << 23)
+#define SF_NOT_IN_DEATHMATCH	(1 << 11)	// as in Half-Life, team deathmatch included
 #define SF_NOT_IN_TEAMPLAY	(1 << 22)	// team deathmatch
 
 class CBaseEntity 
