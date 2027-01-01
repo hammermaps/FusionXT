@@ -10,6 +10,10 @@ step by step. See [Working with Textures](./working_with_textures.md) for the
 general texture suffix and channel conventions and
 [Working with Materials](./working_with_materials.md) for material parameters.
 
+![Metal walls with glowing strips in the PBR test room](../../static/img/screens/pbr_room.jpg)
+
+*The test room (`map pbr_test_pxwm`): albedo, normals, roughness, metal and glow from one set of textures.*
+
 ## Source pack and converted files
 
 The source PNGs live in `textures/pbr_test/` and are AI-generated visual test

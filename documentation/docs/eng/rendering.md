@@ -82,6 +82,25 @@ Cubemaps reflect the surroundings in wet and polished surfaces. Mirrors, monitor
 
 *A look through a portal (`portal_test`).*
 
+## Which OpenGL the renderer uses
+
+The renderer is **not** written for the newest OpenGL. It asks for GLSL 1.30 (OpenGL 3.0) and runs in the compatibility
+profile, so that old graphics hardware and the fixed-function parts of the engine keep working.
+
+| Used | Not used yet |
+| --- | --- |
+| Vertex buffers and vertex array objects | Uniform buffer objects and shader storage buffers |
+| Framebuffer objects, pixel buffer objects | Compute shaders |
+| GLSL shaders, cached program binaries | Multi-draw indirect |
+| Instanced drawing | Direct state access, immutable and persistently mapped storage |
+| Occlusion and timer queries, seamless cube maps | Bindless textures |
+
+Some older paths (parts of the sky, decals, sprites, post-processing, debug drawing) still draw with `glBegin` and the
+matrix stack. A core profile is therefore not possible today.
+
+There is no Vulkan or Direct3D version of this renderer. Started with `ref -vk`, the engine draws with its own basic Vulkan
+renderer, without the effects described here.
+
 ## Settings and measuring
 
 The graphics quality menu is under Configuration, Video. In the console: `r_quality`, `r_render_scale`, `r_speeds 8`,

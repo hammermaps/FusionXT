@@ -6,6 +6,28 @@ sidebar_position: 22
 
 These keys are available for all moving brushes of a kind. The names are those of [Half-Life Featureful](https://github.com/FreeSlave/halflife-featureful).
 
+![Doors, machines and conveyor parts in movewith_demo](../../static/img/screens/movewith.jpg)
+
+*`movewith_demo`: moving brushes which carry each other.*
+
+## Example
+
+A door which switches a red lamp on while it is not closed and closes more slowly than it opens:
+
+```
+{
+"classname" "func_door"
+"targetname" "gate"
+"speed" "100"
+"return_speed" "40"
+"wait" "4"
+"fireonopening" "red_lamp"
+"fireonopening_triggerstate" "1"    // On
+"fireonclosed" "red_lamp"
+"fireonclosed_triggerstate" "0"     // Off
+}
+```
+
 ## Targets for each step of a movement
 
 For `func_door`, `func_door_rotating`, `func_water`, `momentary_door`, `func_plat`, `func_platrot` and `func_platform`. `func_train` has the first two.

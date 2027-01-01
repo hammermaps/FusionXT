@@ -10,6 +10,34 @@ The system also allows objects to be dynamically detached from a group (while pr
 
 The client-side parent system works only for studio models. This means only such models can act as parents, not brush models or sprites. To make it easier to port maps from the Spirit of Half-Life toolkit, the `parent` field has an alias, `movewith`, which does the same thing.
 
+![Turntables with railings and valve wheels in parent_demo](../../static/img/screens/parent.jpg)
+
+*`parent_demo`: platforms which carry what is attached to them.*
+
+## Examples
+
+A door which rides on a train: give the train a name and put it into the door's `parent` key.
+
+```
+{
+"classname" "func_door"
+"targetname" "wagon_door"
+"parent" "wagon"          // targetname of the func_tracktrain
+}
+```
+
+A sprite which follows attachment 1 of a model, on the client only:
+
+```
+{
+"classname" "env_sprite"
+"model" "sprites/glow01.spr"
+"parent" "guard.1"        // targetname of the model, then the attachment
+"rendermode" "5"
+"renderamt" "255"
+}
+```
+
 ## System Limitations
 
 - Not all objects can be linked correctly with this system. For example, attaching NPCs this way is not recommended, as it can cause interpolation problems and ultimately may not work as the level designer expects.

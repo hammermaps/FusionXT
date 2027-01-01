@@ -6,6 +6,18 @@ sidebar_position: 8
 
 This system was originally introduced in Spirit of Half-Life. Its purpose was to allow the behavior of any monster to be configured flexibly, regardless of its explicit class. This lets you have both friendly and hostile Barneys, friendly and enemy soldiers, and so on. Monster behavior is configured with the `Behave as` parameter, which is available on all entities with the `monster_` prefix.
 
+## Example
+
+The key in the map is `m_iClass`, "Behave as" in the editor. A Barney which fights on the side of the human military:
+
+```
+{
+"classname" "monster_barney"
+"origin" "0 0 36"
+"m_iClass" "4"
+}
+```
+
 ## Class Descriptions
 
 | Number | Description |
