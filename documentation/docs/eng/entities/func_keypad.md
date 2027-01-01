@@ -11,6 +11,7 @@ Keypad: the player types a code, the right one fires the target (a brush entity)
 | `code` | string | Code, 1 to 8 digits | 1234 |
 | `title` | string | Title over the display |  |
 | `fail_target` | target_destination | Fired after a wrong code |  |
+| `master` | target_destination | Master (the keypad works only while it is on) |  |
 
 ## Spawnflags
 

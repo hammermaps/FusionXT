@@ -3691,11 +3691,12 @@
 	keypad(string) : "The note tells the code of this func_keypad" : ""
 ]
 
-@SolidClass base(Targetname, Target, Master, Parent, Reflection, RenderFields, ZHLT) = func_keypad : "Keypad: the player types a code, the right one fires the target"
+@SolidClass base(Targetname, Target, Parent, Reflection, RenderFields, ZHLT) = func_keypad : "Keypad: the player types a code, the right one fires the target"
 [
 	code(string) : "Code, 1 to 8 digits" : "1234"
 	title(string) : "Title over the display" : ""
 	fail_target(target_destination) : "Fired after a wrong code"
+	master(target_destination) : "Master (the keypad works only while it is on)"
 	spawnflags(flags) =
 	[
 		1: "Stays open: use fires the target without the code" : 0
