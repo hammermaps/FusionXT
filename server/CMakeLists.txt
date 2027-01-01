@@ -11,6 +11,7 @@ list(APPEND SVDLL_SOURCES
 	"cbase.cpp"
 	"client.cpp"
 	"coop.cpp"
+	"map_reload.cpp"
 	"combat.cpp"
 	"defaultai.cpp"
 	"ggrenade.cpp"

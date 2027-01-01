@@ -16,6 +16,7 @@
 #include "bspfile.h"
 #include "stringlib.h"
 #include "worldformat/pxwm.h"
+#include "worldformat/pxwm_meta.h"
 #include "bsp_extdata.h"
 #include "hdr_vertexlight.h"
 
@@ -26,6 +27,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
@@ -1763,6 +1766,43 @@ namespace
 	}
 }
 
+// The reader of the engine puts classname, origin and angles in front of the keys of the entity, which name them
+// again. One line each, with the value which counts (the last), so that an edit has an effect.
+static std::string EditableEntityText(const char *text)
+{
+	std::string result, line;
+	std::vector<std::pair<std::string, std::string>> block; // key, line
+	std::istringstream in(text);
+
+	while (std::getline(in, line))
+	{
+		if (line == "{")
+		{
+			block.clear();
+		}
+		else if (line == "}")
+		{
+			result += "{\n";
+			for (const auto &entry : block)
+				result += entry.second + "\n";
+			result += "}\n";
+		}
+		else
+		{
+			const size_t quote = line.find('"', 1);
+			const std::string key = line.substr(0, quote == std::string::npos ? quote : quote + 1);
+			auto same = block.end();
+			if (key == "\"classname\"" || key == "\"origin\"" || key == "\"angles\"")
+				same = std::find_if(block.begin(), block.end(), [&](const auto &entry) { return entry.first == key; });
+			if (same != block.end())
+				same->second = line;
+			else
+				block.emplace_back(key, line);
+		}
+	}
+	return result;
+}
+
 bool WritePXWMFile(const char *source, std::string &error)
 {
 	if (!g_dentdata[0] && g_entdatasize <= 0)
@@ -1842,6 +1882,23 @@ bool WritePXWMFile(const char *source, std::string &error)
 		stats.smooth_vertices, stats.welded_render_vertices, stats.welded_collision_vertices, stats.duplicate_collision_tris,
 		world.lightmap_pages.size(), world.ambient_probes.size(), world.light_sources.size(),
 		world.textures.size(), world.visibility.size());
+
+	// the entity list exactly as the engine reads it from the map
+	{
+		std::ifstream file(output, std::ios::binary);
+		const std::vector<unsigned char> data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		pxwm_meta_t meta = {};
+		char reason[256] = {};
+		if (!PXWM_MetaLoad(data.data(), data.size(), &meta, reason, sizeof(reason)))
+		{
+			error = std::string("PXWM backend: the written map is not readable: ") + reason;
+			return false;
+		}
+		const std::string text = EditableEntityText(meta.entities);
+		WriteEntityFile(output.c_str(), text.c_str(), text.size());
+		g_entfileFromPXWM = true;
+		PXWM_MetaFree(&meta);
+	}
 	error.clear();
 	return true;
 }

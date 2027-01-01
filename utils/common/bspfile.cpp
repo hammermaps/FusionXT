@@ -890,6 +890,21 @@ bool HasPXWMBakeFile( const char *source )
 	return result;
 }
 
+bool g_entfileFromPXWM = false;
+
+void WriteEntityFile( const char *mapfile, const char *text, size_t length )
+{
+	char	entfile[1024];
+
+	Q_strncpy( entfile, mapfile, sizeof( entfile ));
+	COM_StripExtension( entfile );
+	COM_DefaultExtension( entfile, ".ent" );
+
+	int file = SafeOpenWrite( entfile );
+	SafeWrite( file, (void *)text, (int)strnlen( text, length ));
+	close( file );
+}
+
 /*
 =============
 WriteBSPFile
@@ -978,6 +993,10 @@ void WriteBSPFile( const char *filename )
 	// a .pxb is only read by the next tool
 	if( g_bspcompress == BSPCOMPRESS_LZ4 && !g_bsp32 )
 		PackBSPFile( filename );
+
+	// after the map, so that it is not older
+	if( !g_bsp32 && !g_entfileFromPXWM )
+		WriteEntityFile( filename, g_dentdata, g_entdatasize );
 
 	if( g_dvislightdata ) Mem_Free( g_dvislightdata );
 	if( g_dlightdata ) Mem_Free( g_dlightdata );

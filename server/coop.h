@@ -27,6 +27,11 @@ void Coop_MapStarted();
 // for a player who appears on the map. False: nothing was carried over for them
 bool Coop_RestoreEquipment( CBasePlayer *player );
 
+// health, weapons, ammunition and inventory of a player, kept while the map starts again (map_reload)
+void Equipment_Keep( CBasePlayer *player );
+// false: nothing was kept
+bool Equipment_GiveBack( CBasePlayer *player );
+
 // Objectives and journal belong to the whole team: everyone gets them, whoever triggered them, and they stay
 // for players who join later and for the next level.
 void Coop_SetObjective( string_t id, string_t text, int state, string_t marker, bool notify );

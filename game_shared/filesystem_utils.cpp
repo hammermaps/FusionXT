@@ -155,6 +155,12 @@ bool fs::FileExists(const Path &filePath)
 	return g_FileSystemManager.GetInterface()->FileExists(filePath.string().c_str());
 }
 
+long fs::GetFileTime(const Path &filePath)
+{
+	const long time = g_FileSystemManager.GetInterface()->GetFileTime(filePath.string().c_str());
+	return time < 0 ? 0 : time;
+}
+
 void fs::RemoveFile(const Path &filePath)
 {
 	g_FileSystemManager.GetInterface()->RemoveFile(filePath.string().c_str(), "GAME");

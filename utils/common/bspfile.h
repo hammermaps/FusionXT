@@ -180,6 +180,11 @@ typedef struct
 //============================================================================
 // the utilities get to be lazy and just use large static arrays
 
+// maps/<map>.ent next to a map which was just written: the engine reads it instead of the list in the map, as long
+// as it is not older, so entities can be edited without compiling
+void WriteEntityFile( const char *mapfile, const char *text, size_t length );
+// the entity list of a PXWM map has been written, the one of the BSP which may follow does not replace it
+extern bool		g_entfileFromPXWM;
 extern bool		g_bsp32;	// the file on disk is a .pxb with 32-bit structures
 
 extern int		g_nummodels;

@@ -349,3 +349,5 @@ compile_commands.json
 # Content of halflife-featureful for local tests, see scripts/fetch_featureful_assets.sh
 /external/featureful-release/
 /external/.featureful.*/
+# entity lists which the compilers write next to a map (maps/<map>.ent)
+/game_dir/**/*.ent

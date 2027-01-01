@@ -109,3 +109,18 @@ These commands work in the server console and do not need `sv_cheats`. An entity
 ![entity_show 3: icons, names and boxes of the entities](../../static/img/screens/entity_show.jpg)
 
 *`entity_show 3`: icons, names and boxes of the entities.*
+
+## Reloading a changed map
+
+`map_reload` starts the running map again and puts player one back where they were, with view direction, health, weapons,
+ammunition, inventory, `noclip`, `god` and `notarget`. With `map_reload_watch 1` this happens by itself when the map or
+its entity patch is written. The level itself is not kept: monsters, doors and triggers are as the map says again.
+
+Two ways to change the entities of a compiled map:
+
+- Run `pxcsg -onlyents` with the same `-format` as before (PXWM maps also need the `.pxb` file of the last compilation),
+  or compile the map again.
+- Edit `maps/<map>.ent`. The compilers write this file every time they write the map (next to it), so it is always
+  there; the next compilation overwrites your changes. It replaces the list of the map while it is
+  not older than the map. The console command `entpatch` writes it for a running map without one. This works for BSP30 and PXWM
+  maps. Brush models (`"model" "*3"`) must stay those of the compiled map.

@@ -13,6 +13,7 @@
 *
 ****/
 #include "coop.h"
+#include "map_reload.h"
 #include "extdll.h"
 #include "eiface.h"
 #include "util.h"
@@ -541,6 +542,7 @@ void GameDLLInit( void )
 	g_engfuncs.pfnAddServerCommand( "dump_entity_names", DumpEntityNames_f );
 	g_engfuncs.pfnAddServerCommand( "dump_entities", DumpEntities_f );
 	EntityDebug_Init();
+	MapReload_Init();
 	GameFeatures_Init();
 	MonsterInfo_RegisterCvars();
 	SoundScripts_Init();

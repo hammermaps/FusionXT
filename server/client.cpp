@@ -22,6 +22,7 @@
 
 #include "func_keypad.h"
 #include "coop.h"
+#include "map_reload.h"
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
@@ -677,6 +678,7 @@ void ServerActivate( edict_t *pEdictList, int edictCount, int clientMax )
 	LinkUserMessages();
 
 	Coop_MapStarted();
+	MapReload_MapStarted();
 
 	// Clients have not been initialized yet
 	for ( i = 0; i < edictCount; i++ )
@@ -775,6 +777,7 @@ void StartFrame( void )
 	gpGlobals->teamplay = teamplay.value;
 	g_ulFrameCount++;
 	EntityDebug_Frame();
+	MapReload_Think();
 	AI_Frame();
 	EntityTemplates_Frame();
 	FoliageTrunks_Frame();

@@ -104,6 +104,8 @@ Values in brackets are the defaults.
 | `+alt1` | alternative action of a weapon |
 | `firstperson`, `thirdperson` | camera |
 | `invnext`, `invprev`, `slot1`…`slot10`, `cancelselect` | weapon selection |
+| `map_reload`, `map_reload_watch 1` | start a changed map [again where you are](./debugging_utils.md#reloading-a-changed-map) |
+| `entpatch` | write the entity list of the map as `maps/<map>.ent` |
 | `pastedecal <name>`, `cleardecals` | put a decal where the view points, remove the decals |
 | `mat_editor` | editor of the [materials](./working_with_materials.md) |
 | `shaderlist` | compiled shaders |

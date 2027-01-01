@@ -62,6 +62,8 @@ namespace fs
 
 	bool Initialize();
 	bool FileExists(const Path &filePath);
+	// 0 if there is no such file
+	long GetFileTime(const Path &filePath);
 	void RemoveFile(const Path &filePath);
 	bool IsDirectory(const Path &filePath);
 	bool LoadFileToBuffer(const Path &filePath, std::vector<uint8_t> &dataBuffer);

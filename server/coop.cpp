@@ -13,6 +13,7 @@
 #include "coop.h"
 #include "client.h"
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 #include "objective_state.h"
@@ -459,6 +460,22 @@ void Coop_SaveEquipment( const char *nextMap, int keep )
 	}
 	if( Coop_KeepsOnDeath( ))
 		g_saved.insert( g_dead.begin(), g_dead.end( ));
+}
+
+static std::unique_ptr<equipment_t> g_kept;
+
+void Equipment_Keep( CBasePlayer *player )
+{
+	g_kept = std::make_unique<equipment_t>( ReadEquipment( player ));
+}
+
+bool Equipment_GiveBack( CBasePlayer *player )
+{
+	if( !g_kept )
+		return false;
+	GiveEquipment( player, *g_kept );
+	g_kept.reset();
+	return true;
 }
 
 void Coop_MapStarted()
