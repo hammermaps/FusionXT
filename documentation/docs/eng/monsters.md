@@ -122,6 +122,6 @@ Models and sounds are data of these mods. Details: [Figures of Azure Sheep and D
 | ![monster_hevbarn](../../static/img/monsters/hevbarn.jpg) | [`monster_hevbarn`](entities/monster_hevbarn.md)<br/>Guard in a HEV suit. |
 | ![monster_adrian](../../static/img/monsters/adrian.jpg) | [`monster_adrian`](entities/monster_adrian.md)<br/>Soldier who also kicks. |
 | ![monster_worker](../../static/img/monsters/worker.jpg) | [`monster_worker`](entities/monster_worker.md)<br/>Behaves like a scientist. |
-| ![monster_zbarney](../../static/img/monsters/zbarney.jpg) | [`monster_zbarney`](entities/monster_zbarney.md)<br/>Another zombie guard. |
+| ![monster_zbarney](../../static/img/monsters/zbarney.jpg) | [`monster_zbarney`](entities/monster_zbarney.md)<br/>The same as `monster_zombie_barney` with the model of Azure Sheep (own skill values `zbarney_*`, with the same numbers). |
 | ![monster_alien_panther](../../static/img/monsters/alien_panther.jpg) | [`monster_alien_panther`](entities/monster_alien_panther.md)<br/>Large panther with a charged beam. |
 | ![monster_exp_alien_slave](../../static/img/monsters/exp_alien_slave.jpg) | [`monster_exp_alien_slave`](entities/monster_exp_alien_slave.md)<br/>Stronger Vortigaunt with violet beams. |
