@@ -2192,10 +2192,11 @@ static void DrawWireDecal( brushdecal_t *decal )
 	pglBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
 	pglPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
 	if( FBitSet( decal->flags, FDECAL_DONTSAVE ))
-		pglColor4f( 1.0f, 0.5f, 0.36f, 0.99f ); 
-	else pglColor4f( 0.5f, 1.0f, 0.36f, 0.99f ); 
+		GL_ImmColor4f( 1.0f, 0.5f, 0.36f, 0.99f ); 
+	else GL_ImmColor4f( 0.5f, 1.0f, 0.36f, 0.99f ); 
 	pglLineWidth( 4.0f );
 
+	GL_Bind( GL_TEXTURE0, tr.whiteTexture );
 	pglDisable( GL_DEPTH_TEST );
 	pglEnable( GL_LINE_SMOOTH );
 	pglEnable( GL_POLYGON_SMOOTH );

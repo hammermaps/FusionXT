@@ -27,6 +27,7 @@ GNU General Public License for more details.
 #include "matrix.h"
 #include <mathlib.h>
 #include "safe_string.h"
+#include "gl_immediate.h"
 
 void WaterLandingEffect( cl_drip *drip );
 void ParseRainFile( void );
@@ -58,7 +59,22 @@ static Vector	m_vertexarray[MAX_RAIN_VERTICES];
 static byte	m_colorarray[MAX_RAIN_VERTICES][4];
 static Vector2D	m_coordsarray[MAX_RAIN_VERTICES];
 static word	m_indexarray[MAX_RAIN_INDICES];
+
 static int	m_iNumVerts, m_iNumIndex;
+
+// draws the corners collected so far, in the order of the index list
+static void R_DrawWeatherVerts( GLenum mode )
+{
+	GL_ImmBegin( mode );
+	for( int i = 0; i < m_iNumIndex; i++ )
+	{
+		const int v = m_indexarray[i];
+		GL_ImmColor4ub( m_colorarray[v][0], m_colorarray[v][1], m_colorarray[v][2], m_colorarray[v][3] );
+		GL_ImmTexCoord2f( m_coordsarray[v].x, m_coordsarray[v].y );
+		GL_ImmVertex3fv( m_vertexarray[v] );
+	}
+	GL_ImmEnd();
+}
 
 /*
 =================================
@@ -556,14 +572,8 @@ void DrawRain( void )
 	g_dripsArray.StartPass();
 	cl_drip *Drip = g_dripsArray.GetCurrent();
 
-	pglEnableClientState( GL_VERTEX_ARRAY );
-	pglVertexPointer( 3, GL_FLOAT, 0, m_vertexarray );
 
-	pglEnableClientState( GL_TEXTURE_COORD_ARRAY );
-	pglTexCoordPointer( 2, GL_FLOAT, 0, m_coordsarray );
 
-	pglEnableClientState( GL_COLOR_ARRAY );
-	pglColorPointer( 4, GL_UNSIGNED_BYTE, 0, m_colorarray );
 
 	if( Rain.weatherMode == MODE_RAIN )
 	{
@@ -580,9 +590,7 @@ void DrawRain( void )
 			if(( m_iNumVerts + 4 ) >= MAX_RAIN_VERTICES )
 			{
 				// it's time to flush
-				if( GL_Support( R_DRAW_RANGEELEMENTS_EXT ))
-					pglDrawRangeElements( GL_TRIANGLES, 0, m_iNumVerts, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
-				else pglDrawElements( GL_TRIANGLES, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
+				R_DrawWeatherVerts( GL_TRIANGLES );
 				r_stats.c_total_tris += (m_iNumVerts - 2);
 				m_iNumVerts = m_iNumIndex = 0;
 				r_stats.num_flushes_total++;
@@ -635,9 +643,7 @@ void DrawRain( void )
 
 		if( m_iNumVerts && m_iNumIndex )
 		{
-			if( GL_Support( R_DRAW_RANGEELEMENTS_EXT ))
-				pglDrawRangeElements( GL_TRIANGLES, 0, m_iNumVerts, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
-			else pglDrawElements( GL_TRIANGLES, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
+			R_DrawWeatherVerts( GL_TRIANGLES );
 			r_stats.c_total_tris += (m_iNumVerts - 2);
 			r_stats.num_flushes_total++;
 		}
@@ -659,9 +665,7 @@ void DrawRain( void )
 			if(( m_iNumVerts + 4 ) >= MAX_RAIN_VERTICES )
 			{
 				// it's time to flush
-				if( GL_Support( R_DRAW_RANGEELEMENTS_EXT ))
-					pglDrawRangeElements( GL_QUADS, 0, m_iNumVerts, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
-				else pglDrawElements( GL_QUADS, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
+				R_DrawWeatherVerts( GL_QUADS );
 				r_stats.c_total_tris += (m_iNumVerts / 2);
 				m_iNumVerts = m_iNumIndex = 0;
 				r_stats.num_flushes_total++;
@@ -721,17 +725,12 @@ void DrawRain( void )
 		if( m_iNumVerts && m_iNumIndex )
 		{
 			// flush any remaining verts
-			if( GL_Support( R_DRAW_RANGEELEMENTS_EXT ))
-				pglDrawRangeElements( GL_QUADS, 0, m_iNumVerts, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
-			else pglDrawElements( GL_QUADS, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
+			R_DrawWeatherVerts( GL_QUADS );
 			r_stats.c_total_tris += (m_iNumVerts / 2);
 			r_stats.num_flushes_total++;
 		}
 	}
 
-	pglDisableClientState( GL_TEXTURE_COORD_ARRAY );
-	pglDisableClientState( GL_VERTEX_ARRAY );
-	pglDisableClientState( GL_COLOR_ARRAY );
 }
 
 /*
@@ -762,23 +761,15 @@ void DrawFXObjects( void )
 
 	m_iNumVerts = m_iNumIndex = 0;
 
-	pglEnableClientState( GL_VERTEX_ARRAY );
-	pglVertexPointer( 3, GL_FLOAT, 0, m_vertexarray );
 
-	pglEnableClientState( GL_TEXTURE_COORD_ARRAY );
-	pglTexCoordPointer( 2, GL_FLOAT, 0, m_coordsarray );
 
-	pglEnableClientState( GL_COLOR_ARRAY );
-	pglColorPointer( 4, GL_UNSIGNED_BYTE, 0, m_colorarray );
 
 	while( curFX != NULL )
 	{
 		if(( m_iNumVerts + 4 ) >= MAX_RAIN_VERTICES )
 		{
 			// it's time to flush
-			if( GL_Support( R_DRAW_RANGEELEMENTS_EXT ))
-				pglDrawRangeElements( GL_QUADS, 0, m_iNumVerts, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
-			else pglDrawElements( GL_QUADS, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
+			R_DrawWeatherVerts( GL_QUADS );
 			r_stats.c_total_tris += (m_iNumVerts / 2);
 			m_iNumVerts = m_iNumIndex = 0;
 			r_stats.num_flushes_total++;
@@ -839,16 +830,11 @@ void DrawFXObjects( void )
 	if( m_iNumVerts && m_iNumIndex )
 	{
 		// flush any remaining verts
-		if( GL_Support( R_DRAW_RANGEELEMENTS_EXT ))
-			pglDrawRangeElements( GL_QUADS, 0, m_iNumVerts, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
-		else pglDrawElements( GL_QUADS, m_iNumIndex, GL_UNSIGNED_SHORT, m_indexarray );
+		R_DrawWeatherVerts( GL_QUADS );
 		r_stats.c_total_tris += (m_iNumVerts / 2);
 		r_stats.num_flushes_total++;
 	}
 
-	pglDisableClientState( GL_TEXTURE_COORD_ARRAY );
-	pglDisableClientState( GL_VERTEX_ARRAY );
-	pglDisableClientState( GL_COLOR_ARRAY );
 
 	gEngfuncs.pTriAPI->CullFace( TRI_FRONT );
 }

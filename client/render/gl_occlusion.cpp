@@ -189,7 +189,6 @@ void R_RenderSurfOcclusionList( void )
 	if( r_occlusion_culling->value < 2.0f )
 		return;
 
-	pglTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
 	GL_Blend( GL_FALSE );
 
 	for( i = 0; i < RI->frame.num_subview_faces; i++ )

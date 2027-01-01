@@ -15,6 +15,7 @@
 #include "pmtrace.h"
 #include "triangleapi.h"
 #include "gl_local.h"
+#include "gl_immediate.h"
 #include "stringlib.h"
 #include "gl_world.h"
 #include "gl_shader.h"
@@ -251,13 +252,12 @@ void DrawLightProbes( void )
 
 	GL_Blend( GL_FALSE );
 	GL_Bind( GL_TEXTURE0, tr.whiteTexture );
-	pglTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
 
 	// draw the all visible probes
 	if (r_show_lightprobes->value >= 2.0f)
 	{
 		R_DrawHdrProbes();
-		pglColor3f(1.0f, 1.0f, 1.0f);
+		GL_ImmColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 		return;
 	}
 	for( i = 1; i < world->numleafs; i++ )
@@ -275,7 +275,7 @@ void DrawLightProbes( void )
 		}
 	}
 
-	pglColor3f( 1.0f, 1.0f, 1.0f );
+	GL_ImmColor4f( 1.0f, 1.0f, 1.0f , 1.0f);
 }
 
 /*
@@ -293,7 +293,6 @@ void DrawCubeMaps( void )
 	GL_DEBUG_SCOPE();
 	GL_Blend( GL_FALSE );
 	GL_Bind( GL_TEXTURE0, tr.whiteTexture );
-	pglTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
 
 	// draw the all cubemaps
 	for( int i = 0; i < world->num_cubemaps; i++ )
@@ -302,7 +301,7 @@ void DrawCubeMaps( void )
 		R_RenderCubemap( cm );
 	}
 
-	pglColor3f( 1.0f, 1.0f, 1.0f );
+	GL_ImmColor4f( 1.0f, 1.0f, 1.0f , 1.0f);
 }
 
 void DBG_DrawLightFrustum( void )

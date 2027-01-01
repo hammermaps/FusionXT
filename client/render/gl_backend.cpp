@@ -672,9 +672,8 @@ void R_RenderQuadPrimitive( CSolidEntry *entry )
 
 	// draw the particle
 	GL_Bind(GL_TEXTURE0, entry->m_hTexture);
-	pglTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
 	UnpackRGBA( r, g, b, a, entry->m_iColor );
-	pglColor4ub( r, g, b, a );
+	GL_ImmColor4ub( r, g, b, a );
 
 	GL_ImmBegin( GL_QUADS );
 		GL_ImmTexCoord2f( 0.0f, 1.0f );
@@ -790,9 +789,8 @@ void R_RenderParticlePrimitive( CSolidEntry *entry )
 	int r, g, b, a;
 	UnpackRGBA( r, g, b, a, entry->m_iColor );
 	// the same for all corners: current values of attributes without an array
-	const float color[4] = { r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f };
 	const float params[4] = { quad.shape + ( additive ? 16.0f : 0.0f ), soft, 0.0f, 1.0f };
-	pglVertexAttrib4fvARB( ATTR_INDEX_LIGHT_COLOR, color );
+	GL_ImmColor4ub( r, g, b, a );
 	pglVertexAttrib4fvARB( ATTR_INDEX_TEXCOORD1, params );
 
 	static const float corners[4][2] = { { 0.0f, 1.0f }, { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f } };
@@ -1260,6 +1258,11 @@ void GL_SyncViewMatrices( void )
 		}
 	}
 
+	static GLfloat written[3][16];
+	if( buffer && !memcmp( written, block, sizeof( block )))
+		return;
+	memcpy( written, block, sizeof( block ));
+
 	if( !buffer )
 		pglGenBuffersARB( 1, &buffer );
 	pglBindBufferBase( GL_UNIFORM_BUFFER, 0, buffer );
@@ -1289,7 +1292,7 @@ void GL_Setup2D( void )
 	GL_Blend( GL_FALSE );
 
 	GL_Cull( GL_FRONT );
-	pglColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
+	GL_ImmColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
 	pglViewport( 0, 0, glState.width, glState.height );
 }
 
@@ -1307,14 +1310,14 @@ bool R_DrawPicture( const char *path, int x, int y, int width, int height, float
 	gEngfuncs.pTriAPI->RenderMode( kRenderTransTexture );
 	GL_Bind( GL_TEXTURE0, picture );
 	GL_Cull( GL_NONE );
-	pglColor4f( 1.0f, 1.0f, 1.0f, alpha );
+	GL_ImmColor4f( 1.0f, 1.0f, 1.0f, alpha );
 	GL_ImmBegin( GL_QUADS );
 		GL_ImmTexCoord2f( 0.0f, 0.0f ); GL_ImmVertex2f( x, y );
 		GL_ImmTexCoord2f( 1.0f, 0.0f ); GL_ImmVertex2f( x + width, y );
 		GL_ImmTexCoord2f( 1.0f, 1.0f ); GL_ImmVertex2f( x + width, y + height );
 		GL_ImmTexCoord2f( 0.0f, 1.0f ); GL_ImmVertex2f( x, y + height );
 	GL_ImmEnd();
-	pglColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
+	GL_ImmColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
 	GL_Cull( GL_FRONT );
 	gEngfuncs.pTriAPI->RenderMode( kRenderNormal );
 	return true;
