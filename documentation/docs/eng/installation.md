@@ -11,6 +11,19 @@ FusionXT comes with its own engine, see [Changes of the engine](./engine_changes
 Original maps in the format BSP30 get the same dynamic lights as maps built with our compilers: `env_dynlight`, the flashlight, explosions and glowing effects. What needs data of our compilers is missing there: cubemaps, smoothed normals, world lights, HDR and the dynamic sun.
 :::
 
+## Builds
+
+Every change is built automatically. The archives of the [latest build](https://github.com/hammermaps/PrimeXT-GM/releases/tag/continious):
+
+| Archive | For |
+| --- | --- |
+| `primext-windows-x64-release.zip` | Windows, optimized |
+| `primext-windows-x64-debug.zip` | Windows, for debugging |
+| `primext-linux-x64-debug.zip` | Linux, for debugging |
+
+They hold the game libraries, the tools and the game files, **not the engine** of FusionXT. To play, build the engine
+as described below and unpack the archive into its folder.
+
 ## 1. Get the sources
 
 ```sh
