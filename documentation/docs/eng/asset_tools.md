@@ -118,6 +118,32 @@ For features the bundled scripts do not encode, use one of the standard DDS tool
 - `pxstudiomdl` from the SDK: compiles Studio models and embeds TGA, BMP, PNG or DDS textures; see [pxstudiomdl](./tools/pxstudiomdl.md).
 - HLAM (`mod/sdk/hlam` after staging): browses and edits FusionXT/Xash3D Studio models, WAD3 texture archives and Half-Life Sprite v2 (`.spr`) files, including sprite image-sequence import and export with `sprite.meta` metadata. It also opens, extracts, edits and creates Quake/GoldSrc PAK archives and FusionXT extended PXPK packages (zlib compression, CRC32, shader/normal-map/texture/binary entries).
 
+## Packing the mod into archives
+
+`scripts/pack_mod.py` packs the data of the mod into one `.pxpak` archive for each purpose:
+
+| Archive | Content |
+| --- | --- |
+| `textures.pxpak` | `textures/` and the WAD files |
+| `models.pxpak` | `models/` |
+| `sounds.pxpak` | `sound/`, `media/` |
+| `maps.pxpak` | `maps/`, `levelshots/` |
+| `gui.pxpak` | `gfx/`, `resource/`, `ui/`, fonts |
+| `effects.pxpak` | `sprites/`, `particles/`, `aurora/`, `events/` |
+| `system.pxpak` | shaders, scripts, templates, texts and everything else |
+
+```sh
+python3 scripts/pack_mod.py                      # the tracked files of game_dir
+python3 scripts/pack_mod.py --from mod/fusionxt  # an installed mod with all its data
+```
+
+The result is `build/pak/fusionxt/`. Add the libraries (`bin/`) to get a game folder. `gameinfo.txt` and the
+configuration files stay loose. A loose file wins over the same file in an archive, so single files can be
+replaced without packing again.
+
+The default packs only the data of this project. `--from` also packs the game data which you copied into the mod,
+such as that of Opposing Force: keep such archives to yourself.
+
 ## Textures: converting to DDS
 
 `convert_textures.py` reads common image formats (including sources the engine cannot load directly, such as JPG/WebP) and writes DDS textures the engine accepts, including mip maps.
