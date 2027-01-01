@@ -13,14 +13,14 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
-attribute vec3	attr_Position;
-attribute vec3  attr_Normal;
-attribute vec2	attr_TexCoord0;
+in vec3	attr_Position;
+in vec3  attr_Normal;
+in vec2	attr_TexCoord0;
 
 uniform mat4    u_ModelMatrix; // model-view matrix
 uniform mat4    u_ReflectMatrix; // projection matrix
 
-varying vec3 	var_PositionLocal;
+out vec3 	var_PositionLocal;
 
 void main()
 {

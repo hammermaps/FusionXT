@@ -34,20 +34,20 @@ uniform float	u_AmbientFactor;
 uniform vec4	u_FogParams;
 uniform vec3	u_ViewOrigin;
 
-varying vec4	var_TexDiffuse;
-varying vec3	var_AmbientLight;
-varying vec3	var_DiffuseLight;
+in vec4	var_TexDiffuse;
+in vec3	var_AmbientLight;
+in vec3	var_DiffuseLight;
 
 #if defined( REFLECTION_CUBEMAP )
-varying vec3	var_WorldNormal;
+in vec3	var_WorldNormal;
 #endif
 
-varying vec3	var_LightDir;
-varying vec3	var_ViewDir;
-varying vec3	var_Normal;
-varying vec3	var_Position;
+in vec3	var_LightDir;
+in vec3	var_ViewDir;
+in vec3	var_Normal;
+in vec3	var_Position;
 #if defined( HAS_NORMALMAP ) || defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-varying mat3 var_HdrProbeTBN;
+in mat3 var_HdrProbeTBN;
 #endif
 
 void main( void )
@@ -149,5 +149,5 @@ void main( void )
 #if defined( APPLY_FOG_EXP )
 	result.rgb = CalculateFog(result.rgb, u_FogParams, gl_FragCoord.z / gl_FragCoord.w);
 #endif
-	gl_FragColor = result;
+	out_FragColor = result;
 }

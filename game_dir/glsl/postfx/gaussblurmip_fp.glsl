@@ -22,7 +22,7 @@ uniform vec4		u_TexCoordClamp;
 uniform int			u_BloomFirstPass;
 uniform float 		u_RefractScale; // bloom scale
 
-varying vec2		var_TexCoord;
+in vec2		var_TexCoord;
 
 vec4 SampleScreenTexture(float offsetX, float offsetY)
 {
@@ -80,5 +80,5 @@ void main()
 		outputColor = max(outputColor * u_RefractScale, vec4(0.0));
 	}
 
-	gl_FragColor = outputColor;
+	out_FragColor = outputColor;
 }

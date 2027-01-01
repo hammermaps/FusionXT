@@ -18,7 +18,7 @@ GNU General Public License for more details.
 uniform sampler2D	u_ScreenMap;
 uniform vec2		u_ScreenSizeInv;
 
-varying vec2		var_TexCoord;
+in vec2		var_TexCoord;
 
 float GetLogLuminance(vec3 source)
 {
@@ -42,5 +42,5 @@ void main()
 	samples[3] = GetLogLuminance(weight * textureLod(u_ScreenMap, var_TexCoord + pixelOffset, 0.0).xyz);
 
 	float luminance = (samples[0] + samples[1] + samples[2] + samples[3]) / 4.0;
-	gl_FragColor = vec4(luminance, min(GetLuminance(sourceColor), 65504.0), 0.0, 0.0);
+	out_FragColor = vec4(luminance, min(GetLuminance(sourceColor), 65504.0), 0.0, 0.0);
 }

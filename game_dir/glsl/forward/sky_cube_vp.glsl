@@ -4,7 +4,7 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-varying vec3	var_TexCoord;
+out vec3	var_TexCoord;
 
 void main( void )
 {

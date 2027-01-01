@@ -20,7 +20,7 @@ uniform sampler2D	u_NormalMap;	// last frame exposure storage
 uniform float		u_MipLod;
 uniform float 		u_TimeDelta;
 
-varying vec2		var_TexCoord;
+in vec2		var_TexCoord;
 
 // Source: http://www.frostbite.com/wp-content/uploads/2014/11/course_notes_moving_frostbite_to_pbr.pdf
 float ComputeEV100FromLogLuminance(float logLum)
@@ -71,5 +71,5 @@ void main()
 	float t = 1.0 - exp(-max(u_TimeDelta, 0.0) * currentAdaptRate);
 	float logExposure = mix(log2(previous), log2(currentExposure), t);
 	float exposure = t >= 1.0 ? currentExposure : exp2(logExposure);
-	gl_FragColor = vec4(exposure, 0.0, 0.0, 0.0);
+	out_FragColor = vec4(exposure, 0.0, 0.0, 0.0);
 }

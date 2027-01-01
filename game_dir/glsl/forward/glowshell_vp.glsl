@@ -10,14 +10,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "skinning.h"
 #include "tnbasis.h"
 
-attribute vec3	attr_Position;
+in vec3	attr_Position;
 
 uniform vec4	u_RenderColor;	// a: distance from the model in units
 uniform vec3	u_ViewOrigin;
 
-varying vec3	var_Position;
-varying vec3	var_Normal;
-varying vec3	var_ViewDir;
+out vec3	var_Position;
+out vec3	var_Normal;
+out vec3	var_ViewDir;
 
 void main( void )
 {

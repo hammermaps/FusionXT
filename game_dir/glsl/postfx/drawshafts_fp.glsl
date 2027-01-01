@@ -21,7 +21,7 @@ uniform sampler2D		u_ColorMap;
 uniform vec3		u_LightOrigin;
 uniform vec3		u_LightDiffuse;
 
-varying vec2       		var_TexCoord;
+in vec2       		var_TexCoord;
 
 vec3 BlendSoftLight(const vec3 a, const vec3 b)
 {
@@ -59,5 +59,5 @@ void main( void )
  	vec3 cScreen = texture( u_ScreenMap, tc ).rgb;
 	vec3 outColor = cScreen + accum.rgb * fBlend * sunColor * (1.0 - cScreen);
 	outColor = BlendSoftLight( outColor, sunColor * fShaftsMask * 0.5 + 0.5 );
-	gl_FragColor = vec4( outColor, 1.0 );
+	out_FragColor = vec4( outColor, 1.0 );
 }

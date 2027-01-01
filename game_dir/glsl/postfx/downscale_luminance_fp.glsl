@@ -20,7 +20,7 @@ uniform vec2		u_ScreenSizeInv;
 uniform float		u_MipLod;
 uniform vec4		u_TexCoordClamp;
 
-varying vec2		var_TexCoord;
+in vec2		var_TexCoord;
 
 void main()
 {
@@ -38,5 +38,5 @@ void main()
 	averaged = vec4(0.0);
 	for (int i = 0; i < 5; ++i)
 		averaged += texSample[i] * 0.2;
-	gl_FragColor = averaged;
+	out_FragColor = averaged;
 }

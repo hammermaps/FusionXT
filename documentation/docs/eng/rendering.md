@@ -84,8 +84,8 @@ Cubemaps reflect the surroundings in wet and polished surfaces. Mirrors, monitor
 
 ## Which OpenGL the renderer uses
 
-The renderer is **not** written for the newest OpenGL. It asks for GLSL 1.30 (OpenGL 3.0) and runs in the compatibility
-profile, so that old graphics hardware and the fixed-function parts of the engine keep working.
+The renderer needs **OpenGL 4.6**: its shaders are GLSL 4.60. It still runs in the compatibility profile, because
+the sky, some effects and the engine use the fixed-function parts of OpenGL. Most newer interfaces are not used yet.
 
 | Used | Not used yet |
 | --- | --- |

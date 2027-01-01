@@ -16,7 +16,7 @@ GNU General Public License for more details.
 uniform sampler2D	u_ScreenMap;
 uniform vec2	u_BlurFactor;
 
-varying vec2	var_TexCoord;
+in vec2	var_TexCoord;
 
 void main( void )
 {
@@ -45,5 +45,5 @@ void main( void )
 	sum += (texture( u_ScreenMap, tx + sdx ) + texture( u_ScreenMap, tx - sdx )) * 0.008847;
 	sdx += dx;
 
-	gl_FragColor = sum;
+	out_FragColor = sum;
 }

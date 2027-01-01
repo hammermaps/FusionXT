@@ -13,13 +13,13 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
-attribute vec3	attr_Position;
-attribute vec4  attr_LightColor;
+in vec3	attr_Position;
+in vec4  attr_LightColor;
 
 uniform mat4    u_ModelMatrix; // model-view matrix
 uniform mat4    u_ProjectionMatrix; // projection matrix
 
-varying vec4 	var_Color;
+out vec4 	var_Color;
 
 void main()
 {

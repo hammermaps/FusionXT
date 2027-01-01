@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 uniform vec3	u_ViewOrigin;
 
-varying vec3	var_Ray;
+out vec3	var_Ray;
 
 void main( void )
 {

@@ -18,15 +18,15 @@ GNU General Public License for more details.
 #include "grassdata.h"
 #include "pushers.h"
 
-attribute vec4		attr_Position;
-attribute vec4		attr_Normal;
+in vec4		attr_Position;
+in vec4		attr_Normal;
 
 uniform mat4		u_ModelMatrix;
 uniform vec4		u_GrassParams;
 uniform vec3		u_ViewOrigin;
 uniform float		u_RealTime;
 
-varying vec2		var_TexDiffuse;
+out vec2		var_TexDiffuse;
 
 void main( void )
 {

@@ -17,9 +17,9 @@ uniform float		u_RealTime;
 uniform vec3		u_ViewOrigin;
 uniform vec4		u_MistParams;	// density, height, height of the low ground
 
-varying vec2	var_TexCoord;
-varying vec3	var_Ray;
-varying vec3	var_MistColor;
+in vec2	var_TexCoord;
+in vec3	var_Ray;
+in vec3	var_MistColor;
 
 float MistDensity( vec3 position )
 {
@@ -70,5 +70,5 @@ void main( void )
 	vec3 middle = u_ViewOrigin + dir * mix( near, far, 0.35 );
 	float drift = 0.65 + 0.7 * WeatherNoise( middle.xy / 260.0 + vec2( u_RealTime * 0.06, u_RealTime * 0.025 ));
 	float alpha = 1.0 - exp( -amount * ( far - near ) * u_MistParams.x * drift );
-	gl_FragColor = vec4( var_MistColor, min( alpha, 0.8 ));
+	out_FragColor = vec4( var_MistColor, min( alpha, 0.8 ));
 }

@@ -19,7 +19,7 @@ GNU General Public License for more details.
 uniform sampler2D	u_ScreenMap;
 uniform sampler2D   u_ColorMap;	// exposure
 uniform sampler2D   u_NormalMap;	// bloom, black if there is none
-varying vec2	    var_TexCoord;
+in vec2	    var_TexCoord;
 
 vec3 ColorGradient(float t)
 {
@@ -80,5 +80,5 @@ void main()
     float exposure = texture(u_ColorMap, vec2(0.5)).r;
 	outputColor = TonemapMGS5(source * exposure); // tone compression with exposure
 #endif
-    gl_FragColor = vec4(outputColor, 1.0);
+    out_FragColor = vec4(outputColor, 1.0);
 }

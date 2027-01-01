@@ -22,18 +22,18 @@ GNU General Public License for more details.
 #include "tnbasis.h"
 #include "hdr_vertexlight.h"
 
-attribute vec3	attr_Position;
-attribute vec2	attr_TexCoord0;
+in vec3	attr_Position;
+in vec2	attr_TexCoord0;
 
 #if defined( VERTEX_LIGHTING ) && !defined( HDR_VERTEX_LIGHTING )
-attribute vec4	attr_LightColor;
-attribute vec4	attr_LightVecs;
+in vec4	attr_LightColor;
+in vec4	attr_LightVecs;
 #endif
 
 #if defined (SURFACE_LIGHTING)
-attribute vec4	attr_TexCoord1;	// lightmap 0-1
-attribute vec4	attr_TexCoord2;	// lightmap 2-3
-attribute vec4	attr_LightStyles;
+in vec4	attr_TexCoord1;	// lightmap 0-1
+in vec4	attr_TexCoord2;	// lightmap 2-3
+in vec4	attr_LightStyles;
 #endif
 
 uniform float	u_AmbientFactor;
@@ -50,29 +50,29 @@ uniform float	u_LightStyleValues[MAX_LIGHTSTYLES];
 uniform float	u_LightGamma;
 uniform vec4	u_LightStyles;
 
-varying vec2	var_TexDiffuse;
-varying vec2	var_TexDetail;
-varying vec3	var_AmbientLight;
-varying vec3	var_DiffuseLight;
-varying vec3	var_Normal;
+out vec2	var_TexDiffuse;
+out vec2	var_TexDetail;
+out vec3	var_AmbientLight;
+out vec3	var_DiffuseLight;
+out vec3	var_Normal;
 
-varying vec3	var_LightDir;
-varying vec3	var_ViewDir;
-varying vec3	var_Position;
+out vec3	var_LightDir;
+out vec3	var_ViewDir;
+out vec3	var_Position;
 
 #if defined (SURFACE_LIGHTING)
-varying vec3	var_TexLight0;
-varying vec3	var_TexLight1;
-varying vec3	var_TexLight2;
-varying vec3	var_TexLight3;
+out vec3	var_TexLight0;
+out vec3	var_TexLight1;
+out vec3	var_TexLight2;
+out vec3	var_TexLight3;
 #endif
 
 #if defined( REFLECTION_CUBEMAP ) || defined( APPLY_PBS )
-varying vec3	var_WorldNormal;
+out vec3	var_WorldNormal;
 #endif
 
 #if defined( HAS_NORMALMAP ) || defined( REFLECTION_CUBEMAP ) || defined( APPLY_PBS ) || defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-varying mat3	var_MatrixTBN;
+out mat3	var_MatrixTBN;
 #endif
 
 void main( void )

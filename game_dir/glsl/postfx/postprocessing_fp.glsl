@@ -37,9 +37,9 @@ uniform float		u_zFar;
 uniform vec2		u_ScreenSizeInv;
 #endif
 
-varying vec2		var_TexCoord;
+in vec2		var_TexCoord;
 #if defined( NIGHT_VISION )
-varying float		var_NightGain;
+in float		var_NightGain;
 #endif
 
 vec3 AdjustBrightness(vec3 color)
@@ -233,5 +233,5 @@ void main()
 	color = ApplyVignette(color);
 	color = ConvertLinearToSRGB(color); // gamma-correction
 	color = ApplyWounds(color, var_TexCoord);
-	gl_FragColor = vec4(color, 1.0);
+	out_FragColor = vec4(color, 1.0);
 }

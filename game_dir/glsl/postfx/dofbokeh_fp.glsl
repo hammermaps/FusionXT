@@ -27,7 +27,7 @@ uniform float		u_zFar;
 uniform sampler2D		u_ScreenMap;
 uniform sampler2D		u_DepthMap;
 
-varying vec2		var_TexCoord;
+in vec2		var_TexCoord;
 
 float	width = u_ScreenWidth;	// texture width
 float	height = u_ScreenHeight;	// texture height
@@ -285,6 +285,6 @@ void main( void )
 #ifdef VIGNETTING
 	col *= vignette();
 #endif
-	gl_FragColor.rgb = col;
-	gl_FragColor.a = 1.0;
+	out_FragColor.rgb = col;
+	out_FragColor.a = 1.0;
 }

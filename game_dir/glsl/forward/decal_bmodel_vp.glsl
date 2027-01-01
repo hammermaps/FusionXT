@@ -18,11 +18,11 @@ GNU General Public License for more details.
 #include "matrix.h"
 #include "tnbasis.h"
 
-attribute vec3	attr_Position;
-attribute vec4	attr_TexCoord0;	// diffuse\terrain
-attribute vec4	attr_TexCoord1;	// lightmap 0-1
-attribute vec4	attr_TexCoord2;	// lightmap 2-3
-attribute vec4	attr_LightStyles;
+in vec3	attr_Position;
+in vec4	attr_TexCoord0;	// diffuse\terrain
+in vec4	attr_TexCoord1;	// lightmap 0-1
+in vec4	attr_TexCoord2;	// lightmap 2-3
+in vec4	attr_LightStyles;
 
 #if defined( PER_DRAW_LIGHTSTYLES )
 uniform vec4	u_LightStyles;	// styles that a vertex can't index
@@ -35,21 +35,21 @@ uniform vec3	u_ViewOrigin;	// already in modelspace
 uniform mat4	u_ModelMatrix;
 uniform mat4	u_ReflectMatrix;
 
-varying vec4	var_TexDiffuse;
-varying vec3	var_TexLight0;
-varying vec3	var_TexLight1;
-varying vec3	var_TexLight2;
-varying vec3	var_TexLight3;
-varying vec3	var_Normal;
-centroid varying vec3 	var_ViewDir;
-centroid varying vec3 	var_Position;
+out vec4	var_TexDiffuse;
+out vec3	var_TexLight0;
+out vec3	var_TexLight1;
+out vec3	var_TexLight2;
+out vec3	var_TexLight3;
+out vec3	var_Normal;
+centroid out vec3 	var_ViewDir;
+centroid out vec3 	var_Position;
 
 #if defined( PLANAR_REFLECTION )
-varying vec4	var_TexMirror;	// mirror coords
+out vec4	var_TexMirror;	// mirror coords
 #endif
 
 #if defined( REFLECTION_CUBEMAP )
-centroid varying mat3 	var_MatrixTBN;
+centroid out mat3 	var_MatrixTBN;
 #endif
 
 void main( void )

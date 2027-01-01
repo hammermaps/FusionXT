@@ -13,8 +13,8 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
-varying vec4	var_Vertex;
-varying vec2	var_TexCoord;
+out vec4	var_Vertex;
+out vec2	var_TexCoord;
 
 void main( void )
 {

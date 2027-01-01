@@ -16,8 +16,8 @@ GNU General Public License for more details.
 #include "matrix.h"
 #include "tnbasis.h"
 
-attribute vec3	attr_Position;
-attribute vec4	attr_TexCoord0;
+in vec3	attr_Position;
+in vec4	attr_TexCoord0;
 
 uniform mat4	u_LightViewProjMatrix;
 #if !defined( LIGHT_COUNT )
@@ -29,40 +29,40 @@ uniform mat4	u_ModelMatrix;
 uniform mat4	u_ReflectMatrix;
 uniform vec2	u_TexOffset;
 
-varying vec2	var_TexDiffuse;
+out vec2	var_TexDiffuse;
 #if !defined( LIGHT_COUNT )
-varying vec3	var_LightVec;
+out vec3	var_LightVec;
 #endif
-varying vec3	var_ViewDir;
+out vec3	var_ViewDir;
 
 #if defined( HAS_DETAIL )
-varying vec2	var_TexDetail;
+out vec2	var_TexDetail;
 #endif
 
 #if defined( APPLY_TERRAIN )
-varying vec2	var_TexGlobal;
+out vec2	var_TexGlobal;
 #endif
 
 #if defined( HAS_NORMALMAP )
-varying mat3	var_MatrixTBN;
+out mat3	var_MatrixTBN;
 #else
-varying vec3	var_Normal;
+out vec3	var_Normal;
 #endif
 
 #if defined( PLANAR_REFLECTION )
-varying vec4	var_TexMirror;	// mirror coords
+out vec4	var_TexMirror;	// mirror coords
 #endif
 
 #if defined( LIGHT_SPOT )
-varying vec4	var_ProjCoord;
+out vec4	var_ProjCoord;
 #endif
 
 #if defined( LIGHT_SPOT ) || defined( LIGHT_PROJ )
-varying vec4	var_ShadowCoord;
+out vec4	var_ShadowCoord;
 #endif
 
 #if defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-varying vec3	var_TangentViewDir;
+out vec3	var_TangentViewDir;
 #endif
 
 void main( void )

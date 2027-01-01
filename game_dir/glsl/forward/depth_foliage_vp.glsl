@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "foliage.h"
 
-varying vec2	var_TexDiffuse;
+out vec2	var_TexDiffuse;
 
 void main( void )
 {

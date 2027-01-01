@@ -112,8 +112,8 @@ vec3 ApplyNight( vec3 sky, vec3 dir )
 		if( band > 0.01 )
 		{
 			vec2 along = vec2( atan( dot( turned, vec3( -0.472, 0.882, 0.0 )), dot( turned, vec3( 0.434, 0.232, 0.871 ))) * 0.3183, across );
-			float cloud = texture2D( u_CloudMap, along * vec2( 1.0, 1.7 )).r;
-			float dust = texture2D( u_CloudMap, along * vec2( 3.0, 4.0 ) + 0.37 ).r;
+			float cloud = texture( u_CloudMap, along * vec2( 1.0, 1.7 )).r;
+			float dust = texture( u_CloudMap, along * vec2( 3.0, 4.0 ) + 0.37 ).r;
 			float glow = band * ( 0.35 + cloud ) * ( 1.0 - 0.7 * smoothstep( 0.45, 0.85, dust ) * exp( -across * across * 90.0 ));
 			sky += vec3( 0.045, 0.05, 0.07 ) * glow * amount;
 			sky += vec3( 0.6, 0.65, 0.8 ) * Stars( turned, 340.0, 0.24 * band, u_NightParams.w ) * 0.35 * amount;
@@ -162,8 +162,8 @@ vec3 ApplyNight( vec3 sky, vec3 dir )
 			float phase = u_MoonShape.y * 6.2831853;
 			float lit = smoothstep( -0.04, 0.16, dot( normal, vec3( sin( phase ), 0.0, -cos( phase ))));
 			vec2 uv = normal.xy / ( 1.6 + normal.z );
-			float seas = smoothstep( 0.45, 0.75, texture2D( u_CloudMap, uv * 0.55 + 0.21 ).r );
-			float craters = texture2D( u_CloudMap, uv * 2.3 + 0.63 ).r;
+			float seas = smoothstep( 0.45, 0.75, texture( u_CloudMap, uv * 0.55 + 0.21 ).r );
+			float craters = texture( u_CloudMap, uv * 2.3 + 0.63 ).r;
 			vec3 surface = vec3( 0.85, 0.86, 0.9 ) * ( 1.0 - 0.38 * seas ) * ( 0.8 + 0.4 * craters ) * ( 0.65 + 0.35 * normal.z );
 			// the dark part hides the stars and shows a bit of the light of the earth
 			vec3 face = surface * lit + vec3( 0.012, 0.014, 0.02 ) * dark;
@@ -195,10 +195,10 @@ vec3 ApplyAurora( vec3 sky, vec3 dir )
 		float level = ( float( i ) + 0.5 + jitter ) / float( AURORA_STEPS );
 		vec2 p = dir.xy * ( 1.0 + level * 0.4 ) / ( dir.z + 0.25 );
 		vec2 uv = vec2( dot( p, aside ) * 0.11, dot( p, toward ) * 0.3 );
-		float bend = texture2D( u_CloudMap, vec2( uv.x * 0.7 + u_AuroraParams.w, uv.y * 0.2 )).r;
-		float ridge = texture2D( u_CloudMap, vec2( uv.x * 0.35 - u_AuroraParams.w, uv.y + bend * 0.35 )).r;
+		float bend = texture( u_CloudMap, vec2( uv.x * 0.7 + u_AuroraParams.w, uv.y * 0.2 )).r;
+		float ridge = texture( u_CloudMap, vec2( uv.x * 0.35 - u_AuroraParams.w, uv.y + bend * 0.35 )).r;
 		float curtain = pow( max( 1.0 - abs( ridge * 2.0 - 1.0 ), 0.0 ), 14.0 );
-		float rays = 0.55 + 0.9 * texture2D( u_CloudMap, vec2( uv.x * 4.0 + bend, u_AuroraParams.w * 3.0 )).r;
+		float rays = 0.55 + 0.9 * texture( u_CloudMap, vec2( uv.x * 4.0 + bend, u_AuroraParams.w * 3.0 )).r;
 		// bright at the lower edge, fading upwards
 		sum += mix( u_AuroraLower.rgb * ( 1.0 - level ), u_AuroraUpper * 0.9, smoothstep( 0.2, 0.7, level )) * curtain * rays
 			* ( 1.0 - level * 0.75 ) * smoothstep( 0.0, 0.12, level );
@@ -212,7 +212,7 @@ vec3 ApplyClouds( vec3 sky, vec3 dir )
 {
 	// the light of the sky far above, free of mountains on the horizon
 #if defined( SKYBOX_CUBEMAP )
-	vec3 above = ConvertSRGBToLinear( textureCube( u_ColorMap, vec3( dir.xy * 0.4, 1.0 )).rgb );
+	vec3 above = ConvertSRGBToLinear( texture( u_ColorMap, vec3( dir.xy * 0.4, 1.0 )).rgb );
 #else
 	vec3 above = sky;
 #endif
@@ -225,8 +225,8 @@ vec3 ApplyClouds( vec3 sky, vec3 dir )
 
 	// project onto a flat dome, closer together towards the horizon
 	vec2 dome = dir.xy / ( max( dir.z, 0.0 ) + 0.18 ) * u_CloudParams.w;
-	float near = texture2D( u_CloudMap, dome * 0.22 + u_CloudOffset.xy ).r;
-	float far = texture2D( u_CloudMap, dome * 0.53 + u_CloudOffset.zw ).r;
+	float near = texture( u_CloudMap, dome * 0.22 + u_CloudOffset.xy ).r;
+	float far = texture( u_CloudMap, dome * 0.53 + u_CloudOffset.zw ).r;
 	float density = near + ( far - 0.5 ) * 0.45;
 	float border = 1.0 - u_CloudParams.x * 1.25;
 	float cloud = smoothstep( border, border + 0.45, density ) * visible * step( 0.001, u_CloudParams.x );
@@ -269,7 +269,7 @@ vec3 ApplyHeatLightning( vec3 sky, vec3 dir )
 {
 	float toward = max( dot( normalize( dir.xy + vec2( 0.0001, 0.0 )), u_SkyFlash.xy ), 0.0 );
 	float low = exp( -max( dir.z - 0.05, 0.0 ) * 5.0 ) * smoothstep( -0.04, 0.01, dir.z );
-	float patches = texture2D( u_CloudMap, vec2( atan( dir.y, dir.x ) * 0.64 + u_SkyDrift.y, dir.z * 2.5 )).r;
+	float patches = texture( u_CloudMap, vec2( atan( dir.y, dir.x ) * 0.64 + u_SkyDrift.y, dir.z * 2.5 )).r;
 	return sky + vec3( 0.45, 0.5, 0.85 ) * ( u_SkyFlash.w * pow( toward, 5.0 ) * low * ( 0.15 + patches * patches * 3.0 ));
 }
 
@@ -280,15 +280,15 @@ float ApplySandstorm( inout vec3 sky, vec3 dir )
 	float toward = dot( normalize( dir.xy + vec2( 0.0001, 0.0 )), u_SkyStorm.xy );
 	float spread = smoothstep( mix( 0.6, -0.6, amount ), 1.0, toward );
 	float around = atan( dir.y, dir.x ) * 0.3183;
-	float billow = texture2D( u_CloudMap, vec2( around * 2.0 + u_SkyDrift.x, dir.z * 1.5 - u_SkyDrift.x )).r;
-	float detail = texture2D( u_CloudMap, vec2( around * 6.0 - u_SkyDrift.x, dir.z * 5.0 - u_SkyDrift.x * 3.0 )).r;
+	float billow = texture( u_CloudMap, vec2( around * 2.0 + u_SkyDrift.x, dir.z * 1.5 - u_SkyDrift.x )).r;
+	float detail = texture( u_CloudMap, vec2( around * 6.0 - u_SkyDrift.x, dir.z * 5.0 - u_SkyDrift.x * 3.0 )).r;
 	float top = amount * ( 0.55 * ( 0.35 + 0.65 * spread ) + ( billow - 0.5 ) * 0.3 + ( detail - 0.5 ) * 0.1 );
 	float wall = ( 1.0 - smoothstep( top - 0.04, top + 0.02, dir.z )) * smoothstep( 0.0, 0.25, spread ) * smoothstep( 0.0, 0.05, amount );
 	if( wall <= 0.0 )
 		return 0.0;
 
 #if defined( SKYBOX_CUBEMAP )
-	vec3 above = ConvertSRGBToLinear( textureCube( u_ColorMap, vec3( dir.xy * 0.4, 1.0 )).rgb );
+	vec3 above = ConvertSRGBToLinear( texture( u_ColorMap, vec3( dir.xy * 0.4, 1.0 )).rgb );
 #else
 	vec3 above = sky;
 #endif
@@ -299,13 +299,13 @@ float ApplySandstorm( inout vec3 sky, vec3 dir )
 	return wall;
 }
 
-varying vec4		var_Vertex;
-varying vec2		var_TexCoord;
+in vec4		var_Vertex;
+in vec2		var_TexCoord;
 
 void main()
 {
 #if defined( SKYBOX_CUBEMAP )
-	vec3 sky_color = ConvertSRGBToLinear( textureCube( u_ColorMap, var_Vertex.xyz - u_ViewOrigin ).rgb );
+	vec3 sky_color = ConvertSRGBToLinear( texture( u_ColorMap, var_Vertex.xyz - u_ViewOrigin ).rgb );
 #else
 	vec3 sky_color = colormap2D( u_ColorMap, var_TexCoord ).rgb;
 #endif
@@ -356,5 +356,5 @@ void main()
 		diffuse.rgb = mix( u_FogParams.xyz, diffuse.rgb, fogFactor );
 	}
 
-	gl_FragColor = vec4(diffuse, 1.0);
+	out_FragColor = vec4(diffuse, 1.0);
 }

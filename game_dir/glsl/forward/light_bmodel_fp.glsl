@@ -66,40 +66,40 @@ uniform float		u_Smoothness[TERRAIN_NUM_LAYERS];
 uniform float		u_Smoothness;
 #endif
 
-varying vec2		var_TexDiffuse;
+in vec2		var_TexDiffuse;
 #if !defined( LIGHT_COUNT )
-varying vec3		var_LightVec;
+in vec3		var_LightVec;
 #endif
-varying vec3		var_ViewDir;
+in vec3		var_ViewDir;
 
 #if defined( HAS_DETAIL )
-varying vec2		var_TexDetail;
+in vec2		var_TexDetail;
 #endif
 
 #if defined( APPLY_TERRAIN )
-varying vec2		var_TexGlobal;
+in vec2		var_TexGlobal;
 #endif
 
 #if defined( HAS_NORMALMAP )
-varying mat3		var_MatrixTBN;
+in mat3		var_MatrixTBN;
 #else
-varying vec3		var_Normal;
+in vec3		var_Normal;
 #endif
 
 #if defined( PLANAR_REFLECTION )
-varying vec4		var_TexMirror;	// mirror coords
+in vec4		var_TexMirror;	// mirror coords
 #endif
 
 #if defined( LIGHT_SPOT )
-varying vec4		var_ProjCoord;
+in vec4		var_ProjCoord;
 #endif
 
 #if defined( LIGHT_SPOT ) || defined( LIGHT_PROJ )
-varying vec4		var_ShadowCoord;
+in vec4		var_ShadowCoord;
 #endif
 
 #if defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-varying vec3		var_TangentViewDir;
+in vec3		var_TangentViewDir;
 #endif
 
 #if defined( APPLY_WEATHER )
@@ -286,9 +286,9 @@ void main()
 #endif
 
 	// compute final color
-	gl_FragColor = vec4(result, 1.0);
+	out_FragColor = vec4(result, 1.0);
 
 #if defined( APPLY_FOG_EXP )
-	gl_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
+	out_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
 #endif
 }

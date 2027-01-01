@@ -6,8 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 uniform sampler2D	u_ColorMap;
 
-varying vec2	var_TexDiffuse;
-varying vec3	var_Normal;
+in vec2	var_TexDiffuse;
+in vec3	var_Normal;
 
 void main( void )
 {
@@ -19,5 +19,5 @@ void main( void )
 #if defined( FOLIAGE_NORMALS )
 	color.rgb = normalize( var_Normal ) * 0.5 + 0.5;
 #endif
-	gl_FragColor = vec4( color.rgb, 1.0 );
+	out_FragColor = vec4( color.rgb, 1.0 );
 }

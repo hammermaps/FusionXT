@@ -17,8 +17,8 @@ GNU General Public License for more details.
 #include "skinning.h"
 #include "tnbasis.h"
 
-attribute vec3	attr_Position;
-attribute vec2	attr_TexCoord0;
+in vec3	attr_Position;
+in vec2	attr_TexCoord0;
 
 uniform mat4	u_LightViewProjMatrix;
 #if !defined( LIGHT_COUNT )
@@ -30,32 +30,32 @@ uniform vec3	u_ViewRight;
 uniform float	u_SwayHeight;
 uniform float	u_RealTime;
 
-varying vec2	var_TexDiffuse;
+out vec2	var_TexDiffuse;
 #if !defined( LIGHT_COUNT )
-varying vec3	var_LightVec;
+out vec3	var_LightVec;
 #endif
-varying vec3	var_ViewVec;
+out vec3	var_ViewVec;
 
 #if defined( HAS_DETAIL )
-varying vec2	var_TexDetail;
+out vec2	var_TexDetail;
 #endif
 
 #if defined( HAS_NORMALMAP )
-varying mat3	var_WorldMat;
+out mat3	var_WorldMat;
 #else
-varying vec3	var_Normal;
+out vec3	var_Normal;
 #endif
 
 #if defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-varying vec3	var_TangentViewDir;
+out vec3	var_TangentViewDir;
 #endif
 
 #if defined( LIGHT_SPOT )
-varying vec4	var_ProjCoord;
+out vec4	var_ProjCoord;
 #endif
 
 #if defined( LIGHT_SPOT ) || defined( LIGHT_PROJ )
-varying vec4	var_ShadowCoord;
+out vec4	var_ShadowCoord;
 #endif
 
 void main( void )

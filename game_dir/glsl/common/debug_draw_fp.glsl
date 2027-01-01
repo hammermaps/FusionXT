@@ -13,9 +13,9 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
-varying vec4        var_Color;
+in vec4        var_Color;
 
 void main()
 {
-    gl_FragColor = var_Color;
+    out_FragColor = var_Color;
 }

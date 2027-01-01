@@ -20,7 +20,7 @@ uniform sampler2D		u_ScreenMap;
 uniform sampler2D		u_DepthMap;
 uniform float		u_zFar;
 
-varying vec2       		var_TexCoord;
+in vec2       		var_TexCoord;
 
 void main( void )
 {
@@ -30,5 +30,5 @@ void main( void )
 	sceneColor.rgb = vec3( GetLuminance( sceneColor.rgb ));
 
 	// g-cont. use linear depth scale to prevent parazite lighting
-	gl_FragColor = vec4( sceneColor.rgb * fShaftsMask, 1.0 - fShaftsMask );
+	out_FragColor = vec4( sceneColor.rgb * fShaftsMask, 1.0 - fShaftsMask );
 }

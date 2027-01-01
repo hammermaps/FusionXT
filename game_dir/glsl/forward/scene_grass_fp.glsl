@@ -25,13 +25,13 @@ uniform sampler2D	u_ColorMap;
 uniform vec4		u_FogParams;
 uniform vec3		u_ViewOrigin;
 
-varying vec3		var_Position;
+in vec3		var_Position;
 #if defined( APPLY_WEATHER )
-varying vec2		var_Weather;
+in vec2		var_Weather;
 #endif
-varying vec2		var_TexDiffuse;
-varying vec3		var_FrontLight;
-varying vec3		var_BackLight;
+in vec2		var_TexDiffuse;
+in vec3		var_FrontLight;
+in vec3		var_BackLight;
 
 void main( void )
 {
@@ -55,5 +55,5 @@ void main( void )
 #if defined( APPLY_FOG_EXP )
 	diffuse.rgb = CalculateFog(diffuse.rgb, u_FogParams, gl_FragCoord.z / gl_FragCoord.w);
 #endif
-	gl_FragColor = diffuse;
+	out_FragColor = diffuse;
 }

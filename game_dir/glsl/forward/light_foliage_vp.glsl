@@ -12,17 +12,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 uniform mat4	u_LightViewProjMatrix;
 uniform vec4	u_LightOrigin;
 
-varying vec2	var_TexDiffuse;
-varying vec3	var_Normal;
-varying vec3	var_Instance;
-varying vec3	var_LightVec;
+out vec2	var_TexDiffuse;
+out vec3	var_Normal;
+out vec3	var_Instance;
+out vec3	var_LightVec;
 
 #if defined( LIGHT_SPOT )
-varying vec4	var_ProjCoord;
+out vec4	var_ProjCoord;
 #endif
 
 #if defined( LIGHT_SPOT ) || defined( LIGHT_PROJ )
-varying vec4	var_ShadowCoord;
+out vec4	var_ShadowCoord;
 #endif
 
 void main( void )

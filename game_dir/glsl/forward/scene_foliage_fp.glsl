@@ -12,10 +12,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 uniform vec4	u_FogParams;
 
-varying vec3	var_AmbientUp;
-varying vec3	var_AmbientDown;
-varying vec3	var_DiffuseLight;
-varying vec3	var_LightDir;
+in vec3	var_AmbientUp;
+in vec3	var_AmbientDown;
+in vec3	var_DiffuseLight;
+in vec3	var_LightDir;
 
 void main( void )
 {
@@ -42,5 +42,5 @@ void main( void )
 #if defined( APPLY_FOG_EXP )
 	result = CalculateFog( result, u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
 #endif
-	gl_FragColor = vec4( result, 1.0 );
+	out_FragColor = vec4( result, 1.0 );
 }

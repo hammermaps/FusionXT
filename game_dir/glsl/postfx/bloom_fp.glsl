@@ -18,7 +18,7 @@ GNU General Public License for more details.
 uniform sampler2D	u_ScreenMap;
 uniform float		u_MipLod; // last allocated scene mip
 
-varying vec2		var_TexCoord;
+in vec2		var_TexCoord;
 
 void main()
 {	
@@ -33,5 +33,5 @@ void main()
 		
 	tex += textureLod(u_ScreenMap, var_TexCoord, min(1.0, u_MipLod)) * 0.25;
 	
-	gl_FragColor = tex;
+	out_FragColor = tex;
 }

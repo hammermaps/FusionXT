@@ -46,30 +46,30 @@ uniform float	u_GlossCut;	// r_studio_gloss: share of the specular light which i
 uniform vec4	u_FogParams;
 uniform vec3	u_ViewOrigin;
 
-varying vec2	var_TexDiffuse;
-varying vec2	var_TexDetail;
-varying vec3	var_AmbientLight;
-varying vec3	var_DiffuseLight;
+in vec2	var_TexDiffuse;
+in vec2	var_TexDetail;
+in vec3	var_AmbientLight;
+in vec3	var_DiffuseLight;
 
 #if defined (SURFACE_LIGHTING)
-varying vec3	var_TexLight0;
-varying vec3	var_TexLight1;
-varying vec3	var_TexLight2;
-varying vec3	var_TexLight3;
+in vec3	var_TexLight0;
+in vec3	var_TexLight1;
+in vec3	var_TexLight2;
+in vec3	var_TexLight3;
 #endif
 
 #if defined( REFLECTION_CUBEMAP ) || defined( APPLY_PBS )
-varying vec3	var_WorldNormal;
+in vec3	var_WorldNormal;
 #endif
 
 #if defined( HAS_NORMALMAP ) || defined( REFLECTION_CUBEMAP ) || defined( APPLY_PBS ) || defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-varying mat3	var_MatrixTBN;
+in mat3	var_MatrixTBN;
 #endif
 
-varying vec3	var_LightDir;
-varying vec3	var_ViewDir;
-varying vec3	var_Normal;
-varying vec3	var_Position;
+in vec3	var_LightDir;
+in vec3	var_ViewDir;
+in vec3	var_Normal;
+in vec3	var_Position;
 
 #if defined( APPLY_PBS )
 uniform float	u_SkyHidden;	// 1 = the sky of the cubemap isn't in sight
@@ -255,5 +255,5 @@ void main( void )
 	result.rgb = CalculateFog(result.rgb, u_FogParams, gl_FragCoord.z / gl_FragCoord.w);
 #endif
 	// compute final color
-	gl_FragColor = result;
+	out_FragColor = result;
 }

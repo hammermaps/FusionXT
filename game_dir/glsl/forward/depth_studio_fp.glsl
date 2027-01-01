@@ -15,9 +15,9 @@ GNU General Public License for more details.
 
 uniform sampler2D		u_ColorMap;
 
-varying vec2		var_TexDiffuse;
+in vec2		var_TexDiffuse;
 
 void main( void )
 {
-	gl_FragColor = texture( u_ColorMap, var_TexDiffuse );
+	out_FragColor = texture( u_ColorMap, var_TexDiffuse );
 }

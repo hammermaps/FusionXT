@@ -28,14 +28,14 @@ uniform vec3	u_LightDiffuse;
 uniform vec4	u_LightOrigin;
 uniform vec4	u_ShadowParams;
 
-varying vec3	var_LightVec;
+in vec3	var_LightVec;
 
 #if defined( LIGHT_SPOT )
-varying vec4	var_ProjCoord;
+in vec4	var_ProjCoord;
 #endif
 
 #if defined( LIGHT_SPOT ) || defined( LIGHT_PROJ )
-varying vec4	var_ShadowCoord;
+in vec4	var_ShadowCoord;
 #endif
 
 void main( void )
@@ -81,12 +81,12 @@ void main( void )
 #endif
 
 #if defined( LIGHTMAP_DEBUG )
-	gl_FragColor = vec4( light, 1.0 );
+	out_FragColor = vec4( light, 1.0 );
 #else
-	gl_FragColor = vec4( albedo.rgb * light, 1.0 );
+	out_FragColor = vec4( albedo.rgb * light, 1.0 );
 #endif
 
 #if defined( APPLY_FOG_EXP )
-	gl_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
+	out_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
 #endif
 }

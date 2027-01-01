@@ -12,12 +12,12 @@ uniform sampler2D u_ColorMap;
 uniform vec4      u_Color;       // tint / outright color
 uniform float     u_UseTexture;  // 1.0 = sample texture, 0.0 = u_Color only
 
-varying vec2      var_TexCoord;
+in vec2      var_TexCoord;
 
 void main()
 {
     if (u_UseTexture > 0.5)
-        gl_FragColor = texture2D(u_ColorMap, var_TexCoord) * u_Color;
+        out_FragColor = texture(u_ColorMap, var_TexCoord) * u_Color;
     else
-        gl_FragColor = u_Color;
+        out_FragColor = u_Color;
 }

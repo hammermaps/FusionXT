@@ -24,8 +24,8 @@ GNU General Public License for more details.
 
 #include "matrix.h"
 
-attribute vec4		attr_BoneIndexes;
-attribute vec4		attr_BoneWeights;
+in vec4		attr_BoneIndexes;
+in vec4		attr_BoneWeights;
 
 #if defined( STUDIO_BONES_MATRICES )
 uniform vec4		u_BonesArray[MAXSTUDIOBONES*3];

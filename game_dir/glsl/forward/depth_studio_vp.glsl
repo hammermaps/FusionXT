@@ -16,13 +16,13 @@ GNU General Public License for more details.
 #include "const.h"
 #include "skinning.h"
 
-attribute vec3		attr_Position;
-attribute vec2		attr_TexCoord0;
+in vec3		attr_Position;
+in vec2		attr_TexCoord0;
 
 uniform float	u_SwayHeight;
 uniform float	u_RealTime;
 
-varying vec2		var_TexDiffuse;
+out vec2		var_TexDiffuse;
 
 void main( void )
 {

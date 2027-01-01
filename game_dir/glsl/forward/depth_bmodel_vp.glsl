@@ -13,13 +13,13 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
-attribute vec3		attr_Position;
-attribute vec2		attr_TexCoord0;
+in vec3		attr_Position;
+in vec2		attr_TexCoord0;
 
 uniform mat4		u_ModelMatrix;
 uniform vec2		u_TexOffset;
 
-varying vec2		var_TexCoord;	// for alpha-testing
+out vec2		var_TexCoord;	// for alpha-testing
 
 void main( void )
 {

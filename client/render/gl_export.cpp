@@ -594,6 +594,13 @@ static void GL_InitExtensions( void )
 
 	Msg( "GL_VERSION: %g\n", glConfig.version );
 
+	if( glConfig.version < 4.59f )
+	{
+		ALERT( at_error, "the renderer needs OpenGL 4.6, the driver offers %s. Custom renderer disabled\n", glConfig.version_string );
+		g_fRenderInitialized = FALSE;
+		return;
+	}
+
 	GL_CheckExtension("GL_EXT_draw_range_elements", (!pglDrawRangeElements) ? drawrangeelementsextfuncs : nullptr, "gl_drawrangeelments", R_DRAW_RANGEELEMENTS_EXT);
 	if (!GL_Support(R_DRAW_RANGEELEMENTS_EXT))
 	{

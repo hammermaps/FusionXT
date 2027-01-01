@@ -4,9 +4,9 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-varying vec2	var_TexCoord;
-varying vec4	var_Color;
-varying vec2	var_Random;
+in vec2	var_TexCoord;
+in vec4	var_Color;
+in vec2	var_Random;
 
 void main( void )
 {
@@ -48,5 +48,5 @@ void main( void )
 	float alpha = var_Color.a * shape;
 	if( alpha <= 0.002 )
 		discard;
-	gl_FragColor = vec4( var_Color.rgb, alpha );
+	out_FragColor = vec4( var_Color.rgb, alpha );
 }

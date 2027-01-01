@@ -13,13 +13,13 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
-varying vec4	var_Vertex;
-varying vec3 	var_Normal;
-varying vec2	var_TexCoord;
+out vec4	var_Vertex;
+out vec3 	var_Normal;
+out vec2	var_TexCoord;
 
 #if defined( NIGHT_VISION )
 uniform sampler2D	u_ScreenMap;
-varying float		var_NightGain;
+out float		var_NightGain;
 
 // Bright surroundings turn the amplifier of the night vision down. The same for
 // the whole picture, so the corners of the quad are enough.

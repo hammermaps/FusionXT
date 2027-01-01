@@ -16,11 +16,11 @@ GNU General Public License for more details.
 #ifndef TNBASIS_H
 #define TNBASIS_H
 
-attribute vec3		attr_Normal;
+in vec3		attr_Normal;
 
 #if defined( COMPUTE_TBN )
-attribute vec3		attr_Tangent;
-attribute vec3		attr_Binormal;
+in vec3		attr_Tangent;
+in vec3		attr_Binormal;
 #endif
 
 mat3 ComputeTBN( const in mat4 modelMatrix )

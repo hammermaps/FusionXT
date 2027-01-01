@@ -4,12 +4,12 @@ Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-attribute vec3	attr_Position;
-attribute vec3	attr_Normal;
-attribute vec2	attr_TexCoord0;
+in vec3	attr_Position;
+in vec3	attr_Normal;
+in vec2	attr_TexCoord0;
 
-varying vec2	var_TexDiffuse;
-varying vec3	var_Normal;
+out vec2	var_TexDiffuse;
+out vec3	var_Normal;
 
 void main( void )
 {

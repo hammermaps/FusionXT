@@ -37,21 +37,21 @@ uniform vec3	u_ViewOrigin;
 uniform float	u_RealTime;
 uniform vec3	u_LightDir;	// already in tangent space
 
-varying vec4	var_TexDiffuse;
-varying vec3	var_TexLight0;
-varying vec3	var_TexLight1;
-varying vec3	var_TexLight2;
-varying vec3	var_TexLight3;
-varying vec3	var_Normal;
-centroid varying vec3	var_ViewDir;
-centroid varying vec3	var_Position;
+in vec4	var_TexDiffuse;
+in vec3	var_TexLight0;
+in vec3	var_TexLight1;
+in vec3	var_TexLight2;
+in vec3	var_TexLight3;
+in vec3	var_Normal;
+centroid in vec3	var_ViewDir;
+centroid in vec3	var_Position;
 
 #if defined( PLANAR_REFLECTION )
-varying vec4	var_TexMirror;	// mirror coords
+in vec4	var_TexMirror;	// mirror coords
 #endif
 
 #if defined( REFLECTION_CUBEMAP )
-centroid varying mat3	var_MatrixTBN;
+centroid in mat3	var_MatrixTBN;
 #endif
 
 void main( void )
@@ -161,5 +161,5 @@ void main( void )
 #if defined( APPLY_FOG_EXP )
 	result.rgb = CalculateFog(result.rgb, u_FogParams, gl_FragCoord.z / gl_FragCoord.w);
 #endif
-	gl_FragColor = result;
+	out_FragColor = result;
 }

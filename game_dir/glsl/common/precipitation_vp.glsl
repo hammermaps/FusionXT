@@ -9,8 +9,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #define PERIOD	64.0	// same value in gl_precipitation.cpp
 
-attribute vec4	attr_Position;	// place in the box, number of the corner
-attribute vec4	attr_Normal;	// random numbers
+in vec4	attr_Position;	// place in the box, number of the corner
+in vec4	attr_Normal;	// random numbers
 
 uniform vec4	u_PrecipParams[5];	// see DrawLayer in gl_precipitation.cpp
 uniform vec4	u_PrecipLights[24];	// origin and 1 / radius, color, direction to the light and cosine of the cone
@@ -28,9 +28,9 @@ uniform vec4	u_PrecipVolume[4];
 uniform samplerCube	u_WeatherSky;
 #endif
 
-varying vec2	var_TexCoord;
-varying vec4	var_Color;
-varying vec2	var_Random;	// or age and kind of a splash
+out vec2	var_TexCoord;
+out vec4	var_Color;
+out vec2	var_Random;	// or age and kind of a splash
 
 vec3 AmbientColor( void )
 {

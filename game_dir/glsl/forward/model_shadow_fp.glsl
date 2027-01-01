@@ -16,7 +16,7 @@ uniform vec2		u_ScreenSizeInv;
 uniform vec3		u_ViewOrigin;
 uniform vec4		u_ModelShadow[6];	// see DrawVolume in gl_model_shadows.cpp
 
-varying vec3	var_Ray;
+in vec3	var_Ray;
 
 void main( void )
 {
@@ -63,5 +63,5 @@ void main( void )
 	float part = ( direct + u_ModelShadow[5].y * contact ) / ( direct + u_ModelShadow[5].y );
 	part *= shadow * u_ModelShadow[5].z * ( 1.0 - smoothstep( shadowLength - 16.0, shadowLength, along ));
 
-	gl_FragColor = vec4( vec3( 1.0 - part ), 1.0 );
+	out_FragColor = vec4( vec3( 1.0 - part ), 1.0 );
 }

@@ -59,32 +59,32 @@ uniform vec4		u_FogParams;
 uniform float		u_AmbientFactor;
 uniform float		u_SunRefract;
 
-varying vec2		var_TexDiffuse;
+in vec2		var_TexDiffuse;
 #if !defined( LIGHT_COUNT )
-varying vec3		var_LightVec;
+in vec3		var_LightVec;
 #endif
-varying vec3		var_ViewVec;
+in vec3		var_ViewVec;
 
 #if defined( HAS_DETAIL )
-varying vec2		var_TexDetail;
+in vec2		var_TexDetail;
 #endif
 
 #if defined( HAS_NORMALMAP )
-varying mat3		var_WorldMat;
+in mat3		var_WorldMat;
 #else
-varying vec3		var_Normal;
+in vec3		var_Normal;
 #endif
 
 #if defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-varying vec3		var_TangentViewDir;
+in vec3		var_TangentViewDir;
 #endif
 
 #if defined( LIGHT_SPOT )
-varying vec4		var_ProjCoord;
+in vec4		var_ProjCoord;
 #endif
 
 #if defined( LIGHT_SPOT ) || defined( LIGHT_PROJ )
-varying vec4		var_ShadowCoord;
+in vec4		var_ShadowCoord;
 #endif
 
 void main( void )
@@ -204,9 +204,9 @@ void main( void )
 	diffuse.rgb = (albedo / M_PI) * lighting.diffuse;
 
 	diffuse.rgb += lighting.specular * ( 1.0 - u_GlossCut );
-	gl_FragColor = diffuse;
+	out_FragColor = diffuse;
 
 #if defined( APPLY_FOG_EXP )
-	gl_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
+	out_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
 #endif
 }

@@ -66,7 +66,7 @@ uniform samplerCube	u_WeatherSky;
 // a puddle is always under the open sky
 vec3 PuddleReflection( vec3 position, vec3 worldNormal, vec3 viewOrigin )
 {
-	return ConvertSRGBToLinear( textureCube( u_WeatherSky, reflect( position - viewOrigin, worldNormal )).rgb );
+	return ConvertSRGBToLinear( texture( u_WeatherSky, reflect( position - viewOrigin, worldNormal )).rgb );
 }
 #endif
 

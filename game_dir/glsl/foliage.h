@@ -13,15 +13,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #if defined( APPLY_WEATHER )
 #include "weather_surface.h"
-varying vec2	var_Weather;	// wetness, snow
+INTERPOLATED vec2	var_Weather;	// wetness, snow
 #endif
 
 #if defined( GLSL_SHADER_VERTEX )
-attribute vec3	attr_Position;
-attribute vec3	attr_Normal;
-attribute vec2	attr_TexCoord0;
-attribute vec4	attr_LightNums0;	// per instance: origin, scale
-attribute vec4	attr_LightNums1;	// per instance: cosine and sine of the yaw, fade, phase of the wind
+in vec3	attr_Position;
+in vec3	attr_Normal;
+in vec2	attr_TexCoord0;
+in vec4	attr_LightNums0;	// per instance: origin, scale
+in vec4	attr_LightNums1;	// per instance: cosine and sine of the yaw, fade, phase of the wind
 
 uniform vec3	u_ViewOrigin;
 uniform float	u_RealTime;
@@ -86,9 +86,9 @@ uniform sampler2D	u_ColorMap;
 uniform sampler2D	u_NormalMap;
 #endif
 
-varying vec2	var_TexDiffuse;
-varying vec3	var_Normal;
-varying vec3	var_Instance;	// cosine and sine of the yaw, fade
+in vec2	var_TexDiffuse;
+in vec3	var_Normal;
+in vec3	var_Instance;	// cosine and sine of the yaw, fade
 
 // Two levels of detail share the pixels while they change: the coming one gets the
 // share "fade", the other one has the negative value and takes the rest.

@@ -21,11 +21,11 @@ GNU General Public License for more details.
 #include "weather_surface.h"
 #endif
 
-attribute vec4		attr_Position;
-attribute vec4		attr_Normal;
-attribute vec4		attr_LightColor;
-attribute vec4		attr_LightVecs;
-attribute vec4		attr_LightStyles;
+in vec4		attr_Position;
+in vec4		attr_Normal;
+in vec4		attr_LightColor;
+in vec4		attr_LightVecs;
+in vec4		attr_LightStyles;
 
 uniform mat4		u_ModelMatrix;
 #if defined( PER_DRAW_LIGHTSTYLES )
@@ -39,13 +39,13 @@ uniform vec4		u_GrassParams;
 uniform vec3		u_ViewOrigin;
 uniform float		u_RealTime;
 	
-varying vec2		var_TexDiffuse;
+out vec2		var_TexDiffuse;
 #if defined( APPLY_WEATHER )
-varying vec2	var_Weather;
+out vec2	var_Weather;
 #endif
-varying vec3		var_FrontLight;
-varying vec3		var_BackLight;
-varying vec3		var_Position;
+out vec3		var_FrontLight;
+out vec3		var_BackLight;
+out vec3		var_Position;
 
 vec3 ApplyLightStyleGrass( float scale, float packedLight, float packedDelux, vec3 N )
 {

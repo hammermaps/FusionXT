@@ -8,18 +8,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "mathlib.h"
 #include "foliage.h"
 
-attribute vec3	attr_Tangent;	// per instance: ambient light from above
-attribute vec3	attr_Binormal;	// per instance: ambient light from below
-attribute vec3	attr_LightColor;	// per instance: direct light
-attribute vec3	attr_LightVecs;	// per instance: direction to it
+in vec3	attr_Tangent;	// per instance: ambient light from above
+in vec3	attr_Binormal;	// per instance: ambient light from below
+in vec3	attr_LightColor;	// per instance: direct light
+in vec3	attr_LightVecs;	// per instance: direction to it
 
-varying vec2	var_TexDiffuse;
-varying vec3	var_Normal;
-varying vec3	var_Instance;
-varying vec3	var_AmbientUp;
-varying vec3	var_AmbientDown;
-varying vec3	var_DiffuseLight;
-varying vec3	var_LightDir;
+out vec2	var_TexDiffuse;
+out vec3	var_Normal;
+out vec3	var_Instance;
+out vec3	var_AmbientUp;
+out vec3	var_AmbientDown;
+out vec3	var_DiffuseLight;
+out vec3	var_LightDir;
 
 void main( void )
 {

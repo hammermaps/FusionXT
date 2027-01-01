@@ -3,14 +3,14 @@ decal_shade_vp.glsl - decals with an alpha channel in the light of dynamic light
 Copyright (C) 2026 PrimeXT contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 */
-attribute vec3	attr_Position;
-attribute vec4	attr_TexCoord0;	// decal, surface
-attribute vec4	attr_TexCoord1;	// x: strength
+in vec3	attr_Position;
+in vec4	attr_TexCoord0;	// decal, surface
+in vec4	attr_TexCoord1;	// x: strength
 
 uniform mat4	u_ModelMatrix;
 
-varying vec2	var_TexCoord;
-varying float	var_Strength;
+out vec2	var_TexCoord;
+out float	var_Strength;
 
 void main( void )
 {

@@ -12,9 +12,9 @@ uniform vec4	u_RenderColor;
 uniform float	u_RealTime;
 uniform vec4	u_FogParams;
 
-varying vec3	var_Position;
-varying vec3	var_Normal;
-varying vec3	var_ViewDir;
+in vec3	var_Position;
+in vec3	var_Normal;
+in vec3	var_ViewDir;
 
 // veins of light that wander over the model
 float Veins( vec3 p )
@@ -31,6 +31,6 @@ void main( void )
 	float rim = pow( 1.0 - facing, 2.0 );
 	float glow = 0.12 + 0.75 * rim + 0.45 * Veins( var_Position );
 
-	gl_FragColor = vec4( u_RenderColor.rgb * glow, 1.0 );
-	gl_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
+	out_FragColor = vec4( u_RenderColor.rgb * glow, 1.0 );
+	out_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
 }

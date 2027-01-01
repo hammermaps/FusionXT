@@ -43,20 +43,20 @@ uniform vec4		u_FogParams;
 uniform float		u_AmbientFactor;
 uniform float		u_SunRefract;
 
-varying vec2		var_TexDiffuse;
-varying vec3		var_LightVec;
-varying vec3		var_ViewVec;
-varying vec3		var_Normal;
+in vec2		var_TexDiffuse;
+in vec3		var_LightVec;
+in vec3		var_ViewVec;
+in vec3		var_Normal;
 #if defined( APPLY_WEATHER )
-varying vec2		var_Weather;
+in vec2		var_Weather;
 #endif
 
 #if defined( LIGHT_SPOT )
-varying vec4		var_ProjCoord;
+in vec4		var_ProjCoord;
 #endif
 
 #if defined( LIGHT_SPOT ) || defined( LIGHT_PROJ )
-varying vec4		var_ShadowCoord;
+in vec4		var_ShadowCoord;
 #endif
 
 void main( void )
@@ -125,9 +125,9 @@ void main( void )
 	diffuse.rgb = PlantColor( diffuse.rgb, var_Weather.x, var_Weather.y );
 #endif
 	diffuse.rgb *= light.rgb * NdotL * atten * shadow;
-	gl_FragColor = diffuse;
+	out_FragColor = diffuse;
 
 #if defined( APPLY_FOG_EXP )
-	gl_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
+	out_FragColor.rgb *= FogVisibility( u_FogParams, gl_FragCoord.z / gl_FragCoord.w );
 #endif
 }

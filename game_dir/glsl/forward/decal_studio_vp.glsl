@@ -21,12 +21,12 @@ GNU General Public License for more details.
 #include "tnbasis.h"
 #include "hdr_vertexlight.h"
 
-attribute vec3	attr_Position;
-attribute vec4	attr_TexCoord0;
+in vec3	attr_Position;
+in vec4	attr_TexCoord0;
 
 #if defined( VERTEX_LIGHTING ) && !defined( HDR_VERTEX_LIGHTING )
-attribute vec4	attr_LightColor;
-attribute vec4	attr_LightVecs;
+in vec4	attr_LightColor;
+in vec4	attr_LightVecs;
 #endif
 
 uniform float	u_AmbientFactor;
@@ -40,20 +40,20 @@ uniform float 	u_LightGamma;
 uniform vec4	u_LightStyles;
 #endif
 
-varying vec4	var_TexDiffuse;
-varying vec3	var_AmbientLight;
-varying vec3	var_DiffuseLight;
+out vec4	var_TexDiffuse;
+out vec3	var_AmbientLight;
+out vec3	var_DiffuseLight;
 
-varying vec3	var_LightDir;
-varying vec3	var_ViewDir;
-varying vec3	var_Normal;
-varying vec3	var_Position;
+out vec3	var_LightDir;
+out vec3	var_ViewDir;
+out vec3	var_Normal;
+out vec3	var_Position;
 #if defined( HAS_NORMALMAP ) || defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-varying mat3 var_HdrProbeTBN;
+out mat3 var_HdrProbeTBN;
 #endif
 
 #if defined( REFLECTION_CUBEMAP )
-varying vec3	var_WorldNormal;
+out vec3	var_WorldNormal;
 #endif
 
 void main( void )

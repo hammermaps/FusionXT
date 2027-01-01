@@ -20,7 +20,7 @@ uniform samplerCube	u_EnvMap0;
 uniform float		u_ScreenWidth; // source cubemap size
 uniform float       u_Smoothness; // roughness
 
-varying vec3        var_PositionLocal;
+in vec3        var_PositionLocal;
 
 void main()
 {
@@ -61,5 +61,5 @@ void main()
     }
 
     prefilteredColor = prefilteredColor / totalWeight;
-    gl_FragColor = vec4(prefilteredColor, 1.0);
+    out_FragColor = vec4(prefilteredColor, 1.0);
 }

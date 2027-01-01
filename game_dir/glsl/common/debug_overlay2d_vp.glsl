@@ -8,11 +8,11 @@ the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 */
 
-attribute vec3  attr_Position; // (screen_x, screen_y, unused)
+in vec3  attr_Position; // (screen_x, screen_y, unused)
 
 uniform vec2    u_ScreenSize;  // (width, height) in pixels
 
-varying vec2    var_TexCoord;
+out vec2    var_TexCoord;
 
 void main()
 {

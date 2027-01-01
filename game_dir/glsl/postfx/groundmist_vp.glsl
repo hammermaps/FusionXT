@@ -6,9 +6,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "mathlib.h"
 
-varying vec2	var_TexCoord;
-varying vec3	var_Ray;		// the depth of the view is 1
-varying vec3	var_MistColor;
+out vec2	var_TexCoord;
+out vec3	var_Ray;		// the depth of the view is 1
+out vec3	var_MistColor;
 
 #if defined( WEATHER_SKY )
 uniform samplerCube	u_WeatherSky;

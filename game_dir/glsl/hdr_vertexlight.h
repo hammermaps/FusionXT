@@ -3,18 +3,18 @@
 #define HDR_VERTEXLIGHT_H
 
 #if defined( HDR_VERTEX_LIGHTING )
-varying vec3 var_HdrVertexLight[4];
-varying vec3 var_HdrVertexDirection[4];
+INTERPOLATED vec3 var_HdrVertexLight[4];
+INTERPOLATED vec3 var_HdrVertexDirection[4];
 
 #if defined( GLSL_SHADER_VERTEX )
-attribute vec3 attr_HdrVertexLight0;
-attribute vec3 attr_HdrVertexLight1;
-attribute vec3 attr_HdrVertexLight2;
-attribute vec3 attr_HdrVertexLight3;
-attribute vec3 attr_HdrVertexDirection0;
-attribute vec3 attr_HdrVertexDirection1;
-attribute vec3 attr_HdrVertexDirection2;
-attribute vec3 attr_HdrVertexDirection3;
+in vec3 attr_HdrVertexLight0;
+in vec3 attr_HdrVertexLight1;
+in vec3 attr_HdrVertexLight2;
+in vec3 attr_HdrVertexLight3;
+in vec3 attr_HdrVertexDirection0;
+in vec3 attr_HdrVertexDirection1;
+in vec3 attr_HdrVertexDirection2;
+in vec3 attr_HdrVertexDirection3;
 
 void SetHdrVertexStyle(int style, vec3 irradiance, vec3 direction, vec3 worldNormal)
 {

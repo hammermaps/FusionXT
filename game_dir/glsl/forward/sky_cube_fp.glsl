@@ -11,7 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 uniform samplerCube	u_ColorMap;
 uniform vec2		u_ScreenSizeInv;
 
-varying vec3	var_TexCoord;	// direction, the longest component is -1 or 1
+in vec3	var_TexCoord;	// direction, the longest component is -1 or 1
 
 // half of the difference between both sides of an edge, fades out towards the middle
 vec3 EdgeOffset( const in vec3 dir, const in vec3 across, const in vec3 along )
@@ -33,7 +33,7 @@ vec3 EdgeOffset( const in vec3 dir, const in vec3 across, const in vec3 along )
 		float limit = 1.0 - texel;
 		float place = clamp( dot( edge, along ) + float( i ) * 0.02, -limit, limit );
 		vec3 point = edge + along * ( place - dot( edge, along ));
-		vec3 diff = textureCube( u_ColorMap, point + outside ).rgb - textureCube( u_ColorMap, point + inside ).rgb;
+		vec3 diff = texture( u_ColorMap, point + outside ).rgb - texture( u_ColorMap, point + inside ).rgb;
 		// a large difference is another object and not another brightness
 		float weight = exp( -80.0 * dot( diff, diff )) + 0.0001;
 		sum += diff * weight;
@@ -45,7 +45,7 @@ vec3 EdgeOffset( const in vec3 dir, const in vec3 across, const in vec3 along )
 void main( void )
 {
 	vec3 dir = var_TexCoord;
-	vec3 color = textureCube( u_ColorMap, dir ).rgb;
+	vec3 color = texture( u_ColorMap, dir ).rgb;
 	vec3 size = abs( dir );
 	vec3 x = vec3( 1.0, 0.0, 0.0 ), y = vec3( 0.0, 1.0, 0.0 ), z = vec3( 0.0, 0.0, 1.0 );
 
@@ -55,15 +55,15 @@ void main( void )
 		color += EdgeOffset( dir, x, z ) + EdgeOffset( dir, z, x );
 	else
 		color += EdgeOffset( dir, x, y ) + EdgeOffset( dir, y, x );
-	gl_FragColor = vec4( color, 1.0 );
+	out_FragColor = vec4( color, 1.0 );
 }
 #else
 uniform sampler2D	u_ColorMap;
 
-varying vec3	var_TexCoord;
+in vec3	var_TexCoord;
 
 void main( void )
 {
-	gl_FragColor = vec4( texture2D( u_ColorMap, var_TexCoord.xy ).rgb, 1.0 );
+	out_FragColor = vec4( texture( u_ColorMap, var_TexCoord.xy ).rgb, 1.0 );
 }
 #endif

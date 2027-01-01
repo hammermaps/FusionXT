@@ -11,5 +11,5 @@ void main( void )
 #if defined( FOLIAGE_MASKED )
 	FoliageAlphaTest( texture( u_ColorMap, var_TexDiffuse ).a );
 #endif
-	gl_FragColor = vec4( 1.0 );
+	out_FragColor = vec4( 1.0 );
 }

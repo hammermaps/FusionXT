@@ -16,11 +16,11 @@ GNU General Public License for more details.
 #include "matrix.h"
 #include "tnbasis.h"
 
-attribute vec3	attr_Position;
-attribute vec4	attr_TexCoord0;	// diffuse\terrain
-attribute vec4	attr_TexCoord1;	// lightmap 0-1
-attribute vec4	attr_TexCoord2;	// lightmap 2-3
-attribute vec4	attr_LightStyles;
+in vec3	attr_Position;
+in vec4	attr_TexCoord0;	// diffuse\terrain
+in vec4	attr_TexCoord1;	// lightmap 0-1
+in vec4	attr_TexCoord2;	// lightmap 2-3
+in vec4	attr_LightStyles;
 
 #if defined( PER_DRAW_LIGHTSTYLES )
 uniform vec4	u_LightStyles;	// styles that a vertex can't index
@@ -35,34 +35,34 @@ uniform vec3	u_ViewOrigin;	// already in modelspace
 uniform vec2	u_DetailScale;
 uniform vec2	u_TexOffset;	// conveyor stuff
 
-centroid varying vec2	var_TexDiffuse;
-centroid varying vec3	var_TexLight0;
-centroid varying vec3	var_TexLight1;
-centroid varying vec3	var_TexLight2;
-centroid varying vec3	var_TexLight3;
-centroid varying vec2	var_TexDetail;
-centroid varying vec2	var_TexGlobal;
-centroid varying vec3	var_ViewDir;
-centroid varying vec3	var_Position;
+centroid out vec2	var_TexDiffuse;
+centroid out vec3	var_TexLight0;
+centroid out vec3	var_TexLight1;
+centroid out vec3	var_TexLight2;
+centroid out vec3	var_TexLight3;
+centroid out vec2	var_TexDetail;
+centroid out vec2	var_TexGlobal;
+centroid out vec3	var_ViewDir;
+centroid out vec3	var_Position;
 
 #if defined( PLANAR_REFLECTION ) || defined( PORTAL_SURFACE )
-varying vec4	var_TexMirror;	// mirror coords
+out vec4	var_TexMirror;	// mirror coords
 #endif
 
 #if defined( REFLECTION_CUBEMAP )
-centroid varying mat3	var_MatrixTBN;
+centroid out mat3	var_MatrixTBN;
 #endif
 
 #if !defined( HAS_NORMALMAP )
-varying vec3	var_Normal;
+out vec3	var_Normal;
 #endif
 
 #if defined( APPLY_WEATHER )
-centroid varying vec3	var_WorldNormal;
+centroid out vec3	var_WorldNormal;
 #endif
 
 #if defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-centroid varying vec3	var_TangentViewDir;
+centroid out vec3	var_TangentViewDir;
 #endif
 
 void main( void )

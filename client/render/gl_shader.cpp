@@ -758,21 +758,28 @@ static bool GL_ProcessShader( glsl_program_t *program, const char *filename, GLe
 		return false;
 
 	// add internal defines
-	outputFile->Printf("#version 130\n"); // OpenGL 3.0 required (because bit operations support needed)
+	// the compatibility profile, the sky and the engine still use the fixed matrices
+	outputFile->Printf("#version 460 compatibility\n");
 	outputFile->Printf("#ifndef M_PI\n#define M_PI 3.14159265358979323846\n#endif\n");
 	outputFile->Printf("#ifndef M_PI2\n#define M_PI2 6.28318530717958647692\n#endif\n");
 
 	if (shaderType == GL_FRAGMENT_SHADER_ARB) {
 		outputFile->Printf("#define GLSL_SHADER_FRAGMENT\n");
+		outputFile->Printf("#define INTERPOLATED in\n"); // for headers of both stages
 	}
 	else if (shaderType == GL_VERTEX_SHADER_ARB) {
 		outputFile->Printf("#define GLSL_SHADER_VERTEX\n");
+		outputFile->Printf("#define INTERPOLATED out\n");
 	}
 
 	if( GL_Support( R_TEXTURE_2D_RECT_EXT ))
 	{
 		outputFile->Printf("#extension GL_ARB_texture_rectangle : enable\n"); // support texture rectangle
 	}
+
+	// after the extensions, which must come before any declaration
+	if( shaderType == GL_FRAGMENT_SHADER_ARB )
+		outputFile->Printf( "layout(location = 0) out vec4 out_FragColor;\n" );
 
 	if( defines ) outputFile->Print( defines );
 

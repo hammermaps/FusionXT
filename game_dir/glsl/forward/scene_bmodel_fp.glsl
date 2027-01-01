@@ -61,36 +61,36 @@ uniform float		u_Smoothness;
 #endif
 
 // shared variables
-centroid varying vec2		var_TexDiffuse;
-centroid varying vec3		var_TexLight0;
-centroid varying vec3		var_TexLight1;
-centroid varying vec3		var_TexLight2;
-centroid varying vec3		var_TexLight3;
-centroid varying vec2		var_TexDetail;
-centroid varying vec2		var_TexGlobal;
-centroid varying vec3		var_ViewDir;
-centroid varying vec3		var_Position;
+centroid in vec2		var_TexDiffuse;
+centroid in vec3		var_TexLight0;
+centroid in vec3		var_TexLight1;
+centroid in vec3		var_TexLight2;
+centroid in vec3		var_TexLight3;
+centroid in vec2		var_TexDetail;
+centroid in vec2		var_TexGlobal;
+centroid in vec3		var_ViewDir;
+centroid in vec3		var_Position;
 
 #if defined( PLANAR_REFLECTION ) || defined( PORTAL_SURFACE )
-varying vec4		var_TexMirror;	// mirror coords
+in vec4		var_TexMirror;	// mirror coords
 #endif
 
 #if defined( REFLECTION_CUBEMAP )
-centroid varying mat3		var_MatrixTBN;
+centroid in mat3		var_MatrixTBN;
 #endif
 
 #if !defined( HAS_NORMALMAP )
-varying vec3	var_Normal;
+in vec3	var_Normal;
 #endif
 
 #if defined( APPLY_WEATHER )
 #define WEATHER_SNOW_TEXTURE
 #include "weather_surface.h"
-centroid varying vec3	var_WorldNormal;
+centroid in vec3	var_WorldNormal;
 #endif
 
 #if defined( PARALLAX_SIMPLE ) || defined( PARALLAX_OCCLUSION )
-centroid varying vec3	var_TangentViewDir;
+centroid in vec3	var_TangentViewDir;
 #endif
 
 void main( void )
@@ -336,5 +336,5 @@ void main( void )
 #endif
 
 	// compute final color
-	gl_FragColor = result;
+	out_FragColor = result;
 }

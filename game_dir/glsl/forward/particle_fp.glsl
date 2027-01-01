@@ -13,9 +13,9 @@ uniform sampler2D	u_ScreenMap;
 uniform vec2	u_ScreenSizeInv;
 uniform vec4	u_FogParams;
 
-varying vec4	var_TexCoord;
-varying vec2	var_Params;
-varying vec4	var_Color;
+in vec4	var_TexCoord;
+in vec2	var_Params;
+in vec4	var_Color;
 
 float Hash( vec2 p )
 {
@@ -57,7 +57,7 @@ void main( void )
 
 	if( shape < 0.5 )
 	{
-		color *= texture2D( u_ColorMap, uv );
+		color *= texture( u_ColorMap, uv );
 	}
 	else if( shape < 1.5 )
 	{
@@ -144,14 +144,14 @@ void main( void )
 		vec2 flow = vec2( sin( uv.y * 17.0 + age * 9.0 ), sin( uv.x * 23.0 - age * 7.0 )) * 0.012;
 		// around a shell the strip repeats, from its top to its foot it ends
 		vec2 place = vec2( uv.x + flow.x, clamp( uv.y + flow.y, 0.01, 0.99 ));
-		vec4 tex = texture2D( u_ColorMap, place );
+		vec4 tex = texture( u_ColorMap, place );
 		// a second layer running the other way makes it boil
-		vec4 other = texture2D( u_ColorMap, vec2( place.x * 0.5 - age * 0.35, place.y ));
+		vec4 other = texture( u_ColorMap, vec2( place.x * 0.5 - age * 0.35, place.y ));
 		tex.rg = tex.rg * ( 0.65 + 0.9 * other.g );
 		if( var_TexCoord.w > 0.5 )
 		{
 			// a texture with its own colours, black adds nothing
-			color.rgb *= texture2D( u_ColorMap, place ).rgb * ( 0.75 + 0.7 * max( other.r, other.b ));
+			color.rgb *= texture( u_ColorMap, place ).rgb * ( 0.75 + 0.7 * max( other.r, other.b ));
 		}
 		else
 		{
@@ -167,7 +167,7 @@ void main( void )
 		vec2 outwards = vec2( dFdx( radius ), dFdy( radius ));
 		outwards *= inversesqrt( max( dot( outwards, outwards ), 1e-12 ));
 		float push = ring * var_Color.a * 26.0;
-		color.rgb = texture2D( u_ScreenMap, ( gl_FragCoord.xy - outwards * push ) * u_ScreenSizeInv ).rgb * ( 1.0 + 0.25 * ring * var_Color.a );
+		color.rgb = texture( u_ScreenMap, ( gl_FragCoord.xy - outwards * push ) * u_ScreenSizeInv ).rgb * ( 1.0 + 0.25 * ring * var_Color.a );
 		color.a = saturate( ring * 2.0 );
 	}
 
@@ -175,7 +175,7 @@ void main( void )
 
 	if( soft > 0.0 )
 	{
-		float scene = Distance( texture2D( u_DepthMap, gl_FragCoord.xy * u_ScreenSizeInv ).r );
+		float scene = Distance( texture( u_DepthMap, gl_FragCoord.xy * u_ScreenSizeInv ).r );
 		color.a *= saturate(( scene - dist ) / soft ) * saturate(( dist - 4.0 ) / soft );
 	}
 
@@ -188,5 +188,5 @@ void main( void )
 	else if( shape < 3.5 || shape > 4.5 )
 		color.rgb = CalculateFog( color.rgb, u_FogParams, dist );
 
-	gl_FragColor = color;
+	out_FragColor = color;
 }

@@ -22,8 +22,8 @@ GNU General Public License for more details.
 #include "weather_surface.h"
 #endif
 
-attribute vec4	attr_Position;
-attribute vec4	attr_Normal;
+in vec4	attr_Position;
+in vec4	attr_Normal;
 
 uniform mat4	u_ModelMatrix;
 uniform mat4	u_LightViewProjMatrix;
@@ -32,20 +32,20 @@ uniform vec4	u_LightOrigin;
 uniform vec3	u_ViewOrigin;
 uniform float	u_RealTime;
 
-varying vec2	var_TexDiffuse;
+out vec2	var_TexDiffuse;
 #if defined( APPLY_WEATHER )
-varying vec2	var_Weather;
+out vec2	var_Weather;
 #endif
-varying vec3	var_LightVec;
-varying vec3	var_ViewVec;
-varying vec3	var_Normal;
+out vec3	var_LightVec;
+out vec3	var_ViewVec;
+out vec3	var_Normal;
 
 #if defined( LIGHT_SPOT )
-varying vec4	var_ProjCoord;
+out vec4	var_ProjCoord;
 #endif
 
 #if defined( LIGHT_SPOT ) || defined( LIGHT_PROJ )
-varying vec4	var_ShadowCoord;
+out vec4	var_ShadowCoord;
 #endif
 
 void main( void )
