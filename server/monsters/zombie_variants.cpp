@@ -38,15 +38,12 @@ public:
 	float BothSlashDamage( void ) override { return GetSkillValue( "zombie_soldier_dmg_both_slash" ); }
 };
 
-// the zombie of a guard of Azure Sheep, with a model of its own
-class CZBarney : public CZombie
+// the zombie of a guard of Azure Sheep: the guard zombie with the model of the mod, until both are merged
+class CZBarney : public CZombieBarney
 {
-	DECLARE_CLASS( CZBarney, CZombie );
+	DECLARE_CLASS( CZBarney, CZombieBarney );
 public:
 	const char *DefaultModel( void ) override { return "models/zbarney.mdl"; }
-	float DefaultHealth( void ) override { return GetSkillValue( "zbarney_health" ); }
-	float OneSlashDamage( void ) override { return GetSkillValue( "zbarney_dmg_one_slash" ); }
-	float BothSlashDamage( void ) override { return GetSkillValue( "zbarney_dmg_both_slash" ); }
 };
 
 LINK_ENTITY_TO_CLASS( monster_zbarney, CZBarney );

@@ -193,9 +193,6 @@ They apply while no file sets them.
 | `sk_worker_health` | 20 | 20 | 20 |  |
 | `sk_zaptrap_respawn_time` | 18 | 18 | 18 |  |
 | `sk_zaptrap_sense_radius` | 244 | 244 | 244 |  |
-| `sk_zbarney_dmg_both_slash` | 25 | 40 | 40 |  |
-| `sk_zbarney_dmg_one_slash` | 10 | 20 | 20 |  |
-| `sk_zbarney_health` | 50 | 50 | 100 |  |
 | `sk_zombie_barney_dmg_both_slash` | 25 | 40 | 40 |  |
 | `sk_zombie_barney_dmg_one_slash` | 10 | 20 | 20 |  |
 | `sk_zombie_barney_health` | 50 | 50 | 100 |  |

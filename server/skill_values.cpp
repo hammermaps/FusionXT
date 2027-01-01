@@ -86,9 +86,6 @@ static const skill_default_t g_skillDefaults[] =
 	{ "islave_boosted_dmg_claw", { 12, 15, 15 } },
 	{ "vortigaunt_armor_charge", { 15, 15, 15 } },	// for the suit of a friendly player, 0: never
 	// Azure Sheep
-	{ "zbarney_health", { 50, 50, 100 } },
-	{ "zbarney_dmg_one_slash", { 10, 20, 20 } },
-	{ "zbarney_dmg_both_slash", { 25, 40, 40 } },
 	{ "gordon_health", { 100, 100, 100 } },
 	{ "hevbarn_health", { 100, 100, 100 } },
 	{ "adrian_health", { 100, 100, 100 } },
