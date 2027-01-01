@@ -28,6 +28,8 @@
 #include "team_hud.h"
 #include "team_orders_hud.h"
 #include "wound_hud.h"
+#include "hud_panel.h"
+#include "render_api/renderer_public.h"
 #include "turret_bars.h"
 
 #define MAX_LOGO_FRAMES 56
@@ -67,6 +69,26 @@ void CHud::Think( void )
 		m_color = m_templateColor[0];
 }
 
+// the shader variants which are built at start, in the look of the main menu
+static void DrawShaderPrecache( void )
+{
+	int done = 0, total = 0;
+	if( !RendererAPI().IsInitialized() || !RendererAPI().ShaderPrecacheProgress( &done, &total ))
+		return;
+
+	const int line = HudText_LineHeight();
+	const int width = Q_min( gHUD.m_scrinfo.iWidth * 2 / 5, line * 30 ), height = line * 4;
+	const int x = ( gHUD.m_scrinfo.iWidth - width ) / 2, y = gHUD.m_scrinfo.iHeight * 2 / 3;
+	const int pad = line, barY = y + line * 2 + line / 4, barHeight = Q_max( line / 2, 6 );
+
+	MenuBox( x, y, width, height, 235.0f, false );
+	const std::string count = std::to_string( done ) + " / " + std::to_string( total );
+	Text( x + pad, y + line / 2, "Loading shaders", MENU_WHITE, 1.0f );
+	Text( x + width - pad - HudText_Width( count ), y + line / 2, count, MENU_LIGHT, 1.0f );
+	Fill( x + pad, barY, width - pad * 2, barHeight, MENU_ORANGE, 45.0f );
+	Fill( x + pad, barY, ( width - pad * 2 ) * done / Q_max( total, 1 ), barHeight, MENU_ORANGE, 255.0f );
+}
+
 int CHud :: Redraw( float flTime, int intermission )
 {
 	m_fOldTime = m_flTime;	// save time of previous redraw
@@ -78,6 +100,7 @@ int CHud :: Redraw( float flTime, int intermission )
 
 	m_iIntermission = intermission;
 	EntityDebug_DrawNames();	// independent of hud_draw
+	DrawShaderPrecache();
 
 	if( m_pCvarDraw->value )
 	{

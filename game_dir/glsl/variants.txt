@@ -1,0 +1,161 @@
+0|forward/skybox|forward/generic|forward/skybox|
+0|forward/skybox|forward/generic|forward/skybox|#define SKYBOX_DAYTIME~
+0|forward/skybox|forward/generic|forward/skybox|#define SKYBOX_DAYTIME~#define SKYBOX_CUBEMAP~
+0|forward/skybox|forward/generic|forward/skybox|#define SKYBOX_CUBEMAP~
+0|postfx/postprocessing|postfx/generic|postfx/postprocessing|
+0|postfx/gaussblur|postfx/generic|postfx/gaussblur|#define BLUR_X~
+0|postfx/gaussblur|postfx/generic|postfx/gaussblur|#define BLUR_Y~
+0|postfx/dofbokeh|postfx/generic|postfx/dofbokeh|
+0|postfx/genshafts|postfx/generic|postfx/genshafts|
+0|postfx/drawshafts|postfx/generic|postfx/drawshafts|
+0|postfx/tonemap|postfx/generic|postfx/tonemap|#define BLUR_Y~
+0|postfx/generate_exposure|postfx/generic|postfx/generate_exposure|
+0|postfx/generate_luminance|postfx/generic|postfx/generate_luminance|
+0|postfx/downscale_luminance|postfx/generic|postfx/downscale_luminance|
+0|postfx/gaussblurmip|postfx/generic|postfx/gaussblurmip|
+0|postfx/bloom|postfx/generic|postfx/bloom|
+0|postfx/postprocessing|postfx/generic|postfx/postprocessing|#define LENS_DROPS~
+0|postfx/postprocessing|postfx/generic|postfx/postprocessing|#define NIGHT_VISION~
+1|postfx/groundmist|postfx/groundmist|postfx/groundmist|
+1|postfx/groundmist|postfx/groundmist|postfx/groundmist|#define WEATHER_SKY~
+1|forward/model_shadow|forward/model_shadow|forward/model_shadow|
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define BAKED_RELIEF~#define PARALLAX_OCCLUSION~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_SPOT~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define ALPHA_TEST~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define ALPHA_TEST~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_PROJ~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define ALPHA_TEST~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_STYLE1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define BAKED_RELIEF~#define PARALLAX_OCCLUSION~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define COMPUTE_TBN~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_SPOT~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_PROJ~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_STYLE1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define COMPUTE_TBN~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define LIGHTING_FULLBRIGHT~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define LIGHTING_FLATSHADE~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define MAXSTUDIOBONES 1~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define MAXSTUDIOBONES 1~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define LIGHTING_FLATSHADE~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define LIGHTING_FULLBRIGHT~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define HAS_CHROME~#define LIGHTING_FULLBRIGHT~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define HAS_CHROME~#define LIGHTING_FULLBRIGHT~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define ALPHA_BLENDING~
+1|common/debug_draw|common/debug_draw|common/debug_draw|
+1|common/debug_overlay2d|common/debug_overlay2d|common/debug_overlay2d|
+1|common/ibl_filter_specular|common/ibl_filter_specular|common/ibl_filter_specular|
+1|forward/sky_cube|forward/sky_cube|forward/sky_cube|
+1|forward/sky_cube|forward/sky_cube|forward/sky_cube|#define SKY_CUBE_EDGES~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define COMPUTE_TBN~#define ALPHA_TO_COVERAGE~
+1|forward/depth_studio|forward/depth_studio|forward/depth_studio|
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_STYLE1~#define APPLY_STYLE2~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define BAKED_RELIEF~#define PARALLAX_OCCLUSION~
+1|forward/decal_bmodel|forward/decal_bmodel|forward/decal_bmodel|#define APPLY_STYLE0~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define ALPHA_TEST~
+1|forward/decal_shade|forward/decal_shade|forward/decal_shade|
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~
+1|forward/decal_studio|forward/decal_studio|forward/decal_studio|#define APPLY_COLORBLEND~#define LIGHTING_FULLBRIGHT~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define ALPHA_TEST~#define LIGHT_COUNT 2~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define ALPHA_TEST~#define LIGHT_COUNT 3~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define ALPHA_TEST~#define LIGHT_COUNT 4~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define ALPHA_TEST~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define LIGHT_COUNT 2~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define LIGHT_COUNT 3~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define LIGHT_COUNT 4~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define LIGHT_COUNT 4~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define LIGHT_COUNT 4~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define LIGHT_COUNT 3~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define LIGHT_COUNT 3~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define LIGHT_COUNT 2~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define HAS_CHROME~#define APPLY_PBS~#define VANILLA_LIGHT vec2( 1.61, 2.50 )~#define LIGHT_COUNT 2~
+1|forward/depth_studio|forward/depth_studio|forward/depth_studio|#define MAXSTUDIOBONES 1~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define APPLY_PBS~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VERTEX_LIGHTING~
+1|forward/foliage_capture|forward/foliage_capture|forward/foliage_capture|#define FOLIAGE_MASKED~
+1|forward/foliage_capture|forward/foliage_capture|forward/foliage_capture|#define FOLIAGE_MASKED~#define FOLIAGE_NORMALS~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_FOG_EXP~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define LIGHTING_FULLBRIGHT~#define APPLY_FOG_EXP~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_FOG_EXP~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define LIGHTING_FULLBRIGHT~#define APPLY_FOG_EXP~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define HAS_CHROME~#define APPLY_PBS~#define LIGHTING_FLATSHADE~#define APPLY_FOG_EXP~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define VERTEX_LIGHTING~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_STYLE1~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_PBS~#define COMPUTE_TBN~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define PARALLAX_OCCLUSION~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_PBS~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define BAKED_RELIEF~#define PARALLAX_OCCLUSION~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_STYLE1~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define PARALLAX_OCCLUSION~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_STYLE1~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~#define ALPHA_TO_COVERAGE~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~#define ALPHA_TO_COVERAGE~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_STYLE1~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define LIQUID_SURFACE~#define USING_SCREENCOPY~#define APPLY_REFRACTION~#define APPLY_FOG_EXP~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define APPLY_PBS~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define HAS_CHROME~#define APPLY_PBS~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define HAS_CHROME~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define HAS_CHROME~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define HAS_CHROME~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/depth_bmodel|forward/depth_bmodel|forward/depth_bmodel|
+1|forward/scene_foliage|forward/scene_foliage|forward/scene_foliage|#define FOLIAGE_MASKED~#define FOLIAGE_IMPOSTOR~#define APPLY_FOG_EXP~
+1|forward/scene_foliage|forward/scene_foliage|forward/scene_foliage|#define FOLIAGE_MASKED~#define FOLIAGE_IMPOSTOR~#define FOLIAGE_FADE~#define APPLY_FOG_EXP~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define APPLY_FOG_EXP~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define APPLY_FOG_EXP~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_SPOT~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_SPOT~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/particle|forward/particle|forward/particle|
+1|common/precipitation|common/precipitation|common/precipitation|#define WEATHER_SKY~
+1|common/precipitation|common/precipitation|common/precipitation|#define PRECIP_DUST~#define WEATHER_SKY~
+1|forward/sky_depth|forward/sky_depth|forward/sky_depth|
+1|forward/depth_foliage|forward/depth_foliage|forward/depth_foliage|#define FOLIAGE_MASKED~#define FOLIAGE_BENDS~#define FOLIAGE_SHADOW~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~#define LIGHT_COUNT 2~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_OMNI~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define PARALLAX_OCCLUSION~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~#define LIGHT_COUNT 2~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define HAS_NORMALMAP~#define NORMAL_RG_PARABOLOID~#define COMPUTE_TBN~#define HAS_GLOSSMAP~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define MAXSTUDIOBONES 1~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~#define LIGHT_COUNT 2~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_SPOT~#define APPLY_PBS~#define ALPHA_TEST~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/depth_foliage|forward/depth_foliage|forward/depth_foliage|#define FOLIAGE_MASKED~#define FOLIAGE_SHADOW~
+1|forward/light_bmodel|forward/light_bmodel|forward/light_bmodel|#define LIGHT_SPOT~#define APPLY_PBS~#define NORMAL_RG_PARABOLOID~#define HAS_NORMALMAP~#define COMPUTE_TBN~#define LIQUID_SURFACE~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~#define APPLY_FOG_EXP~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_STYLE1~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define APPLY_PBS~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define HAS_CHROME~#define APPLY_PBS~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_SPOT~#define HAS_CHROME~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_OMNI~#define HAS_CHROME~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/light_studio|forward/light_studio|forward/light_studio|#define LIGHT_PROJ~#define HAS_CHROME~#define APPLY_PBS~#define APPLY_SHADOW~#define SHADOW_VOGEL_DISK~
+1|forward/scene_studio|forward/scene_studio|forward/scene_studio|#define HAS_CHROME~#define APPLY_PBS~#define LIGHTING_FLATSHADE~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_STYLE0~#define APPLY_PBS~#define HAS_DELUXEMAP~#define COMPUTE_TBN~
+1|forward/scene_bmodel|forward/scene_bmodel|forward/scene_bmodel|#define APPLY_PBS~#define COMPUTE_TBN~

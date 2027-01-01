@@ -13,6 +13,9 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include <string>
+#include <unordered_set>
+#include <vector>
 #include "gl_common.h"
 #include "const.h"
 #include "ref_params.h"
@@ -1319,6 +1322,149 @@ static void GL_FreeGPUShader( glsl_program_t *shader )
 	}
 }
 
+/*
+=============================================================================
+
+the variants which the game needed before, built at start instead of during play
+
+=============================================================================
+*/
+#define SHADER_LIST_MAX	1000
+#define SHADER_LIST_CACHE	"cache/glsl/variants.txt"	// what this installation needed
+#define SHADER_LIST_SHIPPED	"glsl/variants.txt"		// for the first start
+
+static std::vector<std::string> shader_list;		// "uber|name|vp|fp|options", newlines as ~
+static std::unordered_set<std::string> shader_list_set;
+static size_t shader_list_next;			// precache position
+static size_t shader_list_total;
+static double shader_list_time;
+static bool shader_list_read;
+
+static bool GL_ListShaderVariant( const std::string &line )
+{
+	if( !shader_list_set.insert( line ).second )
+		return false;
+	shader_list.push_back( line );
+	return true;
+}
+
+static void GL_ReadShaderList( const char *path )
+{
+	int size = 0;
+	char *file = (char *)gEngfuncs.COM_LoadFile( (char *)path, 5, &size );
+	if( !file )
+		return;
+
+	const char *end = file + size;
+	for( const char *line = file; line < end; )
+	{
+		const char *next = (const char *)memchr( line, '\n', end - line );
+		const size_t length = ( next ? next : end ) - line;
+		if( length > 0 && shader_list.size() < SHADER_LIST_MAX )
+			GL_ListShaderVariant( std::string( line, length ));
+		line += length + 1;
+	}
+	gEngfuncs.COM_FreeFile( file );
+}
+
+// before the first variant is added, else writing the list would drop what is known
+static void GL_LoadShaderList( void )
+{
+	if( shader_list_read )
+		return;
+	shader_list_read = true;
+	GL_ReadShaderList( SHADER_LIST_CACHE );
+	GL_ReadShaderList( SHADER_LIST_SHIPPED );
+}
+
+static void GL_RememberShader( const glsl_program_t *shader )
+{
+	GL_LoadShaderList();
+
+	std::string line = FBitSet( shader->status, SHADER_UBERSHADER ) ? "1|" : "0|";
+	line += std::string( shader->name ) + '|' + shader->vp_name + '|' + shader->fp_name + '|';
+	for( const char *c = shader->options; *c; ++c )
+		line += *c == '\n' ? '~' : *c;
+
+	if( !GL_ListShaderVariant( line ))
+		return;
+
+	// the oldest go first
+	while( shader_list.size() > SHADER_LIST_MAX )
+	{
+		shader_list_set.erase( shader_list.front( ));
+		shader_list.erase( shader_list.begin( ));
+	}
+
+	std::string all;
+	for( const std::string &entry : shader_list )
+		all += entry + '\n';
+	SAVE_FILE( SHADER_LIST_CACHE, all.data(), int( all.size( )));
+}
+
+static void GL_BuildListedShader( const std::string &line )
+{
+	std::string field[5];
+	size_t start = 0;
+	for( int i = 0; i < 5; ++i )
+	{
+		const size_t stop = i < 4 ? line.find( '|', start ) : std::string::npos;
+		if( i < 4 && stop == std::string::npos )
+			return;
+		field[i] = line.substr( start, stop - start );
+		start = stop + 1;
+	}
+	for( char &c : field[4] )
+		if( c == '~' ) c = '\n';
+
+	if( field[4].size() >= MAX_OPTIONS_LENGTH
+		|| !FILE_EXISTS( va( "glsl/%s_vp.glsl", field[2].c_str( )))
+		|| !FILE_EXISTS( va( "glsl/%s_fp.glsl", field[3].c_str( ))))
+		return;
+
+	if( field[0] == "1" )
+		GL_FindUberShader( field[1].c_str(), field[4].c_str( ));
+	else GL_FindShader( field[1].c_str(), field[2].c_str(), field[3].c_str(), field[4].c_str( ));
+}
+
+// builds for a short time and returns true while there is more to do
+bool GL_PrecacheShaders( void )
+{
+	static bool started;
+
+	if( !started )
+	{
+		started = true;
+		GL_LoadShaderList();
+		if( CVAR_TO_BOOL( r_shader_precache ))
+			shader_list_total = shader_list.size();
+		shader_list_time = Sys_DoubleTime();
+	}
+
+	if( shader_list_next >= shader_list_total )
+		return false;
+
+	// at least a few frames per second show the progress
+	const double until = Sys_DoubleTime() + 0.05;
+	while( shader_list_next < shader_list_total && Sys_DoubleTime() < until )
+	{
+		// a copy, building appends to the list
+		const std::string line = shader_list[shader_list_next++];
+		GL_BuildListedShader( line );
+	}
+
+	if( shader_list_next >= shader_list_total )
+		ALERT( at_console, "%zu shader variants prepared in %.2f seconds\n", shader_list_total, Sys_DoubleTime() - shader_list_time );
+	return true;
+}
+
+bool GL_ShaderPrecacheProgress( int *done, int *total )
+{
+	*done = int( shader_list_next );
+	*total = int( shader_list_total );
+	return shader_list_next > 0 && shader_list_next < shader_list_total;
+}
+
 static glsl_program_t *GL_CreateUberShader( GLint slot, const char *glname, const char *vpname, const char *fpname, const char *options, uint checksum )
 {
 	if( !GL_Support( R_SHADER_GLSL100_EXT ))
@@ -1378,6 +1524,7 @@ static glsl_program_t *GL_CreateUberShader( GLint slot, const char *glname, cons
 		GL_ParseProgramVertexAttribs( shader );
 		GL_ParseProgramUniforms( shader );
 		GL_ValidateProgram( shader );
+		GL_RememberShader( shader );
 	}
 
 	// rewind generated errors if shader compile was failed

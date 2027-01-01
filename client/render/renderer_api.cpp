@@ -93,6 +93,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	R_ImGuiBackendShutdown,
 	R_ImGuiBackendNewFrame,
 	R_ImGuiBackendRenderDrawData,
+	GL_ShaderPrecacheProgress,
 };
 
 /*

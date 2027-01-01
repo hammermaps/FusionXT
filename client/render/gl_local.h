@@ -978,6 +978,8 @@ void GL_InitRandomTable( void );
 //
 const char *GL_PretifyListOptions( const char *options, bool newlines = false );
 word GL_FindUberShader( const char *glname, const char *options = "" );
+bool GL_PrecacheShaders( void );
+bool GL_ShaderPrecacheProgress( int *done, int *total );
 word GL_FindShader( const char *glname, const char *vpname, const char *fpname, const char *options = "" );
 void GL_SetShaderDirective( char *options, const char *directive );
 void GL_AddShaderDirective( char *options, const char *directive );

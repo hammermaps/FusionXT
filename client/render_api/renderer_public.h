@@ -108,6 +108,9 @@ typedef struct client_renderer_api_s
 	void	(*ImGuiBackendShutdown)( void );
 	void	(*ImGuiBackendNewFrame)( void );
 	void	(*ImGuiBackendRenderDrawData)( struct ImDrawData *drawData );
+
+	// true while shader variants are built at start
+	bool	(*ShaderPrecacheProgress)( int *done, int *total );
 } client_renderer_api_t;
 
 // get the renderer API registered by the renderer.

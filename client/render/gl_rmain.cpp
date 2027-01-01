@@ -1164,6 +1164,15 @@ int HUD_RenderFrame( const struct ref_viewpass_s *rvp )
 	GL_DEBUG_SCOPE();
 
 	RefParams refParams = RP_NONE;
+
+	// black with a progress bar of the HUD until the known shader variants are built
+	if( FBitSet( rvp->flags, RF_DRAW_WORLD ) && !FBitSet( rvp->flags, RF_DRAW_CUBEMAP|RF_DRAW_OVERVIEW ) && GL_PrecacheShaders( ))
+	{
+		pglClearColor( 0.0f, 0.0f, 0.0f, 1.0f );
+		pglClear( GL_COLOR_BUFFER_BIT );
+		return 1;
+	}
+
 	GL_UpdateHdrRendering();
 	ref_viewpass_t defVP = R_ScaleViewport( *rvp );
 	bool hdr_rendering = CVAR_TO_BOOL(gl_hdr);
