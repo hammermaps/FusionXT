@@ -87,7 +87,9 @@ uniform sampler2D	u_NormalMap;
 #endif
 
 in vec2	var_TexDiffuse;
+#if !defined( FOLIAGE_DEPTH_ONLY )	// the depth pass has no normals
 in vec3	var_Normal;
+#endif
 in vec3	var_Instance;	// cosine and sine of the yaw, fade
 
 // Two levels of detail share the pixels while they change: the coming one gets the
@@ -124,6 +126,7 @@ void FoliageAlphaTest( float alpha )
 #endif
 }
 
+#if !defined( FOLIAGE_DEPTH_ONLY )
 vec3 FoliageNormal( void )
 {
 #if defined( FOLIAGE_IMPOSTOR )
@@ -134,6 +137,7 @@ vec3 FoliageNormal( void )
 	return normalize( var_Normal );
 #endif
 }
+#endif // !FOLIAGE_DEPTH_ONLY
 
 #if defined( APPLY_WEATHER )
 vec3 FoliageWeather( const in vec3 albedo, const in vec3 N )
