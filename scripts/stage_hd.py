@@ -6,14 +6,20 @@
 The engine mounts these folders with "fs_mount_hd 1". The pack is third party data and is never committed.
 Models which break scripts are left out, and in the copies the animations are fitted to the times of the weapons.
 """
+import os
 import shutil
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / 'external' / 'opfor-hd'
 MOD = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'mod'
+# world textures of Half-Life ReSrced, converted once and linked into the game
+RESRCED = ROOT / 'external' / 'Half-Life_ReSrced_HD_Graphics_Mod_v1' / 'Half-Life ReSrced download (v1)' / 'STEP 4'
+CACHE = ROOT / 'build' / 'hd_textures'
+CONVERTER = ROOT / 'build' / 'pxmaptools' / 'pxmaterials'
 
 LEFT_OUT = {
 	'barney.mdl',		# sequences of scripts are empty
@@ -64,6 +70,42 @@ def copy(source, target):
 			fit(copied)
 
 
+def link(source, target):
+	for file in source.rglob('*'):
+		if not file.is_file():
+			continue
+		linked = target / file.relative_to(source)
+		linked.parent.mkdir(parents=True, exist_ok=True)
+		linked.unlink(missing_ok=True)
+		try:
+			os.link(file, linked)
+		except OSError:
+			shutil.copyfile(file, linked)
+
+
+def textures():
+	if not CONVERTER.is_file():
+		print('note: no pxmaterials (scripts/build_pxmaptools.sh), the HD textures are left out')
+		return
+	for game in ('valve', 'gearbox'):
+		source = RESRCED / game / 'materials' / 'common'
+		done = CACHE / game / '.done'
+		if source.is_dir() and not done.is_file():
+			subprocess.run([CONVERTER, 'textures', source, CACHE / game], check=False)
+			done.parent.mkdir(parents=True, exist_ok=True)
+			done.touch()
+	for game, folder in (('valve', 'valve_hd'), ('valve', 'fusionxt_hd'), ('gearbox', 'fusionxt_hd')):
+		if (CACHE / game).is_dir():
+			link(CACHE / game, MOD / folder / 'textures')
+		sky = RESRCED / game / 'gfx' / 'env'
+		if sky.is_dir():
+			link(sky, MOD / folder / 'gfx' / 'env')
+	# normal maps for the textures inside of the installed models
+	for folder in ('valve_hd', 'fusionxt_hd'):
+		if (MOD / folder / 'models').is_dir():
+			subprocess.run([CONVERTER, 'models', MOD / folder / 'models', MOD / folder / 'textures'], check=False)
+
+
 def main():
 	if not (PACK / 'valve_hd').is_dir():
 		print('note: no HD pack in external/opfor-hd, it is optional')
@@ -74,6 +116,7 @@ def main():
 	wad = PACK / 'valve' / 'halflife.wad'
 	if wad.is_file():
 		shutil.copyfile(wad, MOD / 'valve_hd' / 'halflife.wad')
+	textures()
 	print('HD pack installed, switch it on with fs_mount_hd 1')
 
 
