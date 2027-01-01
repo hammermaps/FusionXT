@@ -365,6 +365,21 @@ static float Random( const blast_t &blast, int number )
 static float g_blast_over_water = 0.0f;
 static float g_blast_water_surface = 0.0f;
 
+static constexpr int PUFF_COLUMNS = 4;
+
+// the sheet of clouds, without it the shader draws the smoke
+static TextureHandle PuffSheet( void )
+{
+	static TextureHandle sheet;
+	static bool tried;
+	if( !tried )
+	{
+		tried = true;
+		sheet = LOAD_TEXTURE( "gfx/particles/smoke_puffs.tga", NULL, 0, TF_CLAMP );
+	}
+	return sheet;
+}
+
 static void AddPoints( const Vector (&points)[4], int shape, float age, float seed, float soft, const Vector4D &color, int rendermode )
 {
 	particle_quad_t quad;
@@ -380,9 +395,24 @@ static void AddPoints( const Vector (&points)[4], int shape, float age, float se
 	quad.seed = seed;
 	quad.soft = soft;
 	quad.uv[0] = quad.uv[1] = 0.0f, quad.uv[2] = quad.uv[3] = 1.0f;
+	TextureHandle texture = tr.whiteTexture;
+
+	// smoke is one of the clouds of the sheet
+	if( shape == PARTICLE_SMOKE && PuffSheet().Initialized( ))
+	{
+		const int cell = int( fabsf( seed ) * 997.0f ) % ( PUFF_COLUMNS * PUFF_COLUMNS );
+		const float step = 1.0f / PUFF_COLUMNS;
+		const float edge = step * 0.01f;	// not into the neighbour
+		quad.shape = PARTICLE_PUFF;
+		quad.uv[0] = ( cell % PUFF_COLUMNS ) * step + edge;
+		quad.uv[1] = ( cell / PUFF_COLUMNS ) * step + edge;
+		quad.uv[2] = quad.uv[0] + step - edge * 2.0f;
+		quad.uv[3] = quad.uv[1] + step - edge * 2.0f;
+		texture = PuffSheet();
+	}
 
 	CTransEntry entry;
-	entry.SetRenderParticle( quad, color, tr.whiteTexture, rendermode );
+	entry.SetRenderParticle( quad, color, texture, rendermode );
 	entry.ComputeViewDistance( absmin, absmax );
 	// The water is drawn as a transparent surface whose nearest point is closer than what stands on it,
 	// it would paint over that. Sorted behind it, in the same order among each other.
@@ -396,6 +426,13 @@ static void AddPoints( const Vector (&points)[4], int shape, float age, float se
 static void AddQuad( const Vector &origin, float size, float angle, int shape, float age, float seed, float soft, const Vector4D &color, int rendermode )
 {
 	const Vector left = GetVLeft(), up = GetVUp();
+	// The clouds of the sheet are lit from above: they only lean. Their corners are the corners
+	// of the screen, and they fill less of their square than the round smoke of the shader
+	if( shape == PARTICLE_SMOKE && PuffSheet().Initialized( ))
+	{
+		angle = float( M_PI ) * 0.25f + sinf( angle ) * 0.5f;
+		size *= 1.35f;
+	}
 	const float c = cosf( angle ) * size, s = sinf( angle ) * size;
 	const Vector points[4] =
 	{

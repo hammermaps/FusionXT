@@ -177,6 +177,10 @@ static void AddParticle( const CTransEntry *entry )
 	instance.texcoords[1] = energy ? quad.uv[3] : 0.0f;
 	instance.texcoords[2] = energy ? quad.uv[2] : 1.0f;
 	instance.texcoords[3] = energy ? quad.uv[1] : 1.0f;
+
+	// a cloud is one square of its sheet
+	if( quad.shape == PARTICLE_PUFF )
+		memcpy( instance.texcoords, quad.uv, sizeof( instance.texcoords ));
 	instance.params[0] = float( quad.shape );
 	instance.params[1] = soft;
 	instance.params[2] = quad.age;

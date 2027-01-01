@@ -124,6 +124,14 @@ void main( void )
 		color.rgb = mix( color.rgb, vec3( 1.0 ), glow * glow ) * 1.5;
 		color.a *= glow * glow;
 	}
+	else if( shape > 8.5 )
+	{
+		// a cloud of the sheet, its thin parts go first while it ages
+		vec4 cloud = ColorMap( uv );
+		float gone = age * 0.4;
+		color.rgb *= cloud.rgb * 1.9;	// the sheet is grey
+		color.a *= saturate(( cloud.a - gone ) / ( 1.0 - gone ));
+	}
 	else if( shape > 7.5 )
 	{
 		// footprint, the seed tells the shape ( 0 boot, 1 claw, 2 paw ) and the foot
