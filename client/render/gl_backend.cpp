@@ -792,8 +792,11 @@ void R_RenderParticlePrimitive( CSolidEntry *entry )
 
 	int r, g, b, a;
 	UnpackRGBA( r, g, b, a, entry->m_iColor );
-	pglColor4ub( r, g, b, a );
-	pglMultiTexCoord2f( GL_TEXTURE1_ARB, quad.shape + ( additive ? 16 : 0 ), soft );
+	// the same for all corners: current values of attributes without an array
+	const float color[4] = { r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f };
+	const float params[4] = { quad.shape + ( additive ? 16.0f : 0.0f ), soft, 0.0f, 1.0f };
+	pglVertexAttrib4fvARB( ATTR_INDEX_LIGHT_COLOR, color );
+	pglVertexAttrib4fvARB( ATTR_INDEX_TEXCOORD1, params );
 
 	static const float corners[4][2] = { { 0.0f, 1.0f }, { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f } };
 

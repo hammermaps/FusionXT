@@ -25,7 +25,7 @@ namespace
 		GLuint	buffer = 0;
 	};
 
-	Stream g_corners, g_decals, g_decalShade;
+	Stream g_corners, g_shaderCorners, g_decals, g_decalShade;
 	std::vector<Corner> g_batch;
 	std::vector<dvert_t> g_decalBatch;
 	Corner g_current = {{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f }};
@@ -120,15 +120,33 @@ void GL_ImmEnd( void )
 	if( g_batch.empty( ))
 		return;
 
-	const GLint previous = Bind( g_corners, g_batch.data(), g_batch.size() * sizeof( Corner ), []()
+	// Shaders read the vertex attributes, the fixed pipeline the classic arrays. Never both at once: NVIDIA lets
+	// them share places, an enabled normal attribute would be taken for the color.
+	GLint program = 0, previous = 0;
+	pglGetIntegerv( GL_CURRENT_PROGRAM, &program );
+	const size_t size = g_batch.size() * sizeof( Corner );
+
+	if( program )
 	{
-		pglVertexPointer( 3, GL_FLOAT, sizeof( Corner ), reinterpret_cast<const void *>( offsetof( Corner, position )));
-		pglTexCoordPointer( 4, GL_FLOAT, sizeof( Corner ), reinterpret_cast<const void *>( offsetof( Corner, texcoord )));
-		pglNormalPointer( GL_FLOAT, sizeof( Corner ), reinterpret_cast<const void *>( offsetof( Corner, normal )));
-		pglEnableClientState( GL_VERTEX_ARRAY );
-		pglEnableClientState( GL_TEXTURE_COORD_ARRAY );
-		pglEnableClientState( GL_NORMAL_ARRAY );
-	});
+		previous = Bind( g_shaderCorners, g_batch.data(), size, []()
+		{
+			Attribute( ATTR_INDEX_POSITION, 3, GL_FLOAT, sizeof( Corner ), offsetof( Corner, position ));
+			Attribute( ATTR_INDEX_TEXCOORD0, 4, GL_FLOAT, sizeof( Corner ), offsetof( Corner, texcoord ));
+			Attribute( ATTR_INDEX_NORMAL, 3, GL_FLOAT, sizeof( Corner ), offsetof( Corner, normal ));
+		});
+	}
+	else
+	{
+		previous = Bind( g_corners, g_batch.data(), size, []()
+		{
+			pglVertexPointer( 3, GL_FLOAT, sizeof( Corner ), reinterpret_cast<const void *>( offsetof( Corner, position )));
+			pglTexCoordPointer( 4, GL_FLOAT, sizeof( Corner ), reinterpret_cast<const void *>( offsetof( Corner, texcoord )));
+			pglNormalPointer( GL_FLOAT, sizeof( Corner ), reinterpret_cast<const void *>( offsetof( Corner, normal )));
+			pglEnableClientState( GL_VERTEX_ARRAY );
+			pglEnableClientState( GL_TEXTURE_COORD_ARRAY );
+			pglEnableClientState( GL_NORMAL_ARRAY );
+		});
+	}
 	pglDrawArrays( g_mode, 0, GLsizei( g_batch.size( )));
 	pglBindVertexArray( previous );
 }

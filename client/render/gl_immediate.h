@@ -9,8 +9,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 struct dvert_s;
 
-// Replaces glBegin/glEnd: the corners are collected and drawn from a streamed buffer with one call. Shaders and
-// the fixed pipeline read them like before (gl_Vertex, gl_MultiTexCoord0, gl_Normal), color stays the current one.
+// Replaces glBegin/glEnd: the corners are collected and drawn from a streamed buffer with one call. With a shader
+// bound they arrive as attr_Position, attr_TexCoord0 and attr_Normal, else as the classic arrays of the fixed
+// pipeline; color stays the current one.
 void GL_ImmBegin( GLenum mode );
 void GL_ImmTexCoord2f( float s, float t );
 void GL_ImmTexCoord3f( float s, float t, float r );

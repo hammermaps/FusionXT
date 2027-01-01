@@ -7,6 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "view_matrices.h"
 #include "mathlib.h"
 
+in vec3		attr_Position;
+in vec4		attr_TexCoord0;
+in vec3		attr_Normal;
+
 out vec2	var_TexCoord;
 out vec3	var_Ray;		// the depth of the view is 1
 out vec3	var_MistColor;
@@ -17,9 +21,9 @@ uniform samplerCube	u_WeatherSky;
 
 void main( void )
 {
-	var_TexCoord = gl_MultiTexCoord0.xy;
-	var_Ray = gl_Normal;
-	gl_Position = view_ModelViewProjection * gl_Vertex;
+	var_TexCoord = attr_TexCoord0.xy;
+	var_Ray = attr_Normal;
+	gl_Position = view_ModelViewProjection * vec4( attr_Position, 1.0 );
 
 	var_MistColor = vec3( 0.25 );
 #if defined( WEATHER_SKY )

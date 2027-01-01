@@ -14,6 +14,10 @@ GNU General Public License for more details.
 */
 
 #include "view_matrices.h"
+in vec3		attr_Position;
+in vec4		attr_TexCoord0;
+in vec3		attr_Normal;
+
 out vec4	var_Vertex;
 out vec3 	var_Normal;
 out vec2	var_TexCoord;
@@ -45,11 +49,11 @@ void main( void )
 #if defined( NIGHT_VISION )
 	var_NightGain = NightGain();
 #endif
-	var_Vertex = gl_Vertex;
+	var_Vertex = vec4( attr_Position, 1.0 );
 
-	var_Normal = gl_Normal;
+	var_Normal = attr_Normal;
 
-	var_TexCoord = gl_MultiTexCoord0.xy;
+	var_TexCoord = attr_TexCoord0.xy;
 
-	gl_Position = view_ModelViewProjection * gl_Vertex;
+	gl_Position = view_ModelViewProjection * vec4( attr_Position, 1.0 );
 }
