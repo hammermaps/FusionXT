@@ -6,6 +6,7 @@
 #include "gl_immediate.h"
 #include "gl_common.h"
 #include "gl_local.h"
+#include "gl_ssao.h"
 #include "gl_sky_clouds.h"
 #include "gl_sky_aurora.h"
 #include "gl_sky_night.h"
@@ -292,6 +293,7 @@ void R_DrawSkyDepth( void )
 	DrawSkyFaces();
 
 	pglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
+	R_CaptureSkyForOcclusion();
 }
 
 /*

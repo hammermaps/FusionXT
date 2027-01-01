@@ -1095,7 +1095,6 @@ void R_RenderScene( const ref_viewpass_t *rvp, RefParams params )
 		CGpuTimerScope gpuTimer( "sky" );
 		R_DrawSkyBox();
 		R_DrawSkyDepth();
-		R_CaptureSkyForOcclusion();
 	}
 	{
 		CGpuTimerScope gpuTimer( "world" );

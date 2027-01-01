@@ -369,7 +369,6 @@ static dllfunc_t computefuncs[] =
 { "glDispatchCompute"		, (void **)&pglDispatchCompute },
 { "glBindImageTexture"		, (void **)&pglBindImageTexture },
 { "glMemoryBarrier"		, (void **)&pglMemoryBarrier },
-{ "glCopyImageSubData"		, (void **)&pglCopyImageSubData },
 { NULL, NULL }
 };
 

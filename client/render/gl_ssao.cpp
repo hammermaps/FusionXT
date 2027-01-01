@@ -28,9 +28,8 @@ namespace
 
 	bool Wanted( void )
 	{
-		// only the player's view which covers the whole picture. Without gl_hdr a copy of the depth
-		// in the middle of the scene turns the picture upside down
-		return CVAR_TO_BOOL( r_ssao ) && CVAR_TO_BOOL( gl_hdr ) && GL_Support( R_COMPUTE_SHADER ) && RP_NORMALPASS()
+		// only the player's view which covers the whole picture
+		return CVAR_TO_BOOL( r_ssao ) && GL_Support( R_COMPUTE_SHADER ) && RP_NORMALPASS()
 			&& RI->view.port[2] == glState.width && RI->view.port[3] == glState.height;
 	}
 
@@ -74,13 +73,20 @@ namespace
 
 void R_CaptureSkyForOcclusion( void )
 {
-	g_ssao.hasSky = false;
 	if( !Wanted() || !Prepare( ))
 		return;
 
-	R_CopySceneDepth();
-	pglCopyImageSubData( tr.screen_depth.GetGlHandle(), GL_TEXTURE_2D, 0, 0, 0, 0,
-		g_ssao.sky.GetGlHandle(), GL_TEXTURE_2D, 0, 0, 0, 0, g_ssao.width, g_ssao.height, 1 );
+	// not glCopyImageSubData: without gl_hdr it turned the whole picture upside down (NVIDIA)
+	if( CVAR_TO_BOOL( gl_hdr ))
+	{
+		R_CopySceneDepth();	// resolves anti-aliasing
+		pglBindFramebuffer( GL_READ_FRAMEBUFFER, tr.screencopy_fbo->id );
+	}
+	GL_Bind( GL_TEXTURE0, g_ssao.sky );
+	pglCopyTexSubImage2D( GL_TEXTURE_2D, 0, 0, 0, 0, 0, g_ssao.width, g_ssao.height );
+	if( CVAR_TO_BOOL( gl_hdr ))
+		pglBindFramebuffer( GL_FRAMEBUFFER_EXT, glState.frameBuffer );
+	GL_Bind( GL_TEXTURE0, TextureHandle::Null( ));
 	g_ssao.hasSky = true;
 }
 
@@ -90,6 +96,8 @@ void R_RenderAmbientOcclusion( void )
 		return;
 
 	CGpuTimerScope gpuTimer( "ssao" );
+	const bool hasSky = g_ssao.hasSky;
+	g_ssao.hasSky = false;	// the next view has to capture its own
 	GL_DEBUG_SCOPE();
 
 	GL_BindShader( NULL );	// the cache of the renderer doesn't know the programs used here
@@ -98,11 +106,11 @@ void R_RenderAmbientOcclusion( void )
 	const float tanX = tan( DEG2RAD( RI->view.fov_x * 0.5f ));
 	const float tanY = tan( DEG2RAD( RI->view.fov_y * 0.5f ));
 
-	GL_Bind( GL_TEXTURE1, g_ssao.hasSky ? g_ssao.sky : tr.screen_depth );
+	GL_Bind( GL_TEXTURE1, hasSky ? g_ssao.sky : tr.screen_depth );
 	GL_Bind( GL_TEXTURE0, tr.screen_depth );
 	pglUseProgram( g_ssao.occlusion );
 	pglUniform4fARB( 0, tanX, tanY, Z_NEAR, RI->view.farClip );
-	pglUniform4fARB( 1, Q_max( r_ssao_radius->value, 1.0f ), bound( 0.0f, r_ssao_strength->value, 4.0f ), g_ssao.hasSky ? 1.0f : 0.0f, 0.0f );
+	pglUniform4fARB( 1, Q_max( r_ssao_radius->value, 1.0f ), bound( 0.0f, r_ssao_strength->value, 4.0f ), hasSky ? 1.0f : 0.0f, 0.0f );
 	Dispatch( g_ssao.occlusion, g_ssao.raw );
 
 	GL_Bind( GL_TEXTURE0, g_ssao.raw );
