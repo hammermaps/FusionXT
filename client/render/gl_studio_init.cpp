@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.       
 */
 
+#include "gl_texture_stream.h"
 #include "gl_common.h"
 #include "gl_local.h"
 #include "world_scene.h"
@@ -620,7 +621,7 @@ void CStudioModelRenderer :: LoadStudioMaterials( void )
 
 		if( IMAGE_EXISTS( diffuse ))
 		{
-			pmaterial->gl_diffuse_id = LOAD_TEXTURE( diffuse, NULL, 0, 0 );
+			pmaterial->gl_diffuse_id = TexStream_Load( diffuse, 0 );
 
 			// semi-transparent textures must have additive flag to invoke renderer insert supposed mesh into translist
 			if( FBitSet( pmaterial->flags, STUDIO_NF_ADDITIVE ))
@@ -650,7 +651,7 @@ void CStudioModelRenderer :: LoadStudioMaterials( void )
 
 		if( IMAGE_EXISTS( bumpmap ))
 		{
-			pmaterial->gl_normalmap_id = LOAD_TEXTURE( bumpmap, NULL, 0, TF_NORMALMAP );
+			pmaterial->gl_normalmap_id = TexStream_Load( bumpmap, TF_NORMALMAP );
 			if (pmaterial->gl_normalmap_id.Initialized()) {
 				SetBits(pmaterial->flags, STUDIO_NF_NORMALMAP);
 			}
@@ -660,43 +661,43 @@ void CStudioModelRenderer :: LoadStudioMaterials( void )
 			// try alternate suffix
 			Q_snprintf( bumpmap, sizeof( bumpmap ), "textures/%s/%s_local", mdlname, texname );
 			if( IMAGE_EXISTS( bumpmap ))
-				pmaterial->gl_normalmap_id = LOAD_TEXTURE( bumpmap, NULL, 0, TF_NORMALMAP );
+				pmaterial->gl_normalmap_id = TexStream_Load( bumpmap, TF_NORMALMAP );
 			else pmaterial->gl_normalmap_id = tr.normalmapTexture; // blank bumpy
          }
 
 		if( IMAGE_EXISTS( glossmap ))
 		{
-			pmaterial->gl_specular_id = LOAD_TEXTURE( glossmap, NULL, 0, 0 );
+			pmaterial->gl_specular_id = TexStream_Load( glossmap, 0 );
 		}
 		else
 		{
 			// try alternate suffix
 			Q_snprintf( glossmap, sizeof( glossmap ), "textures/%s/%s_gloss", mdlname, texname );
 			if( IMAGE_EXISTS( glossmap ))
-				pmaterial->gl_specular_id = LOAD_TEXTURE( glossmap, NULL, 0, 0 );
+				pmaterial->gl_specular_id = TexStream_Load( glossmap, 0 );
 			else pmaterial->gl_specular_id = tr.blackTexture;
 		}
 
 		if( IMAGE_EXISTS( glowmap ))
-			pmaterial->gl_glowmap_id = LOAD_TEXTURE( glowmap, NULL, 0, 0 );
+			pmaterial->gl_glowmap_id = TexStream_Load( glowmap, 0 );
 		else pmaterial->gl_glowmap_id = tr.blackTexture;
 
 		if( IMAGE_EXISTS( heightmap ))
 		{
-			pmaterial->gl_heightmap_id = LOAD_TEXTURE( heightmap, NULL, 0, 0 );
+			pmaterial->gl_heightmap_id = TexStream_Load( heightmap, 0 );
 		}
 		else
 		{
 			// try alternate suffix
 			Q_snprintf( heightmap, sizeof( heightmap ), "textures/%s/%s_bump", mdlname, texname );
 			if( IMAGE_EXISTS( heightmap ))
-				pmaterial->gl_heightmap_id = LOAD_TEXTURE( heightmap, NULL, 0, 0 );
+				pmaterial->gl_heightmap_id = TexStream_Load( heightmap, 0 );
 			else pmaterial->gl_heightmap_id = tr.blackTexture;
 		}
 
 		// detail map loading
 		if (IMAGE_EXISTS(desc->detailmap)) {
-			pmaterial->gl_detailmap_id = LOAD_TEXTURE(desc->detailmap, NULL, 0, TF_FORCE_COLOR);
+			pmaterial->gl_detailmap_id = TexStream_Load( desc->detailmap, TF_FORCE_COLOR );
 		}
 		else {
 			pmaterial->gl_detailmap_id = tr.grayTexture;

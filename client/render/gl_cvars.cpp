@@ -56,6 +56,7 @@ cvar_t *r_blast_scale;
 cvar_t *r_blast_water;
 cvar_t *r_lightmap_budget;
 cvar_t *r_texture_budget;
+cvar_t *r_texture_lazy;
 cvar_t *r_geometry_budget;
 cvar_t *r_shadow_budget;
 cvar_t *r_shadow_cache;
@@ -280,6 +281,7 @@ void R_InitializeConVars()
 	r_blast_water = CVAR_REGISTER("r_blast_water", "1", FCVAR_ARCHIVE);
 	r_lightmap_budget = CVAR_REGISTER("r_lightmap_budget", "0", FCVAR_ARCHIVE);
 	r_texture_budget = CVAR_REGISTER("r_texture_budget", "0", FCVAR_ARCHIVE);
+	r_texture_lazy = CVAR_REGISTER("r_texture_lazy", "1", FCVAR_ARCHIVE);
 	r_geometry_budget = CVAR_REGISTER("r_geometry_budget", "0", FCVAR_ARCHIVE);
 	r_shadow_budget = CVAR_REGISTER("r_shadow_budget", "2", FCVAR_ARCHIVE);
 	r_shadow_cache = CVAR_REGISTER("gl_shadow_cache", "1", 0);

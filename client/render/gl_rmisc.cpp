@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "gl_texture_stream.h"
 #include "gl_common.h"
 #include "gl_local.h"
 #include "gl_effect_lights.h"
@@ -901,6 +902,7 @@ Called always when map is changed or restarted
 void R_NewMap( void )
 {
 	R_FoliageNewMap();
+	TexStream_NewMap();
 
 	// initialize world surfaces, setup special flags
 	for( int i = 0; i < worldmodel->numsurfaces; i++ )

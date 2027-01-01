@@ -13,9 +13,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 void TexStream_Add( TextureHandle texture );
 void TexStream_Free( void );
 
+// Loads a texture like LOAD_TEXTURE. A compressed DDS file which lies on disk starts with its small levels only, the
+// others are read from the file once the texture is drawn (r_texture_lazy).
+TextureHandle TexStream_Load( const char *name, int flags );
+// must be called before a texture is freed, its number is used again
+void TexStream_Forget( TextureHandle texture );
+// what is seen in the first frames of a map is loaded at once
+void TexStream_NewMap( void );
+
 // once per frame, before the draw lists are built
 void TexStream_Frame( void );
 // The material is drawn in the current view. The density is the length of the
 // texture coordinates that a surface has per unit.
 void TexStream_Use( const mbrushmaterial_t &material, float density, const Vector &absmin, const Vector &absmax );
+void TexStream_UseTextures( const TextureHandle *textures, int count, float density, const Vector &absmin, const Vector &absmax );
 void TexStream_Info_f( void );

@@ -63,6 +63,8 @@ namespace
 		GLenum		format = 0;
 		bool		compressed = false;
 		bool		broken = false;
+		bool		lazy = false;		// read from its DDS file on demand, also without a budget
+		size_t		base = sizeof( CacheHeader );	// bytes before the first level in the file
 		std::vector<size_t> offsets;		// of the levels and the end
 
 		size_t Bytes( int level ) const { return offsets[levels] - offsets[level]; }
@@ -103,6 +105,7 @@ namespace
 	size_t g_growth = 0;		// bytes that the running requests add
 	int g_bias = 0;
 	int g_warm = 0;
+	double g_mapStart = 0.0;
 	int g_frame = -1;
 	double g_window = 0.0, g_decision = 0.0;
 
@@ -139,7 +142,7 @@ namespace
 		if( !file )
 			return false;
 		request.data.resize( request.size );
-		const bool ok = fseek( file, long( sizeof( CacheHeader ) + request.offset ), SEEK_SET ) == 0
+		const bool ok = fseek( file, long( request.offset ), SEEK_SET ) == 0
 			&& fread( request.data.data(), 1, request.size, file ) == request.size;
 		fclose( file );
 		if( !ok )
@@ -221,6 +224,13 @@ namespace
 	void Finish( Request &request )
 	{
 		StreamTexture &tex = g_textures[request.index];
+		if( tex.offsets.empty( ))
+		{
+			// freed while it was read, the counters are already corrected
+			g_in_flight -= request.size;
+			tex.pending = -1;
+			return;
+		}
 		const bool finer = request.level < tex.resident;
 
 		g_in_flight -= request.size;
@@ -246,7 +256,7 @@ namespace
 		request.index = index;
 		request.level = level;
 		request.path = tex.path;
-		request.offset = tex.offsets[level];
+		request.offset = tex.base + tex.offsets[level];
 		request.size = tex.Bytes( level );
 
 		tex.pending = level;
@@ -300,7 +310,12 @@ namespace
 		{
 			const StreamTexture &tex = g_textures[i];
 			const bool used = now - tex.last_use < STREAM_KEEP_TIME;
-			target[i] = !budget ? 0 : used ? Q_min( tex.resident, tex.Wanted( )) : tex.resident;
+			if( tex.offsets.empty( ))
+			{
+				target[i] = 0;
+				continue;
+			}
+			target[i] = ( !budget && !tex.lazy ) ? 0 : used ? Q_min( tex.resident, tex.Wanted( )) : tex.resident;
 			total += tex.Bytes( target[i] );
 			if( !used && target[i] < tex.smallest )
 				order.push_back( i );
@@ -327,6 +342,8 @@ namespace
 				for( size_t i = 0; i < g_textures.size(); ++i )
 				{
 					const StreamTexture &tex = g_textures[i];
+					if( tex.offsets.empty( ))
+						continue;
 					if( now - tex.last_use < STREAM_KEEP_TIME )
 						target[i] = Q_min( tex.Wanted() + bias, tex.smallest );
 					total += tex.Bytes( target[i] );
@@ -339,7 +356,7 @@ namespace
 		for( size_t i = 0; i < g_textures.size(); ++i )
 		{
 			const StreamTexture &tex = g_textures[i];
-			if( target[i] != tex.resident && tex.pending < 0 && !tex.broken )
+			if( !tex.offsets.empty() && target[i] != tex.resident && tex.pending < 0 && !tex.broken )
 				order.push_back( i );
 		}
 		std::sort( order.begin(), order.end(), []( size_t a, size_t b )
@@ -359,6 +376,59 @@ namespace
 				continue;
 			Start( i, target[i], wait );
 		}
+	}
+
+	void StartLoader( void )
+	{
+		if( g_loader )
+			return;
+		g_loader = new Loader;
+		g_loader->thread = std::thread( LoaderThread, g_loader );
+		g_warm = STREAM_WARM_FRAMES;
+	}
+
+	uint32_t ReadU32( const byte *data )
+	{
+		uint32_t value;
+		memcpy( &value, data, sizeof( value ));
+		return value;
+	}
+
+	// size, levels and place of the first level of a BC5 or BC7 file
+	bool ReadDds( const char *path, StreamTexture &tex )
+	{
+		byte header[148];
+		FILE *file = fopen( path, "rb" );
+		if( !file )
+			return false;
+		const size_t got = fread( header, 1, sizeof( header ), file );
+		fseek( file, 0, SEEK_END );
+		const size_t length = size_t( ftell( file ));
+		fclose( file );
+		if( got < sizeof( header ) || memcmp( header, "DDS ", 4 ) || memcmp( header + 84, "DX10", 4 ))
+			return false;
+
+		const uint32_t format = ReadU32( header + 128 );
+		const bool bc5 = format == 82 || format == 83;
+		const bool bc7 = format == 98 || format == 99;
+		if(( !bc5 && !bc7 ) || ReadU32( header + 132 ) != 3 || ReadU32( header + 140 ) > 1 )
+			return false;
+
+		tex.height = int( ReadU32( header + 12 ));
+		tex.width = int( ReadU32( header + 16 ));
+		tex.levels = int( ReadU32( header + 28 ));
+		tex.base = sizeof( header );
+		if( tex.width < 1 || tex.height < 1 || tex.width > 16384 || tex.height > 16384 || tex.levels < 2 || tex.levels > 15 )
+			return false;
+
+		size_t size = 0;
+		for( int i = 0; i < tex.levels; ++i )
+		{
+			tex.offsets.push_back( size );
+			size += size_t(( Q_max( 1, tex.width >> i ) + 3 ) / 4 ) * (( Q_max( 1, tex.height >> i ) + 3 ) / 4 ) * 16;
+		}
+		tex.offsets.push_back( size );
+		return tex.base + size <= length;
 	}
 
 	void UseTexture( TextureHandle texture, float density, double now )
@@ -462,12 +532,7 @@ void TexStream_Add( TextureHandle texture )
 		g_stats.written++;
 	}
 
-	if( !g_loader )
-	{
-		g_loader = new Loader;
-		g_loader->thread = std::thread( LoaderThread, g_loader );
-		g_warm = STREAM_WARM_FRAMES;
-	}
+	StartLoader();
 	g_resident += size;
 	SetImage( tex, tex.smallest, &data[tex.offsets[tex.smallest]] );
 	if( number >= g_index.size( ))
@@ -476,8 +541,101 @@ void TexStream_Add( TextureHandle texture )
 	g_textures.push_back( std::move( tex ));
 }
 
+TextureHandle TexStream_Load( const char *name, int flags )
+{
+	char path[1024];
+
+	// a .tga of the same name wins in the engine, archives can't be read by the thread
+	if( !CVAR_TO_BOOL( r_texture_lazy )
+		|| gEngfuncs.COM_ExpandFilename( va( "%s.tga", name ), path, sizeof( path ))
+		|| !gEngfuncs.COM_ExpandFilename( va( "%s.dds", name ), path, sizeof( path )))
+		return LOAD_TEXTURE( name, NULL, 0, flags );
+
+	StreamTexture tex;
+	if( !ReadDds( path, tex ))
+		return LOAD_TEXTURE( name, NULL, 0, flags );
+
+	while( tex.smallest < tex.levels && Q_max( tex.width, tex.height ) >> tex.smallest > STREAM_KEEP_SIZE )
+		tex.smallest++;
+	if( tex.smallest == 0 || tex.smallest >= tex.levels )
+		return LOAD_TEXTURE( name, NULL, 0, flags );
+
+	TextureHandle texture = LOAD_TEXTURE( name, NULL, 0, flags | TF_SKIP_LARGE_MIPS );
+	if( !texture.Initialized() || texture.GetGlTarget() != GL_TEXTURE_2D )
+		return texture;
+
+	const size_t number = size_t( texture.ToInt( ));
+	if( number < g_index.size() && g_index[number] >= 0 )
+		return texture; // loaded before
+
+	GLint width = 0, format = 0;
+	GL_Bind( GL_TEXTURE0, texture );
+	pglGetTexLevelParameteriv( GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &width );
+	// an engine which doesn't know the flag, or which took another file, has everything
+	if( width != Q_max( 1, tex.width >> tex.smallest ) || !pglCompressedTexImage2DARB )
+		return texture;
+	pglGetTexLevelParameteriv( GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &format );
+
+	tex.texture = texture;
+	tex.path = path;
+	tex.format = GLenum( format );
+	tex.compressed = true;
+	tex.lazy = true;
+	tex.resident = tex.smallest;
+
+	StartLoader();
+	g_resident += tex.Bytes( tex.resident );
+	if( number >= g_index.size( ))
+		g_index.resize( number + 1, -1 );
+
+	// the place of a freed texture, unless a request still refers to it
+	size_t slot = 0;
+	while( slot < g_textures.size() && ( !g_textures[slot].offsets.empty() || g_textures[slot].pending >= 0 ))
+		slot++;
+	g_index[number] = int( slot );
+	if( slot == g_textures.size( ))
+		g_textures.push_back( std::move( tex ));
+	else g_textures[slot] = std::move( tex );
+	return texture;
+}
+
+void TexStream_Forget( TextureHandle texture )
+{
+	const size_t number = size_t( texture.ToInt( ));
+	if( number >= g_index.size() || g_index[number] < 0 )
+		return;
+
+	StreamTexture &tex = g_textures[g_index[number]];
+	g_index[number] = -1;
+	g_resident -= tex.Bytes( tex.resident );
+	if( tex.pending >= 0 && tex.pending < tex.resident )
+		g_growth -= tex.Bytes( tex.pending ) - tex.Bytes( tex.resident );
+	tex.offsets.clear(); // the entry stays, requests refer to it by its place
+	tex.last_use = -1000.0;
+}
+
+void TexStream_NewMap( void )
+{
+	g_warm = STREAM_WARM_FRAMES;
+	g_mapStart = Now();
+}
+
 void TexStream_Free( void )
 {
+	// the textures which are loaded on demand stay, models are kept from map to map
+	if( std::any_of( g_textures.begin(), g_textures.end(), []( const StreamTexture &tex ) { return tex.lazy && !tex.offsets.empty(); }))
+	{
+		for( size_t number = 0; number < g_index.size(); ++number )
+		{
+			if( g_index[number] >= 0 && !g_textures[g_index[number]].lazy )
+			{
+				StreamTexture &tex = g_textures[g_index[number]];
+				TexStream_Forget( tex.texture );
+			}
+		}
+		return;
+	}
+
 	if( g_loader )
 	{
 		{
@@ -507,7 +665,7 @@ void TexStream_Frame( void )
 	Upload();
 
 	// the wanted levels come from the frames before
-	const bool warm = g_warm > 0 && std::any_of( g_textures.begin(), g_textures.end(), []( const StreamTexture &tex ) { return tex.last_use > 0.0; });
+	const bool warm = g_warm > 0 && std::any_of( g_textures.begin(), g_textures.end(), []( const StreamTexture &tex ) { return tex.last_use > g_mapStart; });
 	if( warm || now - g_decision >= STREAM_INTERVAL )
 	{
 		Decide( now, warm );
@@ -528,6 +686,13 @@ void TexStream_Frame( void )
 
 void TexStream_Use( const mbrushmaterial_t &material, float density, const Vector &absmin, const Vector &absmax )
 {
+	const TextureHandle textures[] = { material.gl_diffuse_id, material.gl_normalmap_id, material.gl_specular_id,
+		material.gl_heightmap_id, material.gl_glowmap_id };
+	TexStream_UseTextures( textures, int( ARRAYSIZE( textures )), density, absmin, absmax );
+}
+
+void TexStream_UseTextures( const TextureHandle *textures, int count, float density, const Vector &absmin, const Vector &absmax )
+{
 	if( g_textures.empty( ))
 		return;
 
@@ -539,11 +704,8 @@ void TexStream_Use( const mbrushmaterial_t &material, float density, const Vecto
 	const double now = Now();
 
 	density /= Q_max( pixels, 1e-6f );
-	UseTexture( material.gl_diffuse_id, density, now );
-	UseTexture( material.gl_normalmap_id, density, now );
-	UseTexture( material.gl_specular_id, density, now );
-	UseTexture( material.gl_heightmap_id, density, now );
-	UseTexture( material.gl_glowmap_id, density, now );
+	for( int i = 0; i < count; ++i )
+		UseTexture( textures[i], density, now );
 }
 
 void TexStream_Info_f( void )
@@ -555,6 +717,8 @@ void TexStream_Info_f( void )
 
 	for( const StreamTexture &tex : g_textures )
 	{
+		if( tex.offsets.empty( ))
+			continue;
 		all += tex.Bytes( 0 );
 		if( now - tex.last_use >= STREAM_KEEP_TIME )
 			continue;

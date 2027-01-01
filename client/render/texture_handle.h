@@ -81,8 +81,11 @@ inline void GL_Bind(int32_t tmu, TextureHandle texnum)
 	(*gRenderfuncs.GL_Bind)(tmu, texnum.ToInt());
 }
 
+void TexStream_Forget(TextureHandle texture); // gl_texture_stream.h
+
 inline void FREE_TEXTURE(TextureHandle texHandle)
 {
+	TexStream_Forget(texHandle);
 	(*gRenderfuncs.GL_FreeTexture)(texHandle.ToInt());
 	texHandle = 0;
 }

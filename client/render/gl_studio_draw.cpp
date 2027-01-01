@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.       
 */
 
+#include "gl_texture_stream.h"
 #include "profiler.h"
 #include "gl_common.h"
 #include "gl_local.h"
@@ -999,6 +1000,16 @@ void CStudioModelRenderer :: AddMeshToDrawList( studiohdr_t *phdr, vbomesh_t *me
 	bool texAlphaToCoverage = FBitSet(mat->flags, STUDIO_NF_ALPHATOCOVERAGE);
 	bool transparent = texAlphaBlend && !texAlphaToCoverage;
 	bool solid = R_OpaqueEntity(RI->currententity) && !transparent ? true : false;
+
+	if( !lightpass && !FBitSet( RI->params, RP_SHADOWVIEW ))
+	{
+		// one texture spans the larger part of a figure, which makes this finer than needed
+		const TextureHandle textures[] = { mat->gl_diffuse_id, mat->gl_normalmap_id, mat->gl_specular_id,
+			mat->gl_heightmap_id, mat->gl_glowmap_id };
+		const Vector origin = RI->currententity->origin;
+		TexStream_UseTextures( textures, int( ARRAYSIZE( textures )), 1.0f / 128.0f, origin - Vector( 32.0f, 32.0f, 32.0f ),
+			origin + Vector( 32.0f, 32.0f, 64.0f ));
+	}
 
 	// goes into regular arrays
 	if( FBitSet( RI->params, RP_SHADOWVIEW ))

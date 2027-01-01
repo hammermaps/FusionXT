@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "gl_texture_stream.h"
 #include "gl_gpu_timer.h"
 #include "gl_common.h"
 #include "gl_local.h"
@@ -188,7 +189,7 @@ static void Mod_LoadWorldMaterials( void )
 		}
 		if( IMAGE_EXISTS( diffuse ))
 		{
-			mat->impl->gl_diffuse_id = LOAD_TEXTURE( diffuse, NULL, 0, 0 );
+			mat->impl->gl_diffuse_id = TexStream_Load( diffuse, 0 );
 			if (wadTexture != tr.defaultTexture) {
 				FREE_TEXTURE(wadTexture); // release wad-texture
 			}
@@ -210,32 +211,32 @@ static void Mod_LoadWorldMaterials( void )
 		// normal map loading
 		if( IMAGE_EXISTS( bumpmap ))
 		{
-			mat->impl->gl_normalmap_id = LOAD_TEXTURE( bumpmap, NULL, 0, TF_NORMALMAP );
+			mat->impl->gl_normalmap_id = TexStream_Load( bumpmap, TF_NORMALMAP );
 		}
 		else
 		{
 			// try alternate suffix
 			Q_snprintf( bumpmap, sizeof( bumpmap ), "textures/%s_local", tx->name );
 			if( IMAGE_EXISTS( bumpmap ))
-				mat->impl->gl_normalmap_id = LOAD_TEXTURE( bumpmap, NULL, 0, TF_NORMALMAP );
+				mat->impl->gl_normalmap_id = TexStream_Load( bumpmap, TF_NORMALMAP );
 			else mat->impl->gl_normalmap_id = tr.normalmapTexture; // blank bumpy
         }
 
 		// gloss/PBR map loading (documented suffixes: _gloss, _pbr, legacy _spec)
 		if( IMAGE_EXISTS( glossmap ))
 		{
-			mat->impl->gl_specular_id = LOAD_TEXTURE( glossmap, NULL, 0, 0 );
+			mat->impl->gl_specular_id = TexStream_Load( glossmap, 0 );
 		}
 		else
 		{
 			Q_snprintf( glossmap, sizeof( glossmap ), "textures/%s_pbr", tx->name );
 			if( IMAGE_EXISTS( glossmap ))
-				mat->impl->gl_specular_id = LOAD_TEXTURE( glossmap, NULL, 0, 0 );
+				mat->impl->gl_specular_id = TexStream_Load( glossmap, 0 );
 			else
 			{
 				Q_snprintf( glossmap, sizeof( glossmap ), "textures/%s_spec", tx->name );
 				if( IMAGE_EXISTS( glossmap ))
-					mat->impl->gl_specular_id = LOAD_TEXTURE( glossmap, NULL, 0, 0 );
+					mat->impl->gl_specular_id = TexStream_Load( glossmap, 0 );
 				else mat->impl->gl_specular_id = tr.blackTexture;
 			}
 		}
@@ -243,20 +244,20 @@ static void Mod_LoadWorldMaterials( void )
 		// height map loading
 		if( IMAGE_EXISTS( heightmap ))
 		{
-			mat->impl->gl_heightmap_id = LOAD_TEXTURE( heightmap, NULL, 0, 0 );
+			mat->impl->gl_heightmap_id = TexStream_Load( heightmap, 0 );
 		}
 		else
 		{
 			// try alternate suffix
 			Q_snprintf( heightmap, sizeof( heightmap ), "textures/%s_bump", tx->name );
 			if( IMAGE_EXISTS( heightmap ))
-				mat->impl->gl_heightmap_id = LOAD_TEXTURE( heightmap, NULL, 0, 0 );
+				mat->impl->gl_heightmap_id = TexStream_Load( heightmap, 0 );
 			else mat->impl->gl_heightmap_id = tr.blackTexture;
 		}
 
 		// luma/emission map loading
 		if (IMAGE_EXISTS(glowmap)) {
-			mat->impl->gl_glowmap_id = LOAD_TEXTURE(glowmap, NULL, 0, 0);
+			mat->impl->gl_glowmap_id = TexStream_Load( glowmap, 0 );
 		}
 		else {
 			mat->impl->gl_glowmap_id = tr.blackTexture;
@@ -2238,6 +2239,20 @@ void R_MarkVisibleLights( byte lights[MAXDYNLIGHTS] )
 		SETVISBIT( RI->view.vislight, lights[i] );
 }
 
+// tells the texture streaming that the textures of this face are seen, and how large
+static void R_StreamSurfaceTextures( msurface_t *surf )
+{
+	texture_t *texture = R_TextureAnimation( surf );
+	if( !texture || !texture->material || !texture->width || FBitSet( surf->flags, SURF_NODRAW ))
+		return;
+
+	const mextrasurf_t *es = surf->info;
+	const float *vec = surf->texinfo->vecs[0];
+	Vector mins, maxs;
+	TransformAABB( GL_GetCache( RI->currententity->hCachedMatrix )->transform, es->mins, es->maxs, mins, maxs );
+	TexStream_Use( *texture->material->impl, Vector( vec[0], vec[1], vec[2] ).Length() / texture->width, mins, maxs );
+}
+
 /*
 =================
 R_AddSurfaceToDrawList
@@ -2247,6 +2262,9 @@ add specified face into sorted drawlist
 */
 bool R_AddSurfaceToDrawList( msurface_t *surf, drawlist_t drawlist_type )
 {
+	if( drawlist_type == DRAWLIST_SOLID || drawlist_type == DRAWLIST_TRANS || drawlist_type == DRAWLIST_SUBVIEW )
+		R_StreamSurfaceTextures( surf );
+
 	cl_entity_t	*e = RI->currententity;
 	mextrasurf_t	*es = surf->info;
 	word		hProgram = 0;

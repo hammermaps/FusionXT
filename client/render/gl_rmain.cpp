@@ -13,6 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
+#include "gl_texture_stream.h"
 #include "team_order.h"
 #include "gl_gpu_timer.h"
 #include "gl_common.h"
@@ -1065,6 +1066,7 @@ void R_RenderScene( const ref_viewpass_t *rvp, RefParams params )
 	else tr.frametime = 0.0;
 
 	GL_DEBUG_SCOPE();
+	TexStream_Frame(); // before the draw lists say what they show
 	R_BuildViewPassHierarchy();
 	R_SetupViewCache( rvp );
 
