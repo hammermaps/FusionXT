@@ -33,4 +33,4 @@ display list come from your copy of Decay (`scripts/stage_extra_mods.sh`). The p
 
 ## Test map
 
-`devkit/example_maps/coop_test.map`: two coop starts, the weapon and the mission ends `failed` and `won`.
+`devkit/example_maps/decay_coop_test.map`: two coop starts, the weapon and the mission ends `failed` and `won`.

@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 MAPS = Path(__file__).resolve().parent.parent
 
-AREAS = """coop_test decay_test dsp_test dyn_pxwm env_physbox figures_test gravity_artifact ik_test
+AREAS = """decay_coop_test decay_test dsp_test dyn_pxwm env_physbox figures_test gravity_artifact ik_test
 jigglebone_test light_groups_test map2mdl/map2mdl_test mirror_test parallax_test parent_demo pbr_test
 portal_test push_test rope_test round_test skyzone_demo sohl_demo""".split()
 
@@ -35,7 +35,7 @@ DROPPED = {"light_environment", "env_sky", "info_player_start", "info_player_coo
 
 # what the boards say
 ABOUT = {
-    "coop_test": "Zwei Spieler: Startpunkte und Koop-Regeln.",
+    "decay_coop_test": "Zwei Spieler: Startpunkte und Koop-Regeln.",
     "decay_test": "Entities aus Half-Life: Decay.",
     "dsp_test": "Raumklang: Hall-Zonen in einem langen Gang.",
     "dyn_pxwm": "Wasser, Lichter und 3D-Himmel im PXWM-Format.",
