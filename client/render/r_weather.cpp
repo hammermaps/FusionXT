@@ -76,6 +76,38 @@ static void R_DrawWeatherVerts( GLenum mode )
 	GL_ImmEnd();
 }
 
+// the weather of the server asks for drops "from the sky" with a height outside of any map
+static constexpr float SKY_ASKED = 16000.0f;
+static constexpr float SKY_ABOVE_VIEW = 700.0f;	// drops appear at most this high above the view
+static constexpr float SKY_FALL = 4096.0f;
+
+// where a drop can appear over this spot: false under a roof
+static bool SkyStart( Vector &start )
+{
+	const float eye = RI->view.origin.z;
+	const Vector from( start.x, start.y, eye );
+	const Vector top( start.x, start.y, eye + SKY_ABOVE_VIEW );
+	pmtrace_t trace;
+
+	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
+	gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&from, (float *)&top, PM_STUDIO_IGNORE, -1, &trace );
+
+	if( trace.startsolid )
+		return false;
+
+	if( trace.fraction < 1.0f )
+	{
+		// the sky is lower than that, anything else is a roof
+		start.z = trace.endpos.z - 1.0f;
+		return POINT_CONTENTS( trace.endpos ) == CONTENTS_SKY;
+	}
+
+	const Vector beyond( start.x, start.y, eye + SKY_ASKED );
+	gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&top, (float *)&beyond, PM_STUDIO_IGNORE, -1, &trace );
+	start.z = top.z;
+	return trace.fraction >= 1.0f || POINT_CONTENTS( trace.endpos ) == CONTENTS_SKY;
+}
+
 /*
 =================================
 ProcessRain
@@ -172,16 +204,18 @@ void ProcessRain( void )
 
 	int maxDelta; // maximum height randomize distance
 	float falltime;
+	const bool fromSky = Rain.globalHeight >= SKY_ASKED;
+	const float fallHeight = fromSky ? SKY_FALL : Rain.globalHeight + 4096;
 
 	if( Rain.weatherMode == MODE_RAIN )
 	{
 		maxDelta = DRIPSPEED * rain_timedelta; // for rain
-		falltime = (Rain.globalHeight + 4096) / DRIPSPEED;
+		falltime = fallHeight / DRIPSPEED;
 	}
 	else
 	{
 		maxDelta = SNOWSPEED * rain_timedelta; // for snow
-		falltime = (Rain.globalHeight + 4096) / SNOWSPEED;
+		falltime = fallHeight / SNOWSPEED;
 	}
 
 	while( rain_nextspawntime < rain_curtime )
@@ -200,6 +234,9 @@ void ProcessRain( void )
 			vecStart[0] = RANDOM_FLOAT( RI->view.origin.x - Rain.distFromPlayer, RI->view.origin.x + Rain.distFromPlayer );
 			vecStart[1] = RANDOM_FLOAT( RI->view.origin.y - Rain.distFromPlayer, RI->view.origin.y + Rain.distFromPlayer );
 			vecStart[2] = Rain.globalHeight;
+
+			if( fromSky && !SkyStart( vecStart ))
+				continue;
 
 			float xDelta = Rain.windX + RANDOM_FLOAT( Rain.randX * -1, Rain.randX );
 			float yDelta = Rain.windY + RANDOM_FLOAT( Rain.randY * -1, Rain.randY );
@@ -248,8 +285,18 @@ void ProcessRain( void )
 				}
 				else
 				{
-					ALERT( at_error, "rain: water is not func_water entity\n");
-					continue;
+					// water of the world: the trace went through, search the surface between
+					float below = pmtrace.endpos.z, above = vecStart.z;
+					Vector point = pmtrace.endpos;
+
+					for( int i = 0; i < 16; i++ )
+					{
+						point.z = ( below + above ) * 0.5f;
+						if( POINT_CONTENTS( point ) == CONTENTS_WATER )
+							below = point.z;
+						else above = point.z;
+					}
+					deathHeight = above + 2.0f;	// the rings lie one unit below this
 				}
 			}
 			else
