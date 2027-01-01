@@ -4,9 +4,9 @@ project(utils)
 include(CompilerRuntime)
 
 option(ENABLE_MAP_COMPILERS_AVX2 "Enable building map compilers with AVX2 support" OFF)
-option(BUILD_PXMV "Build PrimeXT Model Viewer" ON)
-option(BUILD_PXSV "Build PrimeXT Sprite Viewer" ON)
-option(BUILD_COMPILERS "Build PrimeXT asset compilers (studiomdl, makewad, bsp)" ON)
+option(BUILD_PXMV "Build FusionXT Model Viewer" ON)
+option(BUILD_PXSV "Build FusionXT Sprite Viewer" ON)
+option(BUILD_COMPILERS "Build FusionXT asset compilers (studiomdl, makewad, bsp)" ON)
 
 # set build output directory
 set(DIR_UTILS_OUTPUT 

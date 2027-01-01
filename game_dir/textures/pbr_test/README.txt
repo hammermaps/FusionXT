@@ -44,7 +44,7 @@ Channel notes:
   packed RGB channels are therefore sRGB-encoded by the script so the shader
   receives the intended linear smoothness/metalness/AO values; alpha stores
   the linear specular value.
-- Normal map: source orientation is kept as-is (PrimeXT expects DirectX-style
+- Normal map: source orientation is kept as-is (FusionXT expects DirectX-style
   tangent-space normals). The AI-generated maps are not aligned with the
   height map, so the orientation could not be verified automatically. If
   relief lighting looks inverted, rerun the script with --invert-normal-green.

@@ -293,8 +293,8 @@ static void Mod_CopyMaterialDesc(material_t *mat, const matdesc_t *desc)
 =================
 SV_ReadMapFormatMarker
 
-Read the explicit PrimeXT map-origin chunk from PXED. Maps without it
-(vanilla/GoldSrc BSP30) must not use PrimeXT dynamic environment lighting.
+Read the explicit FusionXT map-origin chunk from PXED. Maps without it
+(vanilla/GoldSrc BSP30) must not use FusionXT dynamic environment lighting.
 =================
 */
 static bool SV_ReadMapFormatMarker(model_t *mod)
@@ -325,8 +325,8 @@ static bool SV_ReadMapFormatMarker(model_t *mod)
 		if (IsPrimeXTMap(data.data(), data.size()))
 			return true;
 	}
-	// Legacy PrimeXT BSPs written before PXMF existed still carry the
-	// PrimeXT-only leaf-lighting lump; GoldSrc-compatible builds do not.
+	// Legacy FusionXT BSPs written before PXMF existed still carry the
+	// FusionXT-only leaf-lighting lump; GoldSrc-compatible builds do not.
 	const uint8_t *leafLump = extra + 8 + LUMP_LEAF_LIGHTING * sizeof(dlump_t);
 	return Read32(leafLump + 4) > 0;
 }
@@ -391,7 +391,7 @@ void Mod_LoadWorld( model_t *mod, const byte *buf )
 	
 	COM_FileBase(mod->name, barename);
 	g_primextMap = SV_ReadMapFormatMarker(mod);
-	ALERT(at_console, "BSP v30 map format: %s\n", g_primextMap ? "PrimeXT" : "vanilla/GoldSrc");
+	ALERT(at_console, "BSP v30 map format: %s\n", g_primextMap ? "FusionXT" : "vanilla/GoldSrc");
 
 	// process landscapes first
 	SV_LoadLandscapes(barename);

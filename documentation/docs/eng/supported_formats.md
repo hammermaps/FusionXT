@@ -1,11 +1,11 @@
 ---
 sidebar_position: 11
-description: Asset and data formats supported by the PrimeXT-GM engine, including BSP/PXED containers, models, textures, audio, video, materials and shaders.
+description: Asset and data formats supported by the FusionXT engine, including BSP/PXED containers, models, textures, audio, video, materials and shaders.
 ---
 
 # Supported Formats
 
-This page lists the asset and data formats accepted by the PrimeXT-GM engine and game libraries, together with the important container and loading restrictions. Hard numeric limits (entity counts, map lumps, model bones, texture dimensions and similar) are collected in [Engine Limits](./engine_limits.md). Conversion helpers and recommended external tools are described in [Asset Tools](./asset_tools.md).
+This page lists the asset and data formats accepted by the FusionXT engine and game libraries, together with the important container and loading restrictions. Hard numeric limits (entity counts, map lumps, model bones, texture dimensions and similar) are collected in [Engine Limits](./engine_limits.md). Conversion helpers and recommended external tools are described in [Asset Tools](./asset_tools.md).
 
 Asset lookup is case-insensitive, and external files override their embedded or WAD counterparts where the format supports it. Formats not listed here are not decoded by the engine; notable unsupported cases are listed at the end.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copies the content from fetch_featureful_assets.sh to mod/: what the game loads to
 # mod/fusionxt, the complete package with map sources, FGD and editor icons to mod/sdk/featureful.
-# Files of PrimeXT are never replaced. stage_mod.sh calls it, it can run alone too.
+# Files of FusionXT are never replaced. stage_mod.sh calls it, it can run alone too.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

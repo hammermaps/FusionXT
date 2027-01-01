@@ -1,11 +1,11 @@
 ---
 sidebar_position: 10
-description: Hard limits of the PrimeXT-GM engine, map compiler, renderer and game DLL, with the source definitions they come from.
+description: Hard limits of the FusionXT engine, map compiler, renderer and game DLL, with the source definitions they come from.
 ---
 
 # Engine Limits
 
-This page collects the hard limits of the PrimeXT-GM engine, renderer, map compiler and game libraries. The values are taken from the current source tree and reflect the default engine build (`XASH_LOW_MEMORY=0`). Some values are overridden per game directory by `game_dir/gameinfo.txt`; those overrides are noted below. Hardware limits (for example the GPU maximum texture size) still apply on top of the engine limits.
+This page collects the hard limits of the FusionXT engine, renderer, map compiler and game libraries. The values are taken from the current source tree and reflect the default engine build (`XASH_LOW_MEMORY=0`). Some values are overridden per game directory by `game_dir/gameinfo.txt`; those overrides are noted below. Hardware limits (for example the GPU maximum texture size) still apply on top of the engine limits.
 
 For supported asset formats and their container layouts, see [Supported Formats](./supported_formats.md).
 

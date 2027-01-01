@@ -28,7 +28,7 @@ namespace CompatibilityMode
     {
         switch (mode)
         {
-            case PrimeXT:   return "PrimeXT";
+            case PrimeXT:    return "FusionXT";
             case GoldSrc:   return "GoldSrc";
             default:        return "Unknown";
         }

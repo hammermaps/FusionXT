@@ -140,7 +140,7 @@ namespace BuildInfo
 	// Returns project GitHub repository URL.
 	constexpr const char *GetGitHubLink()
 	{
-		return "https://github.com/SNMetamorph/PrimeXT";
+		return "https://github.com/hammermaps/FusionXT";
 	}
 
 	// Returns build host machine date when program was built.

@@ -8,7 +8,7 @@ const config = {
   title: 'FusionXT Documentation',
   tagline: 'Half-Life games and SDKs in one game base',
   url: 'https://hammermaps.github.io',
-  baseUrl: '/PrimeXT-GM/',
+  baseUrl: '/FusionXT/',
   onBrokenLinks: 'throw',
   markdown: {
     hooks: {
@@ -17,7 +17,7 @@ const config = {
   },
   favicon: 'img/favicon.ico?v=2',
   organizationName: 'hammermaps', // Usually your GitHub org/user name.
-  projectName: 'PrimeXT-GM', // Usually your repo name.
+  projectName: 'FusionXT', // Usually your repo name.
   plugins: [],
   themes: [
     [
@@ -38,11 +38,11 @@ const config = {
       ({
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
-          editUrl: 'https://github.com/hammermaps/PrimeXT-GM/tree/master/documentation',
+          editUrl: 'https://github.com/hammermaps/FusionXT/tree/master/documentation',
         },
         blog: {
           showReadingTime: true,
-          editUrl: 'https://github.com/hammermaps/PrimeXT-GM/tree/master/documentation',
+          editUrl: 'https://github.com/hammermaps/FusionXT/tree/master/documentation',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -51,8 +51,8 @@ const config = {
           changefreq: 'daily',
           priority: 0.5,
           ignorePatterns: [
-            '/PrimeXT-GM/search/**',
-            '/PrimeXT-GM/blog/tags/**'
+            '/FusionXT/search/**',
+            '/FusionXT/blog/tags/**'
           ],
         },
       }),
@@ -76,7 +76,7 @@ const config = {
             label: 'Documentation',
           },
           {
-            href: 'https://github.com/hammermaps/PrimeXT-GM',
+            href: 'https://github.com/hammermaps/FusionXT',
             label: 'GitHub',
             position: 'right',
           },
@@ -89,7 +89,7 @@ const config = {
             title: 'FusionXT',
             items: [
               { label: 'Documentation', to: '/docs/eng/intro' },
-              { label: 'Source code', href: 'https://github.com/hammermaps/PrimeXT-GM' },
+              { label: 'Source code', href: 'https://github.com/hammermaps/FusionXT' },
               { label: 'Engine branch', href: 'https://github.com/hammermaps/xash3d-fwgs-gm' },
             ],
           },

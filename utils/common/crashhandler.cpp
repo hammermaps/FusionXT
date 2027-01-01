@@ -391,7 +391,7 @@ static void Sys_Crash( int signal, siginfo_t *si, void *context)
 #endif
 
 	// safe actions first, stack and memory may be corrupted
-	len = Q_snprintf( message, sizeof( message ), "PrimeXT (%s, commit %s, architecture %s, platform %s)\n",
+	len = Q_snprintf( message, sizeof( message ), "FusionXT (%s, commit %s, architecture %s, platform %s)\n",
 		BuildInfo::GetDate(), BuildInfo::GetCommitHash(), BuildInfo::GetArchitecture(), BuildInfo::GetPlatform());
 
 	len += Q_snprintf( message + len, sizeof( message ) - len, "Crash: signal %d, errno %d with code %d at %p %p\n", signal, si->si_errno, si->si_code, si->si_addr, si->si_ptr );

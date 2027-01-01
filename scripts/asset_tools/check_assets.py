@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate PrimeXT asset files against documented engine limits.
+"""Validate FusionXT asset files against documented engine limits.
 
 Scans paths recursively and checks textures, audio, video, models and WAD
 headers. Prints ERROR/WARN diagnostics and exits 1 when errors are found
@@ -375,7 +375,7 @@ def scan_file(report: Report, path: Path) -> None:
 
 def main(argv=None) -> int:
     global MAX_IMAGE_SIZE
-    parser = argparse.ArgumentParser(description="Validate PrimeXT asset files.")
+    parser = argparse.ArgumentParser(description="Validate FusionXT asset files.")
     parser.add_argument("paths", nargs="*", default=["game_dir"], help="files or directories to scan (default: game_dir)")
     parser.add_argument("--max-size", type=int, default=MAX_IMAGE_SIZE, help="maximum image width/height (default 8192)")
     parser.add_argument("--strict", action="store_true", help="treat warnings as failures")

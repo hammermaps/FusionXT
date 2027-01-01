@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-description: "Light and picture of PrimeXT-GM: HDR, materials, shadows, sky and the settings which steer them."
+description: "Light and picture of FusionXT: HDR, materials, shadows, sky and the settings which steer them."
 ---
 
 # Lighting and rendering

@@ -1,5 +1,5 @@
 /*
- * pxwmdump - validate and dump PrimeXT World Map (.pxwm) files.
+ * pxwmdump - validate and dump FusionXT World Map (.pxwm) files.
  * Copyright (C) 2026 PrimeXT contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

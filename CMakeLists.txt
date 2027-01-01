@@ -36,7 +36,7 @@ if(BUILD_UTILS)
 	list(APPEND VCPKG_MANIFEST_FEATURES "utils")
 endif()
 
-project(PrimeXT)
+project(FusionXT)
 
 if(MSVC AND CMAKE_GENERATOR MATCHES "Ninja")
 	# Ninja parses /showIncludes output verbatim. A configure/build language
@@ -114,7 +114,7 @@ else()
 	target_compile_options(pxwm_runtime PRIVATE /W4)
 endif()
 
-# Shared PrimeXT targets (client/server) link these static libraries; they
+# Shared FusionXT targets (client/server) link these static libraries; they
 # must be position-independent. With MSVC they need the static runtime like
 # everything which links them.
 include(CompilerRuntime)

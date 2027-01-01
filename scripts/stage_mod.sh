@@ -42,7 +42,7 @@ trap restore_valve EXIT
 rm -rf "$MOD"
 mkdir -p "$MOD/fusionxt/bin" "$MOD/sdk"
 
-# PrimeXT game directory, excluding SDK-only files moved to mod/sdk.
+# FusionXT game directory, excluding SDK-only files moved to mod/sdk.
 cp -a "$ROOT/game_dir/." "$MOD/fusionxt/"
 rm -rf "$MOD/fusionxt/devkit" "$MOD/fusionxt/fusionxt.fgd"
 
@@ -57,7 +57,7 @@ if [ -d "$ROOT/LICENSES" ]; then
 	cp -a "$ROOT/LICENSES/." "$MOD/fusionxt/LICENSES/"
 fi
 
-# PrimeXT client/server libraries and loader.
+# FusionXT client/server libraries and loader.
 cp -a "$ROOT/build/$CONFIG/fusionxt/bin/." "$MOD/fusionxt/bin/"
 # When Tracy profiling is enabled, Windows resolves tracy-client.dll from the
 # engine/application directory; keep a copy next to the loaders in mod root.
@@ -70,7 +70,7 @@ for loader in fusionxt_run fusionxt.exe fusionxt; do
 	fi
 done
 
-# PrimeXT developer tools and SDK files.
+# FusionXT developer tools and SDK files.
 if [ -d "$ROOT/build/$CONFIG/fusionxt/devkit" ]; then
 	cp -a "$ROOT/build/$CONFIG/fusionxt/devkit/." "$MOD/sdk/"
 fi

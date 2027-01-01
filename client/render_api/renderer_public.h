@@ -112,7 +112,7 @@ typedef struct client_renderer_api_s
 
 // get the renderer API registered by the renderer.
 // NOTE: valid since the moment the engine calls HUD_GetRenderInterface
-// (the renderer publishes the API there); PrimeXT requires this callback anyway
+// (the renderer publishes the API there); FusionXT requires this callback anyway
 const client_renderer_api_t &RendererAPI( void );
 
 // publish the renderer API for the client code (called by the renderer)

@@ -10,8 +10,7 @@ weapons and map entities, and comes with the compilers and editors to make new c
 to pick one SDK and give up the features of the others.
 
 It grew out of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), a modernized toolkit with PhysX physics and an improved
-renderer (which in turn is based on XashXT and Spirit of Half-Life). The repository keeps the name `PrimeXT-GM`, the
-game folder is still `fusionxt`.
+renderer (which in turn is based on XashXT and Spirit of Half-Life).
 
 | Part | Version | What comes from it |
 | --- | --- | --- |
@@ -118,8 +117,8 @@ The game needs the data of Half-Life (folder `valve`). Data of other games and m
 > Clone with git, a source archive lacks the submodules.
 
 ```sh
-git clone --recursive https://github.com/hammermaps/PrimeXT-GM.git
-cd PrimeXT-GM
+git clone --recursive https://github.com/hammermaps/FusionXT.git
+cd FusionXT
 ```
 
 On Linux (Ubuntu, Debian):

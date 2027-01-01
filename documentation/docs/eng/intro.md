@@ -45,4 +45,4 @@ PrimeXT itself is developed further by its authors, see their [Discord server](h
 
 ## License and credits
 
-Many of the entities, monsters and weapons are ported from [Half-Life Featureful SDK](https://github.com/FreeSlave/halflife-featureful) by FreeSlave. That code is under the Half-Life 1 SDK license: it may only be distributed for free. The full list of authors is in [CREDITS.md](https://github.com/hammermaps/PrimeXT-GM/blob/master/CREDITS.md).
+Many of the entities, monsters and weapons are ported from [Half-Life Featureful SDK](https://github.com/FreeSlave/halflife-featureful) by FreeSlave. That code is under the Half-Life 1 SDK license: it may only be distributed for free. The full list of authors is in [CREDITS.md](https://github.com/hammermaps/FusionXT/blob/master/CREDITS.md).

@@ -1,5 +1,5 @@
 # pxmaptools
-C# tools (.NET 10) for making PrimeXT maps and game data. Each folder has its own `README.md`.
+C# tools (.NET 10) for making FusionXT maps and game data. Each folder has its own `README.md`.
 
 | Folder | Program | Purpose | Window |
 | --- | --- | --- | --- |

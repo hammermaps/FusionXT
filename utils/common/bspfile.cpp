@@ -62,7 +62,7 @@ void SetPrimeXTChunk(uint32_t type, uint32_t version, const uint8_t *data, size_
 {
 	std::vector<BspExtData::ChunkView> chunks;
 	if (!g_primextdata.empty() && !BspExtData::Parse(g_primextdata.data(), g_primextdata.size(), chunks))
-		COM_FatalError("Cannot update unsupported or malformed PrimeXT extension container\n");
+		COM_FatalError("Cannot update unsupported or malformed FusionXT extension container\n");
 
 	for (auto it = chunks.begin(); it != chunks.end(); )
 	{
@@ -75,7 +75,7 @@ void SetPrimeXTChunk(uint32_t type, uint32_t version, const uint8_t *data, size_
 		chunks.push_back({ type, version, 0, data, size });
 	std::vector<uint8_t> result;
 	if (!chunks.empty() && !BspExtData::Serialize(chunks, result))
-		COM_FatalError("PrimeXT extension container exceeds BSP size limit\n");
+		COM_FatalError("FusionXT extension container exceeds BSP size limit\n");
 	g_primextdata.swap(result);
 }
 
@@ -555,7 +555,7 @@ void LoadBSPFile( const char *filename )
 		const dlump_t &extension = extrahdr->lumps[LUMP_EXTDATA_PRIMEXT];
 		if (extension.filelen < 0 || extension.fileofs < 0
 			|| !BspExtData::Contains(filesize, extension.fileofs, extension.filelen))
-			COM_FatalError("Invalid PrimeXT extension lump in %s\n", filename);
+			COM_FatalError("Invalid FusionXT extension lump in %s\n", filename);
 		if (extension.filelen)
 		{
 			const uint8_t *data = reinterpret_cast<const uint8_t *>(header) + extension.fileofs;
@@ -927,7 +927,7 @@ void WriteBSPFile( const char *filename )
 	extrahdr->version = EXTRA_VERSION;
 
 	// Explicit map-origin marker: the extended header itself is also written
-	// for GoldSrc-compatibility BSPs, so the game must not infer PrimeXT from
+	// for GoldSrc-compatibility BSPs, so the game must not infer FusionXT from
 	// its presence alone. Vanilla/GoldSrc maps intentionally lack this chunk.
 	uint8_t mapFormat[4] = {};
 	const bool isPrimeXTMap = (g_compatibility_mode == CompatibilityMode::PrimeXT);

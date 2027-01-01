@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-description: "PXWM, the map format of PrimeXT-GM for large worlds, and how to compile a map to it."
+description: "PXWM, the map format of FusionXT for large worlds, and how to compile a map to it."
 ---
 
 # PXWM maps

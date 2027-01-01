@@ -1804,7 +1804,7 @@ static void Mod_LoadWorld( model_t *mod, const byte *buf )
 	if (primextMap)
 	{
 		ClearBits(world->features, WORLD_VANILLA_BSP);
-		ALERT(at_console, "BSP v30 map format: PrimeXT\n");
+		ALERT(at_console, "BSP v30 map format: FusionXT\n");
 	}
 	else
 	{

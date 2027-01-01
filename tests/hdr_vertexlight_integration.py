@@ -2,7 +2,7 @@
 
 python tests/hdr_vertexlight_integration.py --tools <devkit> --model <embedded-texture.mdl>
 Copies the model into an isolated generated fixture; does not modify game assets
-or build PrimeXT. Use a small, closed, vertex-lightable model with valid normals.
+or build FusionXT. Use a small, closed, vertex-lightable model with valid normals.
 """
 import argparse
 import math

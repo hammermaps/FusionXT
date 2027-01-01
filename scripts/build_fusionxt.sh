@@ -47,4 +47,4 @@ cmake -E make_directory build
 cd build
 cmake "${cmake_args[@]}"
 cmake --build . --parallel "$JOBS"
-echo "PrimeXT built: $ROOT/build/$CONFIG/fusionxt"
+echo "FusionXT built: $ROOT/build/$CONFIG/fusionxt"

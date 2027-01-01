@@ -425,7 +425,7 @@ static void PrintTitle()
 		BuildInfo::GetArchitecture(),
 		BuildInfo::GetPlatform()
 	);
-	Msg("  Website   : https://github.com/SNMetamorph/PrimeXT\n");
+	Msg("  Website   : https://github.com/hammermaps/FusionXT\n");
 	Msg("  Usage     : <input path> <output path> <options>\n");
 	Msg("  Example   : \"C:/img/*.bmp\" \"new.wad\"\n");
 	Msg("\n");

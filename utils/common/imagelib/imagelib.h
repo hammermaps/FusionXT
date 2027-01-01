@@ -1,5 +1,5 @@
 /*
-imagelib.h - image processing library for PrimeXT utilities
+imagelib.h - image processing library for FusionXT utilities
 Copyright (C) 2015 Uncle Mike
 Copyright (C) 2022 SNMetamorph
 

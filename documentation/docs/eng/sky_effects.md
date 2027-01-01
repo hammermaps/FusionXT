@@ -120,7 +120,7 @@ projects a room of the map into the sky, to show distant buildings or landscape.
 
 The map `sky_demo` has a button for each effect; the name of a button shows in front of it, the last one switches all
 off. It lies compiled in `maps/`, so `map sky_demo` in the console starts it. Its source and the script which writes
-it are in [devkit/example_maps/sky_demo](https://github.com/hammermaps/PrimeXT-GM/tree/master/game_dir/devkit/example_maps/sky_demo).
+it are in [devkit/example_maps/sky_demo](https://github.com/hammermaps/FusionXT/tree/master/game_dir/devkit/example_maps/sky_demo).
 
 On any map the console command `sky` shows ready looks:
 

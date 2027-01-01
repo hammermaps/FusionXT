@@ -10,8 +10,8 @@
 
 // comiple-time settings
 #define BSPVERSION			HLBSP_VERSION
-#define COMPILERSTRING		"^2PrimeXT Tools"
-#define TOOLNAME			"^1PrimeXT ^7Tools"
+#define COMPILERSTRING		"^2FusionXT Tools"
+#define TOOLNAME			"^1FusionXT ^7Tools"
 #define VERSIONSTRING		"^5v.1.0 Beta^7"
 
 // epsilon values (critical stuff)

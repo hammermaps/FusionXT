@@ -211,8 +211,8 @@ bool Mod_IsPrimeXTMap(model_t *mod)
 		if (IsPrimeXTMap(data.data(), data.size()))
 			return true;
 	}
-	// Legacy PrimeXT BSPs written before PXMF existed still carry the
-	// PrimeXT-only leaf-lighting lump; GoldSrc-compatible builds do not.
+	// Legacy FusionXT BSPs written before PXMF existed still carry the
+	// FusionXT-only leaf-lighting lump; GoldSrc-compatible builds do not.
 	const uint8_t *leafLump = extra + 8 + LUMP_LEAF_LIGHTING * sizeof(dlump_t);
 	return Read32(leafLump + 4) > 0;
 }

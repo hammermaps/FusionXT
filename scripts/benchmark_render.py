@@ -59,12 +59,12 @@ def xrcon(*commands, read=0.3):
 
 
 def find_window(env):
-	"""Largest PrimeXT window as (id, "WxH"); the desktop may clip the requested size."""
+	"""Largest FusionXT window as (id, "WxH"); the desktop may clip the requested size."""
 	tree = subprocess.run(["xwininfo", "-root", "-tree"], env=env, capture_output=True, text=True).stdout
 	found = []
 	for line in tree.splitlines():
 		size = re.search(r" (\d+)x(\d+)\+", line)
-		if size and re.search(r'"PrimeXT"', line):
+		if size and re.search(r'"FusionXT"', line):
 			w, h = int(size.group(1)), int(size.group(2))
 			found.append((w * h, line.split()[0], f"{w}x{h}"))
 	return max(found)[1:] if found else (None, "unknown")

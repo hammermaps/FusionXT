@@ -13,7 +13,7 @@ Original maps in the format BSP30 get the same dynamic lights as maps built with
 
 ## Builds
 
-Every change is built automatically. The archives of the [latest build](https://github.com/hammermaps/PrimeXT-GM/releases/tag/continuous):
+Every change is built automatically. The archives of the [latest build](https://github.com/hammermaps/FusionXT/releases/tag/continuous):
 
 | Archive | For |
 | --- | --- |
@@ -26,8 +26,8 @@ Unpack the archive, copy the folder `valve` of your own Half-Life into it (step 
 ## 1. Get the sources
 
 ```sh
-git clone --recursive https://github.com/hammermaps/PrimeXT-GM.git
-cd PrimeXT-GM
+git clone --recursive https://github.com/hammermaps/FusionXT.git
+cd FusionXT
 ```
 
 On Windows the links `common` and `engine` must point to the folders in `xash3d/`. If the compiler finds no headers,

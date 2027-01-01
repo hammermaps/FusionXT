@@ -2,7 +2,7 @@
 #define MACRO_TO_STRING2(s)     #s
 #define MACRO_TO_STRING(s)      MACRO_TO_STRING2(s)
 
-#define APP_TITLE_STR           "PrimeXT Launcher"
+#define APP_TITLE_STR           "FusionXT Launcher"
 #define APP_COMPANY_NAME        "SNMetamorph"
 #define APP_VERSION_MAJOR       1
 #define APP_VERSION_MINOR       0

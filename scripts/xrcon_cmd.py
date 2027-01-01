@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send console commands to a running Xash3D/PrimeXT instance over XRCON.
+"""Send console commands to a running Xash3D/FusionXT instance over XRCON.
 
 The engine must be started with XRCON enabled, for example:
 

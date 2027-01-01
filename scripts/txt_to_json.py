@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Converts text data of Half-Life and its mods into the JSON files of PrimeXT.
+"""Converts text data of Half-Life and its mods into the JSON files of FusionXT.
 
   txt_to_json.py <materials|liquids|grass|decals|particles|landscapes|foliage|sentences> <file.txt> [file.json]
   txt_to_json.py append-sentences <sentences.json> <file.txt> <label> [group prefix ...]

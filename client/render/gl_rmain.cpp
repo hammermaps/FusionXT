@@ -1341,7 +1341,7 @@ extern "C" int DLLEXPORT HUD_GetRenderInterface( int version, render_api_t *rend
 
 	if (refName && strcmp(refName, "soft") == 0)
 	{
-		HOST_ERROR("PrimeXT cannot be started with software renderer. "
+		HOST_ERROR("FusionXT cannot be started with software renderer. "
 			"Please, select \"OpenGL\" renderer in game settings, "
 			"otherwise you can use \"ref -gl\" startup parameter, "
 			"or remove your \"video.cfg\" configuration file."
@@ -1351,15 +1351,15 @@ extern "C" int DLLEXPORT HUD_GetRenderInterface( int version, render_api_t *rend
 	else if (refName && strcmp(refName, "vk") == 0)
 	{
 		// Let the engine Vulkan reference renderer draw the world and HUD.
-		// The PrimeXT OpenGL renderer cannot share a Vulkan swapchain.
+		// The FusionXT OpenGL renderer cannot share a Vulkan swapchain.
 		g_bExternalRenderer = true;
 		g_fRenderInitialized = false;
-		ALERT(at_aiconsole, "PrimeXT OpenGL renderer disabled, using engine Vulkan renderer.");
+		ALERT(at_aiconsole, "FusionXT OpenGL renderer disabled, using engine Vulkan renderer.");
 		return FALSE;
 	}
 	else if (refName && strcmp(refName, "gl") != 0)
 	{
-		ALERT(at_warning, "PrimeXT may not work or work unstable on all other renderers except OpenGL.");
+		ALERT(at_warning, "FusionXT may not work or work unstable on all other renderers except OpenGL.");
 	}
 
 	g_fRenderInitialized = TRUE;

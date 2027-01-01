@@ -5,7 +5,7 @@ using System.Globalization;
 using PxMapTools;
 
 const string usage = """
-	pxterrain - makes landscapes, skies and textures for PrimeXT maps
+	pxterrain - makes landscapes, skies and textures for FusionXT maps
 
 	pxterrain build <terrain.json> <base.map> <out.map>   put the landscape into a map (or replace the one of the last run)
 	pxterrain heights <terrain.json> <out.csv>            height of the ground at every corner of the grid: x y z

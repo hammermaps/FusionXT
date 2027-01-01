@@ -544,7 +544,7 @@ namespace
 		}
 
 		// PXWM currently stores material references, not WAD archives. Always
-		// retain the common PrimeXT/Half-Life archives as fallback candidates
+		// retain the common FusionXT/Half-Life archives as fallback candidates
 		// because the exporter may keep only a partial worldspawn wad list.
 		for( const char *fallback : { "develops.wad", "zhlt.wad", "halflife.wad", "liquids.wad" } )
 		{

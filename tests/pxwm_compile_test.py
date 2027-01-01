@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile a .map fixture through pxcsg -> pxbsp -format pxwm and validate it.
 
-Requires a user-built PrimeXT devkit (--tools <devkit-dir>) with pxcsg, pxbsp,
+Requires a user-built FusionXT devkit (--tools <devkit-dir>) with pxcsg, pxbsp,
 pxwmdump and pxwmrun. The default fixture is the existing DSP example map.
 """
 import argparse

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the AI-generated PBR test PNG pack into PrimeXT DDS textures.
+"""Convert the AI-generated PBR test PNG pack into FusionXT DDS textures.
 
 Source: game_dir/textures/pbr_test/*.png (512x512 reference sheet tiles).
 Outputs into the textures root (game_dir/textures/):

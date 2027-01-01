@@ -1,6 +1,6 @@
 ---
 sidebar_position: 7
-description: "What PhysX moves in PrimeXT-GM and how to switch it on."
+description: "What PhysX moves in FusionXT and how to switch it on."
 ---
 
 # Physics

@@ -1,7 +1,7 @@
 """Bake an asset-free HDR probe fixture using user-built map compilers.
 
 python tests/hdr_probe_integration.py --tools <devkit-dir> --output <empty-dir>
-This does not build PrimeXT. Requires a pxrad binary containing HPRB support.
+This does not build FusionXT. Requires a pxrad binary containing HPRB support.
 """
 import argparse
 import math

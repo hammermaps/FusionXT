@@ -1,12 +1,12 @@
 ---
 sidebar_position: 5
-description: "Options of the map compilers and worldspawn keys which PrimeXT-GM adds, and the small map tools."
+description: "Options of the map compilers and worldspawn keys which FusionXT adds, and the small map tools."
 ---
 
 # Compiler options
 
 The compilers are `pxcsg`, `pxbsp`, `pxvis` and `pxrad`; `-help` lists all options of each. This page covers what
-PrimeXT-GM adds.
+FusionXT adds.
 
 ## Format and packing
 

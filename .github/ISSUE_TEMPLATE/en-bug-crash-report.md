@@ -19,7 +19,7 @@ Preferably, the map should be named as `issueX.bsp`, where X is the number of th
 A clear and concise description of what you expected to happen, unless it's obvious without any additional explanation.
 
 ## Software information
- - PrimeXT version: [could be seen in console or log-file]
+ - FusionXT version: [could be seen in console or log-file]
  - Xash3D FWGS version: [could be displayed with `host_ver` console command]
  - OS: [e.g. Windows, Linux]
 

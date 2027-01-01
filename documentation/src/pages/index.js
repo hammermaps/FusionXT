@@ -50,7 +50,7 @@ export default function Home() {
           <Link className="button button--primary button--lg" to="/docs/eng/intro">Get started</Link>
           <Link className="button button--secondary button--lg" to="/docs/eng/installation#builds">Download</Link>
           <Link className="button button--secondary button--lg" to="/docs/eng/features">All features</Link>
-          <Link className="button button--secondary button--lg" href="https://github.com/hammermaps/PrimeXT-GM">GitHub</Link>
+          <Link className="button button--secondary button--lg" href="https://github.com/hammermaps/FusionXT">GitHub</Link>
         </div>
         <p className={styles.note}>Version 1.0 Beta · 64-bit Linux and Windows</p>
       </header>

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 14
-description: Quality levels, render resolution, GPU times per pass and the settings that cost the most in the PrimeXT-GM renderer.
+description: Quality levels, render resolution, GPU times per pass and the settings that cost the most in the FusionXT renderer.
 ---
 
 # Renderer Performance
