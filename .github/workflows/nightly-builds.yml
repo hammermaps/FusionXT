@@ -203,7 +203,11 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build nasm pkg-config libgl1-mesa-dev libvulkan-dev glslang-tools
+          # the libraries of the packages of scripts/build_sdl3.sh, which SDL3 has to find
+          sudo apt-get install -y cmake ninja-build nasm pkg-config libgl1-mesa-dev libvulkan-dev glslc \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+            libxkbcommon-dev libwayland-dev libwayland-bin libdecor-0-dev libegl-dev libgl-dev libgles-dev libdrm-dev \
+            libgbm-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev
           scripts/build_sdl3.sh
           scripts/build_ffmpeg.sh
           scripts/build_xash3d.sh
@@ -217,6 +221,7 @@ jobs:
           name: ffmpeg-win64
           path: ffmpeg-win64
 
+      # without the Vulkan renderer: it needs the Vulkan SDK, the game draws with OpenGL
       - name: Build the engine (Windows)
         if: runner.os == 'Windows'
         shell: bash
@@ -227,7 +232,7 @@ jobs:
           curl -fL --retry 3 -o SDL3.zip "https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-devel-$SDL3_VERSION-VC.zip"
           7z x SDL3.zip > /dev/null
           mv "SDL3-$SDL3_VERSION" SDL3_VC
-          ./waf.bat configure --use-sdl3 -s SDL3_VC -T release --enable-bundled-deps --disable-werror --enable-msvcdeps \
+          ./waf.bat configure --use-sdl3 -s SDL3_VC -T release --enable-bundled-deps --disable-werror --enable-msvcdeps --disable-vulkan \
             --enable-ffmpeg --enable-ffmpeg-dlopen --ffmpeg-dir "$GITHUB_WORKSPACE/ffmpeg-win64"
           ./waf.bat build
           ./waf.bat install --destdir="$GITHUB_WORKSPACE/publish"
