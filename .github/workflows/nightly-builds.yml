@@ -30,6 +30,10 @@ jobs:
             cmake_preset: linux-x64-debug
             build_conf: Debug
             devenv_arch: none
+          - os: ubuntu-24.04
+            cmake_preset: linux-x64-release
+            build_conf: RelWithDebInfo
+            devenv_arch: none
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Enables the vcpkg dependency graph integration.
@@ -158,10 +162,91 @@ jobs:
             !${{ env.VCPKG_ROOT }}/installed
           key: ${{ steps.vcpkg-cache-restore.outputs.cache-primary-key }}
 
+  # the DLLs for the movie playback on Windows, cross compiled with MinGW
+  build-ffmpeg-windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 nasm
+          scripts/build_ffmpeg.sh --windows
+
+      - name: Upload FFmpeg
+        uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-win64
+          path: build/ffmpeg/install-win64/
+
+  build-engine:
+    needs: [build-ffmpeg-windows]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: TheMrMilchmann/setup-msvc-dev@v4
+        if: runner.os == 'Windows'
+        with:
+          arch: amd64
+
+      - name: Build the engine (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build nasm pkg-config libgl1-mesa-dev libvulkan-dev glslang-tools
+          scripts/build_sdl3.sh
+          scripts/build_ffmpeg.sh
+          scripts/build_xash3d.sh
+          scripts/stage_engine.sh "$PWD/publish"
+          rm -rf publish/fusionxt/bin
+
+      - name: Fetch FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/download-artifact@v8
+        with:
+          name: ffmpeg-win64
+          path: ffmpeg-win64
+
+      - name: Build the engine (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        working-directory: xash3d
+        env:
+          SDL3_VERSION: 3.4.22 # as in scripts/build_sdl3.sh
+        run: |
+          curl -fL --retry 3 -o SDL3.zip "https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-devel-$SDL3_VERSION-VC.zip"
+          7z x SDL3.zip > /dev/null
+          mv "SDL3-$SDL3_VERSION" SDL3_VC
+          ./waf.bat configure --use-sdl3 -s SDL3_VC -T release --enable-bundled-deps --disable-werror --enable-msvcdeps \
+            --enable-ffmpeg --enable-ffmpeg-dlopen --ffmpeg-dir "$GITHUB_WORKSPACE/ffmpeg-win64"
+          ./waf.bat build
+          ./waf.bat install --destdir="$GITHUB_WORKSPACE/publish"
+          cp SDL3_VC/lib/x64/SDL3.dll "$GITHUB_WORKSPACE/publish/"
+          cp "$GITHUB_WORKSPACE"/ffmpeg-win64/bin/*.dll "$GITHUB_WORKSPACE/publish/"
+          cp "$GITHUB_WORKSPACE/ffmpeg-win64/COPYING.LGPLv2.1" "$GITHUB_WORKSPACE/publish/FFmpeg-LICENSE.txt"
+
+      - name: Upload the engine
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine-${{ runner.os }}
+          path: publish/
+          # the libraries of SDL3 and FFmpeg are links
+          include-hidden-files: true
+
   release:
     name: release-builds
     runs-on: ubuntu-latest
-    needs: [build-generic]
+    needs: [build-generic, build-engine]
     if: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' }}
     steps:
       - name: Fetch artifacts
@@ -173,7 +258,7 @@ jobs:
         uses: dev-drprasad/delete-tag-and-release@v0.2.1
         with:
           delete_release: true
-          tag_name: continious
+          tag_name: continuous
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -181,6 +266,17 @@ jobs:
         continue-on-error: true
         run: |
           cd artifacts/
+          # one archive per system with everything needed to play: optimized game and engine
+          for pair in linux:Linux windows:Windows; do
+            name=${pair%:*}
+            mkdir -p "play-$name"
+            unzip -q "artifact-$name-x64-release/fusionxt-$name-x64-release.zip" -d "play-$name"
+            cp -a "engine-${pair#*:}"/. "play-$name/"
+            chmod +x "play-$name/fusionxt_run" "play-$name/xash3d" 2>/dev/null || true
+            (cd "play-$name" && zip -qry "../fusionxt-$name.zip" .)
+            rm -rf "play-$name" "artifact-$name-x64-release"
+          done
+          rm -rf engine-Linux engine-Windows ffmpeg-win64
           for i in artifact-*; do
             mv "$i"/* .
             rm -rf "$i"
@@ -194,7 +290,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           files: artifacts/*
-          tag_name: continious
+          tag_name: continuous
           draft: false
           prerelease: true
-          name: PrimeXT Continuous Build
+          name: FusionXT Continuous Build

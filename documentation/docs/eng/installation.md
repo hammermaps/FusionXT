@@ -13,16 +13,15 @@ Original maps in the format BSP30 get the same dynamic lights as maps built with
 
 ## Builds
 
-Every change is built automatically. The archives of the [latest build](https://github.com/hammermaps/PrimeXT-GM/releases/tag/continious):
+Every change is built automatically. The archives of the [latest build](https://github.com/hammermaps/PrimeXT-GM/releases/tag/continuous):
 
 | Archive | For |
 | --- | --- |
-| `fusionxt-windows-x64-release.zip` | Windows, optimized |
-| `fusionxt-windows-x64-debug.zip` | Windows, for debugging |
-| `fusionxt-linux-x64-debug.zip` | Linux, for debugging |
+| `fusionxt-windows.zip` | Windows: game, engine and tools, ready to play |
+| `fusionxt-linux.zip` | Linux: game, engine and tools, ready to play |
+| `fusionxt-windows-x64-debug.zip`, `fusionxt-linux-x64-debug.zip` | for debugging, without the engine |
 
-They hold the game libraries, the tools and the game files, **not the engine** of FusionXT. To play, build the engine
-as described below and unpack the archive into its folder.
+Unpack the archive, copy the folder `valve` of your own Half-Life into it (step 3) and start `fusionxt` (step 4).
 
 ## 1. Get the sources
 
