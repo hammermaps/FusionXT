@@ -10,6 +10,7 @@
 #include "const.h"
 #include "entity_types.h"
 #include "entity_debug.h"
+#include "usercmd.h"
 #include "render_api/renderer_public.h"
 #include "visualizer/debug_visualizer.h"
 #include <algorithm>
@@ -29,6 +30,7 @@ static constexpr float kIconSize = 24.0f;	// world units
 static constexpr size_t kMaxNames = 48;
 
 static int g_mode;
+static cvar_t *g_pick;
 static std::map<int, DebugEntity> g_entities;
 static std::map<std::string, model_t *> g_icons;
 
@@ -135,6 +137,41 @@ static int __MsgFunc_EntDebug( const char *pszName, int iSize, void *pbuf )
 void EntityDebug_Init( void )
 {
 	HOOK_MESSAGE( EntDebug );
+	g_pick = CVAR_REGISTER( "cl_editor_pick", "0", 0 );
+}
+
+void EntityDebug_PickButtons( usercmd_t *cmd )
+{
+	static int held;
+	const int buttons = cmd->buttons & ( IN_ATTACK|IN_ATTACK2 );
+
+	if( g_pick && g_pick->value )
+	{
+		const int pressed = buttons & ~held;
+		if( pressed & IN_ATTACK )
+			gEngfuncs.pfnServerCmd( "editor_pick" );
+		if( pressed & IN_ATTACK2 )
+			gEngfuncs.pfnServerCmd( "editor_pick add" );
+		// no shot, also none in the prediction of the weapons
+		cmd->buttons &= ~( IN_ATTACK|IN_ATTACK2 );
+	}
+	held = buttons;
+}
+
+static void DrawCentered( int y, const char *text )
+{
+	int width = 0, height = 0;
+	GetConsoleStringSize( text, &width, &height );
+	DrawSetTextColor( 1.0f, 0.8f, 0.2f );
+	DrawConsoleString(( ScreenWidth - width ) / 2, y - height / 2, (char *)text );
+}
+
+void EntityDebug_DrawPick( void )
+{
+	if( !g_pick || !g_pick->value )
+		return;
+	DrawCentered( ScreenHeight / 2, "+" );
+	DrawCentered( ScreenHeight / 12, "EDITOR: left click selects, right click adds" );
 }
 
 void EntityDebug_VidInit( void )

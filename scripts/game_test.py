@@ -279,6 +279,9 @@ def run(name, map_name, steps, args, pictures=True):
 		for path in saved:
 			os.replace(path + '.game_test', path)
 	# what the editor link has said counts like the console
+	if game.devlink:
+		with open(prefix + '.devlink', 'w') as log:
+			log.writelines(game.devlink_lines)
 	text = game.text() + ''.join(game.devlink_lines)
 	# also one while the game is closed: the steps have all passed by then
 	if 'Crash: signal' in text:

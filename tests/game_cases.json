@@ -7,12 +7,14 @@
 			"-|setpos -520 256 40|god|sleep 1",
 			"-|entity_create monster_scientist targetname linked origin \"-380 256 20\"|sleep 1",
 			"-|entity_create multi_manager targetname link_mm link_nothing 0.1|sleep 1",
-			"-|entity_fire link_mm|sleep 1"
+			"-|entity_fire link_mm|sleep 1",
+			"-|setang 89 0 0|sleep 1|editor_pick|sleep 1"
 		],
 		"expect": [
 			"\"type\":\"hello\",\"version\":1,\"map\":\"weather_demo\"",
 			"\"class\":\"monster_scientist\",\"name\":\"linked\",\"player\":false,\"origin\":\\[-380",
-			"\"target\":\"link_nothing\"[^\\n]*\"found\":false[^\\n]*\"source\":\"multi_manager\""
+			"\"target\":\"link_nothing\"[^\\n]*\"found\":false[^\\n]*\"source\":\"multi_manager\"",
+			"\"type\":\"pick\",\"class\":\"func_button\"[^\\n]*\"point\":\\[[^\\n]*\"normal\":\\[0.00,0.00,1.00\\]"
 		]
 	},
 	{

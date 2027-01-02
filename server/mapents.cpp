@@ -11,6 +11,7 @@
 #include	"utlarray.h"
 #include <vector>
 #include "weapon_template_entities.h"
+#include "devlink.h"
 
 struct CSpawnEntry
 {
@@ -254,6 +255,7 @@ CBaseEntity *ED_ParseEdict( char **pfile, edict_t *ent )
 		freestring( pkvd[i].szValue );
 	}
 
+	DevLink_Parsed( pEntity->edict( ));
 	return pEntity;
 }
 

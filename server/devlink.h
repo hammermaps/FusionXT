@@ -13,5 +13,11 @@ void DevLink_Frame( void );
 // a map has been loaded, also the same one again
 void DevLink_MapStart( void );
 
+// every entity of the map, before it spawns: where the map puts it, to find it again in the editor
+void DevLink_Parsed( edict_t *ent );
+
+// select what the player looks at in the editor, "add" to what is selected there
+void DevLink_Pick( CBaseEntity *pPlayer, bool add );
+
 // called when targets are about to be used
 void DevLink_Fire( const char *targetName, CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );

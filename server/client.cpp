@@ -484,6 +484,12 @@ void ClientCommand( edict_t *pEntity )
 		if( CMD_ARGC() > 1 )
 			GetClassPtr((CBasePlayer *)pev)->CloseMessageBox( atoi( CMD_ARGV( 1 )));
 	}
+	else if ( FStrEq( pcmd, "editor_pick" ))
+	{
+		// the editor listens to the game on this computer only
+		if( ENTINDEX( pEntity ) == 1 )
+			DevLink_Pick( GetClassPtr((CBasePlayer *)pev), FStrEq( CMD_ARGV( 1 ), "add" ));
+	}
 	else if ( FStrEq( pcmd, "setpos" ))
 	{
 		if( CMD_ARGC() >= 4 )

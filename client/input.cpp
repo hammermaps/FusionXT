@@ -15,6 +15,7 @@
 
 // cl.input.c  -- builds an intended movement command to send to the server
 
+#include "entity_debug.h"
 #include "keypad_hud.h"
 #include "hud.h"
 #include "team_orders_hud.h"
@@ -628,6 +629,7 @@ void CL_CreateMove( float frametime, usercmd_t *cmd, int active )
 
 	// set button and flag bits
 	cmd->buttons = CL_ButtonBits( 1 );
+	EntityDebug_PickButtons( cmd );
 
 	gEngfuncs.GetViewAngles( viewangles );
 

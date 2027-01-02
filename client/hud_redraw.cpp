@@ -100,6 +100,7 @@ int CHud :: Redraw( float flTime, int intermission )
 
 	m_iIntermission = intermission;
 	EntityDebug_DrawNames();	// independent of hud_draw
+	EntityDebug_DrawPick();
 	DrawShaderPrecache();
 
 	if( m_pCvarDraw->value )

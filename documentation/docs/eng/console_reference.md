@@ -112,7 +112,11 @@ where players and monsters are and what fires what. Without the parameters no po
 
 The game sends one JSON object per line: `hello` (`version`, `map`) on connecting and on every map load, `actors` ten times a second (`id`, `class`, `name`,
 `player`, `origin`, `yaw`, `health`, `alive`), and `fire` (`time`, `target`, `use`, `value`, `found`, `source`, `source_name`, `source_origin`, `activator`)
-whenever targets are used. A tool which reads too slowly loses messages, the game never waits.
+whenever targets are used, and `pick` (`class`, `name`, `add`, `mapped`, `origin`, and for brushes `point` and `normal` in map coordinates) when
+something is selected. A tool which reads too slowly loses messages, the game never waits.
+
+`cl_editor_pick 1` turns the mouse buttons into a selection tool: instead of shooting, left click sends `editor_pick` and right click
+`editor_pick add`. HammerTime switches it with "Select in the game" and selects the wall, entity or icon of `entity_show` under the crosshair.
 
 ## Commands
 
