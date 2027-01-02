@@ -33,6 +33,7 @@
 #include "monsters.h"
 #include "spectator.h"
 #include "client.h"
+#include "devlink.h"
 #include "soundent.h"
 #include "gamerules.h"
 #include "game.h"
@@ -701,6 +702,7 @@ void ServerActivate( edict_t *pEdictList, int edictCount, int clientMax )
 			ALERT( at_console, "Can't instance %s\n", STRING(pEdictList[i].v.classname) );
 		}
 	}
+	DevLink_MapStart();
 }
 
 
@@ -781,6 +783,7 @@ void StartFrame( void )
 	AI_Frame();
 	EntityTemplates_Frame();
 	FoliageTrunks_Frame();
+	DevLink_Frame();
 }
 
 void EndFrame( void )

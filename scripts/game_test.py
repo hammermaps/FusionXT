@@ -26,6 +26,8 @@ import json
 import os
 import re
 import shutil
+import secrets
+import threading
 import signal
 import socket
 import subprocess
@@ -89,14 +91,38 @@ class Game:
 
 		self.port = str(free_port())
 		self.log_path = log_path
+		self.devlink = None
+		link = []
+		if getattr(args, 'devlink', False):
+			# the link of the map editor, see server/devlink.h
+			self.devlink = (free_port(), secrets.token_hex(16))
+			link = ['-devlink', str(self.devlink[0]), '-devlink_token', self.devlink[1]]
+		self.devlink_lines = []
 		command = ['./fusionxt_run', '-game', 'fusionxt', '-log', '-dev', '2', '-windowed', '-width', '1280', '-height', '720',
 			'+xrcon_enable', '1', '+xrcon_address', '127.0.0.1:' + self.port, '+sv_cheats', '1', '+snd_mute_losefocus', '0',
+			*link,
 			*args.game_args.split(), '+map', map_name]
 		self.game_args = args.game_args.split()
 		self.second = None
 		self.log = open(log_path, 'w')
 		self.process = subprocess.Popen(command, cwd=GAME, env=self.env, stdout=self.log, stderr=self.log, start_new_session=True)
 		self.window = None
+		if self.devlink:
+			threading.Thread(target=self.listen, daemon=True).start()
+
+	def listen(self):
+		"""Reads what the game reports to an editor."""
+		port, token = self.devlink
+		while self.process.poll() is None:
+			try:
+				with socket.create_connection(('127.0.0.1', port), timeout=5) as link:
+					link.sendall((token + '\n').encode())
+					link.settimeout(None)
+					for line in link.makefile(encoding='utf-8', errors='replace'):
+						self.devlink_lines.append(line)
+			except OSError:
+				pass	# not listening yet, or closed with the game
+			time.sleep(0.5)
 
 	def text(self):
 		with open(self.log_path, errors='ignore') as log:
@@ -252,7 +278,8 @@ def run(name, map_name, steps, args, pictures=True):
 		game.close()
 		for path in saved:
 			os.replace(path + '.game_test', path)
-	text = game.text()
+	# what the editor link has said counts like the console
+	text = game.text() + ''.join(game.devlink_lines)
 	# also one while the game is closed: the steps have all passed by then
 	if 'Crash: signal' in text:
 		raise TestError('the game crashed, see %s.log' % prefix)
@@ -274,6 +301,7 @@ def check(args):
 			# a case may need arguments of its own, for example a cooperative game
 			own = argparse.Namespace(**vars(args))
 			own.game_args = ' '.join(filter(None, (args.game_args, case.get('args'))))
+			own.devlink = case.get('devlink', False)
 			text = run(case['name'], case['map'], case['steps'], own, pictures=args.pictures)
 			missing = [pattern for pattern in case.get('expect', []) if not re.search(pattern, text)]
 			found = [pattern for pattern in case.get('forbid', []) if re.search(pattern, text)]

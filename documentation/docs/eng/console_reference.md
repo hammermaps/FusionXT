@@ -104,6 +104,16 @@ Values in brackets are the defaults.
 | `decalfrequency` (1) | seconds between two sprays of a player |
 | `displaysoundlist` (0) | report of the sounds monsters can hear |
 
+## Link to the map editor
+
+Start parameters, not console variables: `-devlink <port> -devlink_token <token>` (the token has at least 16 characters). The game then listens on
+127.0.0.1 for one tool, which sends the token as its first line. [HammerTime](./features.md) sets both when it starts a map (F9) and shows in its Live tab
+where players and monsters are and what fires what. Without the parameters no port is opened.
+
+The game sends one JSON object per line: `hello` (`version`, `map`) on connecting and on every map load, `actors` ten times a second (`id`, `class`, `name`,
+`player`, `origin`, `yaw`, `health`, `alive`), and `fire` (`time`, `target`, `use`, `value`, `found`, `source`, `source_name`, `source_origin`, `activator`)
+whenever targets are used. A tool which reads too slowly loses messages, the game never waits.
+
 ## Commands
 
 | Command | Meaning |

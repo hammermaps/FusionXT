@@ -47,6 +47,8 @@ list(APPEND SVDLL_SOURCES
 	"suggested_schedule.cpp"
 	"saverestore.cpp"
 	"skill.cpp"
+	"devlink.cpp"
+	"devlink_socket.cpp"
 	"entity_debug.cpp"
 	"alien_ai.cpp"
 	"ai_hybrid.cpp"
@@ -246,6 +248,9 @@ find_package(fmt CONFIG REQUIRED)
 find_package(RapidJSON CONFIG REQUIRED)
 target_link_libraries(${PROJECT_NAME} PRIVATE fmt::fmt rapidjson)
 target_link_libraries(${PROJECT_NAME} PRIVATE pxwm_runtime pxwm_meta pxwm_format)
+if(WIN32)
+	target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32)
+endif()
 
 if(ENABLE_PHYSX)
 	find_package(PhysX REQUIRED)

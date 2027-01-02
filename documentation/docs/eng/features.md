@@ -98,6 +98,9 @@ Taken in the running game, on the test maps of the repository. More pictures are
 The repository also builds HLAM (model, sprite, texture and package editor), HammerTime (map editor) and the XashMS
 master server.
 
+HammerTime starts the map in the game with F9 and then shows live where players and monsters are and what fires what
+([link to the map editor](./console_reference.md#link-to-the-map-editor)).
+
 ## Main menu and versions
 
 * **Live background.** `scripts/chapterbackgrounds.txt` names maps which run behind the main menu (`.bsp` or `.pxwm`).

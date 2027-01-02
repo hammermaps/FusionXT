@@ -23,6 +23,7 @@
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
+#include "devlink.h"
 #include "entity_templates.h"
 #include "saverestore.h"
 #include <time.h>
@@ -1675,6 +1676,7 @@ bool UTIL_FireTargets( const char *targetName, CBaseEntity *pActivator, CBaseEnt
 		useType = USE_REMOVE;
 	}
 
+	DevLink_Fire( targetName, pActivator, pCaller, useType, value );
 	pTarget = UTIL_FindEntityByTargetname( pTarget, targetName, pActivator );
 
 	// smart field name?
