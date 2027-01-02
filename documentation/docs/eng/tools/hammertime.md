@@ -117,3 +117,17 @@ Your requests and the objects of the open map are sent to the address you enter.
 The **Problems** tab reports targets which do not exist, also in `master` and the `trigger_...` keys. If exactly one `targetname` is
 close enough to be a typing error, the line has a button **Use 'name'** which corrects that one entity; Undo takes it back. Names
 which differ only in a number (`door2`, `door3`) are never proposed.
+
+## Turning brushes
+
+Besides **Rotate 90°** (Ctrl+R) the selection turns by any angle, about its middle:
+
+- **By number:** in the brush panel under *Rotate selection*, choose the axis (Z, Y, X), enter the degrees and press **Rotate**.
+  Positive angles run counterclockwise, seen from the positive end of the axis.
+- **By the corners:** a second click on a selected brush turns the square resize handles of the 2D views into round ones; drag one
+  of them. Another click brings the square ones back.
+- **By the ball** in the middle of the selection: pull it out and move it around the middle. In the camera view it turns about Z.
+
+*Turning steps* sets what the two mouse ways snap to (free, 1°, 5°, 15°, 22.5°, 45°, 90°); Esc gives up a drag. Point entities
+with `angles` which turn along about Z get the new yaw. Curved patches cannot be turned. At slanted angles corners leave the grid.
+
