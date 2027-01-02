@@ -99,7 +99,8 @@ The repository also builds HLAM (model, sprite, texture and package editor), Ham
 master server.
 
 HammerTime starts the map in the game with F9 and then shows live where players and monsters are and what fires what
-([link to the map editor](./console_reference.md#link-to-the-map-editor)).
+([link to the map editor](./console_reference.md#link-to-the-map-editor)). Brushes and entities keep permanent editor numbers through compiling: `whatis` names them in the game, Ctrl+G finds them in the editor, and the
+current selection is outlined red in the running game.
 
 ## Main menu and versions
 

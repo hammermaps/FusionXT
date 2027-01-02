@@ -115,6 +115,10 @@ The game sends one JSON object per line: `hello` (`version`, `map`) on connectin
 whenever targets are used, and `pick` (`class`, `name`, `add`, `mapped`, `origin`, and for brushes `point` and `normal` in map coordinates) when
 something is selected. A tool which reads too slowly loses messages, the game never waits.
 
+`whatis` tells what is under the crosshair, with the permanent numbers of the map editor (`entity ID`, `brush ID`); it needs no editor, so testers
+can name them in a report. Brush numbers are in PXWM maps only. `editor_mark x1 y1 z1 x2 y2 z2 …` and `editor_mark_clear` are how the editor outlines
+its selection.
+
 `cl_editor_pick 1` turns the mouse buttons into a selection tool: instead of shooting, left click sends `editor_pick` and right click
 `editor_pick add`. HammerTime switches it with "Select in the game" and selects the wall, entity or icon of `entity_show` under the crosshair.
 
