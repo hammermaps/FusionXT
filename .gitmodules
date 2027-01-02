@@ -28,3 +28,7 @@
 [submodule "external/sevenkewp"]
 	path = external/sevenkewp
 	url = https://github.com/wootguy/SevenKewp
+[submodule "external/tacticalforce"]
+	path = external/tacticalforce
+	url = https://github.com/redplane/PrimeXT
+	update = none
