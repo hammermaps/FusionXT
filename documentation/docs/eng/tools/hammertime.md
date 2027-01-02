@@ -21,6 +21,14 @@ Select the brush of the cliff, choose the waterfall tool and drag along the edge
 ## The game inside the editor
 **Build > Game in the camera view** shows the game which Run (F9) starts in the place of the camera view (Linux with X11). Click into it to play; **Ctrl+Alt+G** releases mouse and keyboard, then click into the editor to work there. Switching the entry off puts the game back into a window of its own, which also happens when the editor is closed.
 
+## Tools of FusionXT
+The menu **Tools** works with the other programs of the SDK:
+
+- **Model from the selected brushes** runs `pxmap2mdl` and puts an `env_static` with the new model where the brushes were (undo brings them back). The editor shows it as a point, not as a model.
+- **Open the model of the selection in HLAM** opens the model of the selected entity.
+- **Check the game data** runs `pxdata --check`, the result is in the output tab.
+- **External tools** starts Landscape, Foliage, Game data, HLAM and the profiler.
+
 ## Problems and entity flow
 The **Problems** tab below the views lists what is wrong with the links of the map: missing targets, invalid `multi_manager` times, sequences nothing fires, named doors which never open, possible circles. A click selects the entity. **View > Entity flow and dependencies** draws who fires whom, with the delays.
 
