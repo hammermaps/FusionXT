@@ -21,6 +21,14 @@ Select the brush of the cliff, choose the waterfall tool and drag along the edge
 ## The game inside the editor
 **Build > Game in the camera view** shows the game which Run (F9) starts in the place of the camera view (Linux with X11). Click into it to play; **Ctrl+Alt+G** releases mouse and keyboard, then click into the editor to work there. Switching the entry off puts the game back into a window of its own, which also happens when the editor is closed.
 
+## Terrain
+The **Terrain** tool turns box brushes into ground which can be shaped: select a box, set the cell size and choose **Make terrain from the selected boxes**. Drag over it in the top view or the camera view; the orange ring shows the reach of the brush.
+
+- Modes: **Raise**, **Lower**, **Smooth**, **Roughen**; Ctrl swaps raising and lowering, Shift smooths. Radius and strength are set beside them.
+- One drag is one step of undo.
+- The terrain is a `func_detail` with `"_terrain" "1"` made of triangular prisms, so every compiler reads it. A room around it is still needed against leaks.
+- At most 4096 brushes per terrain at once. Large terrains follow the pointer less often; use larger cells where detail is not needed.
+
 ## Round shapes
 Select a box brush (or several) and choose **Round shape** in the Brush tab: column, pipe, arch, wall with opening, ball or dome, with direction, segments, wall thickness and top size. The brushes move into a `func_detail_round`; the file keeps the boxes, the views show what the compiler builds. Resize the box to change the shape, choose **Box** to get it back. Texture seams of closed shapes can differ a little from the compiled map.
 
