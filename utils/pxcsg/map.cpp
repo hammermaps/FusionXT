@@ -707,6 +707,73 @@ static void SetupTextureVectors( mapent_t *mapent, brush_t *brush, side_t *side,
 	}
 }
 
+// the numbers of the map editor: they stay with a brush or entity while the map is edited
+struct editorbrush_t
+{
+	uint32_t		brush, entity;
+	CUtlArray<float>	planes;	// normal and distance of every face, in map coordinates
+};
+static CUtlArray<editorbrush_t> g_editorbrushes;
+static int g_editorentity;	// the one being parsed
+static int g_editorbrush;
+
+static void RememberEditorBrush( const brush_t *brush )
+{
+	if( !g_editorbrush )
+		return;
+
+	editorbrush_t &out = g_editorbrushes[g_editorbrushes.AddToTail()];
+	out.brush = g_editorbrush;
+	out.entity = g_editorentity;
+
+	for( int i = 0; i < brush->sides.Count(); i++ )
+	{
+		const side_t &side = brush->sides[i];
+		vec3_t a, b, normal;
+		VectorSubtract( side.planepts[0], side.planepts[1], a );
+		VectorSubtract( side.planepts[2], side.planepts[1], b );
+		CrossProduct( a, b, normal );
+		if( VectorNormalize( normal ) <= 0.0 )
+			continue;
+		for( int j = 0; j < 3; j++ )
+			out.planes.AddToTail( (float)normal[j] );
+		out.planes.AddToTail( (float)DotProduct( normal, side.planepts[1] ));
+	}
+}
+
+// the later compiler stages take the file into the PXWM
+static void WriteEditorIds( const char *mapfile )
+{
+	char path[1024];
+	Q_strncpy( path, mapfile, sizeof( path ));
+	COM_StripExtension( path );
+	Q_strncat( path, ".ids", sizeof( path ));
+
+	if( !g_editorbrushes.Count( ))
+	{
+		remove( path );
+		return;
+	}
+
+	FILE *f = fopen( path, "wb" );
+	if( !f )
+	{
+		MsgDev( D_ERROR, "couldn't write %s\n", path );
+		return;
+	}
+	const uint32_t header[2] = { 1, (uint32_t)g_editorbrushes.Count() };
+	fwrite( header, sizeof( header ), 1, f );
+	for( int i = 0; i < g_editorbrushes.Count(); i++ )
+	{
+		const editorbrush_t &brush = g_editorbrushes[i];
+		const uint32_t info[3] = { brush.brush, brush.entity, (uint32_t)brush.planes.Count() / 4 };
+		fwrite( info, sizeof( info ), 1, f );
+		if( brush.planes.Count( ))
+			fwrite( brush.planes.Base(), sizeof( float ), brush.planes.Count(), f );
+	}
+	fclose( f );
+}
+
 /*
 =================
 ParseBrush
@@ -769,6 +836,8 @@ static void ParseBrush( mapent_t *mapent, short entindex, short faceinfo, short 
 
 		SetupTextureVectors( mapent, brush, side, brush_type );
 	}
+
+	RememberEditorBrush( brush );
 
 	if( brush_type == BRUSH_RADIANT )
 	{
@@ -1003,10 +1072,21 @@ bool ParseMapEntity( CUtlArray<mapent_t> *entities, bool external = false )
 	index = AllocEntity( entities );
 	mapent = &entities->Element( index );
 
+	int entityid = 0;
+	bool first = true;
+	g_idcomment = 0;
+
 	while( 1 )
 	{
 		if( !GetToken( true ))
 			COM_FatalError( "ParseEntity: EOF without closing brace at line %i\n", scriptline );
+
+		if( first )
+		{
+			// included maps have numbers of their own
+			entityid = external ? 0 : g_idcomment;
+			first = false;
+		}
 
 		if( !Q_strcmp( token, "}" ))
 		{
@@ -1019,8 +1099,11 @@ bool ParseMapEntity( CUtlArray<mapent_t> *entities, bool external = false )
 		if( !Q_strcmp( token, "{" ))
 		{
 			// parse a brush or patch
+			g_idcomment = 0;
 			if( !GetToken( true ))
 				break;
+			g_editorbrush = external ? 0 : g_idcomment;
+			g_editorentity = entityid;
 
 			// "wad" field is now valid and can be parsed
 			if( entities->Count() == 1 && !mapent->brushes.Count( ))
@@ -1070,6 +1153,13 @@ bool ParseMapEntity( CUtlArray<mapent_t> *entities, bool external = false )
 
 			InsertLinkBefore( e, (entity_t *)mapent );
 		}
+	}
+
+	if( entityid )
+	{
+		char number[16];
+		Q_snprintf( number, sizeof( number ), "%i", entityid );
+		SetKeyValue( (entity_t *)&entities->Element( index ), "_editor_id", number );
 	}
 
 	if (!external && entities->Count() == 1)
@@ -1440,11 +1530,13 @@ void LoadMapFile( const char *filename )
 	LoadScriptFile( filename );
 	g_numparsedentities = 0;
 	g_mapentities.Purge();
+	g_editorbrushes.Purge();
 
 	while( ParseMapEntity( &g_mapentities ))
 	{
 		g_numparsedentities++;
 	}
+	WriteEditorIds( filename );
 
 	Msg( "LoadMapFile: ^2%s^7\n\n", g_sMapType[g_brushtype] );
 

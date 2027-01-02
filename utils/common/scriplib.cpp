@@ -57,6 +57,7 @@ int	scriptdepth;
 
 char	token[MAXTOKEN];
 char	g_TXcommand;	// QuArK 'TX' comment
+int	g_idcomment;	// "// id 42", written by the map editor
 int	g_DXspecial;	// Doom2Gold 'DX' comment
 
 bool	endofscript;
@@ -252,6 +253,9 @@ skipspace:
 
 		if( script->script_p[1] == 'D' && script->script_p[2] == 'X' )
 			g_DXspecial = atoi( script->script_p + 3 ); // DX#####"-style comment
+
+		if( !Q_strncmp( script->script_p + 1, " id ", 4 ))
+			g_idcomment = atoi( script->script_p + 5 );
 
 		while( *script->script_p++ != '\n' )
 		{

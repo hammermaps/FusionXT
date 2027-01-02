@@ -8,6 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "cbase.h"
 #include "devlink.h"
 #include "devlink_socket.h"
+#include "worldformat/pxwm_c_api.h"
+#include <vector>
 #include <cmath>
 #include <map>
 #include <string>
@@ -26,8 +28,18 @@ struct Placed
 {
 	int	serial;
 	Vector	origin;
+	int	editorId;
 };
 std::map<int, Placed> s_placed;
+
+// the brushes of the map with the numbers of the editor (EDID), read when first asked for
+struct EditorBrush
+{
+	uint32_t		id, entity;
+	std::vector<float>	planes;
+};
+std::vector<EditorBrush> s_brushes;
+bool s_brushesRead;
 
 constexpr float PICK_DISTANCE = 8192.0f;
 constexpr float ICON_RADIUS = 14.0f;	// entity_show draws icons 24 units wide
@@ -190,12 +202,195 @@ CBaseEntity *IconInView( const Vector &eye, const Vector &forward, float reach )
 }
 }
 
-void DevLink_Parsed( edict_t *ent )
+void DevLink_Parsed( edict_t *ent, int editorId )
 {
 	const int index = ENTINDEX( ent );
 	if( index == 0 )
-		s_placed.clear();	// the world comes first
-	s_placed[index] = { ent->serialnumber, ent->v.origin };
+	{
+		// the world comes first
+		s_placed.clear();
+		s_brushes.clear();
+		s_brushesRead = false;
+	}
+	s_placed[index] = { ent->serialnumber, ent->v.origin, editorId };
+}
+
+namespace
+{
+void ReadBrushes()
+{
+	if( s_brushesRead )
+		return;
+	s_brushesRead = true;
+
+	char path[256];
+	Q_snprintf( path, sizeof( path ), "maps/%s.pxwm", STRING( gpGlobals->mapname ));
+	int length = 0;
+	byte *file = LOAD_FILE( path, &length );
+	if( !file )
+		return;
+
+	char error[256] = "";
+	pxwm_world_t *world = pxwm_world_load_bytes( file, length, error, sizeof( error ));
+	FREE_FILE( file );
+	size_t size = 0;
+	const uint8_t *data = world ? pxwm_world_editor_ids( world, &size ) : nullptr;
+
+	size_t at = 0;
+	const auto read = [&]( void *out, size_t bytes )
+	{
+		if( !data || bytes > size - at )
+			return false;
+		memcpy( out, data + at, bytes );
+		at += bytes;
+		return true;
+	};
+
+	uint32_t header[2];
+	if( read( header, sizeof( header )) && header[0] == 1 )
+	{
+		for( uint32_t i = 0; i < header[1]; i++ )
+		{
+			uint32_t info[3];
+			if( !read( info, sizeof( info )) || info[2] > 1024 )
+				break;
+			EditorBrush brush = { info[0], info[1], std::vector<float>( info[2] * 4 ) };
+			if( !read( brush.planes.data(), brush.planes.size() * sizeof( float )))
+				break;
+			s_brushes.push_back( std::move( brush ));
+		}
+	}
+	if( world )
+		pxwm_world_free( world );
+}
+
+// the brush which has the hit face, 0 if the map does not say
+int BrushAt( const Vector &point, const Vector &normal )
+{
+	ReadBrushes();
+
+	int best = 0;
+	float bestDistance = 1.0f;	// the hit lies a hair above the face
+
+	for( const EditorBrush &brush : s_brushes )
+	{
+		float onFace = 1e9f;
+		bool outside = brush.planes.empty();
+		for( size_t i = 0; i + 3 < brush.planes.size() && !outside; i += 4 )
+		{
+			const Vector face( brush.planes[i], brush.planes[i + 1], brush.planes[i + 2] );
+			const float above = DotProduct( face, point ) - brush.planes[i + 3];
+			outside = above > 1.0f;
+			if( DotProduct( face, normal ) > 0.95f )
+				onFace = Q_min( onFace, fabs( above ));
+		}
+		if( !outside && onFace <= bestDistance )
+		{
+			bestDistance = onFace;
+			best = brush.id;
+		}
+	}
+	return best;
+}
+
+// what a player looks at
+struct Aimed
+{
+	CBaseEntity	*entity = nullptr;	// NULL: the world
+	bool		mapped = true;	// false: made while the game runs
+	Vector		placed = g_vecZero;	// where the map puts the entity
+	int		entityId = 0;
+	int		brushId = 0;
+	bool		brushHit = false;	// point and normal are set, in map coordinates
+	Vector		point = g_vecZero, normal = g_vecZero;
+	const char	*texture = "";
+};
+
+bool Aim( CBaseEntity *pPlayer, Aimed &out )
+{
+	UTIL_MakeVectors( pPlayer->pev->v_angle );
+	const Vector eye = pPlayer->EyePosition();
+	const Vector forward = gpGlobals->v_forward;
+	const Vector end = eye + forward * PICK_DISTANCE;
+	TraceResult tr;
+	UTIL_TraceLine( eye, end, dont_ignore_monsters, pPlayer->edict(), &tr );
+
+	out.entity = IconInView( eye, forward, ( tr.vecEndPos - eye ).Length( ));
+	const bool icon = out.entity != NULL;
+	if( !icon && tr.flFraction < 1.0f && tr.pHit && ENTINDEX( tr.pHit ) > 0 )
+		out.entity = CBaseEntity::Instance( tr.pHit );
+
+	// the sky is not something to select
+	if( !out.entity && ( tr.flFraction >= 1.0f || UTIL_PointContents( tr.vecEndPos + forward * 2.0f ) == CONTENTS_SKY ))
+		return false;
+
+	// where the map has put it, movers and monsters have left that place since
+	const auto found = s_placed.find( out.entity ? out.entity->entindex() : 0 );
+	const bool known = found != s_placed.end() && ( !out.entity || found->second.serial == out.entity->edict()->serialnumber );
+	if( known )
+	{
+		out.placed = out.entity ? found->second.origin : g_vecZero;
+		out.entityId = found->second.editorId;
+	}
+	out.mapped = !out.entity || known;
+
+	if( !icon && ( !out.entity || IsBrushModel( out.entity )))
+	{
+		out.brushHit = true;
+		out.point = tr.vecEndPos;
+		out.normal = tr.vecPlaneNormal;
+		if( out.entity )
+		{
+			out.point = out.point - out.entity->pev->origin;
+			if( out.entity->pev->angles != g_vecZero )
+			{
+				UTIL_MakeVectors( out.entity->pev->angles );
+				const auto local = []( const Vector &v )
+				{
+					return Vector( DotProduct( v, gpGlobals->v_forward ), -DotProduct( v, gpGlobals->v_right ), DotProduct( v, gpGlobals->v_up ));
+				};
+				out.point = local( out.point );
+				out.normal = local( out.normal );
+			}
+			out.point = out.point + out.placed;
+		}
+		out.brushId = BrushAt( out.point, out.normal );
+	}
+
+	if( !out.entity )
+	{
+		const char *texture = TRACE_TEXTURE( INDEXENT( 0 ), eye, end );
+		out.texture = texture ? texture : "";
+	}
+	return true;
+}
+
+// "func_door door1 · entity 7 · brush 42"
+const char *Describe( const Aimed &aimed )
+{
+	static char text[256];
+	if( aimed.entity )
+		Q_snprintf( text, sizeof( text ), "%s %s", STRING( aimed.entity->pev->classname ), STRING( aimed.entity->pev->targetname ));
+	else Q_snprintf( text, sizeof( text ), "wall %s", aimed.texture );
+
+	if( !aimed.mapped )
+		Q_strncat( text, " (not from the map)", sizeof( text ));
+	if( aimed.entity && aimed.entityId )
+		Q_strncat( text, UTIL_VarArgs((char *)" | entity ID %i", aimed.entityId ), sizeof( text ));
+	if( aimed.brushId )
+		Q_strncat( text, UTIL_VarArgs((char *)" | brush ID %i", aimed.brushId ), sizeof( text ));
+	return text;
+}
+}
+
+void DevLink_WhatIs( CBaseEntity *pPlayer )
+{
+	Aimed aimed;
+	if( !Aim( pPlayer, aimed ))
+		return;
+	const char *text = UTIL_VarArgs((char *)"%s\n", Describe( aimed ));
+	ClientPrint( pPlayer->pev, HUD_PRINTCENTER, text );
+	ClientPrint( pPlayer->pev, HUD_PRINTCONSOLE, text );
 }
 
 void DevLink_Pick( CBaseEntity *pPlayer, bool add )
@@ -206,79 +401,29 @@ void DevLink_Pick( CBaseEntity *pPlayer, bool add )
 		return;
 	}
 
-	UTIL_MakeVectors( pPlayer->pev->v_angle );
-	const Vector eye = pPlayer->EyePosition();
-	const Vector forward = gpGlobals->v_forward;
-	const Vector end = eye + forward * PICK_DISTANCE;
-	TraceResult tr;
-	UTIL_TraceLine( eye, end, dont_ignore_monsters, pPlayer->edict(), &tr );
-
-	CBaseEntity *pPicked = IconInView( eye, forward, ( tr.vecEndPos - eye ).Length( ));
-	const bool icon = pPicked != NULL;
-	if( !icon && tr.flFraction < 1.0f && tr.pHit && ENTINDEX( tr.pHit ) > 0 )
-		pPicked = CBaseEntity::Instance( tr.pHit );
-
-	// the sky is not something to select
-	if( !pPicked && ( tr.flFraction >= 1.0f || UTIL_PointContents( tr.vecEndPos + forward * 2.0f ) == CONTENTS_SKY ))
+	Aimed aimed;
+	if( !Aim( pPlayer, aimed ))
 		return;
 
 	std::string json = "{\"type\":\"pick\",\"class\":";
-	AppendString( json, pPicked ? STRING( pPicked->pev->classname ) : "worldspawn" );
+	AppendString( json, aimed.entity ? STRING( aimed.entity->pev->classname ) : "worldspawn" );
 	json += ",\"name\":";
-	AppendString( json, pPicked ? STRING( pPicked->pev->targetname ) : "" );
+	AppendString( json, aimed.entity ? STRING( aimed.entity->pev->targetname ) : "" );
 	json += add ? ",\"add\":true" : ",\"add\":false";
-
-	// where the map has put it, movers and monsters have left that place since
-	Vector placed = g_vecZero;
-	bool mapped = true;
-	if( pPicked )
+	json += aimed.mapped ? ",\"mapped\":true,\"origin\":" : ",\"mapped\":false,\"origin\":";
+	AppendVector( json, aimed.placed );
+	json += ",\"id\":" + std::to_string( aimed.entityId ) + ",\"brush\":" + std::to_string( aimed.brushId );
+	if( aimed.brushHit )
 	{
-		const auto found = s_placed.find( pPicked->entindex( ));
-		mapped = found != s_placed.end() && found->second.serial == pPicked->edict()->serialnumber;
-		if( mapped )
-			placed = found->second.origin;
-	}
-	json += mapped ? ",\"mapped\":true,\"origin\":" : ",\"mapped\":false,\"origin\":";
-	AppendVector( json, placed );
-
-	// for brushes also the spot which was hit, in the coordinates of the map
-	if( !icon && ( !pPicked || IsBrushModel( pPicked )))
-	{
-		Vector point = tr.vecEndPos;
-		Vector normal = tr.vecPlaneNormal;
-		if( pPicked )
-		{
-			point = point - pPicked->pev->origin;
-			if( pPicked->pev->angles != g_vecZero )
-			{
-				UTIL_MakeVectors( pPicked->pev->angles );
-				const auto local = []( const Vector &v )
-				{
-					return Vector( DotProduct( v, gpGlobals->v_forward ), -DotProduct( v, gpGlobals->v_right ), DotProduct( v, gpGlobals->v_up ));
-				};
-				point = local( point );
-				normal = local( normal );
-			}
-			point = point + placed;
-		}
 		json += ",\"point\":";
-		AppendVector( json, point );
+		AppendVector( json, aimed.point );
 		json += ",\"normal\":";
-		AppendVector( json, normal );
+		AppendVector( json, aimed.normal );
 	}
 	json += '}';
 	s_link.Send( json );
 
-	if( pPicked )
-	{
-		ClientPrint( pPlayer->pev, HUD_PRINTCENTER, UTIL_VarArgs((char *)( mapped ? "editor: %s %s\n" : "%s %s is not from the map\n" ),
-			STRING( pPicked->pev->classname ), STRING( pPicked->pev->targetname )));
-	}
-	else
-	{
-		const char *texture = TRACE_TEXTURE( INDEXENT( 0 ), eye, end );
-		ClientPrint( pPlayer->pev, HUD_PRINTCENTER, UTIL_VarArgs((char *)"editor: wall %s\n", texture ? texture : "" ));
-	}
+	ClientPrint( pPlayer->pev, HUD_PRINTCENTER, UTIL_VarArgs((char *)"editor: %s\n", Describe( aimed )));
 }
 
 void DevLink_Frame( void )

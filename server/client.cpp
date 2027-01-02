@@ -490,6 +490,10 @@ void ClientCommand( edict_t *pEntity )
 		if( ENTINDEX( pEntity ) == 1 )
 			DevLink_Pick( GetClassPtr((CBasePlayer *)pev), FStrEq( CMD_ARGV( 1 ), "add" ));
 	}
+	else if ( FStrEq( pcmd, "whatis" ))
+	{
+		DevLink_WhatIs( GetClassPtr((CBasePlayer *)pev));
+	}
 	else if ( FStrEq( pcmd, "setpos" ))
 	{
 		if( CMD_ARGC() >= 4 )

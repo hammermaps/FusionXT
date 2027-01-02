@@ -30,6 +30,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 extern char	token[MAXTOKEN];
 extern char	g_TXcommand;
+extern int	g_idcomment;
 extern int	g_DXspecial;
 extern int	scriptline;
 extern bool	endofscript;

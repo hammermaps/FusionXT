@@ -1843,11 +1843,20 @@ bool WritePXWMFile(const char *source, std::string &error)
 		if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
 			map_path.erase(dot);
 	}
+	const std::string ids_path = map_path + ".ids";
 	map_path += ".map";
 	pxwm::World world;
 	Stats stats;
 	if (!BuildWorld(bounds, map_path, world, stats, error))
 		return false;
+	// written by pxcsg, see WriteEditorIds
+	if (FILE *f = fopen(ids_path.c_str(), "rb"))
+	{
+		uint8_t buffer[4096];
+		for (size_t n; (n = fread(buffer, 1, sizeof(buffer), f)) > 0;)
+			world.editor_ids.insert(world.editor_ids.end(), buffer, buffer + n);
+		fclose(f);
+	}
 	ExportClipHulls(world);
 	ExportVisibility(world);
 	ExportModelLighting(world);

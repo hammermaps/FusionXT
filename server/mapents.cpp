@@ -133,6 +133,7 @@ CBaseEntity *ED_ParseEdict( char **pfile, edict_t *ent )
 	bool		toomany = false;
 	const char	*classname = NULL;
 	char		token[2048];
+	int		editorId = 0;
 
 	// go through all the dictionary pairs
 	while( 1 )
@@ -244,6 +245,13 @@ CBaseEntity *ED_ParseEdict( char **pfile, edict_t *ent )
 			pkvd[i].szKeyName = copystring( "light_level" );
 		}
 
+		// no entity may see it: multi_manager would take it for a target
+		if( !Q_strcmp( pkvd[i].szKeyName, "_editor_id" ))
+		{
+			editorId = Q_atoi( pkvd[i].szValue );
+			pkvd[i].fHandled = TRUE;
+		}
+
 		if( !pkvd[i].fHandled )
 		{
 			pkvd[i].szClassName = (char *)classname;
@@ -255,7 +263,7 @@ CBaseEntity *ED_ParseEdict( char **pfile, edict_t *ent )
 		freestring( pkvd[i].szValue );
 	}
 
-	DevLink_Parsed( pEntity->edict( ));
+	DevLink_Parsed( pEntity->edict( ), editorId );
 	return pEntity;
 }
 
