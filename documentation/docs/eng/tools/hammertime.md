@@ -16,6 +16,8 @@ With the select tool, in the 2D views:
 | Hide, show all | H, U; named sets under View > VisGroups |
 | Go to an ID | Ctrl+Shift+G, the number which `whatis` shows in the game |
 
+The **Map objects** list folds every group into one entry: click it to select the whole group, unfold it to pick a single member.
+
 ## Path tool
 
 Builds a **tunnel**, **pipe**, **rod** or **wall** along a path. Choose the tool, click points in the 2D views and drag them; each view moves
@@ -103,4 +105,4 @@ Your requests and the objects of the open map are sent to the address you enter.
 
 - Answers appear while the model writes them.
 - The assistant can check the map for leaks: it runs `pxcsg` and `pxbsp` on the map as it is (also unsaved changes), without light, and gets the entity and the way of the leak.
-- Before it deletes anything which was there before your request, the editor asks you.
+- Before it deletes anything which was there before your request, removes a key or drops a step of a `multi_manager`, the editor asks you.
