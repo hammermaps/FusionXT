@@ -16,6 +16,8 @@
 0|postfx/bloom|postfx/generic|postfx/bloom|
 0|postfx/postprocessing|postfx/generic|postfx/postprocessing|#define LENS_DROPS~
 0|postfx/postprocessing|postfx/generic|postfx/postprocessing|#define NIGHT_VISION~
+1|common/waterfall|common/waterfall|common/waterfall|
+1|common/waterfall|common/waterfall|common/waterfall|#define WATERFALL_PARTICLES~
 1|postfx/groundmist|postfx/groundmist|postfx/groundmist|
 1|postfx/groundmist|postfx/groundmist|postfx/groundmist|#define WEATHER_SKY~
 1|forward/model_shadow|forward/model_shadow|forward/model_shadow|

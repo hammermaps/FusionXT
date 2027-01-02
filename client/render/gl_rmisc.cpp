@@ -25,6 +25,7 @@ GNU General Public License for more details.
 #include "world_scene.h"
 #include "gl_weather_surface.h"
 #include "gl_sky_clouds.h"
+#include "gl_waterfall.h"
 #include "gl_sky_aurora.h"
 #include "gl_sky_night.h"
 #include "gl_sky_weather.h"
@@ -933,6 +934,7 @@ void R_NewMap( void )
 	R_WeatherSurfacesNewMap();
 	Footprints_Clear();
 	R_SkyCloudsNewMap();
+	R_WaterfallsNewMap();
 	R_SkyAuroraNewMap();
 	R_SkyNightNewMap();
 	R_SkyWeatherNewMap();

@@ -45,6 +45,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | Grass, trees, bushes, flowers, water plants | [Vegetation](./vegetation.md) | `foliage_test` |
 | Clouds, stars, moon, polar lights, rainbow, sandstorm | [Effects of the sky](./sky_effects.md) | `sky_demo` |
 | Fog and coloured liquids | [Fog](./fog.md), [Liquids](./liquids.md) | |
+| Waterfalls with spray and mist | [env_waterfall](./entities/env_waterfall.md) | `waterfall_test` |
 | Rain, snow, wet ground, footprints, clouds, lightning, sandstorm, night sky, dust | [Weather](./weather.md) | `weather_test`, `weather_bsp` |
 | Ambient occlusion in screen space (`r_ssao`) | [Lighting and rendering](./rendering.md#ambient-occlusion) | any map |
 | Sparks simulated on the graphics card, sprites and particles drawn together | [Explosions and effects](./explosions_and_effects.md#sparks-and-sprites-on-the-graphics-card) | `weather_test` |

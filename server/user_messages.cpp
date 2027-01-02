@@ -24,6 +24,7 @@ int gmsgSplash = 0;
 int gmsgFog = 0;
 int gmsgWeatherVolume = 0;
 int gmsgSkyClouds = 0;
+int gmsgWaterfall = 0;
 int gmsgAurora = 0;
 int gmsgNightSky = 0;
 int gmsgSkyWeather = 0;
@@ -172,6 +173,7 @@ void LinkUserMessages()
 	gmsgFog = REG_USER_MSG("Fog", 20);
 	gmsgWeatherVolume = REG_USER_MSG("WeatherVolume", -1);
 	gmsgSkyClouds = REG_USER_MSG("SkyClouds", -1);
+	gmsgWaterfall = REG_USER_MSG("Waterfall", -1);
 	gmsgAurora = REG_USER_MSG("Aurora", -1);
 	gmsgNightSky = REG_USER_MSG("NightSky", -1);
 	gmsgSkyWeather = REG_USER_MSG("SkyWeather", -1);

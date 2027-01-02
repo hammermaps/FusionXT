@@ -2905,6 +2905,21 @@
 		1: "Start active" : 0
 	]
 ]
+@PointClass base(Targetname, Angles) iconsprite("sprites/env.spr") size(16 16 16) = env_waterfall : "Water that falls from an edge"
+[
+	rendercolor(color255) : "Colour of the water (0 0 0 = white)" : "0 0 0"
+	width(integer) : "Width of the edge" : 64
+	height(integer) : "Height of the fall, 0 = down to the ground or water" : 0
+	flowspeed(integer) : "Speed over the edge" : 60
+	density(string) : "Density of the water, 0.1 - 1" : "1"
+	mist(string) : "Mist below, 0 - 2" : "1"
+	sound(sound) : "Looping sound where it hits" : ""
+	spawnflags(flags) =
+	[
+		1 : "Start off" : 0
+	]
+]
+
 @PointClass base(Targetname, Angles) iconsprite("sprites/env.spr") size(16 16 16) = env_clouds : "Clouds that drift over the sky"
 [
 	coverage(string) : "Share of the sky behind clouds (0-1)" : "0.5"

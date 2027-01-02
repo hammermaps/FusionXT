@@ -22,6 +22,7 @@ GNU General Public License for more details.
 #include "r_weather.h"
 #include "gl_weather_surface.h"
 #include "gl_precipitation.h"
+#include "gl_waterfall.h"
 #include "gl_local.h"
 #include "gl_debug.h"
 #include "matrix.h"
@@ -900,6 +901,7 @@ void R_DrawWeather( void )
 		return;
 
 	GL_DEBUG_SCOPE();
+	R_DrawWaterfalls();
 	R_DrawPrecipVolumes();
 	R_DrawAirDust();
 	if( R_DrawPrecipitation( ))

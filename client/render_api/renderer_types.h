@@ -65,6 +65,21 @@ typedef struct
 	char	texture[64];	// picture that repeats, empty = the built-in one
 } sky_clouds_t;
 
+// env_waterfall, see gl_waterfall.cpp
+typedef struct
+{
+	int	key;		// entity, a new state replaces the old one
+	bool	active;
+	Vector	origin;		// middle of the edge
+	float	yaw;		// direction the water is thrown
+	float	width;
+	float	drop;		// height of the fall
+	float	speed;		// forwards at the edge
+	float	density;	// 0 - 1
+	float	mist;		// 0 - 2
+	Vector	color;		// 0 - 1
+} waterfall_t;
+
 // polar lights of env_aurora, see gl_sky_aurora.cpp
 typedef struct
 {

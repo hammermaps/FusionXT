@@ -91,6 +91,7 @@ typedef struct client_renderer_api_s
 	void	(*SetFog)( const fog_params_t &params );
 	void	(*SetPrecipVolume)( const precip_volume_t &volume );
 	void	(*SetSkyClouds)( const sky_clouds_t &params );
+	void	(*SetWaterfall)( const waterfall_t &params );
 	void	(*SetSkyAurora)( const sky_aurora_t &params );
 	void	(*SetSkyNight)( const sky_night_t &params );
 	void	(*SetSkyWeather)( const sky_weather_t &params );

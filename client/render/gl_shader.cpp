@@ -291,6 +291,7 @@ static uniformTable_t glsl_uniformTable[] =
 { "u_PrecipParams",		UT_PRECIPPARAMS,		0 },
 { "u_PrecipLights",		UT_PRECIPLIGHTS,		0 },
 { "u_PrecipVolume",		UT_PRECIPVOLUME,		0 },
+{ "u_WaterfallParams",	UT_WATERFALLPARAMS,		0 },
 { "u_LensParams",		UT_LENSPARAMS,		UFL_GLOBAL_PARM },
 { "u_ShadowParams",		UT_SHADOWPARMS,		0 },
 { "u_TexOffset",		UT_TEXOFFSET,		0 },

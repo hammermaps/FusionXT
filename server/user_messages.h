@@ -67,6 +67,7 @@ extern int gmsgSplash;
 extern int gmsgFog;
 extern int gmsgWeatherVolume;
 extern int gmsgSkyClouds;
+extern int gmsgWaterfall;
 extern int gmsgAurora;
 extern int gmsgNightSky;
 extern int gmsgSkyWeather;

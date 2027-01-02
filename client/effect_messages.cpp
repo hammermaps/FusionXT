@@ -570,6 +570,32 @@ static int __MsgFunc_SkyClouds( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+static int __MsgFunc_Waterfall( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pszName, pbuf, iSize );
+
+	waterfall_t fall = {};
+	fall.key = READ_SHORT();
+	fall.active = READ_BYTE() != 0;
+	if( fall.active )
+	{
+		fall.origin.x = READ_COORD();
+		fall.origin.y = READ_COORD();
+		fall.origin.z = READ_COORD();
+		fall.yaw = READ_SHORT();
+		fall.width = READ_SHORT();
+		fall.drop = READ_SHORT();
+		fall.speed = READ_SHORT();
+		fall.density = READ_BYTE() / 255.0f;
+		fall.mist = READ_BYTE() / 127.0f;
+		fall.color = ReadColor();
+	}
+
+	if( RendererAPI().IsInitialized( ))
+		RendererAPI().SetWaterfall( fall );
+	return 1;
+}
+
 static int __MsgFunc_NightSky( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pszName, pbuf, iSize );
@@ -826,6 +852,7 @@ void EffectMessages_Init( void )
 	HOOK_MESSAGE( Lightning );
 	HOOK_MESSAGE( WeatherVolume );
 	HOOK_MESSAGE( SkyClouds );
+	HOOK_MESSAGE( Waterfall );
 	HOOK_MESSAGE( Aurora );
 	HOOK_MESSAGE( NightSky );
 	HOOK_MESSAGE( SkyWeather );

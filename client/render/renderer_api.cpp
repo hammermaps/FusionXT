@@ -15,6 +15,7 @@ GNU General Public License for more details.
 
 #include "gl_gpu_particles.h"
 #include "gl_sky_clouds.h"
+#include "gl_waterfall.h"
 #include "gl_sky_aurora.h"
 #include "gl_sky_night.h"
 #include "gl_sky_weather.h"
@@ -82,6 +83,7 @@ static const client_renderer_api_t g_ClientRendererAPI =
 	R_SetFog,
 	R_SetPrecipVolume,
 	R_SetSkyClouds,
+	R_SetWaterfall,
 	R_SetSkyAurora,
 	R_SetSkyNight,
 	R_SetSkyWeather,
