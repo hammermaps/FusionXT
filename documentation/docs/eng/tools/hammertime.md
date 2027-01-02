@@ -128,6 +128,10 @@ Besides **Rotate 90°** (Ctrl+R) the selection turns by any angle, about its mid
   of them. Another click brings the square ones back.
 - **By the ball** in the middle of the selection: pull it out and move it around the middle. In the camera view it turns about Z.
 
-*Turning steps* sets what the two mouse ways snap to (free, 1°, 5°, 15°, 22.5°, 45°, 90°); Esc gives up a drag. Point entities
+The **pivot** the turn goes about is the middle unless you move it: **Shift+drag the ball** in a 2D view; it snaps to the corners of
+the selection and to the grid, and a cross marks it. It can also be typed in (X, Y, Z). **Shift+click** the ball or press **Middle**
+to take it back. It moves along with the selection.
+
+*Turning steps* (kept between sessions) sets what the two mouse ways snap to (free, 1°, 5°, 15°, 22.5°, 45°, 90°); Esc gives up a drag. Point entities
 with `angles` which turn along about Z get the new yaw. Curved patches turn, move and resize in the same ways; the 2D views draw the control net of every patch faintly (orange while selected), and a click on a net line selects the patch. At slanted angles corners leave the grid.
 
