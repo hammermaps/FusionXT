@@ -16,6 +16,17 @@ With the select tool, in the 2D views:
 | Hide, show all | H, U; named sets under View > VisGroups |
 | Go to an ID | Ctrl+Shift+G, the number which `whatis` shows in the game |
 
+## Path tool
+
+Builds a **tunnel**, **pipe**, **rod** or **wall** along a path. Choose the tool, click points in the 2D views and drag them; each view moves
+the two coordinates it shows, so heights are set in the front or side view. A right click or Backspace removes a point, Enter builds,
+Escape removes all points. The preview shows the brushes in all four views; a red path cannot be built (bend too sharp or part too short).
+
+Width and height are the inside of a tunnel and pipe, whose wall thickness is set separately. The path is the floor of a tunnel and wall and
+the middle of a pipe and rod. Sides makes pipes and rods rounder, curve steps turns the path into a curve through the points. The texture is
+the one of new blocks. The brushes belong to the world in one group, so a closed tunnel can seal the map; tick **Detail** for a
+`func_detail`.
+
 ## Entity properties
 
 The **Properties** tab of the inspector shows every property which the FGD knows for the selected entity. A brush entity is selected by clicking one of
