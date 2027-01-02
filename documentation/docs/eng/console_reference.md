@@ -128,6 +128,8 @@ its selection.
 `cl_editor_pick 1` turns the mouse buttons into a selection tool: instead of shooting, left click sends `editor_pick` and right click
 `editor_pick add`. HammerTime switches it with "Select in the game" and selects the wall, entity or icon of `entity_show` under the crosshair.
 
+The editor starts the game with `host_escape_quit 1`: Escape then quits the game instead of opening the main menu. Windows of the game (notes, command wheel) still close first.
+
 ## Commands
 
 | Command | Meaning |
