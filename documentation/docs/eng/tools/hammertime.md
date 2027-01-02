@@ -100,3 +100,7 @@ Your requests and the objects of the open map are sent to the address you enter.
 :::
 
 ![The assistant tab after a request](../../../static/img/screens/editor_assistant.jpg)
+
+- Answers appear while the model writes them.
+- The assistant can check the map for leaks: it runs `pxcsg` and `pxbsp` on the map as it is (also unsaved changes), without light, and gets the entity and the way of the leak.
+- Before it deletes anything which was there before your request, the editor asks you.
