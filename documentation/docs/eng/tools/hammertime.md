@@ -10,10 +10,24 @@ With the select tool, in the 2D views:
 | Select with a box | drag from a place beside the selection; what lies completely inside is selected |
 | Move | drag the selection, or use the arrow keys (one grid step) |
 | Resize | drag one of the handles around selected brushes |
+| Move along one axis | drag the red (X), green (Y) or blue (Z) arrow, in any view including the 3D view |
 | Drop the selection | Escape |
 | Group, ungroup | Ctrl+G, Ctrl+U; Ctrl+W selects group members one by one |
 | Hide, show all | H, U; named sets under View > VisGroups |
 | Go to an ID | Ctrl+Shift+G, the number which `whatis` shows in the game |
+
+## Entity properties
+
+The **Properties** tab of the inspector shows every property which the FGD knows for the selected entity. A brush entity is selected by clicking one of
+its brushes; with nothing selected the world is shown.
+
+- Each property has a field of its kind: a list for choices, check boxes for flags, a colour button, a file list for models, sprites and sounds.
+- Targets can be taken from the list of names, clicked in a view (a target without a name gets one) or followed with the arrow button.
+- Text is written with Enter or by clicking elsewhere. An empty field removes the key. Set properties are shown in bold.
+- With several entities selected, a change applies to all of them. Only what they have in common is listed.
+- The button with the class name gives the entity another class; its keys and brushes stay.
+- Keys which the FGD does not know, such as the targets of a `multi_manager`, are listed at the end and can be added or removed.
+- Below them are the links: what the entity fires and what fires it, with the problems found in them.
 
 ## Waterfalls
 Select the brush of the cliff, choose the waterfall tool and drag along the edge in the top view. The result is an [env_waterfall](../entities/env_waterfall.md); the 2D views show the way of its water.
