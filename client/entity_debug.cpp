@@ -31,6 +31,24 @@ static constexpr size_t kMaxNames = 48;
 
 static int g_mode;
 static cvar_t *g_pick;
+// the edges of what is selected in the map editor, sent by it through the console
+static std::vector<std::pair<Vector, Vector>> g_marks;
+
+static void EditorMark_f( void )
+{
+	for( int i = 1; i + 5 < gEngfuncs.Cmd_Argc() && g_marks.size() < 1024; i += 6 )
+	{
+		float v[6];
+		for( int a = 0; a < 6; a++ )
+			v[a] = Q_atof( gEngfuncs.Cmd_Argv( i + a ));
+		g_marks.emplace_back( Vector( v[0], v[1], v[2] ), Vector( v[3], v[4], v[5] ));
+	}
+}
+
+static void EditorMarkClear_f( void )
+{
+	g_marks.clear();
+}
 static std::map<int, DebugEntity> g_entities;
 static std::map<std::string, model_t *> g_icons;
 
@@ -138,6 +156,8 @@ void EntityDebug_Init( void )
 {
 	HOOK_MESSAGE( EntDebug );
 	g_pick = CVAR_REGISTER( "cl_editor_pick", "0", 0 );
+	gEngfuncs.pfnAddCommand( "editor_mark", EditorMark_f );
+	gEngfuncs.pfnAddCommand( "editor_mark_clear", EditorMarkClear_f );
 }
 
 void EntityDebug_PickButtons( usercmd_t *cmd )
@@ -180,10 +200,15 @@ void EntityDebug_VidInit( void )
 	g_mode = 0;
 	g_entities.clear();
 	g_icons.clear();
+	g_marks.clear();
 }
 
 void EntityDebug_AddEntities( void )
 {
+	// red, also through walls: to find the place again
+	for( const auto &edge : g_marks )
+		CDebugVisualizer::GetInstance().DrawVector( edge.first, edge.second - edge.first, Vector( 1.0f, 0.0f, 0.0f ), std::nullopt, false, 2.0f );
+
 	for( auto &entry : g_entities )
 	{
 		DebugEntity &entity = entry.second;
