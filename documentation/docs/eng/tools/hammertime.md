@@ -24,6 +24,11 @@ its brushes; with nothing selected the world is shown.
 - **Class** lists the attributes with their values; the field below the list edits the chosen one. Its kind follows the FGD: a list for choices, a
   colour button, a file list for models, sprites and sounds.
 - The **yaw wheel** turns the selected entities: drag it (Ctrl snaps to 15 degrees), type an angle, or use the up and down buttons.
+- **Pitch** and **Roll** sliders below the wheel tilt the entities.
+- A model or sprite is shown below its field; drag a model sideways to turn it. In the file list a click only previews, **Use** or a double
+  click takes the file. Sounds play with the play button or on a click in the list (needs `ffplay`, `pw-play`, `paplay` or `aplay`; on Windows
+  without `ffplay` only WAV).
+- Keys which name another entity have the target list and the pick button, also where the FGD lists them as text (`master`, `killtarget`, ...).
 - **Flags** are check boxes, **VisGroups** shows the groups the selection belongs to and makes new ones.
 - **SmartEdit** off shows the keys as they are written in the map. **Help** explains the chosen attribute and the class.
 - **Copy** and **Paste** carry the keys of one entity to others.
