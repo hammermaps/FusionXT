@@ -22,6 +22,7 @@ Taken in the running game, on the test maps of the repository. More pictures are
 | ![Explosions](../../static/img/screens/explosion.jpg)<br/>Explosions | ![Energy wave](../../static/img/screens/energy_wave.jpg)<br/>Energy wave |
 | ![Orders for the team](../../static/img/screens/team_orders.jpg)<br/>Orders for the team | ![Movies and radio](../../static/img/screens/video.jpg)<br/>Movies and radio |
 | ![Story HUD](../../static/img/screens/story_hud.jpg)<br/>Story HUD | ![Inventory](../../static/img/screens/inventory.jpg)<br/>Inventory |
+| ![Waterfalls](../../static/img/screens/waterfall.jpg)<br/>Waterfalls | |
 | ![Keypad](../../static/img/screens/keypad.jpg)<br/>Keypad | ![Note pages](../../static/img/screens/note_page.jpg)<br/>Note pages |
 | ![Launcher](../../static/img/screens/tool_launcher.jpg)<br/>Launcher | ![Settings](../../static/img/screens/menu_settings.jpg)<br/>Settings |
 
@@ -100,7 +101,7 @@ The repository also builds HLAM (model, sprite, texture and package editor), Ham
 master server.
 
 HammerTime starts the map in the game with F9 and then shows live where players and monsters are and what fires what
-([link to the map editor](./console_reference.md#link-to-the-map-editor)). Brushes and entities keep permanent editor numbers through compiling: `whatis` names them in the game, Ctrl+G finds them in the editor, and the
+([link to the map editor](./console_reference.md#link-to-the-map-editor)). Brushes and entities keep permanent editor numbers through compiling: `whatis` names them in the game, Ctrl+Shift+G finds them in the editor, and the
 current selection is outlined red in the running game.
 
 ## Main menu and versions

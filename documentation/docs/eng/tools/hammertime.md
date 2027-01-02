@@ -1,0 +1,33 @@
+# HammerTime
+The map editor, in `mod/hammertime`. This page covers working with objects; running the map and watching it live is described in the [console reference](../console_reference.md#link-to-the-map-editor).
+
+## Selecting and changing
+With the select tool, in the 2D views:
+
+| Action | How |
+|---|---|
+| Select | click; **Ctrl+click** adds or removes |
+| Select with a box | drag from a place beside the selection; what lies completely inside is selected |
+| Move | drag the selection, or use the arrow keys (one grid step) |
+| Resize | drag one of the handles around selected brushes |
+| Drop the selection | Escape |
+| Group, ungroup | Ctrl+G, Ctrl+U; Ctrl+W selects group members one by one |
+| Hide, show all | H, U; named sets under View > VisGroups |
+| Go to an ID | Ctrl+Shift+G, the number which `whatis` shows in the game |
+
+## Waterfalls
+Select the brush of the cliff, choose the waterfall tool and drag along the edge in the top view. The result is an [env_waterfall](../entities/env_waterfall.md); the 2D views show the way of its water.
+
+## Assistant
+The speech bubble tab of the side panel lets a language model explain and build. It works with any service with the OpenAI interface, by default LM Studio on the same computer; the model has to support tool calls.
+
+1. Press **Settings…** and enter the address (ending in `/v1`), the model and, if the service needs one, the key.
+2. Write what you want and press Enter.
+
+The model reads the map and the entity classes and creates, changes, moves and removes brushes and entities. Everything one request changes is **one step of undo**; a request which fails or is stopped changes nothing. Look at what it built: models make mistakes.
+
+:::note
+Your requests and the objects of the open map are sent to the address you enter. The key is stored in your settings folder (`Hammertime/llm.json`), never in a map. The environment variable `HAMMERTIME_LLM_KEY` takes its place.
+:::
+
+![The assistant tab after a request](../../../static/img/screens/editor_assistant.jpg)

@@ -23,6 +23,10 @@ The water is only drawn: it does not push and does not hurt. Use [func_water](./
 
 The height is measured once, when the map starts. A floor which moves later does not change it.
 
-![Waterfalls over a pool](../../../static/img/screens/waterfall.jpg)
+![A waterfall in two steps and a narrow one beside it](../../../static/img/screens/waterfall.jpg)
+
+The sheet gets faster on the way down, drops are thrown up and mist lies where the water hits. It takes its light from the map, so it is warmer in the sun and cooler in the shadow.
+
+![Spray and mist over the pool](../../../static/img/screens/waterfall_pool.jpg)
 
 The test map `waterfall_test` (`devkit/example_maps/waterfall_test/build.sh`) shows three of them.
