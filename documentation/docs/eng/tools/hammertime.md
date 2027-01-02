@@ -21,8 +21,12 @@ With the select tool, in the 2D views:
 The **Properties** tab of the inspector shows every property which the FGD knows for the selected entity. A brush entity is selected by clicking one of
 its brushes; with nothing selected the world is shown.
 
-- Each property has a field of its kind: a list for choices, check boxes for flags, a colour button, a file list for models, sprites and sounds.
-- Targets can be taken from the list of names, clicked in a view (a target without a name gets one) or followed with the arrow button.
+- **Class** lists the attributes with their values; the field below the list edits the chosen one. Its kind follows the FGD: a list for choices, a
+  colour button, a file list for models, sprites and sounds.
+- The **yaw wheel** turns the selected entities: drag it (Ctrl snaps to 15 degrees), type an angle, or use the up and down buttons.
+- **Flags** are check boxes, **VisGroups** shows the groups the selection belongs to and makes new ones.
+- **SmartEdit** off shows the keys as they are written in the map. **Help** explains the chosen attribute and the class.
+- **Copy** and **Paste** carry the keys of one entity to others.
 - Text is written with Enter or by clicking elsewhere. An empty field removes the key. Set properties are shown in bold.
 - With several entities selected, a change applies to all of them. Only what they have in common is listed.
 - The button with the class name gives the entity another class; its keys and brushes stay.
