@@ -17,7 +17,7 @@ to each one if wanted. It works without the suit. Nothing is shown until a
 | Key | Meaning |
 | --- | --- |
 | `netname` | name of the objective, the same one for later changes |
-| `message` | the text, or the name of one in `messages.<language>.json` or `titles.txt`; empty keeps the text |
+| `message` | the text, or the name of one in `messages.<language>.json` or `titles.json`; empty keeps the text |
 | `action` | 0 show, 1 done, 2 failed, 3 remove |
 | `marker` | `targetname` of the entity to point at, may move |
 

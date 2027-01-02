@@ -17,7 +17,7 @@ Entities send the name of a text, the text itself is in a file. This way a map c
 }
 ```
 
-A name that is not found is looked up in `titles.txt`, then it is shown as it is.
+A name that is not found is looked up in `titles.json`, then it is shown as it is.
 
 ## HTML in text windows
 
@@ -111,7 +111,7 @@ The look of the journal and of the message boxes is set by these optional parts 
 
 ## Inventory on the screen
 
-`sprites/hud_inventory.json` says which items of the [inventory](player_and_inventory.md) are visible. An item that is not listed, or whose sprite is missing in `sprites/hud.txt`, is not shown.
+`sprites/hud_inventory.json` says which items of the [inventory](player_and_inventory.md) are visible. An item that is not listed, or whose sprite is missing in `sprites/hud.json`, is not shown.
 
 ```json
 {
@@ -125,7 +125,7 @@ The look of the journal and of the message boxes is set by these optional parts 
 
 | Key of an item | Meaning |
 | --- | --- |
-| `sprite` | Name in `sprites/hud.txt`. Default is the name of the item. |
+| `sprite` | Name in `sprites/hud.json`. Default is the name of the item. |
 | `color`, `alpha` | Default: color of the HUD, `sprite_alpha`. |
 | `position` | `topleft` (or `status`), `topright`, `bottom`, or `hide` for only the journal. |
 | `show_in_history` | Show the item like other pickups (on). |
@@ -258,4 +258,4 @@ The name comes from the key `displayname` of the entity, otherwise from the clas
 { "Security Guard": "Wachmann", "Zombie": "Zombie" }
 ```
 
-The words `Health`, `Strength` and `Power Shield` can be replaced with the titles `__SHOWINFO_HEALTH`, `__SHOWINFO_STRENGTH` and `__SHOWINFO_POWERSHIELD` in `titles.txt`. The player switches the display off with `hud_showmonsterinfo 0`.
+The words `Health`, `Strength` and `Power Shield` can be replaced with the titles `__SHOWINFO_HEALTH`, `__SHOWINFO_STRENGTH` and `__SHOWINFO_POWERSHIELD` in `titles.json`. The player switches the display off with `hud_showmonsterinfo 0`.

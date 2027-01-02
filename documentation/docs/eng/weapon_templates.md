@@ -28,7 +28,7 @@ The file is read for every map. The console reports mistakes with the place in t
 | `weapon_melee`, `weapon_pistol`, `weapon_pistol2`, `weapon_smg`, `weapon_smg2`, `weapon_rifle`, `weapon_rifle2`, `weapon_shotgun2`, `weapon_sniperrifle2`, `weapon_throwable` | New weapons. They only exist in the game if the file describes them, with all models. The name doesn't restrict what the weapon does |
 | `weapon_gauss`, `weapon_egon`, `weapon_satchel`, `weapon_tripmine`, `weapon_snark`, `weapon_grapple`, `weapon_displacer`, `weapon_penguin` | Models, `player_anim_ext`, `priority`, ammo, `empty_sound`, and `"secondary_attack": "disabled"`. Everything with `from_scratch` |
 
-A new weapon also needs `sprites/weapon_<name>.txt` for the display.
+A new weapon also needs `sprites/weapon_<name>.json` for the display.
 
 ## Common keys
 

@@ -17,7 +17,7 @@ It can be used to create items through mapping.
 - **`Body`** - Submodel number
 - **`Skin`** - Model skin number
 - **`Pick Up Sound`** - Sound or sentence played on pickup
-- **`Sprite Name`** - Name of the icon that appears on pickup, as for a regular item (see the description in hud.txt).
+- **`Sprite Name`** - Name of the icon that appears on pickup, as for a regular item (see the description in sprites/hud.json).
 
 ## More keys
 

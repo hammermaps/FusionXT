@@ -12,7 +12,7 @@ Gives an item of the inventory (templates/inventory.json) (a point entity).
 | `model` | studio | Alternative Model |  |
 | `item_name` | string | Inventory item |  |
 | `count` | integer | Count | 1 |
-| `message` | string | Message (titles.txt) |  |
+| `message` | string | Message (titles.json) |  |
 | `noise` | sound | Pick Up Sound |  |
 
 ## Common keys

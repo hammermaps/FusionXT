@@ -117,7 +117,7 @@ Studio model textures are embedded as 8-bit palettized images; external texture 
 | Format | Support and restrictions |
 |--------|--------------------------|
 | Quake/GoldSrc `.pak` | Quake `PACK` archive: 12-byte little-endian header (`PACK`, directory offset, directory length) and 64-byte directory entries (`char name[56]` + 32-bit data offset and length). Filesystem mounts `.pak` archives and supports standard Quake/GoldSrc lookup order; HLAM opens, edits, extracts and creates them (paths up to 55 bytes, 32-bit offsets). |
-| FusionXT `.pxpak` | Extended `PXPK` version 1 archive used by FusionXT/Xash3D (`xash3d/filesystem/pxpak.c`). Supports arbitrary relative paths up to 4096 bytes (was 64-bit offsets/sizes), per-entry stored, zlib (RFC 1950) or LZ4 compression, CRC32 of every entry and of the directory, and an asset-type hint for shaders, normal maps, textures, Studio models, sprites, maps, sounds, scripts, text and binary data. The filesystem mounts `.pxpak` files in the archive search path and serves both stored and compressed entries, including streamed `Open`/`Seek`/`Read` and `LoadFile`. |
+| FusionXT `.pxpak` | Extended `PXPK` version 1 archive used by FusionXT/Xash3D (`xash3d/filesystem/pxpak.c`). Supports arbitrary relative paths up to 4096 bytes, 64-bit offsets and sizes, per-entry stored, zlib (RFC 1950) or LZ4 compression, CRC32 of every entry and of the directory, and an asset-type hint for shaders, normal maps, textures, Studio models, sprites, maps, sounds, scripts, text and binary data. The filesystem mounts `.pxpak` files in the archive search path and serves both stored and compressed entries, including streamed `Open`/`Seek`/`Read` and `LoadFile`. |
 
 `PXPK` header (64 bytes, little-endian): `char ident[4] = "PXPK"`, `uint16 version = 1`, `uint16 header_size = 64`, `uint32 flags = 0`, `uint32 entry_count`, `uint64 directory_offset`, `uint64 directory_size`, `uint32 directory_crc32`, followed by reserved zero fields. Each directory entry starts with a 48-byte header (`flags`, compression method `0=stored`/`1=zlib`/`2=LZ4`, asset-type hint, CRC32 of uncompressed bytes, 64-bit data offset, stored size, uncompressed size, name length, reserved) followed by the path bytes (no NUL terminator). The writer emits the directory after entry data and verifies the directory CRC before accepting anything else. HLAM's PAK editor creates and edits both formats; the writer always writes atomically via a temporary file.
 
@@ -161,7 +161,7 @@ The engine resamples decoded audio to its internal 44.1 kHz playback rate when n
 
 ## Video
 
-Video playback is implemented by the `func_screenmovie` entity and the engine's movie backend (`xash3d/engine/client/avi/`). Movie support requires FFmpeg: the engine can be built with `--enable-ffmpeg` or `--enable-ffmpeg-dlopen`; without `HAVE_FFMPEG`, `XASH_AVI` resolves to the null backend and video playback is disabled.
+Video playback is implemented by the `func_screenmovie` entity and the engine's movie backend (`xash3d/engine/client/avi/`). Movies are decoded and converted in threads of their own, pause with the game and can also play in the radio window (see [Dialogues and radio](./dialogues.md)). Movie support requires FFmpeg: the engine can be built with `--enable-ffmpeg` or `--enable-ffmpeg-dlopen`; without `HAVE_FFMPEG`, `XASH_AVI` resolves to the null backend and video playback is disabled.
 
 - Documented containers are `.avi`, `.mp4` and `.webm` (WebM with VP9 is recommended by the entity documentation for better compression; `.mp4` with H.264 is also used). Actual codec support is whatever the linked FFmpeg build provides.
 - If no extension is supplied to the movie backend, `.avi` is appended by default (`COM_DefaultExtension`).
@@ -179,7 +179,7 @@ Video playback is implemented by the `func_screenmovie` entity and the engine's 
 | `gfx/decals/decalinfo.json` | JSON decal-group definitions consumed by the renderer. Each group can contain up to 512 entries (`MAX_GROUPENTRIES`); decal names are limited to 16 characters by the parser. Decal textures live in `gfx/decals/` and may use the `_norm`, `_gloss`/`_pbr`, `_hmap` suffixes. |
 | `*.aur` | Aurora particle-system text scripts referenced by `env_particle` (`env_particle` also supports raw `.aur` paths in its particle-file property). Parsed by the renderer's Aurora particle system; textures are referenced by name. |
 | Terrain files | `maps/<mapname>_heightmap.tga` (grayscale heightmap) and `maps/<mapname>_land.json` (layer definitions). Up to 16 landscape texture layers (`MAX_LANDSCAPE_LAYERS`); see [Working with Materials](./working_with_materials.md). |
-| Text resources | `titles.txt` (message table for `env_message`), `sound/sentences.json` (sentence definitions for `scripted_sentence`/`ambient_generic`, see [Sentences](#sentences)), and gameplay config files (`*.cfg`). These are plain-text engine/game resources. |
+| Text resources | `titles.json` (message table for `env_message`, see [Screen texts and music tracks](#screen-texts-and-music-tracks)), `sound/sentences.json` (sentence definitions for `scripted_sentence`/`ambient_generic`, see [Sentences](#sentences)), and gameplay config files (`*.cfg`). These are plain-text engine/game resources. The text files `titles.txt` and `sentences.txt` of Half-Life are not read. |
 | GLSL shaders | Production shader sources in `game_dir/glsl/` (`.glsl` files with `.h` include fragments, including `hdr_probes.h` and `hdr_vertexlight.h`). The renderer compiles these at runtime; CPU-side constants and GPU shader files must stay in sync. Deploy updated GLSL together with any matching client/renderer change. |
 
 ## Not supported by the engine loaders
@@ -187,7 +187,7 @@ Video playback is implemented by the `func_screenmovie` entity and the engine's 
 The following formats are **not** registered by the stock engine loaders and should be converted before use:
 
 - Images: JPEG/JPG, PCX, GIF, WebP, TGA 16-bit/32-bit colormapped variants not listed above, interlaced (Adam7) PNG, compressed BMP and KTX2 files with supercompression or array/cubemap/3D layouts.
-- Audio: FLAC, WMA, tracker modules, ADPCM or other compressed WAV encodings.
+- Audio: WMA, tracker modules, ADPCM or other compressed WAV encodings.
 - Video: playback when the engine is built without FFmpeg; only formats/codecs supported by the linked FFmpeg build work.
 - Maps/models/sprites: unsupported BSP versions other than v29, v30 and `QBSP2`; Studio models other than version 10; sprite versions other than 1, 2 and 32; alias models other than version 6.
 

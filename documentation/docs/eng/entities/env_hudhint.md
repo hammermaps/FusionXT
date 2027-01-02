@@ -9,7 +9,7 @@ Shows which key belongs to a command (a point entity).
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
 | `command` | string | Command, for example +use | +use |
-| `message` | string | Text (name in messages.json, titles.txt or the text itself) |  |
+| `message` | string | Text (name in messages.json, titles.json or the text itself) |  |
 
 ## Common keys
 

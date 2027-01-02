@@ -7,7 +7,7 @@ Turns the display of icons on the left side of the screen on and off.
 - **`Name`** - Entity name
 - **`Parent`**  - Name of the entity to attach to
 - **`Global Entity Name`** - Global entity name
-- **`Sprite Name`** - Name of the displayed icon, as defined in **hud.txt**
+- **`Sprite Name`** - Name of the displayed icon, as defined in **sprites/hud.json**
 - **`Color`** - Icon color
 
 ## Spawnflags

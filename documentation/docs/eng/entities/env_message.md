@@ -1,12 +1,12 @@
 # env_message
 
-Displays messages from `titles.txt` on screen.
+Displays messages from `titles.json` on screen.
 
 ## Properties
 
 - **`Name`** - Entity name
 - **`Target`** - Name of the object to activate
-- **`Message Name`** - Message identifier from titles.txt
+- **`Message Name`** - Message identifier from titles.json
 - **`Sound effect`** - Sound played with the message
 - **`Volume 0-10`** - Sound volume (0-10)
 - **`Sound Radius`** - Sound radius

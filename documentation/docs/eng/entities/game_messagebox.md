@@ -8,7 +8,7 @@ Shows a longer text in a window (a point entity).
 
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
-| `message` | string | Text (name in messages.json, titles.txt or the text itself) |  |
+| `message` | string | Text (name in messages.json, titles.json or the text itself) |  |
 | `position` | string | Position the distance is measured from (entity or x y z, default: this entity) |  |
 | `distance` | string | Close when the player is farther away (0 = never) | 0 |
 

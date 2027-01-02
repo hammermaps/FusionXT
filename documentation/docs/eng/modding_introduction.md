@@ -25,7 +25,7 @@ If you want to make your own project based on HL1, without limiting yourself to 
 It is a regular HLSDK without additional features and gameplay changes relative to the standard HL, but it is ported to many platforms, and also contains a considerable number of various bugfixes that are not in the original HLSDK. Developed by the FWGS team. A good option if you don’t need to go beyond the capabilities of HL1, and you, for example, just want to somehow change the gameplay or something else. Can be used to create a mod for both GoldSrc and Xash3D FWGS. Can be used for both single-player and multiplayer mods.
 
 ### FusionXT
-A modern game base for the Xash3D FWGS engine with enhanced graphics and physics and many features for mod makers, which keeps the ways of working of GoldSrc and Xash3D. It is based on [PrimeXT](https://github.com/SNMetamorph/PrimeXT) and with it on XashXT and Spirit of Half-Life. It suits single player and multiplayer mods; see the [features](./features.md). If you want to go far beyond Half-Life technically, this is what it is made for.
+A modern game base with its own fork of the Xash3D FWGS engine with enhanced graphics and physics and many features for mod makers, which keeps the ways of working of GoldSrc and Xash3D. It is based on [PrimeXT](https://github.com/SNMetamorph/PrimeXT) and with it on XashXT and Spirit of Half-Life. It suits single player and multiplayer mods; see the [features](./features.md). If you want to go far beyond Half-Life technically, this is what it is made for.
 
 ## Other information sources
 While we are working on our own articles, we highly recommend paying attention to existing sources of knowledge. It is likely that among them you will find the answer to your question.

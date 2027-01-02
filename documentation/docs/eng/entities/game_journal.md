@@ -9,7 +9,7 @@ Writes a text into a section of the journal (a point entity).
 | Key | Type | Meaning | Default |
 | --- | --- | --- | --- |
 | `netname` | string | Section (name in journal.json) |  |
-| `message` | string | Text (name in messages.json, titles.txt or the text itself), empty: clear the section |  |
+| `message` | string | Text (name in messages.json, titles.json or the text itself), empty: clear the section |  |
 
 ## Spawnflags
 

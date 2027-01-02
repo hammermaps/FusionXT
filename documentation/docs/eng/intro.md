@@ -1,13 +1,13 @@
 ---
 sidebar_position: 1
-description: FusionXT is a game base and toolkit for the Xash3D FWGS engine which brings several Half-Life games and SDKs together in one game library.
+description: FusionXT is a game base and toolkit with its own engine, a fork of Xash3D FWGS, which brings several Half-Life games and SDKs together in one game library.
 ---
 
 # Introduction
 
-FusionXT is a game base and toolkit for the [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs) engine. One build plays the maps of several Half-Life games and SDKs, offers their monsters, weapons and map entities, and comes with the compilers and editors to make new content.
+FusionXT is a game base and toolkit with its own engine, [FusionXT-Engine](./engine_changes.md), a fork of [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs). One build plays the maps of several Half-Life games and SDKs, offers their monsters, weapons and map entities, and comes with the compilers and editors to make new content.
 
-It grew out of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), which is based on XashXT and Spirit of Half-Life. It runs on 64-bit Linux and Windows. The repository keeps the name `PrimeXT-GM` and the game folder is `fusionxt`.
+It grew out of [PrimeXT](https://github.com/SNMetamorph/PrimeXT), which is based on XashXT and Spirit of Half-Life. It runs on 64-bit Linux and Windows. The repository is [hammermaps/FusionXT](https://github.com/hammermaps/FusionXT) and the game folder is `fusionxt`.
 
 ![Rain and wet ground](../../static/img/screens/rain_wet.jpg)
 

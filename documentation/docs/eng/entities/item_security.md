@@ -10,9 +10,9 @@ Security card (a point entity).
 | --- | --- | --- | --- |
 | `master` | target_destination | Master |  |
 | `skin` | choices | Color: 0 = Security, 1 = Red, 2 = Blue, 3 = Gold, 4 = Green, 5 = Magenta | 0 |
-| `message` | string | Message (titles.txt) |  |
+| `message` | string | Message (titles.json) |  |
 | `noise` | sound | Pick Up Sound |  |
-| `hudname` | string | HUD sprite (hud.txt) |  |
+| `hudname` | string | HUD sprite (hud.json) |  |
 
 ## Common keys
 

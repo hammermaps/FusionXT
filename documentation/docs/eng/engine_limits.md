@@ -33,7 +33,7 @@ For supported asset formats and their container layouts, see [Supported Formats]
 | Player decal image size | 768x768 | `PLDECAL_MAXWIDTH` / `PLDECAL_MAXHEIGHT` (`xash3d/engine/common/imagelib/imagelib.h`) |
 | Effect pools (gameinfo) | temp ents 1024, beams 128, particles 65535 | `max_tempents`, `max_beams`, `max_particles` in `game_dir/gameinfo.txt`; see parsing bounds below |
 | Engine temp-entity defaults (if omitted) | temp ents 500, beams 128, particles 4096 | `xash3d/filesystem/gameinfo.c`; parser clamps temp ents 300-2048, beams 64-512, particles 1024-131072 |
-| Sound channels | 320 | `MAX_CHANNELS = 256 static + 64 dynamic` (`60 + NUM_AMBIENTS`, `NUM_AMBIENTS = 4`); `MAX_RAW_CHANNELS = 48`, `MAX_RAW_SAMPLES = 16384` (`xash3d/engine/client/sound.h`) |
+| Sound channels | 2112 | `MAX_CHANNELS = 2048 static + 64 dynamic` (`60 + NUM_AMBIENTS`, `NUM_AMBIENTS = 4`); `MAX_RAW_CHANNELS = 48`, `MAX_RAW_SAMPLES = 16384` (`xash3d/engine/client/sound.h`) |
 | Packet fragmentation | min 508, default 1200, max 64000 bytes | `FRAGMENT_MIN_SIZE`, `FRAGMENT_DEFAULT_SIZE`, `FRAGMENT_MAX_SIZE` |
 
 ### String and entity limits
@@ -60,15 +60,19 @@ When the engine is built with `--low-memory-mode 1` or `2` (`XASH_LOW_MEMORY`), 
 | Events | 1024 | 128 | 128 |
 | Models | 16384 | 1024 | 512 |
 | Sounds | 2048 | 2048 | 512 |
+| Light styles | 4096 | 4096 | 256 |
 | Custom files | 1024 | 512 | 32 |
 | Dynamic lights / entity lights | 32 / 128 | 32 / 128 | 16 / 32 |
 | Render decals | 4096 | 128 | 64 |
 | Static entities | 3096 | 128 | 32 |
 | Unique decal textures | 512 | 512 | 256 |
 
-GoldSrc compatibility clients use smaller legacy protocol field widths (for example 11-bit entity numbers and 10-bit model indices); the table above is for native Xash3D/FusionXT clients and servers.
+When the engine is connected to a GoldSrc server, the smaller field widths of that protocol apply (for example 11-bit
+entity numbers and 10-bit model indices). The tables above are for FusionXT clients and servers.
 
-Protocol 50 is not compatible with older engine builds: client and server must be updated together, and game libraries built against the older `entity_state_t` (16-bit `skin`) have to be rebuilt. Beams saved by an older build lose their attached entities.
+The network protocol of this engine is version 53. It does not connect to Xash3D FWGS or to older builds of FusionXT:
+client and server must be updated together, and game libraries must be built against the headers of the engine
+(`entity_state_t`, `weapon_data_t` and `clientdata_t` differ).
 
 ## Map and BSP limits
 
@@ -194,9 +198,9 @@ Malformed or unsupported HDR chunks are rejected and the renderer keeps using th
 
 | Limit | Value | Source |
 |-------|-------|--------|
-| Predictable weapons (`MAX_WEAPONS`) | 64 | `game_shared/cdll_dll.h` (weapon bit array is 8 bytes) |
+| Predictable weapons (`MAX_WEAPONS`) | 128 | `game_shared/cdll_dll.h` (weapon bit array is 16 bytes) |
 | HUD weapon slots / item types / item types enum | 5 / 6 / 5 | `MAX_WEAPON_SLOTS`, `MAX_ITEM_TYPES`, `MAX_ITEMS` |
-| Ammo types and slots | 32 each | `MAX_AMMO_TYPES`, `MAX_AMMO_SLOTS` |
+| Ammo types and slots | 128 each | `MAX_AMMO_TYPES`, `MAX_AMMO_SLOTS` |
 | Teams / team name length | 32 / 16 bytes | `server/gamerules/teamplay_gamerules.h` |
 | AI graph nodes / initial visible links | 1024 / 128 | `server/nodes.cpp` |
 | Physical material sound/part lists | 16 entries each | `MAX_MAT_SOUNDS` (`game_shared/material.h`) |
