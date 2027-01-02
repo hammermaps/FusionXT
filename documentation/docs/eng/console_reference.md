@@ -86,6 +86,11 @@ Values in brackets are the defaults.
 
 `r_gpu auto|discrete|integrated` chooses the graphics processor of a laptop from the next start on.
 
+## Mouse
+`m_rawinput 1` takes the raw values of the mouse. With `0` the pointer speed and acceleration of the desktop apply, also on Linux; use this with a touchpad. `sensitivity` scales both.
+
+**Ctrl+Alt+G** releases mouse and keyboard while the game keeps running; a click into the game catches them again.
+
 ## Server rules
 
 | Variable | Meaning |

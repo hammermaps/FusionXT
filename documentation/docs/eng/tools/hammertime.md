@@ -18,6 +18,9 @@ With the select tool, in the 2D views:
 ## Waterfalls
 Select the brush of the cliff, choose the waterfall tool and drag along the edge in the top view. The result is an [env_waterfall](../entities/env_waterfall.md); the 2D views show the way of its water.
 
+## The game inside the editor
+**Build > Game in the camera view** shows the game which Run (F9) starts in the place of the camera view (Linux with X11). Click into it to play; **Ctrl+Alt+G** releases mouse and keyboard, then click into the editor to work there. Switching the entry off puts the game back into a window of its own, which also happens when the editor is closed.
+
 ## Problems and entity flow
 The **Problems** tab below the views lists what is wrong with the links of the map: missing targets, invalid `multi_manager` times, sequences nothing fires, named doors which never open, possible circles. A click selects the entity. **View > Entity flow and dependencies** draws who fires whom, with the delays.
 
