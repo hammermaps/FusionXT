@@ -26,6 +26,10 @@ The speech bubble tab of the side panel lets a language model explain and build.
 
 The model reads the map and the entity classes and creates, changes, moves and removes brushes and entities. Everything one request changes is **one step of undo**; a request which fails or is stopped changes nothing. Look at what it built: models make mistakes.
 
+The model can only use what exists. Classes, keys and values are checked against the FGD; textures, models, sprites and sounds against the files of the game. A refused call tells it what is allowed.
+
+It also works on the logic of a map: it shows which entity fires which, creates and rewrites `multi_manager` sequences with delays, renames a targetname together with everything that refers to it, and checks for missing targets, sequences nothing fires and named doors which never open.
+
 :::note
 Your requests and the objects of the open map are sent to the address you enter. The key is stored in your settings folder (`Hammertime/llm.json`), never in a map. The environment variable `HAMMERTIME_LLM_KEY` takes its place.
 :::
