@@ -111,3 +111,9 @@ Your requests and the objects of the open map are sent to the address you enter.
 - Answers appear while the model writes them.
 - The assistant can check the map for leaks: it runs `pxcsg` and `pxbsp` on the map as it is (also unsaved changes), without light, and gets the entity and the way of the leak.
 - Before it deletes anything which was there before your request, removes a key or drops a step of a `multi_manager`, the editor asks you.
+
+## Quick corrections
+
+The **Problems** tab reports targets which do not exist, also in `master` and the `trigger_...` keys. If exactly one `targetname` is
+close enough to be a typing error, the line has a button **Use 'name'** which corrects that one entity; Undo takes it back. Names
+which differ only in a number (`door2`, `door3`) are never proposed.
