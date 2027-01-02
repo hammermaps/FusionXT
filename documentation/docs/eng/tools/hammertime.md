@@ -20,6 +20,9 @@ The **Map objects** list folds every group into one entry: click it to select th
 Below the groups the objects are sorted into folders by kind (`info_*`, `monster_*`, patches, world brushes). The search field above
 finds them by class, `targetname` or ID.
 
+**Ctrl+P** (Edit > Find object) searches from anywhere in the editor: type a part of the name or class, choose with the arrow keys and
+press Enter. The object gets selected and all four views go there. A double click in the list does the same.
+
 ## Path tool
 
 Builds a **tunnel**, **pipe**, **rod** or **wall** along a path. Choose the tool, click points in the 2D views and drag them; each view moves
