@@ -61,7 +61,8 @@ The **Terrain** tool turns box brushes into ground which can be shaped: select a
 - Modes: **Raise**, **Lower**, **Smooth**, **Roughen**; Ctrl swaps raising and lowering, Shift smooths. Radius and strength are set beside them.
 - One drag is one step of undo.
 - The terrain is a `func_detail` with `"_terrain" "1"` made of triangular prisms, so every compiler reads it. A room around it is still needed against leaks.
-- At most 4096 brushes per terrain at once. Large terrains follow the pointer less often; use larger cells where detail is not needed.
+- **Paint texture** gives the tops of the triangles below the brush the texture of new blocks.
+- At most 4096 brushes per terrain at once. A wire outline follows the pointer at once; on large terrains the textured views follow less often.
 
 ## Rocks and soft selection
 **Make rock from the selected boxes** (Brush tab) puts a rock of the size of each box in its place: choose corners, roughness (0 to 1), the number of stones and the number of the shape; **Another shape** tries the next one. A rock is a `func_detail` with `"_rock" "1"`; select it to make it anew in the space it takes.
