@@ -17,6 +17,8 @@ With the select tool, in the 2D views:
 | Go to an ID | Ctrl+Shift+G, the number which `whatis` shows in the game |
 
 The **Map objects** list folds every group into one entry: click it to select the whole group, unfold it to pick a single member.
+Below the groups the objects are sorted into folders by kind (`info_*`, `monster_*`, patches, world brushes). The search field above
+finds them by class, `targetname` or ID.
 
 ## Path tool
 
