@@ -21,6 +21,9 @@ Select the brush of the cliff, choose the waterfall tool and drag along the edge
 ## The game inside the editor
 **Build > Game in the camera view** shows the game which Run (F9) starts in the place of the camera view (Linux with X11). Click into it to play; **Ctrl+Alt+G** releases mouse and keyboard, then click into the editor to work there. Switching the entry off puts the game back into a window of its own, which also happens when the editor is closed.
 
+## Round shapes
+Select a box brush (or several) and choose **Round shape** in the Brush tab: column, pipe, arch, wall with opening, ball or dome, with direction, segments, wall thickness and top size. The brushes move into a `func_detail_round`; the file keeps the boxes, the views show what the compiler builds. Resize the box to change the shape, choose **Box** to get it back. Texture seams of closed shapes can differ a little from the compiled map.
+
 ## Tools of FusionXT
 The menu **Tools** works with the other programs of the SDK:
 
