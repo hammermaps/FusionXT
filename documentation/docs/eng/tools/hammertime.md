@@ -18,6 +18,9 @@ With the select tool, in the 2D views:
 ## Waterfalls
 Select the brush of the cliff, choose the waterfall tool and drag along the edge in the top view. The result is an [env_waterfall](../entities/env_waterfall.md); the 2D views show the way of its water.
 
+## Problems and entity flow
+The **Problems** tab below the views lists what is wrong with the links of the map: missing targets, invalid `multi_manager` times, sequences nothing fires, named doors which never open, possible circles. A click selects the entity. **View > Entity flow and dependencies** draws who fires whom, with the delays.
+
 ## Assistant
 The speech bubble tab of the side panel lets a language model explain and build. It works with any service with the OpenAI interface, by default LM Studio on the same computer; the model has to support tool calls.
 
