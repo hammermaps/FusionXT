@@ -29,6 +29,11 @@ The **Terrain** tool turns box brushes into ground which can be shaped: select a
 - The terrain is a `func_detail` with `"_terrain" "1"` made of triangular prisms, so every compiler reads it. A room around it is still needed against leaks.
 - At most 4096 brushes per terrain at once. Large terrains follow the pointer less often; use larger cells where detail is not needed.
 
+## Rocks and soft selection
+**Make rock from the selected boxes** (Brush tab) puts a rock of the size of each box in its place: choose corners, roughness (0 to 1), the number of stones and the number of the shape; **Another shape** tries the next one. A rock is a `func_detail` with `"_rock" "1"`; select it to make it anew in the space it takes.
+
+With the **Vertex** tool, **Soft selection** is a reach in units: corners of the selected brushes near the dragged ones follow, less the farther away they are.
+
 ## Round shapes
 Select a box brush (or several) and choose **Round shape** in the Brush tab: column, pipe, arch, wall with opening, ball or dome, with direction, segments, wall thickness and top size. The brushes move into a `func_detail_round`; the file keeps the boxes, the views show what the compiler builds. Resize the box to change the shape, choose **Box** to get it back. Texture seams of closed shapes can differ a little from the compiled map.
 
