@@ -116,7 +116,8 @@ whenever targets are used, and `pick` (`class`, `name`, `add`, `mapped`, `origin
 something is selected. A tool which reads too slowly loses messages, the game never waits.
 
 `whatis` tells what is under the crosshair, with the permanent numbers of the map editor (`entity ID`, `brush ID`); it needs no editor, so testers
-can name them in a report. Brush numbers are in PXWM maps only. `editor_mark x1 y1 z1 x2 y2 z2 …` and `editor_mark_clear` are how the editor outlines
+can name them in a report. A box in the style of the menu shows them with name, target, health, face, texture, material, size, position and
+distance; the console keeps one line to copy. The labels are translated by `messages.<language>.json`. Brush numbers are in PXWM maps only. `editor_mark x1 y1 z1 x2 y2 z2 …` and `editor_mark_clear` are how the editor outlines
 its selection.
 
 `cl_editor_pick 1` turns the mouse buttons into a selection tool: instead of shooting, left click sends `editor_pick` and right click

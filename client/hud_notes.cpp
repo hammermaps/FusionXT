@@ -19,6 +19,7 @@ SPDX-License-Identifier: LicenseRef-Half-Life-1-SDK
 #include "html_text.h"
 #include "inventory_hud.h"
 #include "objective_hud.h"
+#include "inspect_hud.h"
 #include "coop_hud.h"
 #include "story_hud.h"
 #include "keypad_hud.h"
@@ -568,6 +569,7 @@ void HudNotes_Init( void )
 	HOOK_MESSAGE( MessageBox );
 	HOOK_MESSAGE( Journal );
 	ObjectiveHud_Init();
+	InspectHud_Init();
 	DialogueHud_Init();
 	TeamHud_Init();
 	CoopHud_Init();
@@ -591,6 +593,7 @@ void HudNotes_Reset( void )
 		g_pages.push_back({ &section, "", "", {}, 0 });
 	InventoryHud_Reset();
 	ObjectiveHud_Reset();
+	InspectHud_Reset();
 	DialogueHud_Reset();
 	TeamHud_Reset();
 	CoopHud_Reset();

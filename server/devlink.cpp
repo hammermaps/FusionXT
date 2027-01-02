@@ -9,6 +9,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "devlink.h"
 #include "devlink_socket.h"
 #include "worldformat/pxwm_c_api.h"
+#include "user_messages.h"
+#include "material.h"
 #include <vector>
 #include <cmath>
 #include <map>
@@ -293,6 +295,43 @@ int BrushAt( const Vector &point, const Vector &normal )
 	return best;
 }
 
+// the box around a brush: the corners are where three of its planes meet
+bool BrushSize( int id, Vector &size )
+{
+	for( const EditorBrush &brush : s_brushes )
+	{
+		if( (int)brush.id != id )
+			continue;
+
+		const size_t count = brush.planes.size() / 4;
+		const auto normal = [&]( size_t i ) { return Vector( brush.planes[i * 4], brush.planes[i * 4 + 1], brush.planes[i * 4 + 2] ); };
+		const auto distance = [&]( size_t i ) { return brush.planes[i * 4 + 3]; };
+		Vector mins( 1e9f, 1e9f, 1e9f ), maxs( -1e9f, -1e9f, -1e9f );
+
+		for( size_t a = 0; a < count; a++ )
+		for( size_t b = a + 1; b < count; b++ )
+		for( size_t c = b + 1; c < count; c++ )
+		{
+			const float volume = DotProduct( normal( a ), CrossProduct( normal( b ), normal( c )));
+			if( fabs( volume ) < 0.001f )
+				continue;
+			const Vector corner = ( CrossProduct( normal( b ), normal( c )) * distance( a ) + CrossProduct( normal( c ), normal( a )) * distance( b )
+				+ CrossProduct( normal( a ), normal( b )) * distance( c )) * ( 1.0f / volume );
+			bool inside = true;
+			for( size_t i = 0; i < count && inside; i++ )
+				inside = DotProduct( normal( i ), corner ) - distance( i ) < 0.1f;
+			for( int axis = 0; axis < 3 && inside; axis++ )
+			{
+				mins[axis] = Q_min( mins[axis], corner[axis] );
+				maxs[axis] = Q_max( maxs[axis], corner[axis] );
+			}
+		}
+		size = maxs - mins;
+		return mins.x <= maxs.x;
+	}
+	return false;
+}
+
 // what a player looks at
 struct Aimed
 {
@@ -304,6 +343,8 @@ struct Aimed
 	bool		brushHit = false;	// point and normal are set, in map coordinates
 	Vector		point = g_vecZero, normal = g_vecZero;
 	const char	*texture = "";
+	Vector		hit = g_vecZero;	// where the crosshair meets it, in the game
+	float		distance = 0.0f;
 };
 
 bool Aim( CBaseEntity *pPlayer, Aimed &out )
@@ -357,9 +398,12 @@ bool Aim( CBaseEntity *pPlayer, Aimed &out )
 		out.brushId = BrushAt( out.point, out.normal );
 	}
 
-	if( !out.entity )
+	out.hit = icon ? out.entity->pev->origin : tr.vecEndPos;
+	out.distance = ( out.hit - eye ).Length();
+
+	if( out.brushHit )
 	{
-		const char *texture = TRACE_TEXTURE( INDEXENT( 0 ), eye, end );
+		const char *texture = TRACE_TEXTURE( out.entity ? out.entity->edict() : INDEXENT( 0 ), eye, end );
 		out.texture = texture ? texture : "";
 	}
 	return true;
@@ -381,6 +425,60 @@ const char *Describe( const Aimed &aimed )
 		Q_strncat( text, UTIL_VarArgs((char *)" | brush ID %i", aimed.brushId ), sizeof( text ));
 	return text;
 }
+
+// the box on the screen; "@..." are fixed texts which the client translates
+void ShowPanel( CBaseEntity *pPlayer, const Aimed &aimed, const char *footer )
+{
+	std::vector<std::pair<const char *, std::string>> rows;
+	const auto number = []( float value ) { return std::to_string( (int)floor( value + 0.5f )); };
+	const auto triple = [&]( const Vector &v, const char *between ) { return number( v.x ) + between + number( v.y ) + between + number( v.z ); };
+
+	if( aimed.entity && aimed.entity->pev->targetname )
+		rows.emplace_back( "Name", STRING( aimed.entity->pev->targetname ));
+	if( aimed.entity && aimed.entityId )
+		rows.emplace_back( "Entity ID", std::to_string( aimed.entityId ));
+	if( aimed.brushId )
+		rows.emplace_back( "Brush ID", std::to_string( aimed.brushId ));
+	if( aimed.entity && aimed.entity->pev->target )
+		rows.emplace_back( "Target", STRING( aimed.entity->pev->target ));
+	if( aimed.entity && aimed.entity->pev->health > 0.0f )
+		rows.emplace_back( "Health", number( aimed.entity->pev->health ));
+
+	if( aimed.brushHit )
+	{
+		const float up = aimed.normal.z;
+		rows.emplace_back( "Face", up > 0.7f ? "@Floor" : up < -0.7f ? "@Ceiling" : fabs( up ) < 0.3f ? "@Side wall" : "@Slope" );
+		if( *aimed.texture )
+		{
+			rows.emplace_back( "Texture", aimed.texture );
+			const matdesc_t *material = COM_FindMaterial( aimed.texture );
+			if( material && material->effects )
+				rows.emplace_back( "Material", material->effects->name );
+		}
+	}
+
+	Vector size;
+	if( aimed.brushId && BrushSize( aimed.brushId, size ))
+		rows.emplace_back( "Size", triple( size, " x " ));
+	else if( aimed.entity )
+		rows.emplace_back( "Size", triple( aimed.entity->pev->size, " x " ));
+	rows.emplace_back( "Position", triple( aimed.entity ? aimed.entity->Center() : aimed.hit, "  " ));
+
+	char distance[48];
+	Q_snprintf( distance, sizeof( distance ), "%.1f m (%.0f)", aimed.distance * 0.0254f, aimed.distance );
+	rows.emplace_back( "Distance", distance );
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgInspect, NULL, pPlayer->edict( ));
+		WRITE_STRING( aimed.entity ? STRING( aimed.entity->pev->classname ) : "@Wall" );
+		WRITE_STRING( !aimed.mapped ? "@Made while the game runs" : footer );
+		WRITE_BYTE( rows.size( ));
+		for( const auto &row : rows )
+		{
+			WRITE_STRING( row.first );
+			WRITE_STRING( row.second.c_str( ));
+		}
+	MESSAGE_END();
+}
 }
 
 void DevLink_WhatIs( CBaseEntity *pPlayer )
@@ -389,8 +487,8 @@ void DevLink_WhatIs( CBaseEntity *pPlayer )
 	if( !Aim( pPlayer, aimed ))
 		return;
 	const char *text = UTIL_VarArgs((char *)"%s\n", Describe( aimed ));
-	ClientPrint( pPlayer->pev, HUD_PRINTCENTER, text );
-	ClientPrint( pPlayer->pev, HUD_PRINTCONSOLE, text );
+	ClientPrint( pPlayer->pev, HUD_PRINTCONSOLE, text );	// to be copied into a report
+	ShowPanel( pPlayer, aimed, "" );
 }
 
 void DevLink_Pick( CBaseEntity *pPlayer, bool add )
@@ -423,7 +521,7 @@ void DevLink_Pick( CBaseEntity *pPlayer, bool add )
 	json += '}';
 	s_link.Send( json );
 
-	ClientPrint( pPlayer->pev, HUD_PRINTCENTER, UTIL_VarArgs((char *)"editor: %s\n", Describe( aimed )));
+	ShowPanel( pPlayer, aimed, "@Selected in the editor" );
 }
 
 void DevLink_Frame( void )

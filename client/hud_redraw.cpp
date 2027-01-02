@@ -25,6 +25,7 @@
 #include "utils.h"
 #include "objective_hud.h"
 #include "dialogue_hud.h"
+#include "inspect_hud.h"
 #include "team_hud.h"
 #include "team_orders_hud.h"
 #include "wound_hud.h"
@@ -135,6 +136,7 @@ int CHud :: Redraw( float flTime, int intermission )
 			WoundHud_Draw( m_flTimeDelta );	// first, under the texts
 			ObjectiveHud_Draw( m_flTimeDelta );
 			DialogueHud_Draw( m_flTimeDelta );
+			InspectHud_Draw( m_flTimeDelta );
 			TeamHud_Draw( m_flTimeDelta );
 			CoopHud_Draw( m_flTimeDelta );
 			TeamOrders_Draw( m_flTimeDelta );

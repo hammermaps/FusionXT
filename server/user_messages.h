@@ -86,6 +86,7 @@ extern int gmsgHudHint;
 extern int gmsgMessageBox;
 extern int gmsgJournal;
 extern int gmsgObjective;
+extern int gmsgInspect;
 extern int gmsgDialogue;
 extern int gmsgTeamStatus;
 extern int gmsgCoopExit;

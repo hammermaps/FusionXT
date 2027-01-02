@@ -39,6 +39,7 @@ int gmsgHudHint = 0;
 int gmsgMessageBox = 0;
 int gmsgJournal = 0;
 int gmsgObjective = 0;
+int gmsgInspect = 0;
 int gmsgDialogue = 0;
 int gmsgTeamStatus = 0;
 int gmsgCoopExit = 0;
@@ -180,6 +181,7 @@ void LinkUserMessages()
 	gmsgMessageBox = REG_USER_MSG("MessageBox", -1);
 	gmsgJournal = REG_USER_MSG("Journal", -1);
 	gmsgObjective = REG_USER_MSG("Objective", -1);
+	gmsgInspect = REG_USER_MSG("Inspect", -1);
 	gmsgDialogue = REG_USER_MSG("Dialogue", -1);
 	gmsgTeamStatus = REG_USER_MSG("TeamStatus", -1);
 	gmsgCoopExit = REG_USER_MSG("CoopExit", 4);	// players at the exit, players, seconds left

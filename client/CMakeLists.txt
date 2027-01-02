@@ -29,6 +29,7 @@ list(APPEND CLDLL_SOURCES
 	"html_text.cpp"
 	"hud_notes.cpp"
 	"objective_hud.cpp"
+	"inspect_hud.cpp"
 	"coop_hud.cpp"
 	"story_hud.cpp"
 	"keypad_hud.cpp"

@@ -83,5 +83,22 @@
 	"You are getting cold": "Dir wird kalt",
 	"You are freezing": "Du erfrierst",
 	"The dust makes it hard to breathe": "Der Staub nimmt dir den Atem",
-	"You are choking": "Du erstickst"
+	"You are choking": "Du erstickst",
+	"Wall": "Wand / Welt",
+	"Floor": "Boden",
+	"Ceiling": "Decke",
+	"Side wall": "Wand",
+	"Slope": "Schräge",
+	"Brush ID": "Brush-ID",
+	"Entity ID": "Entity-ID",
+	"Name": "Name",
+	"Face": "Fläche",
+	"Texture": "Textur",
+	"Material": "Material",
+	"Size": "Größe",
+	"Position": "Position",
+	"Distance": "Entfernung",
+	"Target": "Ziel",
+	"Made while the game runs": "Erst im Spiel entstanden",
+	"Selected in the editor": "Im Editor ausgewählt"
 }
